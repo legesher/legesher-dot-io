@@ -11,7 +11,7 @@ import ButtonLink from '../components/ButtonLink.astro';
 import { ENHANCED_MODE_NOTICE, FAQ, FREE_FOREVER, PLANS, SELLER_LINE } from '@/lib/pricing';
 
 const linkClass =
-  'text-brand-coral hover:text-brand-cyan underline underline-offset-4 font-semibold transition-colors duration-300';
+  'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
 
 // Plans with a price get full cards side by side; plans sold through a
 // conversation get a shorter row beneath them.
@@ -34,7 +34,7 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
     <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl space-y-6 text-center">
-          <p class="text-sm font-semibold uppercase tracking-widest text-brand-coral">Pricing</p>
+          <p class="text-sm font-semibold uppercase tracking-widest text-[#b8402f]">Pricing</p>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
             Code in <span class="text-gradient">your language</span>, free in every public repository
           </h1>

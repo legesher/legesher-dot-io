@@ -66,7 +66,8 @@ export const PLANS: readonly Plan[] = [
       'Higher limits on the Translation API, and more keys',
     ],
     note: 'Billed monthly. Cancel any time; the plan runs to the end of the month you paid for.',
-    // Signed-out visitors reach sign-up first and return to billing.
+    // Billing is behind sign-in. A signed-out visitor is sent to sign in and
+    // lands on the account home afterward; the app has no return to billing yet.
     cta: { label: 'Upgrade to Individual', href: LINKS.appBilling },
     enhancedMode: true,
     featured: true,
@@ -121,11 +122,11 @@ export const FREE_FOREVER: readonly { title: string; text: string }[] = [
   },
   {
     title: 'The MCP server',
-    text: 'Free and open source. Some of its tools need a Legesher account on a paid plan.',
+    text: 'Free and open source. It runs on your computer with no account. Some capabilities need a Legesher account on the hosted instance.',
   },
   {
     title: 'Your code stays yours',
-    text: 'Legesher never trains on your code unless you choose to contribute it.',
+    text: 'Code you send to Legesher is not used to train models.',
   },
 ];
 

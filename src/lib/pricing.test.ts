@@ -80,6 +80,20 @@ describe('pricing.ts', () => {
     expect(link.href.split('#')[0]).toBe('/privacy');
   });
 
+  // The account app's billing page lists these words for the plan it sells;
+  // the two must agree, so a change on one side fails here until the other follows.
+  it("describes Individual in the account app's own words", () => {
+    const individual = PLANS.find((plan) => plan.id === 'individual');
+    expect(individual?.includes).toEqual([
+      'Everything in Free',
+      'Legesher on your private repositories, not only your public ones',
+      'Model-assisted translation of names, comments and docstrings',
+      'Higher limits on the Translation API, and more keys',
+    ]);
+    expect(individual?.note).toBe('Billed monthly. Cancel any time; the plan runs to the end of the month you paid for.');
+    expect(SELLER_LINE).toBe('Polar is the seller: its name is on your card statement and on the receipt it emails you.');
+  });
+
   it('sends each plan to the place that sells it', () => {
     const cta = Object.fromEntries(PLANS.map((plan) => [plan.id, plan.cta.href]));
     expect(cta.free).toBe(LINKS.appSignup);
@@ -150,11 +164,15 @@ suite('the built /pricing page (needs npm run build)', () => {
       const at = card.indexOf('data-enhanced-mode-notice');
       expect(at, 'the notice').toBeGreaterThan(-1);
       expect(textOf(`<x ${card.slice(at)}`)).toContain(NOTICE_TEXT);
-      // Visible without a click: no <details> in the card, and the notice's own
-      // tag is neither hidden nor screen-reader only.
-      const tag = card.slice(card.lastIndexOf('<', at), card.indexOf('>', at) + 1);
+      // Visible without a click: no <details> in the card, and no tag from the
+      // card's start through the notice's own tag (its ancestors among them) is
+      // hidden, screen-reader only or invisible.
+      const upToNotice = card.slice(0, card.indexOf('>', at) + 1);
       expect(card).not.toMatch(/<details\b/);
-      expect(tag).not.toMatch(/\shidden\b|class="[^"]*\b(?:hidden|sr-only|invisible)\b/);
+      const concealing = (upToNotice.match(/<[a-z][^>]*>/gi) ?? []).filter((tag) =>
+        /\shidden\b|class="[^"]*(?:^|\s)(?:hidden|sr-only|invisible)(?:\s|")/.test(tag),
+      );
+      expect(concealing).toEqual([]);
     },
   );
 
@@ -165,6 +183,6 @@ suite('the built /pricing page (needs npm run build)', () => {
       const file = [`${path.slice(1)}/index.html`, `${path.slice(1)}.html`].map((p) => join(output, p)).find(existsSync);
       return !file || !new RegExp(`\\bid="${id}"`).test(readFileSync(file, 'utf-8'));
     });
-    expect(missing).toEqual([]);
+    expect(missing.map(({ path, id }) => `${path}#${id}`)).toEqual([]);
   });
 });

@@ -15,7 +15,8 @@ export const LINKS = {
   linkedin: 'https://www.linkedin.com/company/legesher',
   instagram: 'https://www.instagram.com/legesher',
   email: 'mailto:hello@legesher.com',
-  // The account app. A signed-out visitor sent to billing signs up first.
+  // The account app. Billing is behind sign-in: a signed-out visitor is sent
+  // to sign in, and lands on the account home afterward, not on billing.
   appSignup: 'https://app.legesher.io/signup',
   appBilling: 'https://app.legesher.io/billing',
 } as const;
