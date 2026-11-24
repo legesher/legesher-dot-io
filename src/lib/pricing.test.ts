@@ -170,7 +170,8 @@ suite('the built /pricing page (needs npm run build)', () => {
       const upToNotice = card.slice(0, card.indexOf('>', at) + 1);
       expect(card).not.toMatch(/<details\b/);
       const concealing = (upToNotice.match(/<[a-z][^>]*>/gi) ?? []).filter((tag) =>
-        /\shidden\b|class="[^"]*(?:^|\s)(?:hidden|sr-only|invisible)(?:\s|")/.test(tag),
+        // A class counts first, last or alone, and with a variant prefix (max-md:hidden).
+        /\shidden(?:[\s>=]|$)|class="(?:[^"]*\s)?(?:[a-z0-9-]+:)*(?:hidden|sr-only|invisible)(?=[\s"])/i.test(tag),
       );
       expect(concealing).toEqual([]);
     },
