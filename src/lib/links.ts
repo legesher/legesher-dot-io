@@ -15,4 +15,7 @@ export const LINKS = {
   linkedin: 'https://www.linkedin.com/company/legesher',
   instagram: 'https://www.instagram.com/legesher',
   email: 'mailto:hello@legesher.com',
+  // The account app. A signed-out visitor sent to billing signs up first.
+  appSignup: 'https://app.legesher.io/signup',
+  appBilling: 'https://app.legesher.io/billing',
 } as const;
