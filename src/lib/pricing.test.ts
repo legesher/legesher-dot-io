@@ -96,8 +96,9 @@ describe('pricing.ts', () => {
 
   it('sends each plan to the place that sells it', () => {
     const cta = Object.fromEntries(PLANS.map((plan) => [plan.id, plan.cta.href]));
-    expect(cta.free).toBe(LINKS.appSignup);
-    expect(cta.individual).toBe(LINKS.appBilling);
+    // Each priced plan goes to the app's sign-up and names itself there.
+    expect(cta.free).toBe(`${LINKS.appSignup}?plan=free`);
+    expect(cta.individual).toBe(`${LINKS.appSignup}?plan=individual`);
     expect(cta.team).toMatch(/^mailto:hello@legesher\.com\?/);
     expect(cta.enterprise).toMatch(/^mailto:hello@legesher\.com\?/);
   });

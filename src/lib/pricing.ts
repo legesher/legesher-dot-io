@@ -38,6 +38,13 @@ export type Plan = {
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
+/**
+ * The app's sign-up, naming the plan the button came from. Sign-up and sign-in
+ * stay in the app; the plan travels as `?plan=<id>`. The app does not read it
+ * yet, and ignores it until it does.
+ */
+export const signupFor = (plan: 'free' | 'individual') => `${LINKS.appSignup}?plan=${plan}`;
+
 export const PLANS: readonly Plan[] = [
   {
     id: 'free',
@@ -50,7 +57,7 @@ export const PLANS: readonly Plan[] = [
       'Writing and committing code in your language in public repositories',
       'The Translation API in standard mode, with the open language packs',
     ],
-    cta: { label: 'Create an account', href: LINKS.appSignup },
+    cta: { label: 'Create an account', href: signupFor('free') },
     enhancedMode: false,
   },
   {
@@ -66,9 +73,7 @@ export const PLANS: readonly Plan[] = [
       'Higher limits on the Translation API, and more keys',
     ],
     note: 'Billed monthly. Cancel any time; the plan runs to the end of the month you paid for.',
-    // Billing is behind sign-in. A signed-out visitor is sent to sign in and
-    // lands on the account home afterward; the app has no return to billing yet.
-    cta: { label: 'Upgrade to Individual', href: LINKS.appBilling },
+    cta: { label: 'Start with Individual', href: signupFor('individual') },
     enhancedMode: true,
     featured: true,
   },
