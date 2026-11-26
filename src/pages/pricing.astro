@@ -1,33 +1,40 @@
 ---
-// Pricing (CORE-2098): the plans, what stays free, and the questions people
-// ask before paying. Every price, plan name and plan promise comes from
-// src/lib/pricing.ts; this file only lays them out. The questions are native
-// <details> elements, so the page needs no script and no inline style, and
-// sits inside the site's Content Security Policy unchanged.
+// Pricing (CORE-2098): the plans, the open source every plan is built on,
+// the features of each plan, and the questions people ask before paying.
+// Every price, plan name and plan promise comes from src/lib/pricing.ts; this
+// file only lays them out. The questions are native <details> elements, so the
+// page needs no script and no inline style, and sits inside the site's Content
+// Security Policy unchanged.
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import { ENHANCED_MODE_NOTICE, FAQ, FREE_FOREVER, PLANS, SELLER_LINE } from '@/lib/pricing';
+import { COMPARE, ENHANCED_MODE_NOTICE, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
 
-// Plans with a price get full cards side by side; plans sold through a
-// conversation get a shorter row beneath them.
-const priced = PLANS.filter((plan) => 'amount' in plan.price);
-const quoted = PLANS.filter((plan) => !('amount' in plan.price));
+const outlineButton =
+  'w-full !rounded-none border-2 border-neutral-900 font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors duration-300';
 
 const ctaClass = (plan: (typeof PLANS)[number]) => {
   if (plan.featured) return 'primary-button w-full';
   if (plan.id === 'free') return 'secondary-button w-full';
-  return 'w-full !rounded-none border-2 border-neutral-900 font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors duration-300';
+  return outlineButton;
+};
+
+// Line icons for the open-source cards, on the same 24-unit grid as the
+// check marks.
+const ICONS: Record<(typeof OPEN_SOURCE)[number]['icon'], string[]> = {
+  languages: ['m5 8 6 6', 'm4 14 6-6 2-3', 'M2 5h12', 'M7 2h1', 'm22 22-5-10-5 10', 'M14 18h6'],
+  terminal: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'm7 11 2-2-2-2', 'M11 13h4'],
+  connect: ['M12 22v-5', 'M9 8V2', 'M15 8V2', 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z'],
 };
 ---
 
 <Layout
   title="Pricing | Legesher"
-  description="Legesher's plans: Free for your public repositories, and Individual for your private ones. The language packs, the command line and the VS Code extension are free in every repository."
+  description="Legesher's plans: Free for your public repositories, Individual for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the MCP server are open source and free forever."
 >
   <Header />
   <main>
@@ -36,11 +43,11 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
         <div class="mx-auto max-w-3xl space-y-6 text-center">
           <p class="text-sm font-semibold uppercase tracking-widest text-[#b8402f]">Pricing</p>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-            Code in <span class="text-gradient">your language</span>, free in every public repository
+            Code in <span class="text-gradient">your language</span>, built on open source
           </h1>
           <p class="text-lg md:text-xl text-gray-700">
-            The language packs, the command line and the VS Code extension are free in every repository. A paid plan
-            adds Legesher's hosted features on your private repositories.
+            The language packs, the command line, the VS Code extension and the MCP server are open source and free
+            forever. A paid plan adds Legesher's hosted features, on your private repositories too.
           </p>
         </div>
       </div>
@@ -49,8 +56,8 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
     <section id="plans" class="pb-20 scroll-mt-20" aria-labelledby="plans-heading">
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
-        <ul class="mx-auto grid max-w-5xl gap-6 md:grid-cols-2 items-stretch">
-          {priced.map((plan) => (
+        <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 items-stretch">
+          {PLANS.map((plan) => (
             <li
               class:list={[
                 'flex flex-col rounded-xl bg-white p-6 md:p-8',
@@ -69,6 +76,7 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
                   <span class="text-3xl font-bold">{plan.price.label}</span>
                 )}
               </p>
+              {plan.alternatePrice && <p class="mt-1 text-sm text-gray-600">{plan.alternatePrice}</p>}
               <p class="mt-3 text-gray-700">{plan.forWhom}</p>
 
               {plan.includes.length > 0 && (
@@ -94,9 +102,34 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
                 </ul>
               )}
 
+              {plan.comingWith && (
+                <div class="mt-6">
+                  <h4 class="font-semibold">{plan.comingWith.heading}</h4>
+                  <p class="mt-1 text-sm text-gray-600">{plan.comingWith.lead}</p>
+                  <ul class="mt-4 space-y-3" aria-label={plan.comingWith.heading}>
+                    {plan.comingWith.items.map((item) => (
+                      <li class="flex gap-3">
+                        <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {plan.note && <p class="mt-6 text-sm text-gray-600">{plan.note}</p>}
 
               <div class="mt-auto pt-8 space-y-4">
+                {plan.featured && (
+                  <div class="rounded-lg border-2 border-dashed border-brand-coral p-4" data-founding-offer>
+                    <p class="text-xs font-semibold uppercase tracking-widest text-[#b8402f]">{FOUNDING.title} rate</p>
+                    <p class="mt-2 flex items-baseline gap-2">
+                      <span class="text-2xl font-bold">{FOUNDING.rate}</span>
+                      <span class="text-gray-600">{FOUNDING.per}</span>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-700">{FOUNDING.summary}</p>
+                  </div>
+                )}
                 {plan.enhancedMode && (
                   <p class="rounded-lg bg-brand-background-cyan p-4 text-sm leading-relaxed" data-enhanced-mode-notice>
                     <strong>{ENHANCED_MODE_NOTICE.lead}</strong> {ENHANCED_MODE_NOTICE.body}{' '}
@@ -106,44 +139,107 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
                 <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
                   {plan.cta.label}
                 </ButtonLink>
+                {plan.featured && (
+                  <ButtonLink href={FOUNDING.cta.href} size="lg" class={outlineButton} data-plan-cta="founding">
+                    {FOUNDING.cta.label}
+                  </ButtonLink>
+                )}
               </div>
             </li>
           ))}
         </ul>
-        <ul class="mx-auto mt-6 grid max-w-5xl gap-6 md:grid-cols-2">
-          {quoted.map((plan) => (
-            <li class="flex flex-col rounded-xl border border-gray-200 bg-white p-6 md:p-8" aria-labelledby={`plan-${plan.id}`}>
-              <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
-              <p class="mt-3 text-gray-700">{plan.forWhom}</p>
-              {plan.note && <p class="mt-3 text-sm text-gray-600">{plan.note}</p>}
-              <div class="mt-auto pt-6">
-                <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
-                  {plan.cta.label}
-                </ButtonLink>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-8 text-center text-sm text-gray-600">{SELLER_LINE} Prices are in US dollars and exclude tax.</p>
+        <p class="mt-8 text-center text-sm text-gray-600">{PRICE_TERMS}</p>
       </div>
     </section>
 
-    <section id="free-forever" class="py-20 bg-brand-background-cyan scroll-mt-20">
-      <div class="container mx-auto px-4 max-w-5xl">
-        <h2 class="text-3xl md:text-4xl font-bold leading-tight">Free on every plan</h2>
-        <ul class="mt-10 grid gap-10 md:grid-cols-3">
-          {FREE_FOREVER.map((item) => (
-            <li>
-              <h3 class="text-lg font-semibold">{item.title}</h3>
-              <p class="mt-2 text-gray-700">{item.text}</p>
+    <section id="open-source" class="py-20 bg-brand-background-cyan scroll-mt-20">
+      <div class="container mx-auto px-4 max-w-6xl">
+        <div class="max-w-3xl space-y-4">
+          <h2 class="text-3xl md:text-4xl font-bold leading-tight">Built on open source</h2>
+          <p class="text-lg text-gray-700">
+            Every plan runs on Legesher's open-source products. They are free forever, under the Apache-2.0 license.
+          </p>
+        </div>
+        <ul class="mt-10 grid gap-6 md:grid-cols-3">
+          {OPEN_SOURCE.map((item) => (
+            <li class="rounded-xl bg-white p-6 md:p-8 shadow-sm">
+              <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#272727] text-brand-coral" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-6 w-6"
+                >
+                  {ICONS[item.icon].map((d) => <path d={d}></path>)}
+                </svg>
+              </span>
+              <h3 class="mt-5 text-xl font-semibold">{item.title}</h3>
+              <p class="mt-3 text-gray-700">{item.text}</p>
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+
+    <section id="features" class="py-20 scroll-mt-20" aria-labelledby="features-heading">
+      <div class="container mx-auto px-4 max-w-6xl">
+        <h2 id="features-heading" class="text-3xl md:text-4xl font-bold leading-tight">Every feature, plan by plan</h2>
+        <p class="mt-4 max-w-3xl text-lg text-gray-700">{COMPARE.lead}</p>
+        <div class="mt-10 overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full min-w-[40rem] text-left">
+            <caption class="sr-only">Features on each plan</caption>
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="p-4 font-semibold">Feature</th>
+                {COMPARE.columns.map((column) => (
+                  <th scope="col" class="p-4 font-semibold">{column}</th>
+                ))}
+              </tr>
+            </thead>
+            {COMPARE.groups.map((group) => (
+              <tbody class="border-t border-gray-200">
+                <tr>
+                  <th scope="colgroup" colspan={COMPARE.columns.length + 1} class="bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
+                    {group.title}
+                  </th>
+                </tr>
+                {group.rows.map((row) => (
+                  <tr class="border-t border-gray-100 align-top">
+                    <th scope="row" class="p-4 font-normal text-gray-900">{row.feature}</th>
+                    {row.cells.map((cell) => (
+                      <td class="p-4 text-gray-700">
+                        {cell === true ? (
+                          <>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-brand-cyan" aria-hidden="true">
+                              <path d="M20 6 9 17l-5-5"></path>
+                            </svg>
+                            <span class="sr-only">Included</span>
+                          </>
+                        ) : cell === false ? (
+                          <>
+                            <span class="text-gray-400" aria-hidden="true">-</span>
+                            <span class="sr-only">Not included</span>
+                          </>
+                        ) : (
+                          cell
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
       </div>
     </section>
 
     <section id="education" class="py-20 bg-[#272727] text-white border-t-4 border-brand-coral scroll-mt-20">
-      <div class="container mx-auto px-4 max-w-5xl flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+      <div class="container mx-auto px-4 max-w-6xl flex flex-col lg:flex-row lg:items-center justify-between gap-8">
         <div class="max-w-2xl space-y-4">
           <h2 class="text-3xl md:text-4xl font-bold text-white">For schools and course providers</h2>
           <p class="text-lg text-[#d9dde0]">

@@ -2,30 +2,31 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { ENHANCED_MODE_NOTICE, FAQ, FREE_FOREVER, PLANS, SELLER_LINE } from './pricing';
+import { COMPARE, ENHANCED_MODE_NOTICE, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS } from './pricing';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
 // shows; these tests pin what it may say, so a price, a plan or a promise
 // cannot reach the public page by an edit to one file alone.
 
 // The plans the pricing source of truth names, in the order the page shows them.
-const PLAN_NAMES = ['Free', 'Individual', 'Team', 'Enterprise'];
+// Team and Enterprise share one column: one price structure, sold through a conversation.
+const PLAN_NAMES = ['Free', 'Individual', 'Team and Enterprise'];
 
-// The only figures the page may show: Free, and the Individual plan's monthly
-// price. The app sells Individual monthly only, so no yearly figure appears;
-// Team and Enterprise carry no figure. A new figure is a pricing decision and
-// changes here on purpose, never as a side effect.
-const ALLOWED_FIGURES = new Set(['$0', '$20']);
+// The only figures the page may show: Free, the Individual plan monthly and
+// yearly, and the Founding Developer first-year rate. Team and Enterprise carry
+// no figure. A new figure is a pricing decision and changes here on purpose,
+// never as a side effect.
+const ALLOWED_FIGURES = new Set(['$0', '$20', '$240', '$168.32']);
 
-// Words that must never reach this page. The founding offer and the standing
-// language discount are private (their only door is in the app), and so is any
-// yearly price while the app sells monthly only. Nothing public mentions a
+// Words that must never reach this page. The founding rate is public, but the
+// size of its discount and the standing yearly discount after a language's
+// first hundred seats are not; discount codes never are. Legesher is the
+// seller, so the payment processor is not named. Nothing public mentions a
 // free map or reader.
 const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
-  ['the founding offer', /\bfounding\b/i],
-  ['a yearly price or plan', /\b(?:yearly|annual(?:ly)?|per year|a year|\/\s?(?:yr|year))\b/i],
-  ['the yearly list price', /\$?\b240\b/],
-  ['an offer amount', /71\.68|7\.168|168\.32|222\.80/],
+  ['a discount amount', /71\.68|7\.168|222\.80|\b1,?720\b/],
+  ['a discount code', /\b(?:discount|coupon|promo)\s+code\b/i],
+  ['the payment processor by name', /\bPolar\b/i],
   ['beta', /\bbeta\b/i],
   ['a free map or reader', /\bfree\s+(?:map|reader|reading)\b/i],
   ['an em dash', /—|&mdash;|&#8212;|&#x2014;/i],
@@ -41,7 +42,7 @@ const NOTICE_TEXT =
   "Includes enhanced mode, an AI feature. To translate your code's comments, text and names more accurately, that content is sent to our AI provider in the United States, and suggested translations come back to you. The provider doesn't train on it and deletes it within 30 days, and we don't keep it. Enhanced mode makes no decisions about you. How enhanced mode works";
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FREE_FOREVER, ENHANCED_MODE_NOTICE, SELLER_LINE });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, OPEN_SOURCE, COMPARE, ENHANCED_MODE_NOTICE, PRICE_TERMS });
 
 const figures = (text: string) => new Set(text.match(/\$\s?\d[\d,.]*/g) ?? []);
 
@@ -82,7 +83,7 @@ describe('pricing.ts', () => {
 
   // The account app's billing page lists these words for the plan it sells;
   // the two must agree, so a change on one side fails here until the other follows.
-  it("describes Individual in the account app's own words", () => {
+  it("describes what Individual includes in the account app's own words", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
       'Everything in Free',
@@ -90,8 +91,30 @@ describe('pricing.ts', () => {
       'Model-assisted translation of names, comments and docstrings',
       'Higher limits on the Translation API, and more keys',
     ]);
-    expect(individual?.note).toBe('Billed monthly. Cancel any time; the plan runs to the end of the month you paid for.');
-    expect(SELLER_LINE).toBe('Polar is the seller: its name is on your card statement and on the receipt it emails you.');
+  });
+
+  // Pricing source of truth: the first 100 paid yearly customers in each
+  // language pay the founding rate for their first year, then the yearly price.
+  it('states the Founding Developer offer as the source of truth sets it', () => {
+    expect(FOUNDING.rate).toBe('$168.32');
+    expect(FOUNDING.seats).toBe(100);
+    expect(FOUNDING.summary).toContain(`first ${FOUNDING.seats} yearly customers in each language`);
+    expect(FOUNDING.summary).toContain('$240 a year');
+    expect(PLANS.find((plan) => plan.id === 'individual')?.alternatePrice).toContain('$240 a year');
+  });
+
+  it('lists what Team will add under its own heading, never as included', () => {
+    const team = PLANS.find((plan) => plan.id === 'team');
+    expect(team?.includes).toEqual([]);
+    expect(team?.comingWith?.items.length).toBeGreaterThan(0);
+    expect(team?.comingWith?.lead).toMatch(/opens with its first teams/);
+  });
+
+  it('fills every feature row for every column', () => {
+    for (const group of COMPARE.groups) {
+      expect(group.rows.length, group.title).toBeGreaterThan(0);
+      for (const row of group.rows) expect(row.cells.length, row.feature).toBe(COMPARE.columns.length);
+    }
   });
 
   it('sends each plan to the place that sells it', () => {
@@ -99,8 +122,8 @@ describe('pricing.ts', () => {
     // Each priced plan goes to the app's sign-up and names itself there.
     expect(cta.free).toBe(`${LINKS.appSignup}?plan=free`);
     expect(cta.individual).toBe(`${LINKS.appSignup}?plan=individual`);
+    expect(FOUNDING.cta.href).toBe(`${LINKS.appSignup}?plan=founding`);
     expect(cta.team).toMatch(/^mailto:hello@legesher\.com\?/);
-    expect(cta.enterprise).toMatch(/^mailto:hello@legesher\.com\?/);
   });
 });
 
@@ -155,13 +178,17 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Every plan with a price above zero, not only those flagged in pricing.ts,
   // so dropping the flag cannot drop the check.
   it.each(PLANS.filter((plan) => plan.enhancedMode || ('amount' in plan.price && plan.price.amount !== '$0')).map((plan) => plan.id))(
-    'shows the enhanced-mode notice in full, before the %s button, in the same card',
+    'shows the enhanced-mode notice in full, before every %s button, in the same card',
     (id) => {
       const start = main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${id}"`));
-      const button = main.indexOf(`data-plan-cta="${id}"`, start);
       expect(start, 'the plan card').toBeGreaterThan(-1);
-      expect(button, 'the plan button').toBeGreaterThan(start);
-      const card = main.slice(start, button);
+      // The card runs to the next plan card, or to the end of the plans.
+      const next = main.slice(start + 1).search(/<li[^>]*aria-labelledby="plan-|<\/section>/);
+      const whole = main.slice(start, start + 1 + next);
+      const buttons = [...whole.matchAll(/data-plan-cta="/g)].map((m) => m.index ?? -1);
+      expect(buttons.length, 'the plan buttons').toBeGreaterThan(0);
+      const button = Math.min(...buttons);
+      const card = whole.slice(0, button);
       const at = card.indexOf('data-enhanced-mode-notice');
       expect(at, 'the notice').toBeGreaterThan(-1);
       expect(textOf(`<x ${card.slice(at)}`)).toContain(NOTICE_TEXT);
@@ -186,5 +213,14 @@ suite('the built /pricing page (needs npm run build)', () => {
       return !file || !new RegExp(`\\bid="${id}"`).test(readFileSync(file, 'utf-8'));
     });
     expect(missing.map(({ path, id }) => `${path}#${id}`)).toEqual([]);
+  });
+
+  it('shows the founding rate once, inside the Individual card', () => {
+    expect(main.match(/data-founding-offer/g)?.length).toBe(1);
+    const individual = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
+    const team = main.search(/<li[^>]*aria-labelledby="plan-team"/);
+    const offer = main.indexOf('data-founding-offer');
+    expect(offer).toBeGreaterThan(individual);
+    expect(offer).toBeLessThan(team);
   });
 });
