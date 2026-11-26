@@ -91,7 +91,7 @@ export const PLANS: readonly Plan[] = [
     includes: [],
     comingWith: {
       heading: 'What Team adds',
-      lead: 'Team opens with its first teams. Talk to us to be one of them.',
+      lead: 'Team is not open yet. Talk to us to be one of its first teams.',
       items: [
         'The shared map, for everyone in the repository',
         'An organization glossary and private registry entries',
@@ -117,7 +117,7 @@ export const FOUNDING = {
   rate: '$168.32',
   per: 'for your first year',
   seats: 100,
-  summary: 'For the first 100 yearly customers in each language. Then $240 a year.',
+  summary: 'For the first 100 yearly customers in each language. After your first year, $240 a year.',
   cta: { label: 'Claim a founding seat', href: signupFor('founding') },
 } as const;
 
@@ -142,17 +142,17 @@ export const OPEN_SOURCE: readonly { icon: 'languages' | 'terminal' | 'connect';
   {
     icon: 'languages',
     title: 'The language packs',
-    text: "Each pack gives Python's keywords, built-ins and error messages a consistent, reliable form in one language, so you can code in your heart language. Free in every repository, public or private.",
+    text: "Each pack gives Python's keywords, built-ins and exception names a consistent, reliable form in one language, so you can code in your heart language. Free in every repository, public or private.",
   },
   {
     icon: 'terminal',
     title: 'The command line and the VS Code extension',
-    text: 'The place where your ideas come to life. Write and run code in your language in your terminal or in VS Code. Both run on your computer with the open language packs.',
+    text: 'The command line and the VS Code extension are where you bring your ideas to life. Write code in your language in VS Code, and run it with the command line. Both run on your computer with the open language packs.',
   },
   {
     icon: 'connect',
     title: 'The MCP server',
-    text: 'The MCP (Model Context Protocol) server connects AI assistants and other tools to Legesher, so what they build comes out in your language. It runs on your computer with no account. Some capabilities need a Legesher account.',
+    text: 'The MCP server connects AI assistants and other tools to Legesher, so what they build comes out in your language. It runs on your computer with no account. Some capabilities need a Legesher account.',
   },
 ];
 
@@ -200,7 +200,7 @@ export const COMPARE: {
     {
       title: 'Open source',
       rows: [
-        { feature: "The language packs: Python's keywords, built-ins and error messages in your language", cells: [true, true, true] },
+        { feature: "The language packs: Python's keywords, built-ins and exception names in your language", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', cells: [true, true, true] },
         { feature: 'The VS Code extension and the language server', cells: [true, true, true] },
         { feature: 'The MCP server on your computer, with its validation tools', cells: [true, true, true] },
@@ -221,7 +221,7 @@ export const COMPARE: {
     {
       title: 'Your account',
       rows: [
-        { feature: 'Sign in from the command line and from AI agents', cells: [false, true, true] },
+        { feature: 'Sign in from the command line, VS Code and the MCP server', cells: [false, true, true] },
         { feature: 'Your keys, usage and settings in one place', cells: [false, true, true] },
         { feature: 'Billing, invoices and cancellation in your account', cells: [false, false, true] },
       ],

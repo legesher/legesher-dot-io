@@ -34,7 +34,7 @@ const ICONS: Record<(typeof OPEN_SOURCE)[number]['icon'], string[]> = {
 
 <Layout
   title="Pricing | Legesher"
-  description="Legesher's plans: Free for your public repositories, Individual for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the MCP server are open source and free forever."
+  description="Legesher's plans: Free for your public repositories, Individual for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
 >
   <Header />
   <main>
@@ -46,8 +46,8 @@ const ICONS: Record<(typeof OPEN_SOURCE)[number]['icon'], string[]> = {
             Code in <span class="text-gradient">your language</span>, built on open source
           </h1>
           <p class="text-lg md:text-xl text-gray-700">
-            The language packs, the command line, the VS Code extension and the MCP server are open source and free
-            forever. A paid plan adds Legesher's hosted features, on your private repositories too.
+            The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server
+            are open source and free forever. A paid plan adds Legesher's hosted features, on your private repositories too.
           </p>
         </div>
       </div>
@@ -189,7 +189,7 @@ const ICONS: Record<(typeof OPEN_SOURCE)[number]['icon'], string[]> = {
       <div class="container mx-auto px-4 max-w-6xl">
         <h2 id="features-heading" class="text-3xl md:text-4xl font-bold leading-tight">Every feature, plan by plan</h2>
         <p class="mt-4 max-w-3xl text-lg text-gray-700">{COMPARE.lead}</p>
-        <div class="relative mt-10 overflow-x-auto rounded-xl border border-gray-200">
+        <div class="relative mt-10 overflow-x-auto rounded-xl border border-gray-200" tabindex="0" role="region" aria-labelledby="features-heading">
           <table class="w-full min-w-[40rem] text-left">
             <caption class="sr-only">Features on each plan</caption>
             <thead class="bg-gray-50">
@@ -203,7 +203,7 @@ const ICONS: Record<(typeof OPEN_SOURCE)[number]['icon'], string[]> = {
             {COMPARE.groups.map((group) => (
               <tbody class="border-t border-gray-200">
                 <tr>
-                  <th scope="colgroup" colspan={COMPARE.columns.length + 1} class="bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
+                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
                     {group.title}
                   </th>
                 </tr>

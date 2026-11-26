@@ -107,7 +107,7 @@ describe('pricing.ts', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.includes).toEqual([]);
     expect(team?.comingWith?.items.length).toBeGreaterThan(0);
-    expect(team?.comingWith?.lead).toMatch(/opens with its first teams/);
+    expect(team?.comingWith?.lead).toMatch(/^Team is not open yet\./);
   });
 
   it('fills every feature row for every column', () => {
