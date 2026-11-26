@@ -129,10 +129,6 @@ export const FREE_FOREVER: readonly { title: string; text: string }[] = [
     title: 'The MCP server',
     text: 'Free and open source. It runs on your computer with no account. Some capabilities need a Legesher account on the hosted instance.',
   },
-  {
-    title: 'Your code stays yours',
-    text: 'Code you send to Legesher is not used to train models.',
-  },
 ];
 
 /** Questions, with answers that link to the policy that settles them. */
@@ -146,16 +142,11 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
     question: 'What happens if I cancel?',
     answer:
       'Your plan keeps working to the end of the period you paid for. Then your account moves to the Free plan. Nothing is deleted, and the code in your repositories keeps running.',
-    link: { label: 'Canceling and refunds', href: '/terms#refunds' },
+    link: { label: 'Subscriptions and cancellation', href: '/terms#payments' },
   },
   {
     question: 'Who takes the payment?',
     answer: `${SELLER_LINE} Prices are in US dollars and exclude tax.`,
     link: { label: 'Payments', href: '/terms#payments' },
-  },
-  {
-    question: 'What does each plan include?',
-    answer: 'The Terms of Service describe the plans, their limits and what happens when you reach one.',
-    link: { label: 'Plans', href: '/terms#plans' },
   },
 ];
