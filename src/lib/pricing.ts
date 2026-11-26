@@ -141,7 +141,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What happens if I cancel?',
     answer:
-      'Your plan keeps working to the end of the period you paid for. Then your account moves to the Free plan. Nothing is deleted, and the code in your repositories keeps running.',
+      'Your plan keeps working to the end of the period you paid for. Then your account moves to the Free plan. The code in your repositories keeps running.',
     link: { label: 'Subscriptions and cancellation', href: '/terms#payments' },
   },
   {
