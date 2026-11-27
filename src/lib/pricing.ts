@@ -72,7 +72,7 @@ export const PLANS: readonly Plan[] = [
       'The language packs, in every repository, public or private',
       'The command line, the VS Code extension and the MCP server',
       'Writing and committing code in your language in public repositories',
-      'The Bridge API in standard mode, with the open language packs',
+      'The Legesher Bridge API in standard mode, with the open language packs',
     ],
     cta: { label: 'Create an account', href: signupFor('free') },
     enhancedMode: false,
