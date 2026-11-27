@@ -1,21 +1,22 @@
-// The feature descriptions in the pricing table show on hover and on focus
-// (CSS only). A tap focuses the feature, since Safari does not focus a button
-// on click. Escape hides an open description without moving the pointer or
-// the focus, and it comes back once the pointer or the focus leaves that row.
+// The feature descriptions in the pricing table open when the pointer is on
+// the row or the feature has focus (CSS only). A tap on a row focuses its
+// feature, since touch screens have no hover and Safari does not focus a
+// button on click. Escape hides an open description without moving the
+// pointer or the focus; it comes back once the pointer or focus leaves.
 (function () {
-  var tips = document.querySelectorAll('[data-feature-tip]');
-  if (!tips.length) return;
+  var rows = document.querySelectorAll('[data-feature-tip]');
+  if (!rows.length) return;
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
-    tips.forEach(function (tip) {
-      if (tip.matches(':hover') || tip.contains(document.activeElement)) tip.setAttribute('data-dismissed', '');
+    rows.forEach(function (row) {
+      if (row.matches(':hover') || row.contains(document.activeElement)) row.setAttribute('data-dismissed', '');
     });
   });
-  tips.forEach(function (tip) {
-    var reset = function () { tip.removeAttribute('data-dismissed'); };
-    tip.addEventListener('mouseleave', reset);
-    tip.addEventListener('focusout', reset);
-    var button = tip.querySelector('button');
-    if (button) button.addEventListener('click', function () { button.focus(); });
+  rows.forEach(function (row) {
+    var reset = function () { row.removeAttribute('data-dismissed'); };
+    row.addEventListener('mouseleave', reset);
+    row.addEventListener('focusout', reset);
+    var button = row.querySelector('button');
+    if (button) row.addEventListener('click', function () { button.focus(); });
   });
 })();

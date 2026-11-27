@@ -44,11 +44,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
         <div class="mx-auto max-w-3xl space-y-6 text-center">
           <p class="text-sm font-semibold uppercase tracking-widest text-[#b8402f]">Pricing</p>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-            Code in <span class="text-gradient">your language</span>, built on open source
+            Build the digital future, in <span class="text-gradient">your language</span>
           </h1>
           <p class="text-lg md:text-xl text-gray-700">
-            The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server
-            are open source and free forever. A paid plan adds Legesher's hosted features, on your private repositories too.
+            Write and read code in the language you think in. Start free today, and choose Individual when you are ready
+            to bring your language to your private repositories.
           </p>
         </div>
       </div>
@@ -224,7 +224,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
       <div class="container mx-auto px-4 max-w-6xl">
         <h2 id="features-heading" class="text-3xl md:text-4xl font-bold leading-tight">Every feature, plan by plan</h2>
         <p class="mt-4 max-w-3xl text-lg text-gray-700">{COMPARE.lead}</p>
-        <p class="mt-2 max-w-3xl text-sm text-gray-600">Hover over or tap a feature to see what it means.</p>
+        <p class="mt-2 max-w-3xl text-sm text-gray-600">Hover over or tap a row to see what each feature means.</p>
         <!--
           On wider screens the plan names stay in view while the table scrolls
           under the fixed site header (the th cells are sticky; the wrapper
@@ -251,26 +251,28 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     {group.title}
                   </th>
                 </tr>
-                {group.rows.map((row, r) => {
-                  // The last rows of the table open their description upward, so
-                  // it stays inside the table where the table scrolls (narrow screens).
-                  const up = g === COMPARE.groups.length - 1 && r >= group.rows.length - 2;
-                  return (
-                  <tr class="align-top">
+                {group.rows.map((row, r) => (
+                  // Pointing anywhere on the row highlights it and opens the
+                  // feature's description above its name; so does focusing the
+                  // feature, and a tap on the row on a touch screen.
+                  <tr class="group/row align-top transition-colors duration-150 hover:bg-gray-50 focus-within:bg-gray-50" data-feature-tip>
                     <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900">
-                      <span class="feature-tip group relative inline-block" data-feature-tip>
+                      <span class="relative inline-block">
                         <button
                           type="button"
-                          class="cursor-help text-start underline decoration-gray-400 decoration-dotted underline-offset-4 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f]"
+                          class="cursor-help text-start focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f]"
                           aria-describedby={`feature-detail-${g}-${r}`}
-                        >{row.feature}</button>
+                        >
+                          {row.feature}
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1 inline-block h-4 w-4 align-[-0.15em] text-gray-500 group-hover/row:text-gray-700" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 16v-4M12 8h.01"></path>
+                          </svg>
+                        </button>
                         <span
                           role="tooltip"
                           id={`feature-detail-${g}-${r}`}
-                          class:list={[
-                            'invisible absolute start-0 z-30 w-72 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-[dismissed]:invisible group-data-[dismissed]:opacity-0',
-                            up ? 'bottom-full pb-2' : 'top-full pt-2',
-                          ]}
+                          class="invisible absolute bottom-full start-0 z-30 w-72 pb-2 opacity-0 transition-opacity duration-150 group-hover/row:visible group-hover/row:opacity-100 group-focus-within/row:visible group-focus-within/row:opacity-100 group-data-[dismissed]/row:invisible group-data-[dismissed]/row:opacity-0"
                         >
                           <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
                         </span>
@@ -302,8 +304,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                       </td>
                     ))}
                   </tr>
-                  );
-                })}
+                ))}
               </tbody>
             ))}
           </table>
