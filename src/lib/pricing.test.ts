@@ -137,6 +137,16 @@ describe('pricing.ts', () => {
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
+  // Each row says what the feature means on hover and focus (the Ramp-style
+  // table, 27 Nov 2026), so a row added without one would show an empty tip.
+  it('explains every feature row in a sentence of its own', () => {
+    for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
+      expect(row.detail.trim().length, row.feature).toBeGreaterThan(20);
+      expect(row.detail, row.feature).toMatch(/\.$/);
+      expect(row.detail, row.feature).not.toBe(row.feature);
+    }
+  });
+
   it('fills every feature row for every column', () => {
     for (const group of COMPARE.groups) {
       expect(group.rows.length, group.title).toBeGreaterThan(0);

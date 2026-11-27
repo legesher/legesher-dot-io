@@ -224,48 +224,73 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
       <div class="container mx-auto px-4 max-w-6xl">
         <h2 id="features-heading" class="text-3xl md:text-4xl font-bold leading-tight">Every feature, plan by plan</h2>
         <p class="mt-4 max-w-3xl text-lg text-gray-700">{COMPARE.lead}</p>
-        <div class="relative mt-10 overflow-x-auto rounded-xl border border-gray-200" tabindex="0" role="region" aria-labelledby="features-heading">
-          <table class="w-full min-w-[40rem] text-left">
+        <p class="mt-2 max-w-3xl text-sm text-gray-600">Hover over or tap a feature to see what it means.</p>
+        <!--
+          On wider screens the plan names stay in view while the table scrolls
+          under the fixed site header (the th cells are sticky; the wrapper
+          scrolls sideways only on narrow screens, where sticky cannot work).
+        -->
+        <div class="relative mt-8 overflow-x-auto rounded-xl border border-gray-200 md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading">
+          <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-left">
             <caption class="sr-only">Features on each plan</caption>
-            <thead class="bg-gray-50">
+            <thead>
               <tr>
-                <th scope="col" class="p-4 font-semibold">Feature</th>
-                {COMPARE.columns.map((column) => (
-                  <th scope="col" class="p-4 font-semibold">
+                <th scope="col" class="compare-head rounded-tl-xl p-4 font-semibold">Feature</th>
+                {COMPARE.columns.map((column, i) => (
+                  <th scope="col" class:list={['compare-head p-4 text-center font-semibold', i === COMPARE.columns.length - 1 && 'rounded-tr-xl']}>
                     {column.name}
                     {column.note && <span class="block text-xs font-normal text-gray-600">{column.note}</span>}
                   </th>
                 ))}
               </tr>
             </thead>
-            {COMPARE.groups.map((group) => (
-              <tbody class="border-t border-gray-200">
+            {COMPARE.groups.map((group, g) => (
+              <tbody>
                 <tr>
-                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
+                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-gray-200 bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
                     {group.title}
                   </th>
                 </tr>
-                {group.rows.map((row) => (
-                  <tr class="border-t border-gray-100 align-top">
-                    <th scope="row" class="p-4 font-normal text-gray-900">{row.feature}</th>
+                {group.rows.map((row, r) => (
+                  <tr class="align-top">
+                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900">
+                      <span class="feature-tip group relative inline-block" data-feature-tip>
+                        <button
+                          type="button"
+                          class="cursor-help text-start underline decoration-gray-400 decoration-dotted underline-offset-4 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f]"
+                          aria-describedby={`feature-detail-${g}-${r}`}
+                        >{row.feature}</button>
+                        <span
+                          role="tooltip"
+                          id={`feature-detail-${g}-${r}`}
+                          class="invisible absolute start-0 top-full z-30 w-72 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-[dismissed]:invisible group-data-[dismissed]:opacity-0"
+                        >
+                          <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
+                        </span>
+                      </span>
+                    </th>
                     {row.cells.map((cell) => (
-                      <td class="p-4 text-gray-700">
+                      <td class="border-t border-gray-100 p-4 text-center text-gray-700">
                         {cell === true ? (
                           <>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 text-brand-cyan" aria-hidden="true">
-                              <path d="M20 6 9 17l-5-5"></path>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-emerald-600" aria-hidden="true">
+                              <circle cx="12" cy="12" r="11" fill="currentColor"></circle>
+                              <path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                             </svg>
                             <span class="sr-only">Included</span>
                           </>
                         ) : cell === false ? (
                           <>
-                            <span class="text-gray-400" aria-hidden="true">-</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-gray-500" aria-hidden="true">
+                              <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                              <path d="m9 9 6 6M15 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                            </svg>
                             <span class="sr-only">Not included</span>
                           </>
                         ) : cell === COMING ? (
                           <span class="inline-block rounded-full border border-brand-cyan px-2 py-0.5 text-xs font-semibold text-gray-700">{cell}</span>
                         ) : (
-                          cell
+                          <span class="text-sm">{cell}</span>
                         )}
                       </td>
                     ))}
@@ -348,8 +373,25 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
   <Footer />
 </Layout>
 
+<script src="/scripts/pricing-tips.js" is:inline></script>
+
 <style>
   summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* The plan names in the feature table. On wider screens they stay in view
+     below the fixed site header while the rows scroll under them. */
+  .compare-head {
+    background-color: rgb(249 250 251);
+    box-shadow: inset 0 -1px 0 rgb(229 231 235);
+  }
+
+  @media (min-width: 768px) {
+    .compare-head {
+      position: sticky;
+      top: 4rem;
+      z-index: 20;
+    }
   }
 </style>

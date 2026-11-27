@@ -53,6 +53,17 @@ export const TEAM_ADDS: readonly string[] = [
   'Review in your language, for reviewers who do not write code',
 ];
 
+/** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
+const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
+  'The shared map, for everyone in the repository':
+    "One map of the repository's names and their translations, kept in step for everyone who works in it.",
+  'An organization glossary and private registry entries':
+    "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
+  'Governance for new terms, with review and merge': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
+  'Verification and audit reports for the whole team': "Reports that check the team's translations against the record, with a log of who changed what.",
+  'Review in your language, for reviewers who do not write code': 'Someone who does not write code can review a change in their own language.',
+};
+
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
 /**
@@ -232,6 +243,9 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
 /** A cell in the feature table: included, not included, or a short qualifier. */
 export type Cell = boolean | string;
 
+/** A feature row: its name, what it means (shown on hover and focus), and one cell per column. */
+export type CompareRow = { feature: string; detail: string; cells: readonly Cell[] };
+
 /**
  * Every feature, plan by plan. The Free and Individual columns are live
  * features only: a row joins when the feature works for a customer on
@@ -244,7 +258,7 @@ export const COMING = 'Coming';
 export const COMPARE: {
   lead: string;
   columns: readonly { name: string; note?: string }[];
-  groups: readonly { title: string; rows: readonly { feature: string; cells: readonly Cell[] }[] }[];
+  groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
   lead: 'Everything in the Free and Individual columns works today. Team is not open yet: its column shows what it will include.',
   columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team', note: 'Not open yet' }],
@@ -252,43 +266,43 @@ export const COMPARE: {
     {
       title: 'Open source, no account needed',
       rows: [
-        { feature: "The language packs: Python's keywords, built-ins and exception names in your language", cells: [true, true, true] },
-        { feature: 'The command line, including running code written in your language', cells: [true, true, true] },
-        { feature: 'The VS Code extension and the language server', cells: [true, true, true] },
-        { feature: 'The MCP server on your computer, with its validation tools', cells: [true, true, true] },
-        { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', cells: [true, true, true] },
+        { feature: "The language packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
+        { feature: 'The command line, including running code written in your language', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
+        { feature: 'The VS Code extension and the language server', detail: 'Read and write Python in your language inside VS Code. The extension starts the language server on your computer.', cells: [true, true, true] },
+        { feature: 'The MCP server on your computer, with its validation tools', detail: 'Gives an AI assistant on your computer tools to translate code and to check names and keywords against the language packs.', cells: [true, true, true] },
+        { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', detail: 'You write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
       ],
     },
     {
       title: 'Your code',
       rows: [
-        { feature: 'Writing and committing code in your language', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Translating with your own model key', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
+        { feature: 'Writing and committing code in your language', detail: "Write in your language and commit in the repository's stored form. Free covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'Translating with your own model key', detail: "Translate with a model using a key from your own model provider account, in place of Legesher's.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'A legibility report on an existing codebase', detail: 'Maps an existing codebase, so you can see how it reads in another language and what would need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },
     {
       title: 'Hosted by Legesher',
       rows: [
-        { feature: 'The Bridge API in standard mode, with the open language packs', cells: [true, 'Higher limits', 'Highest limits'] },
-        { feature: 'Model-assisted translation of names, comments and docstrings', cells: [false, true, true] },
+        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are.", cells: [true, 'Higher limits', 'Highest limits'] },
+        { feature: 'Model-assisted translation of names, comments and docstrings', detail: 'Enhanced mode: a model also translates your names, comments and docstrings, so the whole file reads in your language.', cells: [false, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
-        { feature: 'API keys, one for each project or machine', cells: [true, true, true] },
+        { feature: 'API keys, one for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
       ],
     },
     {
       title: 'Your account',
       rows: [
-        { feature: 'Sign in from the command line, VS Code and the MCP server', cells: [true, true, true] },
-        { feature: 'Your keys, usage and settings in one place', cells: [true, true, true] },
-        { feature: 'Billing, invoices and cancellation in your account', cells: [false, true, true] },
+        { feature: 'Sign in from the command line, VS Code and the MCP server', detail: 'Sign in with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
+        { feature: 'Your keys, usage and settings in one place', detail: "See your keys, this month's usage and your settings in your Legesher account.", cells: [true, true, true] },
+        { feature: 'Billing, invoices and cancellation in your account', detail: 'Change or cancel your plan and get your invoices from your account.', cells: [false, true, true] },
       ],
     },
     {
       title: 'For teams',
-      rows: TEAM_ADDS.map((feature) => ({ feature, cells: [false, false, COMING] })),
+      rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, COMING] })),
     },
   ],
 };
