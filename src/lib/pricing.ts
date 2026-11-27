@@ -144,7 +144,7 @@ export const FOUNDING = {
       lead: '100 seats in each language',
       text: 'Open to the first 100 yearly customers in each language. Your seat is in the language you choose on your account.',
     },
-    { lead: 'Your seat counts', text: 'Each seat shows which languages people want to code in, so support and funding go where they are needed.' },
+    { lead: 'Your seat counts', text: 'Each seat shows which languages people want to code in, so we can see where support and funding are needed most.' },
     { lead: 'The title stays yours', text: 'You keep the Founding Developer title. From your second year, Individual is $240 a year.' },
   ],
   /** The line in the Individual card that points to the offer's section. */

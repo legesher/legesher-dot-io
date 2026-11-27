@@ -25,9 +25,11 @@
 
   var value = function (text) { return parseFloat(text.replace(/[^0-9.]/g, '')) || 0; };
 
-  function roll(el, to) {
-    var from = el.textContent;
-    if (from === to) return;
+  // `from` is the value last asked for, never the text on screen, which holds
+  // old and new digits together while a roll is running.
+  function roll(el, from, to) {
+    el.dataset.target = to;
+    if (from === to) { el.textContent = to; return; }
     if (still || !el.animate) { el.textContent = to; return; }
     var up = value(to) > value(from);
     // The currency sign stays put; only the digits roll, aligned on the right.
@@ -45,8 +47,14 @@
       var slot = document.createElement('span');
       slot.className = 'roll-slot';
       var next = document.createElement('span');
-      next.textContent = b[i] === ' ' ? '' : b[i];
       next.style.display = 'block';
+      if (b[i] === ' ') {
+        // A digit that goes away keeps its width while it rolls out.
+        next.textContent = a[i];
+        next.style.visibility = 'hidden';
+      } else {
+        next.textContent = b[i];
+      }
       slot.appendChild(next);
       if (a[i] !== ' ') {
         var old = document.createElement('span');
@@ -59,7 +67,7 @@
           { duration: 320, delay: i * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }
         );
       }
-      next.animate(
+      if (b[i] !== ' ') next.animate(
         [{ transform: 'translateY(' + (up ? '100%' : '-100%') + ')', opacity: 0, filter: 'blur(2px)' },
          { transform: 'translateY(0)', opacity: 1, filter: 'blur(0)' }],
         { duration: 320, delay: i * 45, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }
@@ -70,11 +78,17 @@
     window.setTimeout(function () { if (el.dataset.target === to) el.textContent = to; }, last + 30);
   }
 
+  // Like the amount, the label keeps the value last asked for, so a quick
+  // second click can never leave the first click's words on screen.
   function fade(el, to) {
-    if (!el || el.textContent.trim() === to) return;
+    if (!el || !to) return;
+    var shown = el.dataset.target || el.textContent.trim();
+    el.dataset.target = to;
+    if (shown === to && !el.getAnimations().length) return;
     if (still || !el.animate) { el.textContent = to; return; }
+    el.getAnimations().forEach(function (running) { running.cancel(); });
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).onfinish = function () {
-      el.textContent = to;
+      el.textContent = el.dataset.target;
       el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'forwards' });
     };
   }
@@ -84,8 +98,7 @@
     toggle.setAttribute('aria-checked', String(yearly));
     var key = yearly ? 'yearly' : 'monthly';
     var to = amount.dataset[key];
-    amount.dataset.target = to;
-    roll(amount, to);
+    roll(amount, amount.dataset.target || amount.textContent, to);
     fade(per, per && per.dataset[key]);
     if (announce) announce.textContent = to + ' ' + (per ? per.dataset[key] : '');
   });
