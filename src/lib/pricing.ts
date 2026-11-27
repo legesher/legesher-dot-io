@@ -38,8 +38,6 @@ export type Plan = {
   /** A short line under the list: how it is billed, or why it is not sold yet. */
   note?: string;
   cta: { label: string; href: string };
-  /** The plan includes enhanced mode, so its card carries the AI notice before every button. */
-  enhancedMode: boolean;
   /** The card the page draws attention to. */
   featured?: boolean;
 };
@@ -87,7 +85,6 @@ export const PLANS: readonly Plan[] = [
       'The Legesher Bridge API in standard mode, with the open language packs',
     ],
     cta: GET_STARTED,
-    enhancedMode: false,
   },
   {
     id: 'individual',
@@ -103,7 +100,6 @@ export const PLANS: readonly Plan[] = [
       'Higher limits on the Bridge API',
     ],
     cta: GET_STARTED,
-    enhancedMode: true,
     featured: true,
   },
   {
@@ -119,7 +115,6 @@ export const PLANS: readonly Plan[] = [
     },
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
-    enhancedMode: false,
   },
 ];
 
@@ -128,8 +123,7 @@ export const PLANS: readonly Plan[] = [
  * yearly plan, for the first hundred paid yearly customers in each language.
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
- * its code is never published. The page gives the offer its own section, and
- * its button carries the enhanced-mode notice, because it buys Individual.
+ * its code is never published. The page gives the offer its own section.
  */
 export const FOUNDING = {
   title: 'Founding Developer',
@@ -151,19 +145,6 @@ export const FOUNDING = {
   /** The line in the Individual card that points to the offer's section. */
   pointer: { label: 'Founding Developers get $71.68 off the first year', href: '#founding' },
   cta: GET_STARTED,
-} as const;
-
-/**
- * The enhanced-mode notice (Regulation 10 of the DIFC Data Protection
- * Regulations), word for word. It shows, without a click, before every button
- * of a plan that includes enhanced mode. If the words change, the notice
- * register's version changes with them.
- */
-export const ENHANCED_MODE_NOTICE = {
-  lead: 'Includes enhanced mode, an AI feature.',
-  body:
-    "To translate your code's comments, text and names more accurately, that content is sent to our AI provider in the United States, and suggested translations come back to you. The provider doesn't train on it and deletes it within 30 days, and we don't keep it. Enhanced mode makes no decisions about you.",
-  link: { label: 'How enhanced mode works', href: '/privacy#how-we-share' },
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
@@ -288,7 +269,7 @@ export const COMPARE: {
       title: 'Hosted by Legesher',
       rows: [
         { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are.", cells: [true, 'Higher limits', 'Highest limits'] },
-        { feature: 'Model-assisted translation of names, comments and docstrings', detail: 'Enhanced mode: a model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
+        { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.

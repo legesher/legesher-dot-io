@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { COMING, COMPARE, CUSTOM, ENHANCED_MODE_NOTICE, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { COMING, COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
 // shows; these tests pin what it may say, so a price, a plan or a promise
@@ -36,13 +36,8 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
 const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
-// The enhanced-mode notice, word for word as decided for Regulation 10. A
-// change to these words also changes the notice register's version.
-const NOTICE_TEXT =
-  "Includes enhanced mode, an AI feature. To translate your code's comments, text and names more accurately, that content is sent to our AI provider in the United States, and suggested translations come back to you. The provider doesn't train on it and deletes it within 30 days, and we don't keep it. Enhanced mode makes no decisions about you. How enhanced mode works";
-
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, OPEN_SOURCE, COMPARE, CUSTOM, ENHANCED_MODE_NOTICE, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -70,16 +65,15 @@ describe('pricing.ts', () => {
     expect([...found].filter((a) => !ALLOWED_ADDRESSES.has(a))).toEqual([]);
   });
 
-  it('carries the enhanced-mode notice on every plan with a price above zero', () => {
-    const paid = PLANS.filter((plan) => 'amount' in plan.price && plan.price.amount !== '$0');
-    expect(paid.length).toBeGreaterThan(0);
-    for (const plan of paid) expect(plan.enhancedMode, plan.name).toBe(true);
-  });
-
-  it('keeps the enhanced-mode notice word for word, linked to the Privacy Policy', () => {
-    const { lead, body, link } = ENHANCED_MODE_NOTICE;
-    expect(`${lead} ${body} ${link.label}`).toBe(NOTICE_TEXT);
-    expect(link.href.split('#')[0]).toBe('/privacy');
+  // Enhanced mode is a row in the plan breakdown, with no notice on the cards
+  // (Madison, 27 Nov 2026). Free has no model-assisted translation.
+  it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
+    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Enhanced mode');
+    expect(rows).toHaveLength(1);
+    const free = COMPARE.columns.findIndex((column) => column.name === 'Free');
+    const individual = COMPARE.columns.findIndex((column) => column.name === 'Individual');
+    expect(rows[0].cells[free]).toBe(false);
+    expect(rows[0].cells[individual]).toBe(true);
   });
 
   // The account app's billing page lists these words for the plan it sells;
@@ -217,49 +211,6 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('names no address but hello@', () => {
     const found = new Set((decode(main).match(ANY_ADDRESS) ?? []).map((a) => a.toLowerCase()));
     expect([...found].filter((a) => !ALLOWED_ADDRESSES.has(a))).toEqual([]);
-  });
-
-  /** The notice in full before the first plan button of `scope`, visible without a click. */
-  const expectNoticeBeforeButtons = (whole: string) => {
-    const buttons = [...whole.matchAll(/data-plan-cta="/g)].map((m) => m.index ?? -1);
-    expect(buttons.length, 'the plan buttons').toBeGreaterThan(0);
-    const card = whole.slice(0, Math.min(...buttons));
-    const at = card.indexOf('data-enhanced-mode-notice');
-    expect(at, 'the notice').toBeGreaterThan(-1);
-    expect(textOf(`<x ${card.slice(at)}`)).toContain(NOTICE_TEXT);
-    // Visible without a click: no <details> before the button, and no tag from
-    // the scope's start through the notice's own tag (its ancestors among
-    // them) is hidden, screen-reader only or invisible.
-    const upToNotice = card.slice(0, card.indexOf('>', at) + 1);
-    expect(card).not.toMatch(/<details\b/);
-    const concealing = (upToNotice.match(/<[a-z][^>]*>/gi) ?? []).filter((tag) =>
-      // A class counts first, last or alone, and with a variant prefix (max-md:hidden).
-      /\shidden(?:[\s>=]|$)|class="(?:[^"]*\s)?(?:[a-z0-9-]+:)*(?:hidden|sr-only|invisible)(?=[\s"])/i.test(tag),
-    );
-    expect(concealing).toEqual([]);
-  };
-
-  // Every plan with a price above zero, not only those flagged in pricing.ts,
-  // so dropping the flag cannot drop the check.
-  it.each(PLANS.filter((plan) => plan.enhancedMode || ('amount' in plan.price && plan.price.amount !== '$0')).map((plan) => plan.id))(
-    'shows the enhanced-mode notice in full, before every %s button, in the same card',
-    (id) => {
-      const start = main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${id}"`));
-      expect(start, 'the plan card').toBeGreaterThan(-1);
-      // The card runs to the next plan card, or to the end of the plans.
-      const next = main.slice(start + 1).search(/<li[^>]*aria-labelledby="plan-|<\/section>/);
-      expectNoticeBeforeButtons(main.slice(start, start + 1 + next));
-    },
-  );
-
-  // The founding seat buys Individual, which includes enhanced mode.
-  it('shows the enhanced-mode notice in full before the founding button, in its section', () => {
-    const start = main.search(/<section[^>]*id="founding"/);
-    expect(start, 'the founding section').toBeGreaterThan(-1);
-    const end = main.indexOf('</section>', start);
-    const section = main.slice(start, end);
-    expect(section).toContain('data-plan-cta="founding"');
-    expectNoticeBeforeButtons(section);
   });
 
   it('sends every founding button through the founding section only', () => {

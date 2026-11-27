@@ -10,7 +10,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import { COMING, COMPARE, CUSTOM, ENHANCED_MODE_NOTICE, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { COMING, COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -126,12 +126,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     <a href={FOUNDING.pointer.href} class={linkClass}>{FOUNDING.pointer.label}</a>
                   </p>
                 )}
-                {plan.enhancedMode && (
-                  <p class="rounded-lg bg-brand-background-cyan p-4 text-sm leading-relaxed" data-enhanced-mode-notice>
-                    <strong>{ENHANCED_MODE_NOTICE.lead}</strong> {ENHANCED_MODE_NOTICE.body}{' '}
-                    <a href={ENHANCED_MODE_NOTICE.link.href} class={linkClass}>{ENHANCED_MODE_NOTICE.link.label}</a>
-                  </p>
-                )}
                 <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
                   {plan.cta.label}
                 </ButtonLink>
@@ -169,10 +163,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               </p>
               <p class="mt-2 text-sm text-[#d9dde0]">{FOUNDING.discount} off, for the first {FOUNDING.seats} in each language.</p>
             </div>
-            <p class="rounded-lg bg-brand-background-cyan p-4 text-sm leading-relaxed" data-enhanced-mode-notice>
-              <strong>{ENHANCED_MODE_NOTICE.lead}</strong> {ENHANCED_MODE_NOTICE.body}{' '}
-              <a href={ENHANCED_MODE_NOTICE.link.href} class={linkClass}>{ENHANCED_MODE_NOTICE.link.label}</a>
-            </p>
             <ButtonLink href={FOUNDING.cta.href} size="lg" class="primary-button w-full" data-plan-cta="founding">
               {FOUNDING.cta.label}
             </ButtonLink>
