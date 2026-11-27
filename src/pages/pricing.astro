@@ -67,30 +67,17 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               aria-labelledby={`plan-${plan.id}`}
             >
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
-              <p class="mt-4 flex items-baseline gap-2" data-billing-price={plan.yearly ? '' : undefined}>
+              <p class="mt-4 flex items-baseline gap-2">
                 {'amount' in plan.price ? (
                   <>
-                    <span
-                      class="price-amount text-4xl font-bold tabular-nums"
-                      data-monthly={plan.yearly ? plan.price.amount : undefined}
-                      data-yearly={plan.yearly?.amount}
-                    >{plan.price.amount}</span>
-                    {plan.price.per && (
-                      <span class="price-per text-gray-600" data-monthly={plan.yearly ? plan.price.per : undefined} data-yearly={plan.yearly?.per}>
-                        {plan.price.per}
-                      </span>
-                    )}
+                    <span class="text-4xl font-bold">{plan.price.amount}</span>
+                    {plan.price.per && <span class="text-gray-600">{plan.price.per}</span>}
                   </>
                 ) : (
                   <span class="text-3xl font-bold">{plan.price.label}</span>
                 )}
               </p>
-              {plan.yearly && (
-                <>
-                  {/* Without the script the yearly price is this line; the script puts the "Billed yearly" switch in its place. */}
-                  <p class="mt-1 text-sm text-gray-600" data-billing-fallback>Or {plan.yearly.amount} {plan.yearly.per}.</p>
-                </>
-              )}
+              {plan.yearly && <p class="mt-1 text-sm text-gray-600">Or {plan.yearly.amount} {plan.yearly.per}.</p>}
               <p class="mt-4 text-gray-700">{plan.forWhom}</p>
 
               {plan.includes.length > 0 && (
@@ -393,72 +380,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
   </main>
   <Footer />
   <script src="/scripts/pricing-tips.js" is:inline></script>
-  <script src="/scripts/pricing-billing.js" is:inline></script>
 </Layout>
 
 <style>
   summary::-webkit-details-marker {
     display: none;
-  }
-
-  /* The Individual card's billing switch, which pricing-billing.js builds. */
-  :global(.billing-switch) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
-    color: rgb(55 65 81);
-    cursor: pointer;
-  }
-  :global(.billing-track) {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    width: 2.75rem;
-    height: 1.5rem;
-    border-radius: 9999px;
-    background-color: rgb(107 114 128);
-    transition: background-color 200ms;
-  }
-  :global(.billing-thumb) {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 9999px;
-    background-color: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-    transform: translateX(0.125rem);
-    transition: transform 200ms;
-  }
-  :global(.billing-switch[aria-checked='true'] .billing-track) {
-    background-color: #ec6756;
-  }
-  :global(.billing-switch[aria-checked='true'] .billing-thumb) {
-    transform: translateX(1.375rem);
-  }
-  :global(.billing-switch:focus-visible) {
-    outline: 2px solid #b8402f;
-    outline-offset: 4px;
-    border-radius: 9999px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(.billing-track),
-    :global(.billing-thumb) {
-      transition: none;
-    }
-  }
-
-  /* One character of a price while it rolls to its new value. */
-  :global(.roll-slot) {
-    display: inline-block;
-    position: relative;
-    overflow: hidden;
-    vertical-align: bottom;
-  }
-  :global(.roll-slot > .roll-old) {
-    position: absolute;
-    inset: 0;
   }
 
   /* The plan names in the feature table. On wider screens they stay in view

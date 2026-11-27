@@ -27,7 +27,7 @@ export type Plan = {
   /** The plan's name, as the app and the Terms of Service name it. */
   name: string;
   price: Price;
-  /** The same plan paid yearly: the card's billing switch rolls the price to it. */
+  /** The same plan paid yearly, shown as a line under the price. */
   yearly?: { amount: string; per: string };
   /** How the visitor will use the plan, in one sentence. */
   forWhom: string;
@@ -67,11 +67,12 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
 /**
- * The app's sign-up, naming the plan the button came from. Sign-up and sign-in
- * stay in the app; the plan travels as `?plan=<id>`. The app does not read it
- * yet, and ignores it until it does.
+ * The button on Free, Individual and the founding offer: one "Get Started" to
+ * the account app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
+ * in the app after sign-up. Team and Enterprise is priced per organization,
+ * so its button is Contact Sales.
  */
-export const signupFor = (plan: 'free' | 'individual' | 'founding') => `${LINKS.appSignup}?plan=${plan}`;
+export const GET_STARTED = { label: 'Get Started', href: LINKS.appSignup } as const;
 
 export const PLANS: readonly Plan[] = [
   {
@@ -85,7 +86,7 @@ export const PLANS: readonly Plan[] = [
       'Writing and committing code in your language in public repositories',
       'The Legesher Bridge API in standard mode, with the open language packs',
     ],
-    cta: { label: 'Create an account', href: signupFor('free') },
+    cta: GET_STARTED,
     enhancedMode: false,
   },
   {
@@ -101,14 +102,14 @@ export const PLANS: readonly Plan[] = [
       'Model-assisted translation of names, comments and docstrings',
       'Higher limits on the Bridge API',
     ],
-    cta: { label: 'Start with Individual', href: signupFor('individual') },
+    cta: GET_STARTED,
     enhancedMode: true,
     featured: true,
   },
   {
     id: 'team',
     name: 'Team and Enterprise',
-    price: { label: 'Talk to us' },
+    price: { label: 'Custom' },
     forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
     includes: [],
     comingWith: {
@@ -117,7 +118,7 @@ export const PLANS: readonly Plan[] = [
       items: TEAM_ADDS,
     },
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
-    cta: { label: 'Talk to us', href: mailto('Legesher for my team') },
+    cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
     enhancedMode: false,
   },
 ];
@@ -149,7 +150,7 @@ export const FOUNDING = {
   ],
   /** The line in the Individual card that points to the offer's section. */
   pointer: { label: 'Founding Developers get $71.68 off the first year', href: '#founding' },
-  cta: { label: 'Claim a founding seat', href: signupFor('founding') },
+  cta: GET_STARTED,
 } as const;
 
 /**

@@ -156,13 +156,17 @@ describe('pricing.ts', () => {
     }
   });
 
-  it('sends each plan to the place that sells it', () => {
-    const cta = Object.fromEntries(PLANS.map((plan) => [plan.id, plan.cta.href]));
-    // Each priced plan goes to the app's sign-up and names itself there.
-    expect(cta.free).toBe(`${LINKS.appSignup}?plan=free`);
-    expect(cta.individual).toBe(`${LINKS.appSignup}?plan=individual`);
-    expect(FOUNDING.cta.href).toBe(`${LINKS.appSignup}?plan=founding`);
-    expect(cta.team).toMatch(/^mailto:hello@legesher\.com\?/);
+  // Free, Individual and the founding offer: one "Get Started" to the app's
+  // sign-up page. Team and Enterprise is Custom, with Contact Sales.
+  it('sends the self-serve plans to sign-up with Get Started, and Team and Enterprise to sales', () => {
+    const selfServe = [...PLANS.filter((plan) => plan.id !== 'team').map((plan) => plan.cta), FOUNDING.cta];
+    expect(selfServe).toHaveLength(3);
+    for (const cta of selfServe) expect(cta).toEqual({ label: 'Get Started', href: LINKS.appSignup });
+    const team = PLANS.find((plan) => plan.id === 'team');
+    expect(team?.price).toEqual({ label: 'Custom' });
+    expect(team?.cta.label).toBe('Contact Sales');
+    expect(team?.cta.href).toMatch(/^mailto:hello@legesher\.com\?/);
+    // Custom work is a conversation, not a sign-up.
     expect(CUSTOM.cta.href).toMatch(/^mailto:hello@legesher\.com\?/);
   });
 });
