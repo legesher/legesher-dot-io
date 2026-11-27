@@ -90,7 +90,7 @@ describe('pricing.ts', () => {
       'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Translation API',
+      'Higher limits on the Bridge API',
     ]);
   });
 

@@ -72,7 +72,7 @@ export const PLANS: readonly Plan[] = [
       'The language packs, in every repository, public or private',
       'The command line, the VS Code extension and the MCP server',
       'Writing and committing code in your language in public repositories',
-      'The Translation API in standard mode, with the open language packs',
+      'The Bridge API in standard mode, with the open language packs',
     ],
     cta: { label: 'Create an account', href: signupFor('free') },
     enhancedMode: false,
@@ -88,7 +88,7 @@ export const PLANS: readonly Plan[] = [
       'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Translation API',
+      'Higher limits on the Bridge API',
     ],
     note: 'Cancel any time; your plan runs to the end of the period you paid for.',
     cta: { label: 'Start with Individual', href: signupFor('individual') },
@@ -264,13 +264,13 @@ export const COMPARE: {
       rows: [
         { feature: 'Writing and committing code in your language', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Translating with your own model key', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer and through the Translation API', 'On your computer and through the Translation API'] },
+        { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },
     {
       title: 'Hosted by Legesher',
       rows: [
-        { feature: 'The Translation API in standard mode, with the open language packs', cells: [true, 'Higher limits', 'Highest limits'] },
+        { feature: 'The Bridge API in standard mode, with the open language packs', cells: [true, 'Higher limits', 'Highest limits'] },
         { feature: 'Model-assisted translation of names, comments and docstrings', cells: [false, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
