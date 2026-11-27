@@ -114,7 +114,7 @@ export const PLANS: readonly Plan[] = [
     includes: [],
     comingWith: {
       heading: 'What Team adds',
-      lead: 'Team is not open yet. Talk to us to be one of its first teams.',
+      lead: 'Team is not open yet. Contact us to be one of its first teams.',
       items: TEAM_ADDS,
     },
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
