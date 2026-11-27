@@ -127,7 +127,7 @@ export const FOUNDING = {
   rate: '$168.32',
   seats: 100,
   headline: '$71.68 off your first year',
-  why: 'The world has more than 7,000 living languages, and one count put the number at 7,168. Legesher exists so people can write code in theirs. The founding offer carries that number: $71.68 off your first year.',
+  why: "The world has more than 7,000 living languages, and Ethnologue's 26th edition counted 7,168. Legesher exists so people can write code in theirs. The founding offer carries that number: $71.68 off your first year.",
   points: [
     'Your first year of Individual costs $168.32 instead of $240, paid up front.',
     'The offer is for the first 100 yearly customers in each language. You choose your language on your account, and it is set when you claim your seat.',
@@ -163,7 +163,7 @@ export const OPEN_SOURCE: {
   links: readonly { label: string; href: string }[];
 } = {
   heading: "Built on Legesher's open source",
-  lead: 'Three open-source products work together. The language packs carry your language, the editor and the command line are where you write and run your code, and the MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account.',
+  lead: 'Three open-source products work together. The language packs carry your language, the editor and the command line are where you write and run your code, and the MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account to run.',
   items: [
     {
       icon: 'languages',
@@ -196,7 +196,7 @@ export const CUSTOM = {
   lead: 'Hire our team of experts to build out your custom solutions for localized software.',
   items: [
     { title: 'Your repositories and pipeline', text: 'Legesher built into the way your organization already writes, reviews and ships code.' },
-    { title: 'Your own systems', text: 'Legesher running inside your organization, for teams whose code cannot leave it.' },
+    { title: 'Your own systems', text: 'A Legesher engine that runs inside your organization, for teams whose code cannot leave it.' },
     { title: 'Your learning platform', text: 'Localized code in the courses and tools your learners already use.' },
   ],
   note: 'Quoted for each project and paid by invoice.',
@@ -257,6 +257,11 @@ export const COMPARE: {
         { feature: 'The VS Code extension and the language server', cells: [true, true, true] },
         { feature: 'The MCP server on your computer, with its validation tools', cells: [true, true, true] },
         { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', cells: [true, true, true] },
+      ],
+    },
+    {
+      title: 'Your code',
+      rows: [
         { feature: 'Writing and committing code in your language', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Translating with your own model key', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer and through the Translation API', 'On your computer and through the Translation API'] },

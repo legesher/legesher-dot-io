@@ -45,7 +45,7 @@ const NOTICE_TEXT =
 const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, OPEN_SOURCE, COMPARE, CUSTOM, ENHANCED_MODE_NOTICE, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
-const figures = (text: string) => new Set(text.match(/\$\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?/g) ?? []);
+const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
 
 describe('pricing.ts', () => {
   it('names exactly the plans of the pricing source of truth, in order', () => {
