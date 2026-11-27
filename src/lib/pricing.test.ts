@@ -131,7 +131,8 @@ describe('pricing.ts', () => {
   // Keys are a security habit, not a plan feature: every plan gets the same
   // allowance, and only usage separates the plans.
   it('never sells more keys as a plan difference', () => {
-    expect(visitorText).not.toMatch(/more keys/i);
+    // Any wording that sells a bigger allowance: more, extra, additional, or a count.
+    expect(visitorText).not.toMatch(/\b(?:more|extra|additional|\d+)\s+(?:API\s+)?keys\b/i);
     const keys = COMPARE.groups.flatMap((group) => group.rows).find((row) => /API keys/.test(row.feature));
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
