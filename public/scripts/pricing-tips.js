@@ -17,6 +17,8 @@
     row.addEventListener('mouseleave', reset);
     row.addEventListener('focusout', reset);
     var button = row.querySelector('button');
-    if (button) row.addEventListener('click', function () { button.focus(); });
+    // preventScroll: on a narrow screen the table keeps the column being read;
+    // the feature name stays in view in its sticky column.
+    if (button) row.addEventListener('click', function () { button.focus({ preventScroll: true }); });
   });
 })();

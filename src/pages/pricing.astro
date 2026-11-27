@@ -48,7 +48,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
           </h1>
           <p class="text-lg md:text-xl text-gray-700">
             Write and read code in the language you think in. Start free today, and choose Individual when you are ready
-            to bring your language to your private repositories.
+            to bring Legesher to your private repositories.
           </p>
         </div>
       </div>
@@ -227,15 +227,16 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
         <p class="mt-2 max-w-3xl text-sm text-gray-600">Hover over or tap a row to see what each feature means.</p>
         <!--
           On wider screens the plan names stay in view while the table scrolls
-          under the fixed site header (the th cells are sticky; the wrapper
-          scrolls sideways only on narrow screens, where sticky cannot work).
+          under the fixed site header (the th cells are sticky). On narrow
+          screens the table scrolls sideways and the feature names stay in view
+          on the left instead.
         -->
         <div class="relative mt-8 overflow-x-auto rounded-xl border border-gray-200 md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading">
           <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-left">
             <caption class="sr-only">Features on each plan</caption>
             <thead>
               <tr>
-                <th scope="col" class="compare-head rounded-tl-xl p-4 font-semibold">Feature</th>
+                <th scope="col" class="compare-head rounded-tl-xl p-4 font-semibold max-md:sticky max-md:left-0 max-md:z-10">Feature</th>
                 {COMPARE.columns.map((column, i) => (
                   <th scope="col" class:list={['compare-head p-4 text-center font-semibold', i === COMPARE.columns.length - 1 && 'rounded-tr-xl']}>
                     {column.name}
@@ -248,7 +249,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               <tbody>
                 <tr>
                   <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-gray-200 bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
-                    {group.title}
+                    <span class="inline-block max-md:sticky max-md:left-4">{group.title}</span>
                   </th>
                 </tr>
                 {group.rows.map((row, r) => (
@@ -256,7 +257,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                   // feature's description above its name; so does focusing the
                   // feature, and a tap on the row on a touch screen.
                   <tr class="group/row align-top transition-colors duration-150 hover:bg-gray-50 focus-within:bg-gray-50" data-feature-tip>
-                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900">
+                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white max-md:group-hover/row:bg-gray-50 max-md:group-focus-within/row:bg-gray-50">
                       <span class="relative inline-block">
                         <button
                           type="button"
