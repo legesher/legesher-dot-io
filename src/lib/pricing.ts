@@ -60,7 +60,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
   'An organization glossary and private registry entries':
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
   'Governance for new terms, with review and merge': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
-  'Verification and audit reports for the whole team': "Reports that check the team's translations against the record, with a log of who changed what.",
+  'Verification and audit reports for the whole team': "Reports that check the team's translations against the record.",
   'Review in your language, for reviewers who do not write code': 'Someone who does not write code can review a change in their own language.',
 };
 
@@ -277,15 +277,15 @@ export const COMPARE: {
       title: 'Your code',
       rows: [
         { feature: 'Writing and committing code in your language', detail: "Write in your language and commit in the repository's stored form. Free covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Translating with your own model key', detail: "Translate with a model using a key from your own model provider account, in place of Legesher's.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'A legibility report on an existing codebase', detail: 'Maps an existing codebase, so you can see how it reads in another language and what would need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
+        { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },
     {
       title: 'Hosted by Legesher',
       rows: [
         { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are.", cells: [true, 'Higher limits', 'Highest limits'] },
-        { feature: 'Model-assisted translation of names, comments and docstrings', detail: 'Enhanced mode: a model also translates your names, comments and docstrings, so the whole file reads in your language.', cells: [false, true, true] },
+        { feature: 'Model-assisted translation of names, comments and docstrings', detail: 'Enhanced mode: a model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
@@ -297,7 +297,7 @@ export const COMPARE: {
       rows: [
         { feature: 'Sign in from the command line, VS Code and the MCP server', detail: 'Sign in with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
         { feature: 'Your keys, usage and settings in one place', detail: "See your keys, this month's usage and your settings in your Legesher account.", cells: [true, true, true] },
-        { feature: 'Billing, invoices and cancellation in your account', detail: 'Change or cancel your plan and get your invoices from your account.', cells: [false, true, true] },
+        { feature: 'Billing, invoices and cancellation in your account', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
       ],
     },
     {

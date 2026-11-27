@@ -251,7 +251,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     {group.title}
                   </th>
                 </tr>
-                {group.rows.map((row, r) => (
+                {group.rows.map((row, r) => {
+                  // The last rows of the table open their description upward, so
+                  // it stays inside the table where the table scrolls (narrow screens).
+                  const up = g === COMPARE.groups.length - 1 && r >= group.rows.length - 2;
+                  return (
                   <tr class="align-top">
                     <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900">
                       <span class="feature-tip group relative inline-block" data-feature-tip>
@@ -263,7 +267,10 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                         <span
                           role="tooltip"
                           id={`feature-detail-${g}-${r}`}
-                          class="invisible absolute start-0 top-full z-30 w-72 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-[dismissed]:invisible group-data-[dismissed]:opacity-0"
+                          class:list={[
+                            'invisible absolute start-0 z-30 w-72 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 group-data-[dismissed]:invisible group-data-[dismissed]:opacity-0',
+                            up ? 'bottom-full pb-2' : 'top-full pt-2',
+                          ]}
                         >
                           <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
                         </span>
@@ -295,7 +302,8 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                       </td>
                     ))}
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             ))}
           </table>
@@ -371,9 +379,8 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
     </section>
   </main>
   <Footer />
+  <script src="/scripts/pricing-tips.js" is:inline></script>
 </Layout>
-
-<script src="/scripts/pricing-tips.js" is:inline></script>
 
 <style>
   summary::-webkit-details-marker {
