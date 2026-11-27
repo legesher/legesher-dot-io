@@ -149,7 +149,7 @@ export const ENHANCED_MODE_NOTICE = {
   lead: 'Includes enhanced mode, an AI feature.',
   body:
     "To translate your code's comments, text and names more accurately, that content is sent to our AI provider in the United States, and suggested translations come back to you. The provider doesn't train on it and deletes it within 30 days, and we don't keep it. Enhanced mode makes no decisions about you.",
-  link: { label: 'How enhanced mode works', href: '/privacy#your-code' },
+  link: { label: 'How enhanced mode works', href: '/privacy#how-we-share' },
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
