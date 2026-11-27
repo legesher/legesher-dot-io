@@ -88,7 +88,7 @@ export const PLANS: readonly Plan[] = [
       'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Translation API, and more keys',
+      'Higher limits on the Translation API',
     ],
     note: 'Cancel any time; your plan runs to the end of the period you paid for.',
     cta: { label: 'Start with Individual', href: signupFor('individual') },
@@ -272,7 +272,10 @@ export const COMPARE: {
       rows: [
         { feature: 'The Translation API in standard mode, with the open language packs', cells: [true, 'Higher limits', 'Highest limits'] },
         { feature: 'Model-assisted translation of names, comments and docstrings', cells: [false, true, true] },
-        { feature: 'API keys', cells: [true, 'More keys', 'More keys'] },
+        // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
+        // the same allowance, so a key per machine or project and a rotation
+        // without downtime are open to everyone. Usage is what plans limit.
+        { feature: 'API keys, one for each project or machine', cells: [true, true, true] },
       ],
     },
     {

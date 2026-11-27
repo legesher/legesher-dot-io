@@ -90,7 +90,7 @@ describe('pricing.ts', () => {
       'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Translation API, and more keys',
+      'Higher limits on the Translation API',
     ]);
   });
 
@@ -126,6 +126,14 @@ describe('pricing.ts', () => {
       expect(row.cells[team], row.feature).toBe(COMING);
       expect(row.cells.filter((cell) => cell !== false).length, row.feature).toBe(1);
     }
+  });
+
+  // Keys are a security habit, not a plan feature: every plan gets the same
+  // allowance, and only usage separates the plans.
+  it('never sells more keys as a plan difference', () => {
+    expect(visitorText).not.toMatch(/more keys/i);
+    const keys = COMPARE.groups.flatMap((group) => group.rows).find((row) => /API keys/.test(row.feature));
+    expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
   it('fills every feature row for every column', () => {
