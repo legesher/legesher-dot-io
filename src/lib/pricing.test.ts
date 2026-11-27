@@ -103,10 +103,12 @@ describe('pricing.ts', () => {
     expect(cents(FOUNDING.listPrice) - cents(FOUNDING.discount)).toBe(cents(FOUNDING.rate));
     expect(FOUNDING.seats).toBe(100);
     expect(FOUNDING.headline).toContain(FOUNDING.discount);
-    const points = FOUNDING.points.join(' ');
+    const points = FOUNDING.points.map((point) => `${point.lead}. ${point.text}`).join(' ');
     expect(points).toContain(`first ${FOUNDING.seats} yearly customers in each language`);
     expect(points).toContain(`${FOUNDING.listPrice} a year`);
-    expect(PLANS.find((plan) => plan.id === 'individual')?.alternatePrice).toContain(`${FOUNDING.listPrice} a year`);
+    const yearly = PLANS.find((plan) => plan.id === 'individual')?.yearly;
+    expect(yearly?.amount).toBe(FOUNDING.listPrice);
+    expect(yearly?.per).toMatch(/^a year\b/);
   });
 
   it('lists what Team will add under its own heading, never as included', () => {

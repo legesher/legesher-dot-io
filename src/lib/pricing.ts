@@ -27,9 +27,9 @@ export type Plan = {
   /** The plan's name, as the app and the Terms of Service name it. */
   name: string;
   price: Price;
-  /** A second way to pay for the same plan, shown under the price. */
-  alternatePrice?: string;
-  /** Who the plan is for, in one sentence. */
+  /** The same plan paid yearly: the card's billing switch rolls the price to it. */
+  yearly?: { amount: string; per: string };
+  /** How the visitor will use the plan, in one sentence. */
   forWhom: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
@@ -78,7 +78,7 @@ export const PLANS: readonly Plan[] = [
     id: 'free',
     name: 'Free',
     price: { amount: '$0' },
-    forWhom: 'For your public repositories.',
+    forWhom: 'Write code in your language on your own computer, and share it with the world in your public repositories.',
     includes: [
       'The language packs, in every repository, public or private',
       'The command line, the VS Code extension and the MCP server',
@@ -92,8 +92,8 @@ export const PLANS: readonly Plan[] = [
     id: 'individual',
     name: 'Individual',
     price: { amount: '$20', per: 'a month' },
-    alternatePrice: 'Or $240 a year, paid up front.',
-    forWhom: 'For one person, on public and private repositories.',
+    yearly: { amount: '$240', per: 'a year, paid up front' },
+    forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
     // The same three points the app's billing page lists, so the two agree.
     includes: [
       'Everything in Free',
@@ -101,7 +101,6 @@ export const PLANS: readonly Plan[] = [
       'Model-assisted translation of names, comments and docstrings',
       'Higher limits on the Bridge API',
     ],
-    note: 'Cancel any time; your plan runs to the end of the period you paid for.',
     cta: { label: 'Start with Individual', href: signupFor('individual') },
     enhancedMode: true,
     featured: true,
@@ -110,7 +109,7 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     name: 'Team and Enterprise',
     price: { label: 'Talk to us' },
-    forWhom: 'For a private repository that more than one person works in, and for organizations that need Legesher in their own pipeline.',
+    forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
     includes: [],
     comingWith: {
       heading: 'What Team adds',
@@ -140,10 +139,13 @@ export const FOUNDING = {
   headline: '$71.68 off your first year',
   why: "The world has more than 7,000 living languages, and Ethnologue's 26th edition counted 7,168. Legesher exists so people can write code in theirs. The founding offer carries that number: $71.68 off your first year.",
   points: [
-    'Your first year of Individual costs $168.32 instead of $240, paid up front.',
-    'The offer is for the first 100 yearly customers in each language. You choose your language on your account, and it is set when you claim your seat.',
-    'Every seat shows us which languages people want to code in, so support and funding go where they are needed.',
-    'You keep the Founding Developer title. From your second year, Individual is $240 a year.',
+    { lead: '$168.32 for your first year', text: "That is $71.68 off Individual's $240, paid up front." },
+    {
+      lead: '100 seats in each language',
+      text: 'Open to the first 100 yearly customers in each language. Your seat is in the language you choose on your account.',
+    },
+    { lead: 'Your seat counts', text: 'Each seat shows which languages people want to code in, so support and funding go where they are needed.' },
+    { lead: 'The title stays yours', text: 'You keep the Founding Developer title. From your second year, Individual is $240 a year.' },
   ],
   /** The line in the Individual card that points to the offer's section. */
   pointer: { label: 'Founding Developers get $71.68 off the first year', href: '#founding' },
