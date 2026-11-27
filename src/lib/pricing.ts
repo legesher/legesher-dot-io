@@ -8,12 +8,15 @@
 // needs a deliberate edit there too.
 //
 // What the page does not show, and why:
-// - Any yearly discount other than the founding rate, and any discount code.
-//   The founding rate is public; its code is not, and the claim page in the
-//   account app is the only way to it.
+// - Any yearly discount other than the founding offer, and any discount code.
+//   The founding offer and its $71.68 are public (Madison, 27 Nov 2026); the
+//   standing discount after a language's hundred is not, and the code never
+//   is. The claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise. Team is not on sale yet and has no
-//   price; Enterprise is quoted for each organization.
-// - No feature a customer cannot use today. COMPARE lists live features only.
+//   price; Enterprise and custom work are quoted for each organization.
+// - No feature a customer cannot use today as if they could. The Free and
+//   Individual columns of COMPARE are live features only; the Team column is
+//   marked not open, and its own rows are marked Coming.
 import { LINKS } from './links';
 
 /** A price as a visitor reads it: the amount and what it is per. */
@@ -40,6 +43,15 @@ export type Plan = {
   /** The card the page draws attention to. */
   featured?: boolean;
 };
+
+/** What Team will add. The Team card and the feature table both read this list. */
+export const TEAM_ADDS: readonly string[] = [
+  'The shared map, for everyone in the repository',
+  'An organization glossary and private registry entries',
+  'Governance for new terms, with review and merge',
+  'Verification and audit reports for the whole team',
+  'Review in your language, for reviewers who do not write code',
+];
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
@@ -92,13 +104,7 @@ export const PLANS: readonly Plan[] = [
     comingWith: {
       heading: 'What Team adds',
       lead: 'Team is not open yet. Talk to us to be one of its first teams.',
-      items: [
-        'The shared map, for everyone in the repository',
-        'An organization glossary and private registry entries',
-        'Governance for new terms, with review and merge',
-        'Verification and audit reports for the whole team',
-        'Review in your language, for reviewers who do not write code',
-      ],
+      items: TEAM_ADDS,
     },
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
     cta: { label: 'Talk to us', href: mailto('Legesher for my team') },
@@ -107,17 +113,29 @@ export const PLANS: readonly Plan[] = [
 ];
 
 /**
- * The Founding Developer offer: a title and a first-year rate for the first
- * hundred paid yearly customers in each language. The claim page in the
- * account app opens the checkout with the rate applied; its code is never
- * published.
+ * The Founding Developer offer: a title and $71.68 off the first year of the
+ * yearly plan, for the first hundred paid yearly customers in each language.
+ * The number comes from 7,168, a count of the world's living languages. The
+ * claim page in the account app opens the checkout with the discount applied;
+ * its code is never published. The page gives the offer its own section, and
+ * its button carries the enhanced-mode notice, because it buys Individual.
  */
 export const FOUNDING = {
   title: 'Founding Developer',
+  discount: '$71.68',
+  listPrice: '$240',
   rate: '$168.32',
-  per: 'for your first year',
   seats: 100,
-  summary: 'For the first 100 yearly customers in each language. After your first year, $240 a year.',
+  headline: '$71.68 off your first year',
+  why: 'The world has more than 7,000 living languages, and one count put the number at 7,168. Legesher exists so people can write code in theirs. The founding offer carries that number: $71.68 off your first year.',
+  points: [
+    'Your first year of Individual costs $168.32 instead of $240, paid up front.',
+    'The offer is for the first 100 yearly customers in each language. You choose your language on your account, and it is set when you claim your seat.',
+    'Every seat shows us which languages people want to code in, so support and funding go where they are needed.',
+    'You keep the Founding Developer title. From your second year, Individual is $240 a year.',
+  ],
+  /** The line in the Individual card that points to the offer's section. */
+  pointer: { label: 'Founding Developers get $71.68 off the first year', href: '#founding' },
   cta: { label: 'Claim a founding seat', href: signupFor('founding') },
 } as const;
 
@@ -138,23 +156,52 @@ export const ENHANCED_MODE_NOTICE = {
 export const PRICE_TERMS = 'Prices are in US dollars and exclude tax.';
 
 /** The open-source products every plan is built on, with the icon each card shows. */
-export const OPEN_SOURCE: readonly { icon: 'languages' | 'terminal' | 'connect'; title: string; text: string }[] = [
-  {
-    icon: 'languages',
-    title: 'The language packs',
-    text: "Each pack gives Python's keywords, built-ins and exception names a consistent, reliable form in one language, so you can code in your heart language. Free in every repository, public or private.",
-  },
-  {
-    icon: 'terminal',
-    title: 'The command line and the VS Code extension',
-    text: 'The command line and the VS Code extension are where you bring your ideas to life. Write code in your language in VS Code, and run it with the command line. Both run on your computer with the open language packs.',
-  },
-  {
-    icon: 'connect',
-    title: 'The MCP server',
-    text: 'The MCP server connects AI assistants and other tools to Legesher, so what they build comes out in your language. It runs on your computer with no account. Some capabilities need a Legesher account.',
-  },
-];
+export const OPEN_SOURCE: {
+  heading: string;
+  lead: string;
+  items: readonly { icon: 'languages' | 'terminal' | 'connect'; tagline: string; title: string; text: string }[];
+  links: readonly { label: string; href: string }[];
+} = {
+  heading: "Built on Legesher's open source",
+  lead: 'Three open-source products work together. The language packs carry your language, the editor and the command line are where you write and run your code, and the MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account.',
+  items: [
+    {
+      icon: 'languages',
+      tagline: 'Code in your language',
+      title: 'The language packs',
+      text: "Each pack gives Python's keywords, built-ins and exception names a consistent, reliable form in one language, so you can read and write code in your heart language. Free in every repository, public or private.",
+    },
+    {
+      icon: 'terminal',
+      tagline: 'Bring your ideas to life',
+      title: 'The command line and the VS Code extension',
+      text: 'Write code in your language in VS Code, and run it from the command line. Both work on your computer with the open language packs.',
+    },
+    {
+      icon: 'connect',
+      tagline: 'Build with AI, in your language',
+      title: 'The MCP server',
+      text: 'The MCP server connects AI assistants and other tools to Legesher, so what they build with you comes out in your language. It runs on your computer. Some capabilities need a Legesher account.',
+    },
+  ],
+  links: [
+    { label: 'Read the docs', href: LINKS.docs },
+    { label: 'See the code on GitHub', href: LINKS.github },
+  ],
+};
+
+/** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
+export const CUSTOM = {
+  heading: 'Hire our team',
+  lead: 'Hire our team of experts to build out your custom solutions for localized software.',
+  items: [
+    { title: 'Your repositories and pipeline', text: 'Legesher built into the way your organization already writes, reviews and ships code.' },
+    { title: 'Your own systems', text: 'Legesher running inside your organization, for teams whose code cannot leave it.' },
+    { title: 'Your learning platform', text: 'Localized code in the courses and tools your learners already use.' },
+  ],
+  note: 'Quoted for each project and paid by invoice.',
+  cta: { label: 'Talk to us', href: mailto('Custom work with Legesher') },
+} as const;
 
 /** Questions, with answers that link to the policy that settles them. */
 export const FAQ: readonly { question: string; answer: string; link?: { label: string; href: string } }[] = [
@@ -166,7 +213,8 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What is a Founding Developer?',
     answer:
-      'Founding Developer is a title for the first 100 paid yearly customers in each language. You pay $168.32 for your first year, then $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat.',
+      'Founding Developer is a title for the first 100 paid yearly customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat.',
+    link: { label: 'The founding offer', href: '#founding' },
   },
   {
     question: 'What happens if I cancel?',
@@ -185,46 +233,54 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
 export type Cell = boolean | string;
 
 /**
- * Every feature, plan by plan. Live features only: a row joins when the feature
- * works for a customer on production, and limits stay off the page while they
- * are internal ceilings. Team is not on sale, so it has no column yet.
+ * Every feature, plan by plan. The Free and Individual columns are live
+ * features only: a row joins when the feature works for a customer on
+ * production, and limits stay off the page while they are internal ceilings.
+ * Team is not on sale, so its column is marked not open, and the rows only
+ * Team will have say Coming in its column and nothing in the others.
  */
+export const COMING = 'Coming';
+
 export const COMPARE: {
   lead: string;
-  columns: readonly string[];
+  columns: readonly { name: string; note?: string }[];
   groups: readonly { title: string; rows: readonly { feature: string; cells: readonly Cell[] }[] }[];
 } = {
-  lead: 'Everything in this table works today. New features join it when they ship.',
-  columns: ['No account', 'Free', 'Individual'],
+  lead: 'Everything in the Free and Individual columns works today. Team is not open yet: its column shows what it will include.',
+  columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team', note: 'Not open yet' }],
   groups: [
     {
-      title: 'Open source',
+      title: 'Open source, no account needed',
       rows: [
         { feature: "The language packs: Python's keywords, built-ins and exception names in your language", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', cells: [true, true, true] },
         { feature: 'The VS Code extension and the language server', cells: [true, true, true] },
         { feature: 'The MCP server on your computer, with its validation tools', cells: [true, true, true] },
         { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', cells: [true, true, true] },
-        { feature: 'Writing and committing code in your language', cells: ['Public repositories', 'Public repositories', 'Public and private repositories'] },
-        { feature: 'Translating with your own model key', cells: ['Public repositories', 'Public repositories', 'Public and private repositories'] },
-        { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer', 'On your computer and through the Translation API'] },
+        { feature: 'Writing and committing code in your language', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'Translating with your own model key', cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'A legibility report on an existing codebase', cells: ['On your computer', 'On your computer and through the Translation API', 'On your computer and through the Translation API'] },
       ],
     },
     {
       title: 'Hosted by Legesher',
       rows: [
-        { feature: 'The Translation API in standard mode, with the open language packs', cells: ['Trial limits', true, 'Higher limits'] },
-        { feature: 'Model-assisted translation of names, comments and docstrings', cells: [false, false, true] },
-        { feature: 'API keys', cells: [false, true, 'More keys'] },
+        { feature: 'The Translation API in standard mode, with the open language packs', cells: [true, 'Higher limits', 'Highest limits'] },
+        { feature: 'Model-assisted translation of names, comments and docstrings', cells: [false, true, true] },
+        { feature: 'API keys', cells: [true, 'More keys', 'More keys'] },
       ],
     },
     {
       title: 'Your account',
       rows: [
-        { feature: 'Sign in from the command line, VS Code and the MCP server', cells: [false, true, true] },
-        { feature: 'Your keys, usage and settings in one place', cells: [false, true, true] },
-        { feature: 'Billing, invoices and cancellation in your account', cells: [false, false, true] },
+        { feature: 'Sign in from the command line, VS Code and the MCP server', cells: [true, true, true] },
+        { feature: 'Your keys, usage and settings in one place', cells: [true, true, true] },
+        { feature: 'Billing, invoices and cancellation in your account', cells: [false, true, true] },
       ],
+    },
+    {
+      title: 'For teams',
+      rows: TEAM_ADDS.map((feature) => ({ feature, cells: [false, false, COMING] })),
     },
   ],
 };
