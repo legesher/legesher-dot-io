@@ -234,45 +234,11 @@ export const BILLING = {
 // Madison, 30 Nov 2026: option 4 of the subtitle drafts.
 export const INVITATION = 'There are 7,168 living languages. Write code in yours.';
 
-/** The open-source products every plan is built on, with the icon each card shows. */
-export const OPEN_SOURCE: {
-  heading: string;
-  lead: string;
-  items: readonly { icon: 'languages' | 'terminal' | 'connect'; tagline: string; title: string; text: string }[];
-  links: readonly { label: string; href: string }[];
-} = {
-  heading: "Built on Legesher's open source",
-  lead: 'Three open-source products work together. The Legesher Language Packs carry your language, the Legesher VS Code extension and the Legesher CLI are where you write and run your code, and the Legesher MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account to run.',
-  items: [
-    {
-      icon: 'languages',
-      tagline: 'Code in your language',
-      title: 'The Legesher Language Packs',
-      text: "Each pack gives Python's keywords, built-ins and exception names a consistent, reliable form in one language, so you can read and write code in your heart language. Free in every repository, public or private.",
-    },
-    {
-      icon: 'terminal',
-      tagline: 'Bring your ideas to life',
-      title: 'The Legesher CLI and the Legesher VS Code extension',
-      text: 'Write code in your language in VS Code, and run it from the Legesher CLI. Both work on your computer with the Legesher Language Packs.',
-    },
-    {
-      icon: 'connect',
-      tagline: 'Build with AI, in your language',
-      title: 'The Legesher MCP server',
-      text: 'The Legesher MCP server connects AI assistants and other tools to Legesher, so what they build with you comes out in your language. It runs on your computer. Some capabilities need a Legesher account.',
-    },
-  ],
-  links: [
-    { label: 'Read the docs', href: LINKS.docs },
-    { label: 'See the code on GitHub', href: LINKS.github },
-  ],
-};
-
 /** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
 export const CUSTOM = {
-  heading: 'Hire our team',
-  lead: 'Hire our team of experts to build out your custom solutions for localized software.',
+  // Madison, 30 Nov 2026: "Hire our team of experts" as the heading.
+  heading: 'Hire our team of experts',
+  lead: 'We build out your custom solutions for localized software.',
   items: [
     { title: 'Your repositories and pipeline', text: 'Legesher built into the way your organization already writes, reviews and ships code.' },
     { title: 'Your own systems', text: 'A Legesher engine that runs inside your organization, for teams whose code cannot leave it.' },

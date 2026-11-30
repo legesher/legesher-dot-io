@@ -12,7 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -48,14 +48,6 @@ const ctaClass = (plan: (typeof PLANS)[number]) => {
   if (plan.featured) return 'primary-button w-full';
   if (plan.id === 'free') return 'secondary-button w-full';
   return outlineButton;
-};
-
-// Line icons for the open-source cards, on the same 24-unit grid as the
-// check marks.
-const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
-  languages: ['m5 8 6 6', 'm4 14 6-6 2-3', 'M2 5h12', 'M7 2h1', 'm22 22-5-10-5 10', 'M14 18h6'],
-  terminal: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'm7 11 2-2-2-2', 'M11 13h4'],
-  connect: ['M12 22v-5', 'M9 8V2', 'M15 8V2', 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z'],
 };
 
 // One check mark for the cards and the feature table (Madison, 30 Nov 2026):
@@ -225,42 +217,6 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
     </section>
 
 
-    <section id="open-source" class="py-20 bg-brand-background-cyan scroll-mt-20">
-      <div class="container mx-auto px-4 max-w-6xl">
-        <div class="max-w-3xl space-y-4">
-          <h2 class="text-3xl md:text-4xl font-bold leading-tight">{OPEN_SOURCE.heading}</h2>
-          <p class="text-lg text-gray-700">{OPEN_SOURCE.lead}</p>
-        </div>
-        <ul class="mt-10 grid gap-6 md:grid-cols-3">
-          {OPEN_SOURCE.items.map((item) => (
-            <li class="flex flex-col rounded-xl bg-white p-6 md:p-8 shadow-sm">
-              <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#272727] text-brand-coral" aria-hidden="true">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="h-6 w-6"
-                >
-                  {ICONS[item.icon].map((d) => <path d={d}></path>)}
-                </svg>
-              </span>
-              <p class="mt-5 text-2xl font-bold leading-snug">{item.tagline}</p>
-              <h3 class="mt-1 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">{item.title}</h3>
-              <p class="mt-4 text-gray-700">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-          {OPEN_SOURCE.links.map((link) => (
-            <a href={link.href} class={linkClass}>{link.label}</a>
-          ))}
-        </p>
-      </div>
-    </section>
 
     <section id="features" class="py-20 scroll-mt-20" aria-labelledby="features-heading">
       <div class="container mx-auto px-4 max-w-6xl">

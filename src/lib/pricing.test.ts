@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -40,7 +40,7 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -489,6 +489,16 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<section[^>]*class="[^"]*\boverflow-x-clip\b[^"]*"[^>]*id="plans"|<section[^>]*id="plans"[^>]*class="[^"]*\boverflow-x-clip\b/);
     // Inside the Content Security Policy: no style attribute on the patch.
     expect(svg).not.toMatch(/\sstyle="/);
+  });
+
+  // Madison, 30 Nov 2026: the open source section is off the page for now,
+  // and the custom-work section is headed "Hire our team of experts".
+  it('leaves out the open source section, and heads custom work with the team of experts', () => {
+    expect(main).not.toMatch(/\bid="open-source"/);
+    expect(main).not.toMatch(/Built on Legesher's open source/);
+    expect(CUSTOM.heading).toBe('Hire our team of experts');
+    expect(textOf(main)).toContain('Hire our team of experts');
+    expect(CUSTOM.lead).not.toMatch(/^Hire our team/);
   });
 
   // Madison, 30 Nov 2026: the subtitle and Team and Enterprise's line, in her words.
