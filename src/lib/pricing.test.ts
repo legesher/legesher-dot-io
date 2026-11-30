@@ -12,13 +12,13 @@ import { runInNewContext } from 'node:vm';
 
 // The plans the pricing source of truth names, in the order the page shows them.
 // Team and Enterprise share one column: one price structure, sold through a conversation.
-const PLAN_NAMES = ['Free', 'Individual', 'Team and Enterprise'];
+const PLAN_NAMES = ['Community', 'Individual', 'Team and Enterprise'];
 
 // The only figures the page may show: Free, the Individual plan monthly and
 // yearly, and the Founding Member offer (its discount and the first year it
 // leaves). Team, Enterprise and custom work carry no figure. A new figure is a
 // pricing decision and changes here on purpose, never as a side effect.
-const ALLOWED_FIGURES = new Set(['$0', '$20', '$25', '$240', '$71.68', '$168.32']);
+const ALLOWED_FIGURES = new Set(['$20', '$25', '$240', '$71.68', '$168.32']);
 
 // Words that must never reach this page. The founding offer is public, but the
 // standing annual discount after a language's first hundred seats is not
@@ -75,9 +75,10 @@ describe('pricing.ts', () => {
     expect([...figures(visitorText)].sort()).toEqual([...ALLOWED_FIGURES].sort());
   });
 
-  it('gives a figure only to Free and Individual', () => {
+  it('gives a figure only to Individual; Community is pay what you want', () => {
     const priced = PLANS.filter((plan) => 'amount' in plan.price).map((plan) => plan.name);
-    expect(priced).toEqual(['Free', 'Individual']);
+    expect(priced).toEqual(['Individual']);
+    expect(PLANS[0].price).toEqual({ label: 'Pay what you want' });
   });
 
   it.each(FORBIDDEN)('never says %s', (_rule, pattern) => {
@@ -94,7 +95,7 @@ describe('pricing.ts', () => {
   it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
     const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Enhanced mode');
     expect(rows).toHaveLength(1);
-    const free = COMPARE.columns.findIndex((column) => column.name === 'Free');
+    const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const individual = COMPARE.columns.findIndex((column) => column.name === 'Individual');
     expect(rows[0].cells[free]).toBe(false);
     expect(rows[0].cells[individual]).toBe(true);

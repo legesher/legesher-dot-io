@@ -97,12 +97,15 @@ export const GET_STARTED = { label: 'Get Started', href: LINKS.appSignup } as co
 export const PLANS: readonly Plan[] = [
   {
     id: 'free',
-    name: 'Free',
-    price: { amount: '$0' },
+    // A trial (Madison, 30 Nov 2026): the first plan is Community, and you pay
+    // what you want for it. Not yet in the Pricing SoT, the app or the Terms,
+    // which all still say Free at $0.
+    name: 'Community',
+    price: { label: 'Pay what you want' },
     // Madison, 30 Nov 2026.
     forWhom: 'Great for building in public repositories',
     // Pricing SoT: the command line and the VS Code extension stay free forever.
-    qualifier: 'The command line and the VS Code extension are free forever.',
+    qualifier: 'You choose the amount. The command line and the VS Code extension are free forever.',
     listHeading: 'Get started with:',
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
@@ -123,7 +126,7 @@ export const PLANS: readonly Plan[] = [
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
     forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
-    listHeading: 'Everything in Free, and:',
+    listHeading: 'Everything in Community, and:',
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
@@ -257,7 +260,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What happens if I cancel?',
     answer:
-      'Your plan keeps working to the end of the period you paid for. Then your account moves to the Free plan. The code in your repositories keeps running. To avoid the next charge, cancel at least a day before your renewal date.',
+      'Your plan keeps working to the end of the period you paid for. Then your account moves to the Community plan. The code in your repositories keeps running. To avoid the next charge, cancel at least a day before your renewal date.',
     link: { label: 'Subscriptions and cancellation', href: '/terms#payments' },
   },
   {
@@ -286,8 +289,8 @@ export const COMPARE: {
   columns: readonly { name: string }[];
   groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
-  lead: 'Everything in the Free and Individual columns works today.',
-  columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team' }],
+  lead: 'Everything in the Community and Individual columns works today.',
+  columns: [{ name: 'Community' }, { name: 'Individual' }, { name: 'Team' }],
   groups: [
     {
       title: 'Open source',
@@ -302,7 +305,7 @@ export const COMPARE: {
     {
       title: 'Your code',
       rows: [
-        { feature: 'Writing and committing code in your language', detail: "Write in your language and commit in the repository's stored form. Free covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'Writing and committing code in your language', detail: "Write in your language and commit in the repository's stored form. Community covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
