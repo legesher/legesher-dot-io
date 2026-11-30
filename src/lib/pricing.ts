@@ -67,6 +67,9 @@ const perMinute = (count: number) => `${count.toLocaleString('en-US')} requests 
  * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
  */
 export const TEAM_ADDS: readonly string[] = [
+  // Madison, 30 Nov 2026: Team shares the map with everyone in the repository;
+  // Individual has it for one person.
+  'Shared map for everyone in the repository',
   'Organization glossary and private registry',
   'Review and merge workflow for new terms',
   'Audit reports on team translations',
@@ -82,11 +85,13 @@ export const TEAM_ADDS: readonly string[] = [
  */
 export const SHARED_MAP = {
   feature: 'Shared map of names for each repository',
-  detail: "One map of the repository's names and their translations between languages, so the same code reads in each language you use, kept in step for everyone who works in it.",
+  detail: "One map of the repository's names and their translations between languages, so the same code reads in each language you use.",
 } as const;
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
+  'Shared map for everyone in the repository':
+    'Everyone who works in the repository reads it through the same map, each in their own language, and the map stays in step as the code changes.',
   'Organization glossary and private registry':
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
   'Review and merge workflow for new terms': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
@@ -303,13 +308,13 @@ export const COMPARE: {
   lead: 'Everything in the Community and Individual columns works today.',
   columns: [{ name: 'Community' }, { name: 'Individual' }, { name: 'Team' }],
   // Grouped by what you do, in the cards' order (Madison, 30 Nov 2026):
-  // where Legesher works first, then writing, translating, the account and
+  // where Legesher's hosted features work first, then writing, translating, the account and
   // working together, so the rows where plans differ sit together.
   groups: [
     {
       title: 'Where Legesher works',
       rows: [
-        { feature: 'Repositories', detail: "Write in your language and commit in the repository's stored form. Community covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: "Legesher's hosted features", detail: "Where you can use what Legesher runs for you, such as the Bridge API. Community covers public repositories, and Individual adds private ones. The open source tools below work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
       ],
     },

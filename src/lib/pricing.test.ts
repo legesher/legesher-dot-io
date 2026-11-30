@@ -154,6 +154,15 @@ describe('pricing.ts', () => {
     expect(BILLING.initial).toBe('annual');
   });
 
+  // Madison, 30 Nov 2026: the map is on Individual for one person, and Team
+  // shares it with everyone in the repository, as the first thing Team adds.
+  it('gives Individual the map for one person and Team the map for everyone', () => {
+    const rows = COMPARE.groups.flatMap((group) => group.rows);
+    expect(rows.find((row) => row.feature === 'Shared map of names for each repository')?.cells).toEqual([false, true, true]);
+    expect(TEAM_ADDS[0]).toBe('Shared map for everyone in the repository');
+    expect(rows.find((row) => row.feature === TEAM_ADDS[0])?.cells).toEqual([false, false, true]);
+  });
+
   it('lists what Team adds apart from what a self-serve plan includes', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.includes).toEqual([]);
@@ -213,9 +222,9 @@ describe('pricing.ts', () => {
       'Your account',
       'Working together',
     ]);
-    const [repositories, bridge] = COMPARE.groups[0].rows;
-    expect(repositories.feature).toBe('Repositories');
-    expect(repositories.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
+    const [hosted, bridge] = COMPARE.groups[0].rows;
+    expect(hosted.feature).toBe("Legesher's hosted features");
+    expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
     expect(bridge.feature).toMatch(/^The Bridge API/);
     expect(COMPARE.groups.at(-1)?.rows.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
   });
@@ -427,8 +436,11 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Team's included. The cards and the feature table share one check: a soft
   // green disc with a dark green tick, never a solid bold green (Madison, 30 Nov 2026).
   const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
-  it('heads the page with the decided title', () => {
-    expect(textOf(main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '')).toBe('Start building the digital future, in your language');
+  // Madison, 30 Nov 2026: the title sits on one line from tablet width up.
+  it('heads the page with the decided title, on one line', () => {
+    const h1 = main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
+    expect(textOf(h1)).toBe('Start Building, in your language');
+    expect(h1).toMatch(/^<h1\b[^>]*\bmd:whitespace-nowrap\b/);
   });
 
   it('marks every card list item with the same soft check', () => {
