@@ -79,8 +79,9 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               </p>
               {plan.yearly && <p class="mt-1 text-sm text-gray-600">Or {plan.yearly.amount} {plan.yearly.per}.</p>}
               {plan.featured && (
-                <p class="mt-3 self-start rounded-full bg-brand-background-coral px-3 py-1 text-sm font-semibold text-neutral-900" data-founding-banner>
-                  {FOUNDING.banner}
+                <p class="mt-4 flex items-start gap-2 rounded-lg bg-brand-background-coral px-3 py-2 text-sm font-semibold leading-snug text-neutral-900" data-founding-banner>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+                  <span>{FOUNDING.banner}</span>
                 </p>
               )}
               <p class="mt-4 text-gray-700">{plan.forWhom}</p>
