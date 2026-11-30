@@ -98,7 +98,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 {BILLING.options.map((option) => (
                   <button
                     type="button"
-                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-gray-500 transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-neutral-900 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
+                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-gray-600 transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-neutral-900 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
                     aria-pressed={option.id === BILLING.initial ? 'true' : 'false'}
                     data-billing-option={option.id}
                   >
@@ -153,6 +153,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     <span class={fade.annual}>Billed annually, {plan.annual.amount} {plan.annual.per}.</span>
                     {plan.monthly && <span class={fade.monthly}>Billed monthly.</span>}
                   </p>
+                )}
+                {plan.monthly && (
+                  <noscript>
+                    <p data-billing-noscript>Or {plan.monthly.amount} a month, billed monthly.</p>
+                  </noscript>
                 )}
                 {plan.qualifier && <p>{plan.qualifier}</p>}
                 {plan.featured && (

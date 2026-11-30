@@ -10,9 +10,10 @@
 // What the page does not show, and why:
 // - No discount besides the annual rate and the founding offer, and no
 //   discount code. The annual rate is $20 a month against $25 monthly
-//   (Madison, 30 Nov 2026; the SoT follows in CORE-2983). The founding offer and its $71.68 are public (Madison, 27 Nov 2026); the
-//   standing discount after a language's hundred is not, and the code never
-//   is. The claim page in the account app is the only way to the offer.
+//   (Madison, 30 Nov 2026; the SoT follows in CORE-2983). The founding
+//   offer and its $71.68 are public (Madison, 27 Nov 2026); the standing
+//   discount after a language's hundred is not, and the code never is. The
+//   claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise. Team is not on sale yet and has no
 //   price; Enterprise and custom work are quoted for each organization.
 // - No feature a customer cannot use today as if they could. The Free and

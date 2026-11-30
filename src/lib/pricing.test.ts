@@ -299,6 +299,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(buttons).toEqual(BILLING.options.map((option) => ({ ...option, pressed: option.id === BILLING.initial })));
     expect(text).toContain(`${BILLING.save.lead} ${BILLING.save.rest}`);
     expect(html).toContain('<script src="/scripts/pricing-billing.js"');
+    // An unchosen label must still reach AA on the track: gray-600, not gray-500.
+    const buttonClasses = [...main.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-billing-option=/g)].map(([, cls]) => cls);
+    expect(buttonClasses).toHaveLength(BILLING.options.length);
+    for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)text-gray-600(?:\s|$)/);
+    // Without the script the switch stays hidden, so the card names the monthly rate in a noscript line.
+    const individual = PLANS.find((plan) => plan.id === 'individual');
+    const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
+    expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month, billed monthly.`);
   });
 
   // The switch moves the price, the small print and the pill through classes
