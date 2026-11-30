@@ -31,8 +31,9 @@ export type Plan = {
   name: string;
   price: Price;
   /**
-   * How the price is billed, shown under it: the annual total the price is a
-   * month of, and the higher rate for paying month by month.
+   * How the price is billed: the annual total the price is a month of (not
+   * shown on the card; the tests check it against the monthly price), and the
+   * higher rate for paying month by month, which the billing switch shows.
    */
   annual?: { amount: string; per: string };
   monthly?: { amount: string; per: string };
