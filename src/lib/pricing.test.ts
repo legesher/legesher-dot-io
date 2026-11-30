@@ -433,13 +433,17 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
-  // Madison, 30 Nov 2026: the ring of words turns round the centre, and only
-  // for visitors who have not asked for reduced motion.
-  it('turns the patch ring slowly round its centre, never under reduced motion', () => {
+  // Madison, 30 Nov 2026: the ring of words turns round the centre. It runs
+  // a finite number of times for five seconds at most, so it needs no pause
+  // control (WCAG 2.2.2), and never under reduced motion.
+  it('turns the patch ring round its centre for five seconds at most, never under reduced motion', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
     expect(ring).toMatch(/\borigin-\[100px_100px\]/);
-    expect(ring).toMatch(/\bmotion-safe:animate-\[spin_30s_linear_infinite\]/);
     expect(ring).not.toMatch(/(?:^|\s)animate-/);
+    const spin = ring.match(/\bmotion-safe:animate-\[spin_([\d.]+)s_[a-z-]+_(\d+)\]/);
+    expect(spin, 'a finite spin under motion-safe').not.toBeNull();
+    expect(Number(spin?.[1]) * Number(spin?.[2])).toBeLessThanOrEqual(5);
+    expect(ring).not.toMatch(/infinite/);
   });
 
   it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
