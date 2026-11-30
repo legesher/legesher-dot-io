@@ -291,9 +291,19 @@ export const COMPARE: {
 } = {
   lead: 'Everything in the Community and Individual columns works today.',
   columns: [{ name: 'Community' }, { name: 'Individual' }, { name: 'Team' }],
+  // Grouped by what you do, in the cards' order (Madison, 30 Nov 2026):
+  // where Legesher works first, then writing, translating, the account and
+  // working together, so the rows where plans differ sit together.
   groups: [
     {
-      title: 'Open source',
+      title: 'Where Legesher works',
+      rows: [
+        { feature: 'Repositories', detail: "Write in your language and commit in the repository's stored form. Community covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
+      ],
+    },
+    {
+      title: 'Open source: write and run code in your language',
       rows: [
         { feature: "The language packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
@@ -303,34 +313,27 @@ export const COMPARE: {
       ],
     },
     {
-      title: 'Your code',
+      title: 'Translate your code',
       rows: [
-        { feature: 'Writing and committing code in your language', detail: "Write in your language and commit in the repository's stored form. Community covers public repositories, and Individual adds private ones.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
-      ],
-    },
-    {
-      title: 'Hosted by Legesher',
-      rows: [
-        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
-        // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
-        // the same allowance, so a key per machine or project and a rotation
-        // without downtime are open to everyone. Usage is what plans limit.
-        { feature: 'API keys, one for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
+        { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },
     {
       title: 'Your account',
       rows: [
         { feature: 'Sign in from the command line, VS Code and the MCP server', detail: 'Sign in with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
+        // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
+        // the same allowance, so a key per machine or project and a rotation
+        // without downtime are open to everyone. Usage is what plans limit.
+        { feature: 'API keys, one for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
         { feature: 'Your keys, usage and settings in one place', detail: "See your keys, this month's usage and your settings in your Legesher account.", cells: [true, true, true] },
         { feature: 'Billing, invoices and cancellation in your account', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
       ],
     },
     {
-      title: 'For teams',
+      title: 'Working together',
       rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] })),
     },
   ],

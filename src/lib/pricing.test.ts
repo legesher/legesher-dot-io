@@ -226,6 +226,23 @@ describe('pricing.ts', () => {
 
   // Each row says what the feature means on hover and focus (the Ramp-style
   // table, 27 Nov 2026), so a row added without one would show an empty tip.
+  // Madison, 30 Nov 2026: grouped by what you do, in the cards' order, and
+  // opening, like each card, with where Legesher works.
+  it('groups the feature table by what you do, starting with where Legesher works', () => {
+    expect(COMPARE.groups.map((group) => group.title)).toEqual([
+      'Where Legesher works',
+      'Open source: write and run code in your language',
+      'Translate your code',
+      'Your account',
+      'Working together',
+    ]);
+    const [repositories, bridge] = COMPARE.groups[0].rows;
+    expect(repositories.feature).toBe('Repositories');
+    expect(repositories.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
+    expect(bridge.feature).toMatch(/^The Bridge API/);
+    expect(COMPARE.groups.at(-1)?.rows.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
+  });
+
   it('explains every feature row in a sentence of its own', () => {
     for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
       expect(row.detail.trim().length, row.feature).toBeGreaterThan(20);
