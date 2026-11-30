@@ -12,7 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
-import { BILLING, CODE_BY_PLAN, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, codeLines, packFor } from '@/lib/pricing';
+import { BILLING, CODE_BY_PLAN, COMPARE, CUSTOM, EXAMPLE_NAMES, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, codeLines, packFor } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -226,7 +226,7 @@ const codeWord = {
             {CODE_BY_PLAN.legend.pack}
           </li>
           <li class="flex items-center gap-2">
-            <code class="rounded bg-[#1e1e1e] px-2 py-0.5 font-mono" lang="es"><span class={codeWord.model}>número</span></code>
+            <code class="rounded bg-[#1e1e1e] px-2 py-0.5 font-mono" lang="es"><span class={codeWord.model}>{EXAMPLE_NAMES.es.number}</span></code>
             {CODE_BY_PLAN.legend.model}
           </li>
         </ul>

@@ -464,6 +464,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       [...body.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)].map(([, attrs, code]) => ({
         pack: attrs.match(/data-code-view="([^"]+)"/)?.[1] ?? '',
         lang: attrs.match(/\blang="([^"]+)"/)?.[1] ?? '',
+        names: attrs.match(/data-code-names="([^"]+)"/)?.[1] ?? '',
         code,
       }));
     const words = (code: string, kind: string) => [...code.matchAll(new RegExp(`<span[^>]*data-code-word="${kind}"[^>]*>([^<]*)</span>`, 'g'))].map(([, word]) => decode(word));
@@ -493,9 +494,13 @@ suite('the built /pricing page (needs npm run build)', () => {
 
     it('writes the translated names exactly as the example has them', () => {
       for (const view of panels.flatMap(({ body }) => views(body))) {
-        const names = view.pack === 'hi' ? EXAMPLE_NAMES.hi : EXAMPLE_NAMES.es;
+        const names = EXAMPLE_NAMES[view.names as keyof typeof EXAMPLE_NAMES];
         const model = words(view.code, 'model');
-        if (model.length === 0) continue;
+        // Every view that shows translated names marks all of them.
+        if (view.names === 'en') {
+          expect(model, view.pack).toEqual([]);
+          continue;
+        }
         // In program order: the comment, the count, the number twice, the count twice.
         expect(model, view.pack).toEqual([names.comment, names.count, names.number, names.number, names.count, names.count]);
       }
@@ -505,8 +510,10 @@ suite('the built /pricing page (needs npm run build)', () => {
       const hindi = panels.flatMap(({ body }) => views(body)).find((view) => view.pack === 'hi');
       expect(hindi).toBeTruthy();
       const code = decode(hindi?.code ?? '');
-      // Exact code points, no normalising: a page that recomposes or
-      // decomposes the nukta in फ़ॉर or the candrabindu in संख्याएँ fails here.
+      // Exact code points, no normalising: a word rewritten to other code
+      // points (the precomposed U+095E for फ़, a dropped nukta or vowel sign)
+      // fails here. These Hindi words are the same under NFC and NFD, so
+      // normalisation itself is caught on the Spanish names, in the test above.
       for (const word of [...EXAMPLE_PACK_ORDER.map((w) => packFor('hi').words[w]), ...Object.values(EXAMPLE_NAMES.hi)]) {
         expect(code, [...word].map((c) => c.codePointAt(0)?.toString(16)).join(' ')).toContain(word);
       }

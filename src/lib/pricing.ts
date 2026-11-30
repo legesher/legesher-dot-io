@@ -385,7 +385,7 @@ export const CODE_BY_PLAN: {
   panels: [
     {
       plan: 'free',
-      text: "Python's own words read in your language. Your names and comments stay as you wrote them, unless you translate them with your own model key.",
+      text: "Python's own words read in your language. Your names and comments stay as you wrote them, unless you translate them with your own model key, in public repositories.",
       views: [{ pack: 'es', names: 'en' }],
     },
     {
