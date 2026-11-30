@@ -12,7 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
-import { BILLING, CODE_BY_PLAN, COMPARE, CUSTOM, EXAMPLE_NAMES, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, codeLines, packFor } from '@/lib/pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -61,15 +61,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
 // One check mark for the cards and the feature table (Madison, 30 Nov 2026):
 // a soft green disc with a dark green tick, quieter than a solid green.
 const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
-
-// The example under the cards: each panel names its plan from PLANS, so a
-// renamed plan renames its panel too.
-const planName = (id: string) => PLANS.find((plan) => plan.id === id)?.name ?? id;
-const codeWord = {
-  pack: 'font-bold text-brand-light-cyan',
-  model: 'text-brand-light-coral underline decoration-dotted decoration-2 underline-offset-4',
-  plain: '',
-};
 ---
 
 <Layout
@@ -210,54 +201,6 @@ const codeWord = {
       </div>
     </section>
 
-
-    <section id="code-by-plan" class="pb-20 scroll-mt-20" aria-labelledby="code-by-plan-heading">
-      <div class="container mx-auto px-4 max-w-6xl">
-        <h2 id="code-by-plan-heading" class="text-3xl md:text-4xl font-bold leading-tight">{CODE_BY_PLAN.heading}</h2>
-        <p class="mt-4 max-w-3xl text-lg text-gray-700">{CODE_BY_PLAN.lead}</p>
-        <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm text-gray-700" aria-label="What the colours in the code mean" data-code-legend>
-          <li class="flex items-center gap-2">
-            <code class="rounded bg-[#1e1e1e] px-2 py-0.5 font-mono" lang="es"><span class={codeWord.pack}>{packFor('es').words.for}</span></code>
-            {CODE_BY_PLAN.legend.pack}
-          </li>
-          <li class="flex items-center gap-2">
-            <code class="rounded bg-[#1e1e1e] px-2 py-0.5 font-mono" lang="es"><span class={codeWord.model}>{EXAMPLE_NAMES.es.number}</span></code>
-            {CODE_BY_PLAN.legend.model}
-          </li>
-        </ul>
-        <ul class="mt-10 grid gap-6 lg:grid-cols-3">
-          {CODE_BY_PLAN.panels.map((panel) => (
-            <li
-              class:list={[
-                'flex flex-col rounded-xl border bg-white p-6 md:p-8',
-                PLANS.find((plan) => plan.id === panel.plan)?.featured ? 'border-brand-coral ring-1 ring-brand-coral' : 'border-gray-200',
-              ]}
-              aria-labelledby={`code-${panel.plan}`}
-              data-code-plan={panel.plan}
-            >
-              <h3 id={`code-${panel.plan}`} class="text-2xl font-bold">{planName(panel.plan)}</h3>
-              <p class="mt-2 text-sm text-gray-600">{panel.text}</p>
-              <div class="mt-6 flex flex-1 flex-col gap-4">
-                {panel.views.map((view) => {
-                  const sample = packFor(view.pack);
-                  return (
-                    <figure class="m-0">
-                      {panel.views.length > 1 && (
-                        <figcaption class="mb-2 text-xs font-semibold uppercase tracking-widest text-gray-600">Read in {sample.english}</figcaption>
-                      )}
-                      <pre class="m-0 overflow-x-auto rounded-lg bg-[#1e1e1e] px-5 py-4 font-mono text-sm leading-7 text-gray-200" lang={view.pack} dir={sample.dir} data-code-view={view.pack} data-code-names={view.names}><code>{codeLines(view).map((line, index) => (
-                        <>{index > 0 && '\n'}{line.map((piece) => (piece.kind === 'plain' && !('lang' in piece) ? piece.text : <span class={codeWord[piece.kind]} lang={'lang' in piece ? piece.lang : undefined} data-code-word={piece.kind === 'plain' ? undefined : piece.kind}>{piece.text}</span>))}</>
-                      ))}</code></pre>
-                    </figure>
-                  );
-                })}
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p class="mt-6 text-sm text-gray-600">{CODE_BY_PLAN.note}</p>
-      </div>
-    </section>
 
     <section id="open-source" class="py-20 bg-brand-background-cyan scroll-mt-20">
       <div class="container mx-auto px-4 max-w-6xl">

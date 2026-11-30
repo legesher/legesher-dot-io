@@ -2,8 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, CODE_BY_PLAN, COMPARE, CUSTOM, EXAMPLE_NAMES, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, packFor } from './pricing';
-import packSampleData from './pack-samples.json';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -39,34 +38,12 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS, CODE_BY_PLAN, EXAMPLE_NAMES });
-
-// The order Python's own words appear in the example program under the cards.
-const EXAMPLE_PACK_ORDER = ['for', 'in', 'range', 'if', 'print'] as const;
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
 
 describe('pricing.ts', () => {
-  it('shows one code example for each plan card, in the same order', () => {
-    expect(CODE_BY_PLAN.panels.map((panel) => panel.plan)).toEqual(PLANS.map((plan) => plan.id));
-  });
-
-  it("keeps your names in the Free example, and translates them in every paid plan's", () => {
-    for (const panel of CODE_BY_PLAN.panels) {
-      const kept = panel.views.map((view) => view.names === 'en');
-      expect(kept, panel.plan).toEqual(panel.views.map(() => panel.plan === 'free'));
-    }
-  });
-
-  it('draws every example from a language pack the site ships', () => {
-    const codes = new Set(packSampleData.samples.map((sample) => sample.code));
-    for (const view of CODE_BY_PLAN.panels.flatMap((panel) => panel.views)) {
-      expect(codes.has(view.pack), view.pack).toBe(true);
-      for (const word of EXAMPLE_PACK_ORDER) expect(packFor(view.pack).words[word], `${view.pack} ${word}`).toBeTruthy();
-    }
-  });
-
   it('names exactly the plans of the pricing source of truth, in order', () => {
     expect(PLANS.map((plan) => plan.name)).toEqual(PLAN_NAMES);
   });
@@ -485,83 +462,6 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(body.slice(body.indexOf('<thead'), body.indexOf('</thead>')))).toMatch(/\bTeam$/);
     expect(text).not.toMatch(/\bnot open\b|\bcoming\b/i);
     expect(text).toContain(COMPARE.lead);
-  });
-
-  // The example under the cards (Madison, 30 Nov 2026).
-  describe('the code example under the cards', () => {
-    const start = main.indexOf('id="code-by-plan"');
-    const section = start < 0 ? '' : main.slice(start, main.indexOf('</section>', start));
-    const panels = [...section.matchAll(/<li\b[^>]*data-code-plan="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(([, plan, body]) => ({ plan, body }));
-    const views = (body: string) =>
-      [...body.matchAll(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/g)].map(([, attrs, code]) => ({
-        pack: attrs.match(/data-code-view="([^"]+)"/)?.[1] ?? '',
-        lang: attrs.match(/\blang="([^"]+)"/)?.[1] ?? '',
-        names: attrs.match(/data-code-names="([^"]+)"/)?.[1] ?? '',
-        code,
-      }));
-    const words = (code: string, kind: string) => [...code.matchAll(new RegExp(`<span[^>]*data-code-word="${kind}"[^>]*>([^<]*)</span>`, 'g'))].map(([, word]) => decode(word));
-
-    it('sits between the cards and the open-source section', () => {
-      expect(start).toBeGreaterThan(main.indexOf('id="plans"'));
-      expect(start).toBeLessThan(main.indexOf('id="open-source"'));
-    });
-
-    it("names each example after its plan's card, in the cards' order", () => {
-      expect(panels.map(({ plan }) => plan)).toEqual(PLANS.map((plan) => plan.id));
-      for (const plan of PLANS) {
-        const panel = panels.find((p) => p.plan === plan.id);
-        expect(textOf(panel?.body.match(/<h3\b[\s\S]*?<\/h3>/)?.[0] ?? ''), plan.id).toBe(plan.name);
-      }
-    });
-
-    it("writes Python's own words exactly as each language pack does", () => {
-      const all = panels.flatMap(({ body }) => views(body));
-      expect(all.length).toBe(CODE_BY_PLAN.panels.flatMap((panel) => panel.views).length);
-      for (const view of all) {
-        const pack = packFor(view.pack);
-        expect(words(view.code, 'pack'), view.pack).toEqual(EXAMPLE_PACK_ORDER.map((word) => pack.words[word]));
-        expect(view.lang, view.pack).toBe(view.pack);
-      }
-    });
-
-    it('writes the translated names exactly as the example has them', () => {
-      for (const view of panels.flatMap(({ body }) => views(body))) {
-        const names = EXAMPLE_NAMES[view.names as keyof typeof EXAMPLE_NAMES];
-        const model = words(view.code, 'model');
-        // Every view that shows translated names marks all of them.
-        if (view.names === 'en') {
-          expect(model, view.pack).toEqual([]);
-          continue;
-        }
-        // In program order: the comment, the count, the number twice, the count twice.
-        expect(model, view.pack).toEqual([names.comment, names.count, names.number, names.number, names.count, names.count]);
-      }
-    });
-
-    it('keeps the Hindi pack words and names code point for code point', () => {
-      const hindi = panels.flatMap(({ body }) => views(body)).find((view) => view.pack === 'hi');
-      expect(hindi).toBeTruthy();
-      const code = decode(hindi?.code ?? '');
-      // Exact code points, no normalising: a word rewritten to other code
-      // points (the precomposed U+095E for फ़, a dropped nukta or vowel sign)
-      // fails here. These Hindi words are the same under NFC and NFD, so
-      // normalisation itself is caught on the Spanish names, in the test above.
-      for (const word of [...EXAMPLE_PACK_ORDER.map((w) => packFor('hi').words[w]), ...Object.values(EXAMPLE_NAMES.hi)]) {
-        expect(code, [...word].map((c) => c.codePointAt(0)?.toString(16)).join(' ')).toContain(word);
-      }
-    });
-
-    it('marks no translated name on Free, and some on every paid plan', () => {
-      for (const { plan, body } of panels) {
-        const model = views(body).flatMap((view) => words(view.code, 'model'));
-        if (plan === 'free') expect(model, plan).toEqual([]);
-        else expect(model.length, plan).toBeGreaterThan(0);
-      }
-    });
-
-    it('says the translated names are an example', () => {
-      expect(textOf(section)).toContain(CODE_BY_PLAN.note);
-    });
   });
 });
 
