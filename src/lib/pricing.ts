@@ -118,8 +118,8 @@ export const PLANS: readonly Plan[] = [
     name: 'Community',
     // Madison, 30 Nov 2026: "$0 /month", like Pro's price.
     price: { amount: '$0', per: '/month' },
-    // Madison, 30 Nov 2026.
-    forWhom: 'Great for building in public repositories',
+    // Madison, 30 Nov 2026: limited, but not minimized.
+    forWhom: 'Our open source foundation for code in your language',
     // No small print under the price (Madison, 30 Nov 2026): the free-forever
     // line is gone from the card; the open source section says it.
     listHeading: 'Get started with:',
@@ -144,8 +144,9 @@ export const PLANS: readonly Plan[] = [
     price: { amount: '$20', per: '/month' },
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
-    // Madison, 30 Nov 2026: "Pro is our fully localized experience for code in your language".
-    forWhom: 'Our fully localized experience for code in your language',
+    // Madison, 30 Nov 2026: "most localized", not "fully": library names,
+    // strings and most error messages still stay as written.
+    forWhom: 'Our most localized experience for code in your language',
     listHeading: 'Everything in Community, and:',
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
