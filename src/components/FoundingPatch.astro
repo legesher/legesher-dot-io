@@ -1,0 +1,70 @@
+---
+// The Founding Member patch on the Individual card (Madison, 30 Nov 2026): an
+// embroidered-style round patch with High Flying Peggy in the middle,
+// "FOUNDING MEMBER" around the top and the offer around the bottom. A
+// placeholder until the final artwork. Presentation attributes only, no
+// style attributes, so it sits inside the site's Content Security Policy.
+interface Props {
+  /** What a screen reader hears for the whole patch. */
+  label: string;
+  /** The words around the top and the bottom of the band. */
+  top: string;
+  bottom: string;
+  class?: string;
+}
+const { label, top, bottom, class: className } = Astro.props;
+
+// Thread colours: a silver merrowed edge, a coral band with golden letters,
+// and a cream twill centre, after a classic embroidered patch.
+const EDGE = '#b8bcc1';
+const EDGE_LIGHT = '#e6e8ea';
+const BAND = '#d9573f';
+const BAND_DARK = '#a8402e';
+const LETTERS = '#f6cf4a';
+const CENTRE = '#f5eedc';
+
+// Peggy's artwork is 1690 by 2448; centre the bird on (100, 100).
+const peggyWidth = 88;
+const peggyHeight = (peggyWidth * 2448) / 1690;
+const peggyX = 100 - peggyWidth * (855 / 1690);
+const peggyY = 104 - peggyHeight * (1220 / 2448);
+---
+
+<svg viewBox="0 0 200 200" class={className} role="img" aria-label={label} data-founding-banner>
+  <defs>
+    <pattern id="patch-thread" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-opacity="0.08" stroke-width="1"></line>
+    </pattern>
+    <pattern id="patch-twill" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-opacity="0.05" stroke-width="1.5"></line>
+    </pattern>
+    <filter id="patch-raise" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="0.7" flood-color="#5a1d12" flood-opacity="0.45"></feDropShadow>
+    </filter>
+    <!-- The top words run clockwise and stand outward; the bottom words run
+         left to right along the lower edge and stand inward. -->
+    <path id="patch-top" d="M 100,168 A 68,68 0 1 1 100.01,168" fill="none"></path>
+    <path id="patch-bottom" d="M 16,100 A 84,84 0 0 0 184,100" fill="none"></path>
+    <clipPath id="patch-centre"><circle cx="100" cy="100" r="55"></circle></clipPath>
+  </defs>
+
+  <circle cx="100" cy="100" r="98" fill={EDGE}></circle>
+  <circle cx="100" cy="100" r="95.5" fill="none" stroke={EDGE_LIGHT} stroke-width="5" stroke-dasharray="1 1.3"></circle>
+  <circle cx="100" cy="100" r="91" fill={BAND}></circle>
+  <circle cx="100" cy="100" r="91" fill="url(#patch-thread)"></circle>
+  <circle cx="100" cy="100" r="91" fill="none" stroke={BAND_DARK} stroke-width="1.2"></circle>
+
+  <g filter="url(#patch-raise)" fill={LETTERS} font-family="inherit" font-weight="900">
+    <text font-size="16.5" letter-spacing="1.5"><textPath href="#patch-top" startOffset="50%" text-anchor="middle">{top}</textPath></text>
+    <text font-size="14.5" letter-spacing="1.4"><textPath href="#patch-bottom" startOffset="50%" text-anchor="middle">{bottom}</textPath></text>
+    <text x="19" y="118" font-size="12" text-anchor="middle">★</text>
+    <text x="181" y="118" font-size="12" text-anchor="middle">★</text>
+  </g>
+
+  <circle cx="100" cy="100" r="58" fill={BAND_DARK}></circle>
+  <circle cx="100" cy="100" r="56" fill={CENTRE}></circle>
+  <circle cx="100" cy="100" r="56" fill="url(#patch-twill)"></circle>
+  <g clip-path="url(#patch-centre)" filter="url(#patch-raise)">
+    <image href="/HighFlyingPeggy@4x.png" x={peggyX.toFixed(1)} y={peggyY.toFixed(1)} width={peggyWidth} height={peggyHeight.toFixed(1)}></image>
+  </g>
+</svg>

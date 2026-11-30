@@ -11,6 +11,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
+import FoundingPatch from '../components/FoundingPatch.astro';
 import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
@@ -116,12 +117,20 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
             <li
               class:list={[
                 'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
-                plan.featured ? 'border-brand-coral ring-1 ring-brand-coral shadow-xl' : 'border-gray-200',
+                plan.featured ? 'relative border-brand-coral ring-1 ring-brand-coral shadow-xl' : 'border-gray-200',
               ]}
               aria-labelledby={`plan-${plan.id}`}
             >
+              {plan.featured && (
+                <FoundingPatch
+                  label={FOUNDING.banner}
+                  top={FOUNDING.patch.top}
+                  bottom={FOUNDING.patch.bottom}
+                  class="absolute -right-6 -top-12 z-10 h-32 w-32 rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)] md:-right-10 md:h-[136px] md:w-[136px]"
+                />
+              )}
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
-              <p class="mt-2 text-sm text-gray-600">{plan.forWhom}</p>
+              <p class:list={['mt-2 text-sm text-gray-600', plan.featured && 'pr-16']}>{plan.forWhom}</p>
               <p class="mt-6 flex items-baseline gap-2">
                 {'amount' in plan.price ? (
                   <>
@@ -156,12 +165,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                   </noscript>
                 )}
                 {plan.qualifier && <p>{plan.qualifier}</p>}
-                {plan.featured && (
-                  <p class="flex items-start gap-2 rounded-lg bg-brand-background-coral px-3 py-2 font-semibold leading-snug text-neutral-900" data-founding-banner>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
-                    <span>{FOUNDING.banner}</span>
-                  </p>
-                )}
               </div>
               <div class="mt-6">
                 <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>

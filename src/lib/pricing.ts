@@ -148,8 +148,13 @@ export const FOUNDING = {
   listPrice: '$240',
   rate: '$168.32',
   seats: 100,
-  /** The banner on the Individual card. */
+  /** What a screen reader hears for the patch on the Individual card. */
   banner: '$71.68 off your first year on the annual plan, for Founding Developers',
+  /**
+   * The embroidered-style patch on the Individual card (Madison, 30 Nov 2026,
+   * a placeholder): her words around the top, the offer around the bottom.
+   */
+  patch: { top: 'FOUNDING MEMBER', bottom: '$71.68 OFF YEAR ONE' },
 } as const;
 
 /** The line under the plans. Legesher is the seller. */

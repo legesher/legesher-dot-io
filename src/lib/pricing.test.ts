@@ -346,16 +346,26 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(tag)).toBe('See All Features');
   });
 
-  it('shows the founding offer only as a banner on the Individual card', () => {
+  // Madison, 30 Nov 2026: the offer is a Founding Member patch on the
+  // Individual card, a placeholder for the final artwork. Its words are
+  // drawn, so the whole patch is one image with the offer as its name.
+  it('shows the founding offer only as a patch on the Individual card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
     const individual = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
     const team = main.search(/<li[^>]*aria-labelledby="plan-team"/);
-    const banner = main.indexOf('data-founding-banner');
-    expect(banner).toBeGreaterThan(individual);
-    expect(banner).toBeLessThan(team);
-    const end = main.indexOf('</p>', banner);
-    expect(textOf(main.slice(main.lastIndexOf('<p', banner), end))).toBe(FOUNDING.banner);
+    const at = main.indexOf('data-founding-banner');
+    expect(at).toBeGreaterThan(individual);
+    expect(at).toBeLessThan(team);
+    const svg = main.slice(main.lastIndexOf('<svg', at), main.indexOf('</svg>', at));
+    expect(svg).toMatch(/\brole="img"/);
+    expect(decode(svg.match(/aria-label="([^"]*)"/)?.[1] ?? '')).toBe(FOUNDING.banner);
+    expect(textOf(svg)).toContain(FOUNDING.patch.top);
+    expect(textOf(svg)).toContain(FOUNDING.patch.bottom);
+    expect(svg).toContain('href="/HighFlyingPeggy@4x.png"');
+    expect(existsSync(join(output, 'HighFlyingPeggy@4x.png'))).toBe(true);
+    // Inside the Content Security Policy: no style attribute on the patch.
+    expect(svg).not.toMatch(/\sstyle="/);
   });
 
   // Madison, 30 Nov 2026: every card runs name, who it is for, price, small
