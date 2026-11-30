@@ -146,13 +146,13 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               <div class="mt-2 space-y-3 text-sm text-gray-900">
                 {plan.annual && (
                   <p class="grid" data-billing-terms>
-                    <span class={fade.annual}>Billed annually, {plan.annual.amount} {plan.annual.per}.</span>
-                    {plan.monthly && <span class={fade.monthly}>Billed monthly.</span>}
+                    <span class={fade.annual}>{BILLING.terms.annual}</span>
+                    {plan.monthly && <span class={fade.monthly}>{BILLING.terms.monthly}</span>}
                   </p>
                 )}
                 {plan.monthly && (
                   <noscript>
-                    <p data-billing-noscript>Or {plan.monthly.amount} a month, billed monthly.</p>
+                    <p data-billing-noscript>Or {plan.monthly.amount} a month with monthly billing.</p>
                   </noscript>
                 )}
                 {plan.qualifier && <p>{plan.qualifier}</p>}

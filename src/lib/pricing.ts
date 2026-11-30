@@ -167,6 +167,8 @@ export const BILLING = {
   ],
   initial: 'annual',
   save: { lead: 'Save 20%', rest: 'with annual billing' },
+  /** The small print under Individual's price, one per choice (Madison, 30 Nov 2026). */
+  terms: { annual: 'Annual billing', monthly: 'Monthly billing' },
 } as const;
 
 /** The page's subtitle, under the headline (Madison, 30 Nov 2026). */

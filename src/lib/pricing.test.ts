@@ -274,8 +274,9 @@ suite('the built /pricing page (needs npm run build)', () => {
     // Both billings are in the page; the switch shows one. Annual is shown first.
     const roll = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(\$\d+)<\/span>/g)].map(([, cls, figure]) => ({ figure, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
     expect(roll).toEqual([{ figure: '$20', hidden: false }, { figure: '$25', hidden: true }]);
-    const terms = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(Billed [^<]*)<\/span>/g)].map(([, cls, words]) => ({ words, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
-    expect(terms).toEqual([{ words: 'Billed annually, $240 a year.', hidden: false }, { words: 'Billed monthly.', hidden: true }]);
+    const terms = [...individual.matchAll(/<span class="([^"]*)"[^>]*>((?:Annual|Monthly) billing)<\/span>/g)].map(([, cls, words]) => ({ words, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
+    expect(terms).toEqual([{ words: 'Annual billing', hidden: false }, { words: 'Monthly billing', hidden: true }]);
+    expect(BILLING.terms).toEqual({ annual: 'Annual billing', monthly: 'Monthly billing' });
     // A screen reader hears "per month", never "slash month".
     const price = individual.slice(individual.indexOf('data-roll'), individual.indexOf('data-billing-terms'));
     const heard = textOf(price.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ''));
@@ -313,7 +314,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     // Without the script the switch stays invisible, so the card names the monthly rate in a noscript line.
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
-    expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month, billed monthly.`);
+    expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month with monthly billing.`);
   });
 
   // The switch moves the price, the small print and the pill through classes
@@ -348,7 +349,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
     const firstItem = plan.includes[0] ?? plan.comingWith?.[0] ?? '';
-    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.annual?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
