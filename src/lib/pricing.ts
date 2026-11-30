@@ -97,15 +97,15 @@ export const GET_STARTED = { label: 'Get Started', href: LINKS.appSignup } as co
 export const PLANS: readonly Plan[] = [
   {
     id: 'free',
-    // A trial (Madison, 30 Nov 2026): the first plan is Community, and you pay
-    // what you want for it. Not yet in the Pricing SoT, the app or the Terms,
-    // which all still say Free at $0.
+    // Madison, 30 Nov 2026: the first plan is named Community, at $0 for now
+    // (pay what you want was tried and set aside). The Pricing SoT, the app
+    // and the Terms still name it Free.
     name: 'Community',
-    price: { label: 'Pay what you want' },
+    price: { amount: '$0' },
     // Madison, 30 Nov 2026.
     forWhom: 'Great for building in public repositories',
     // Pricing SoT: the command line and the VS Code extension stay free forever.
-    qualifier: 'You choose the amount. The command line and the VS Code extension are free forever.',
+    qualifier: 'The command line and the VS Code extension are free forever.',
     listHeading: 'Get started with:',
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [

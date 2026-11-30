@@ -18,7 +18,7 @@ const PLAN_NAMES = ['Community', 'Individual', 'Team and Enterprise'];
 // yearly, and the Founding Member offer (its discount and the first year it
 // leaves). Team, Enterprise and custom work carry no figure. A new figure is a
 // pricing decision and changes here on purpose, never as a side effect.
-const ALLOWED_FIGURES = new Set(['$20', '$25', '$240', '$71.68', '$168.32']);
+const ALLOWED_FIGURES = new Set(['$0', '$20', '$25', '$240', '$71.68', '$168.32']);
 
 // Words that must never reach this page. The founding offer is public, but the
 // standing annual discount after a language's first hundred seats is not
@@ -75,10 +75,9 @@ describe('pricing.ts', () => {
     expect([...figures(visitorText)].sort()).toEqual([...ALLOWED_FIGURES].sort());
   });
 
-  it('gives a figure only to Individual; Community is pay what you want', () => {
+  it('gives a figure only to Community and Individual', () => {
     const priced = PLANS.filter((plan) => 'amount' in plan.price).map((plan) => plan.name);
-    expect(priced).toEqual(['Individual']);
-    expect(PLANS[0].price).toEqual({ label: 'Pay what you want' });
+    expect(priced).toEqual(['Community', 'Individual']);
   });
 
   it.each(FORBIDDEN)('never says %s', (_rule, pattern) => {

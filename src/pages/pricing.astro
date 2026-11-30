@@ -70,7 +70,7 @@ const codeWord = {
 
 <Layout
   title="Pricing | Legesher"
-  description="Legesher's plans: Community, pay what you want, for your public repositories, Individual for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
+  description="Legesher's plans: Community, free for your public repositories, Individual for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
 >
   <Header />
   <main>
@@ -158,7 +158,7 @@ const codeWord = {
                     )}
                   </>
                 ) : (
-                  <span class:list={['font-bold', plan.price.label.length > 8 ? 'text-3xl leading-[3rem]' : 'text-5xl']}>{plan.price.label}</span>
+                  <span class="text-5xl font-bold">{plan.price.label}</span>
                 )}
               </p>
               <div class="mt-2 space-y-3 text-sm text-gray-900">
