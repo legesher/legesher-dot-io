@@ -133,10 +133,12 @@ export const PLANS: readonly Plan[] = [
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      'Legesher Bridge API',
+      // Madison, 30 Nov 2026: "limited" and "increased" usage, the figure
+      // as the note.
+      'Limited Legesher Bridge API usage',
       'Public repositories',
     ],
-    notes: { 'Legesher Bridge API': perMinute(REQUESTS_PER_MINUTE.free) },
+    notes: { 'Limited Legesher Bridge API usage': perMinute(REQUESTS_PER_MINUTE.free) },
     cta: GET_STARTED,
   },
   {
@@ -161,11 +163,11 @@ export const PLANS: readonly Plan[] = [
       'Private repositories',
       'Enhanced mode',
       SHARED_MAP.feature,
-      'Legesher Bridge API',
+      'Increased Legesher Bridge API usage',
     ],
     notes: {
       'Enhanced mode': 'Model translation of names, comments and docstrings',
-      'Legesher Bridge API': perMinute(REQUESTS_PER_MINUTE.individual),
+      'Increased Legesher Bridge API usage': perMinute(REQUESTS_PER_MINUTE.individual),
     },
     cta: GET_STARTED,
     featured: true,

@@ -87,11 +87,11 @@ describe('pricing.ts', () => {
       'Private repositories',
       'Enhanced mode',
       'Shared map of names for each repository',
-      'Legesher Bridge API',
+      'Increased Legesher Bridge API usage',
     ]);
     expect(individual?.notes).toEqual({
       'Enhanced mode': 'Model translation of names, comments and docstrings',
-      'Legesher Bridge API': '300 requests per minute',
+      'Increased Legesher Bridge API usage': '300 requests per minute',
     });
   });
 
@@ -101,8 +101,8 @@ describe('pricing.ts', () => {
     expect(REQUESTS_PER_MINUTE).toEqual({ free: 60, individual: 300, team: 1000 });
     const free = PLANS.find((plan) => plan.id === 'free');
     const individual = PLANS.find((plan) => plan.id === 'individual');
-    expect(free?.notes?.['Legesher Bridge API']).toBe('60 requests per minute');
-    expect(individual?.notes?.['Legesher Bridge API']).toBe('300 requests per minute');
+    expect(free?.notes?.['Limited Legesher Bridge API usage']).toBe('60 requests per minute');
+    expect(individual?.notes?.['Increased Legesher Bridge API usage']).toBe('300 requests per minute');
     const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Legesher Bridge API in standard mode/.test(row.feature));
     expect(bridge?.cells).toEqual(['60 per minute', '300 per minute', '1,000 per minute, or custom']);
     expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
@@ -435,6 +435,15 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
+  // Madison, 30 Nov 2026: the ring of words turns round the centre, and only
+  // for visitors who have not asked for reduced motion.
+  it('turns the patch ring slowly round its centre, never under reduced motion', () => {
+    const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
+    expect(ring).toMatch(/\borigin-\[100px_100px\]/);
+    expect(ring).toMatch(/\bmotion-safe:animate-\[spin_30s_linear_infinite\]/);
+    expect(ring).not.toMatch(/(?:^|\s)animate-/);
+  });
+
   it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
@@ -485,7 +494,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      'Legesher Bridge API',
+      'Limited Legesher Bridge API usage',
       'Public repositories',
     ]);
     for (const plan of PLANS) {
