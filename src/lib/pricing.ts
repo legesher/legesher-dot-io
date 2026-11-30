@@ -58,7 +58,7 @@ export const TEAM_ADDS: readonly string[] = [
   "Your organization's own glossary and private registry",
   'Review and merge for every new term',
   "Audit reports on the team's translations",
-  'Reviews in your language, no coding needed',
+  "Reviews in your language, for people who don't code",
 ];
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
@@ -69,7 +69,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
   'Review and merge for every new term': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
   "Audit reports on the team's translations": "Reports that check the team's translations against the record.",
-  'Reviews in your language, no coding needed': 'Someone who does not write code can review a change in their own language.',
+  "Reviews in your language, for people who don't code": 'Someone who does not write code can review a change in their own language.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -95,7 +95,7 @@ export const PLANS: readonly Plan[] = [
     // Short and concrete (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
       "Python's keywords and built-ins in your language",
-      'Code in your language, in public repositories',
+      'Your own code in your language, in public repositories',
       'The command line, VS Code and the MCP server',
       'The Bridge API: localize Python over HTTP',
     ],
@@ -115,7 +115,7 @@ export const PLANS: readonly Plan[] = [
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
-      'Your language in private repositories too',
+      'Legesher on your private repositories too',
       'A model translates your names, comments and docstrings',
       'More Bridge API requests per minute',
     ],

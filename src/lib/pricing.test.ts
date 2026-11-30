@@ -82,7 +82,7 @@ describe('pricing.ts', () => {
   it("describes what Individual includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Your language in private repositories too',
+      'Legesher on your private repositories too',
       'A model translates your names, comments and docstrings',
       'More Bridge API requests per minute',
     ]);
