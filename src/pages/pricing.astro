@@ -19,6 +19,10 @@ const linkClass =
 const outlineButton =
   'w-full !rounded-none border-2 border-neutral-900 font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors duration-300';
 
+// "/month" reads well on screen, but a screen reader says "slash month", so
+// it hears "per month" instead.
+const spoken = (per: string) => (per.startsWith('/') ? ` per ${per.slice(1)}` : ` ${per}`);
+
 const ctaClass = (plan: (typeof PLANS)[number]) => {
   if (plan.featured) return 'primary-button w-full';
   if (plan.id === 'free') return 'secondary-button w-full';
@@ -81,7 +85,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 {'amount' in plan.price ? (
                   <>
                     <span class="text-5xl font-bold">{plan.price.amount}</span>
-                    {plan.price.per && <span class="text-sm text-gray-500">{plan.price.per}</span>}
+                    {plan.price.per && (
+                      <span class="text-sm text-gray-500">
+                        <span aria-hidden="true">{plan.price.per}</span><span class="sr-only">{spoken(plan.price.per)}</span>
+                      </span>
+                    )}
                   </>
                 ) : (
                   <span class="text-5xl font-bold">{plan.price.label}</span>
@@ -91,7 +99,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 {plan.annual && (
                   <p>
                     Billed annually, {plan.annual.amount} {plan.annual.per}.
-                    {plan.monthly && <> Or {plan.monthly.amount} {plan.monthly.per} billed monthly.</>}
+                    {plan.monthly && (
+                      <>
+                        {' '}Or {plan.monthly.amount} <span aria-hidden="true">{plan.monthly.per}</span><span class="sr-only">{spoken(plan.monthly.per)}</span> billed monthly.
+                      </>
+                    )}
                   </p>
                 )}
                 {plan.qualifier && <p>{plan.qualifier}</p>}

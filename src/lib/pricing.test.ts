@@ -265,7 +265,12 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
   it('says the annual and monthly billing on the Individual card, and the invitation above the plans', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(individual)).toContain('$20 /month Billed annually, $240 a year. Or $25 /month billed monthly.');
+    const shown = textOf(individual.replace(/<span class="sr-only"[^>]*>[^<]*<\/span>/g, ''));
+    expect(shown).toContain('$20 /month Billed annually, $240 a year. Or $25 /month billed monthly.');
+    // A screen reader hears "per month", never "slash month".
+    const heard = textOf(individual.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ''));
+    expect(heard).toContain('$20 per month Billed annually, $240 a year. Or $25 per month billed monthly.');
+    expect(heard).not.toContain('/');
     expect(text).not.toMatch(/\byearly\b/i);
     const invitation = main.indexOf('data-invitation');
     expect(invitation).toBeGreaterThan(main.indexOf('id="plans"'));
