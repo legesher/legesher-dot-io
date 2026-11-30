@@ -16,10 +16,10 @@
 //   claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise. Team is not on sale yet and has no
 //   price; Enterprise and custom work are quoted for each organization.
-// - No feature a customer cannot use today as if they could. The Free and
-//   Individual columns of COMPARE are live features only. The Team column
-//   checks what Team will include (Madison, 30 Nov 2026); the table's lead
-//   and the Team card say Team is not open yet.
+// - No feature a Free or Individual customer cannot use today. Those
+//   columns of COMPARE are live features only. Team and Enterprise is sold
+//   through a conversation: its column checks what Team includes, and the
+//   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
 
 /** A price as a visitor reads it: the amount and what it is per. */
@@ -45,7 +45,7 @@ export type Plan = {
   listHeading: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
-  /** What a plan not yet on sale will add, listed with an open marker, never as included. */
+  /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   comingWith?: readonly string[];
   /** A short line under the list: how it is billed. */
   note?: string;
@@ -127,7 +127,6 @@ export const PLANS: readonly Plan[] = [
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
     forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
-    qualifier: 'Team is not open yet. Contact us to be one of its first teams.',
     listHeading: 'Everything in Individual, and:',
     includes: [],
     comingWith: TEAM_ADDS,
@@ -259,9 +258,8 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  * Every feature, plan by plan. The Free and Individual columns are live
  * features only: a row joins when the feature works for a customer on
  * production, and limits stay off the page while they are internal ceilings.
- * Team is not on sale: its column checks what it will include, the rows only
- * Team will have are checked in its column alone, and the lead above the
- * table says Team is not open yet.
+ * Team is sold through a conversation: its column checks what it includes,
+ * and the rows only Team has are checked in its column alone.
  */
 
 export const COMPARE: {
@@ -269,7 +267,7 @@ export const COMPARE: {
   columns: readonly { name: string }[];
   groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
-  lead: 'Everything in the Free and Individual columns works today. Team is not open yet: its column shows what it will include.',
+  lead: 'Everything in the Free and Individual columns works today.',
   columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team' }],
   groups: [
     {

@@ -192,7 +192,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 {plan.comingWith?.map((item) => (
                   <li class="flex gap-3" data-coming>
                     <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
-                    <span><span class="sr-only">Coming: </span>{item}</span>
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -255,7 +255,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
         -->
         <div class="relative mt-8 overflow-x-auto rounded-xl border border-gray-200 md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading">
           <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-left">
-            <caption class="sr-only">Features on each plan. Team is not open yet; its column shows what it will include.</caption>
+            <caption class="sr-only">Features on each plan</caption>
             <thead>
               <tr>
                 <th scope="col" class="compare-head rounded-tl-xl p-4 font-semibold max-md:sticky max-md:left-0 max-md:z-10">Feature</th>

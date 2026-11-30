@@ -128,11 +128,16 @@ describe('pricing.ts', () => {
     expect(BILLING.initial).toBe('annual');
   });
 
-  it('lists what Team will add as coming, never as included, under a line that says Team is not open', () => {
+  it('lists what Team adds apart from what a self-serve plan includes', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.includes).toEqual([]);
     expect(team?.comingWith).toEqual(TEAM_ADDS);
-    expect(team?.qualifier).toMatch(/^Team is not open yet\./);
+  });
+
+  // Madison, 30 Nov 2026: the page does not say Team is not open, on the
+  // card, above the table, or in words only a screen reader hears.
+  it('never says Team is not open or coming', () => {
+    expect(visitorText).not.toMatch(/\bnot open\b|\bcoming\b/i);
   });
 
   // Each card's list starts from the plan before it (the Attio-style cards,
@@ -151,16 +156,14 @@ describe('pricing.ts', () => {
     }
   });
 
-  // Madison, 30 Nov 2026: the Team column checks what Team will include, with
-  // no Coming marks and no "Not open yet" in its head. The lead above the
-  // table is then the table's only word that Team is not open, so it must stay.
-  it("checks Team's own rows in the Team column alone, under a lead that says Team is not open", () => {
+  // Madison, 30 Nov 2026: the Team column checks what Team includes, with no
+  // Coming marks and no "Not open yet".
+  it("checks Team's own rows in the Team column alone", () => {
     const team = COMPARE.columns.findIndex((column) => column.name === 'Team');
     expect(team).toBe(COMPARE.columns.length - 1);
     const teamOnly = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.cells.filter((cell) => cell !== false).length === 1 && row.cells[team] !== false);
     expect(teamOnly.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
     for (const row of teamOnly) expect(row.cells[team], row.feature).toBe(true);
-    expect(COMPARE.lead).toMatch(/\bTeam is not open yet\b/);
   });
 
   // Keys are a security habit, not a plan feature: every plan gets the same
@@ -355,21 +358,18 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
   });
 
-  // A screen reader skips the open marker, so each coming item says so in words.
-  it('announces every coming item on the Team card as coming', () => {
+  it('lists the Team card items as they are, with no hidden words', () => {
     const items = [...main.matchAll(/<li[^>]*data-coming[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
-    expect(items).toEqual(TEAM_ADDS.map((item) => `Coming: ${item}`));
+    expect(items).toEqual([...TEAM_ADDS]);
   });
 
-  // The lead sits above the table, so someone moving cell by cell with a
-  // screen reader may never hear it; the hidden caption tells them inside it.
-  it('heads the Team column with its name alone, and says above and inside the table that Team is not open', () => {
+  // Madison, 30 Nov 2026: nothing on the built page, seen or heard, says Team
+  // is not open or coming.
+  it('heads the Team column with its name alone, and never says Team is not open or coming', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
-    const caption = table.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)?.[1] ?? '';
-    expect(textOf(caption)).toMatch(/\bTeam is not open yet\b/);
     const body = table.replace(/<caption[\s\S]*?<\/caption>/, '');
     expect(textOf(body.slice(body.indexOf('<thead'), body.indexOf('</thead>')))).toMatch(/\bTeam$/);
-    expect(textOf(body)).not.toMatch(/\b(?:coming|not open yet)\b/i);
+    expect(text).not.toMatch(/\bnot open\b|\bcoming\b/i);
     expect(text).toContain(COMPARE.lead);
   });
 });
