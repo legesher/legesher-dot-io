@@ -96,10 +96,16 @@ describe('pricing.ts', () => {
     expect(FOUNDING.listPrice).toBe('$240');
     expect(cents(FOUNDING.listPrice) - cents(FOUNDING.discount)).toBe(cents(FOUNDING.rate));
     expect(FOUNDING.seats).toBe(100);
-    expect(FOUNDING.headline).toContain(FOUNDING.discount);
-    const points = FOUNDING.points.map((point) => `${point.lead}. ${point.text}`).join(' ');
-    expect(points).toContain(`first ${FOUNDING.seats} yearly customers in each language`);
-    expect(points).toContain(`${FOUNDING.listPrice} a year`);
+    // The banner names the discount and that it is for the first year only.
+    expect(FOUNDING.banner).toContain(FOUNDING.discount);
+    expect(FOUNDING.banner).toMatch(/\bfirst year\b/);
+    expect(FOUNDING.banner).toContain(FOUNDING.title);
+    // The questions carry the rest: who qualifies, the first-year price and the price after it.
+    const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
+    expect(answer).toContain(`first ${FOUNDING.seats} paid yearly customers in each language`);
+    expect(answer).toContain(FOUNDING.discount);
+    expect(answer).toContain(FOUNDING.rate);
+    expect(answer).toContain(`${FOUNDING.listPrice} a year`);
     const yearly = PLANS.find((plan) => plan.id === 'individual')?.yearly;
     expect(yearly?.amount).toBe(FOUNDING.listPrice);
     expect(yearly?.per).toMatch(/^a year\b/);
@@ -150,11 +156,11 @@ describe('pricing.ts', () => {
     }
   });
 
-  // Free, Individual and the founding offer: one "Get Started" to the app's
-  // sign-up page. Team and Enterprise is Custom, with Contact Sales.
+  // Free and Individual: one "Get Started" to the app's sign-up page. Team and
+  // Enterprise is Custom, with Contact Sales.
   it('sends the self-serve plans to sign-up with Get Started, and Team and Enterprise to sales', () => {
-    const selfServe = [...PLANS.filter((plan) => plan.id !== 'team').map((plan) => plan.cta), FOUNDING.cta];
-    expect(selfServe).toHaveLength(3);
+    const selfServe = PLANS.filter((plan) => plan.id !== 'team').map((plan) => plan.cta);
+    expect(selfServe).toHaveLength(2);
     for (const cta of selfServe) expect(cta).toEqual({ label: 'Get Started', href: LINKS.appSignup });
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.price).toEqual({ label: 'Custom' });
@@ -213,11 +219,10 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect([...found].filter((a) => !ALLOWED_ADDRESSES.has(a))).toEqual([]);
   });
 
-  it('sends every founding button through the founding section only', () => {
-    const start = main.search(/<section[^>]*id="founding"/);
-    const end = main.indexOf('</section>', start);
-    const outside = main.slice(0, start) + main.slice(end);
-    expect(outside).not.toContain('data-plan-cta="founding"');
+  it('points every in-page link to an element on the page', () => {
+    const ids = new Set([...main.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+    const targets = [...main.matchAll(/href="#([^"]*)"/g)].map(([, id]) => id);
+    expect(targets.filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it('links every in-site section it names to a section that exists', () => {
@@ -230,15 +235,17 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(missing.map(({ path, id }) => `${path}#${id}`)).toEqual([]);
   });
 
-  it('gives the founding offer its own section, after the plans, pointed to from the Individual card', () => {
-    expect(main.match(/data-founding-offer/g)?.length).toBe(1);
-    const offer = main.search(/<section[^>]*id="founding"[^>]*data-founding-offer/);
-    expect(offer).toBeGreaterThan(main.indexOf('id="plans"'));
+  // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
+  it('shows the founding offer only as a banner on the Individual card', () => {
+    expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
+    expect(main.match(/data-founding-banner/g)?.length).toBe(1);
     const individual = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
     const team = main.search(/<li[^>]*aria-labelledby="plan-team"/);
-    const pointer = main.indexOf('href="#founding"', individual);
-    expect(pointer).toBeGreaterThan(individual);
-    expect(pointer).toBeLessThan(team);
+    const banner = main.indexOf('data-founding-banner');
+    expect(banner).toBeGreaterThan(individual);
+    expect(banner).toBeLessThan(team);
+    const end = main.indexOf('</p>', banner);
+    expect(textOf(main.slice(main.lastIndexOf('<p', banner), end))).toBe(FOUNDING.banner);
   });
 
   it('marks the Team column not open in the table head', () => {

@@ -1,6 +1,6 @@
 ---
-// Pricing (CORE-2098): the plans, the founding offer, the open source every
-// plan is built on, the features of each plan, custom work and education, and
+// Pricing (CORE-2098): the plans, with the founding offer as a banner on
+// Individual, the open source every plan is built on, the features of each plan, custom work and education, and
 // the questions people ask before paying.
 // Every price, plan name and plan promise comes from src/lib/pricing.ts; this
 // file only lays them out. The questions are native <details> elements, so the
@@ -78,6 +78,11 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 )}
               </p>
               {plan.yearly && <p class="mt-1 text-sm text-gray-600">Or {plan.yearly.amount} {plan.yearly.per}.</p>}
+              {plan.featured && (
+                <p class="mt-3 self-start rounded-full bg-brand-background-coral px-3 py-1 text-sm font-semibold text-neutral-900" data-founding-banner>
+                  {FOUNDING.banner}
+                </p>
+              )}
               <p class="mt-4 text-gray-700">{plan.forWhom}</p>
 
               {plan.includes.length > 0 && (
@@ -121,11 +126,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               {plan.note && <p class="mt-6 text-sm text-gray-600">{plan.note}</p>}
 
               <div class="mt-auto pt-8 space-y-4">
-                {plan.featured && (
-                  <p class="text-sm font-semibold">
-                    <a href={FOUNDING.pointer.href} class={linkClass}>{FOUNDING.pointer.label}</a>
-                  </p>
-                )}
                 <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
                   {plan.cta.label}
                 </ButtonLink>
@@ -137,39 +137,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
       </div>
     </section>
 
-
-    <section id="founding" class="py-20 scroll-mt-20" aria-labelledby="founding-heading" data-founding-offer>
-      <div class="container mx-auto px-4 max-w-6xl">
-        <div class="grid gap-10 rounded-2xl border-2 border-dashed border-brand-coral bg-white p-6 md:p-10 lg:grid-cols-5">
-          <div class="lg:col-span-3 space-y-5">
-            <p class="text-sm font-semibold uppercase tracking-widest text-[#b8402f]">{FOUNDING.title}s</p>
-            <h2 id="founding-heading" class="text-3xl md:text-5xl font-bold leading-tight">{FOUNDING.headline}</h2>
-            <p class="text-lg text-gray-700">{FOUNDING.why}</p>
-            <ul class="grid gap-4 sm:grid-cols-2">
-              {FOUNDING.points.map((point) => (
-                <li class="rounded-xl bg-brand-light-gray p-5">
-                  <p class="text-lg font-bold leading-snug">{point.lead}</p>
-                  <p class="mt-1 text-gray-700">{point.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div class="lg:col-span-2 flex flex-col gap-4">
-            <div class="rounded-xl bg-[#272727] p-6 text-white">
-              <p class="text-sm text-[#d9dde0]">Your first year of Individual</p>
-              <p class="mt-2 flex flex-wrap items-baseline gap-3">
-                <span class="text-4xl font-bold">{FOUNDING.rate}</span>
-                <span class="text-lg text-[#d9dde0] line-through">{FOUNDING.listPrice}</span>
-              </p>
-              <p class="mt-2 text-sm text-[#d9dde0]">{FOUNDING.discount} off, for the first {FOUNDING.seats} in each language.</p>
-            </div>
-            <ButtonLink href={FOUNDING.cta.href} size="lg" class="primary-button w-full" data-plan-cta="founding">
-              {FOUNDING.cta.label}
-            </ButtonLink>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section id="open-source" class="py-20 bg-brand-background-cyan scroll-mt-20">
       <div class="container mx-auto px-4 max-w-6xl">

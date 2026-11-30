@@ -65,8 +65,8 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
 /**
- * The button on Free, Individual and the founding offer: one "Get Started" to
- * the account app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
+ * The button on Free and Individual: one "Get Started" to the account
+ * app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
  * in the app after sign-up. Team and Enterprise is priced per organization,
  * so its button is Contact Sales.
  */
@@ -123,7 +123,8 @@ export const PLANS: readonly Plan[] = [
  * yearly plan, for the first hundred paid yearly customers in each language.
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
- * its code is never published. The page gives the offer its own section.
+ * its code is never published. The page shows the offer as a banner on the
+ * Individual card (Madison, 30 Nov 2026), and the questions explain it.
  */
 export const FOUNDING = {
   title: 'Founding Developer',
@@ -131,20 +132,8 @@ export const FOUNDING = {
   listPrice: '$240',
   rate: '$168.32',
   seats: 100,
-  headline: '$71.68 off your first year',
-  why: "The world has more than 7,000 living languages, and Ethnologue's 26th edition counted 7,168. Legesher exists so people can write code in theirs. The founding offer carries that number: $71.68 off your first year.",
-  points: [
-    { lead: '$168.32 for your first year', text: "That is $71.68 off Individual's $240, paid up front." },
-    {
-      lead: '100 seats in each language',
-      text: 'Open to the first 100 yearly customers in each language. Your seat is in the language you choose on your account.',
-    },
-    { lead: 'Your seat counts', text: 'Each seat shows which languages people want to code in, so we can see where support and funding are needed most.' },
-    { lead: 'The title stays yours', text: 'You keep the Founding Developer title. From your second year, Individual is $240 a year.' },
-  ],
-  /** The line in the Individual card that points to the offer's section. */
-  pointer: { label: 'Founding Developers get $71.68 off the first year', href: '#founding' },
-  cta: GET_STARTED,
+  /** The banner on the Individual card. */
+  banner: '$71.68 off your first year for Founding Developers',
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
@@ -209,7 +198,6 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
     question: 'What is a Founding Developer?',
     answer:
       'Founding Developer is a title for the first 100 paid yearly customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat.',
-    link: { label: 'The founding offer', href: '#founding' },
   },
   {
     question: 'What happens if I cancel?',
