@@ -69,7 +69,7 @@ export const TEAM_ADDS: readonly string[] = [
   'Organization glossary and private registry',
   'Review and merge workflow for new terms',
   'Audit reports on team translations',
-  'Native-language review for non-developers',
+  "Review in your language, for people who don't code",
 ];
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
@@ -80,7 +80,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
   'Review and merge workflow for new terms': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
   'Audit reports on team translations': "Reports that check the team's translations against the record.",
-  'Native-language review for non-developers': 'Someone who does not write code can review a change in their own language.',
+  "Review in your language, for people who don't code": 'Someone who does not write code can review a change in their own language.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -107,7 +107,7 @@ export const PLANS: readonly Plan[] = [
     includes: [
       'Python keywords and built-ins in your language',
       'Legesher on public repos',
-      'CLI, VS Code extension and MCP server',
+      'Command line, VS Code extension and MCP server',
       `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.free)}`,
     ],
     cta: GET_STARTED,
