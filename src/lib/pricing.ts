@@ -133,7 +133,10 @@ export const PLANS: readonly Plan[] = [
   },
   {
     id: 'individual',
-    name: 'Individual',
+    // Madison, 30 Nov 2026: the plan is named Pro on the page. The id stays
+    // 'individual', the app's tier id; the SoT, the app and the Terms still
+    // say Individual and follow before this page merges.
+    name: 'Pro',
     // Madison, 30 Nov 2026: $20 a month billed annually ($240 a year), or $25
     // billed monthly. The SoT, the payment products and the hosted plan table
     // still say $20 monthly; the page does not merge until the app charges $25.
@@ -158,7 +161,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
     forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
-    listHeading: 'Everything in Individual, and:',
+    listHeading: 'Everything in Pro, and:',
     includes: [],
     adds: TEAM_ADDS,
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
@@ -271,7 +274,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What is a Founding Member?',
     answer:
-      'Founding Member is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
+      'Founding Member is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Pro is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
   },
   {
     question: 'What happens if I cancel?',
@@ -305,8 +308,8 @@ export const COMPARE: {
   columns: readonly { name: string }[];
   groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
-  lead: 'Everything in the Community and Individual columns works today.',
-  columns: [{ name: 'Community' }, { name: 'Individual' }, { name: 'Team' }],
+  lead: 'Everything in the Community and Pro columns works today.',
+  columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Grouped by what you do, in the cards' order (Madison, 30 Nov 2026):
   // where Legesher's hosted features work first, then writing, translating, the account and
   // working together, so the rows where plans differ sit together.
@@ -314,7 +317,7 @@ export const COMPARE: {
     {
       title: 'Where Legesher works',
       rows: [
-        { feature: "Legesher's hosted features", detail: "Legesher on your own code: your names and comments in your language, and the hosted features that work on it. Community covers public repositories, and Individual adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: "Legesher's hosted features", detail: "Legesher on your own code: your names and comments in your language, and the hosted features that work on it. Community covers public repositories, and Pro adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
       ],
     },

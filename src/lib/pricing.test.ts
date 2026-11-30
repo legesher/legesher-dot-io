@@ -11,7 +11,7 @@ import { runInNewContext } from 'node:vm';
 
 // The plans the pricing source of truth names, in the order the page shows them.
 // Team and Enterprise share one column: one price structure, sold through a conversation.
-const PLAN_NAMES = ['Community', 'Individual', 'Team and Enterprise'];
+const PLAN_NAMES = ['Community', 'Pro', 'Team and Enterprise'];
 
 // The only figures the page may show: Free, the Individual plan monthly and
 // yearly, and the Founding Member offer (its discount and the first year it
@@ -31,6 +31,8 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   ['beta', /\bbeta\b/i],
   ['a free map or reader', /\bfree\s+(?:map|reader|reading)\b/i],
   ['an em dash', /—|&mdash;|&#8212;|&#x2014;/i],
+  // Madison, 30 Nov 2026: the paid self-serve plan is named Pro on the page.
+  ['the old plan name Individual', /\bIndividual\b/],
 ];
 
 // The one address this page names: plans and commercial questions.
@@ -52,9 +54,9 @@ describe('pricing.ts', () => {
     expect([...figures(visitorText)].sort()).toEqual([...ALLOWED_FIGURES].sort());
   });
 
-  it('gives a figure only to Community and Individual', () => {
+  it('gives a figure only to Community and Pro', () => {
     const priced = PLANS.filter((plan) => 'amount' in plan.price).map((plan) => plan.name);
-    expect(priced).toEqual(['Community', 'Individual']);
+    expect(priced).toEqual(['Community', 'Pro']);
   });
 
   it.each(FORBIDDEN)('never says %s', (_rule, pattern) => {
@@ -72,7 +74,7 @@ describe('pricing.ts', () => {
     const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Enhanced mode');
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
-    const individual = COMPARE.columns.findIndex((column) => column.name === 'Individual');
+    const individual = COMPARE.columns.findIndex((column) => column.name === 'Pro');
     expect(rows[0].cells[free]).toBe(false);
     expect(rows[0].cells[individual]).toBe(true);
   });
@@ -439,7 +441,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Madison, 30 Nov 2026: the title sits on one line from tablet width up.
   it('heads the page with the decided title, on one line', () => {
     const h1 = main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
-    expect(textOf(h1)).toBe('Start Building, in your language');
+    expect(textOf(h1)).toBe('Start building in your language');
     expect(h1).toMatch(/^<h1\b[^>]*\bmd:whitespace-nowrap\b/);
   });
 
