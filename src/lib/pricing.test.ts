@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { COMING, COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
 // shows; these tests pin what it may say, so a price, a plan or a promise
@@ -133,16 +133,16 @@ describe('pricing.ts', () => {
     }
   });
 
-  it('marks Team not open in the table, and its own rows Coming, never included', () => {
+  // Madison, 30 Nov 2026: the Team column checks what Team will include, with
+  // no Coming marks and no "Not open yet" in its head. The lead above the
+  // table is then the table's only word that Team is not open, so it must stay.
+  it("checks Team's own rows in the Team column alone, under a lead that says Team is not open", () => {
     const team = COMPARE.columns.findIndex((column) => column.name === 'Team');
-    expect(team).toBeGreaterThan(-1);
-    expect(COMPARE.columns[team].note).toBe('Not open yet');
-    const comingRows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.cells.includes(COMING));
-    expect(comingRows.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
-    for (const row of comingRows) {
-      expect(row.cells[team], row.feature).toBe(COMING);
-      expect(row.cells.filter((cell) => cell !== false).length, row.feature).toBe(1);
-    }
+    expect(team).toBe(COMPARE.columns.length - 1);
+    const teamOnly = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.cells.filter((cell) => cell !== false).length === 1 && row.cells[team] !== false);
+    expect(teamOnly.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
+    for (const row of teamOnly) expect(row.cells[team], row.feature).toBe(true);
+    expect(COMPARE.lead).toMatch(/\bTeam is not open yet\b/);
   });
 
   // Keys are a security habit, not a plan feature: every plan gets the same
@@ -284,8 +284,10 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(items).toEqual(TEAM_ADDS.map((item) => `Coming: ${item}`));
   });
 
-  it('marks the Team column not open in the table head', () => {
-    const head = main.slice(main.indexOf('<thead'), main.indexOf('</thead>'));
-    expect(textOf(head)).toContain('Team Not open yet');
+  it('heads the Team column with its name alone, and says above the table that Team is not open', () => {
+    const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
+    expect(textOf(table.slice(table.indexOf('<thead'), table.indexOf('</thead>')))).toMatch(/\bTeam$/);
+    expect(textOf(table)).not.toMatch(/\b(?:Coming|Not open yet)\b/);
+    expect(text).toContain(COMPARE.lead);
   });
 });

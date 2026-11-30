@@ -15,8 +15,9 @@
 // - No figure for Team or Enterprise. Team is not on sale yet and has no
 //   price; Enterprise and custom work are quoted for each organization.
 // - No feature a customer cannot use today as if they could. The Free and
-//   Individual columns of COMPARE are live features only; the Team column is
-//   marked not open, and its own rows are marked Coming.
+//   Individual columns of COMPARE are live features only. The Team column
+//   checks what Team will include (Madison, 30 Nov 2026); the table's lead
+//   and the Team card say Team is not open yet.
 import { LINKS } from './links';
 
 /** A price as a visitor reads it: the amount and what it is per. */
@@ -227,18 +228,18 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  * Every feature, plan by plan. The Free and Individual columns are live
  * features only: a row joins when the feature works for a customer on
  * production, and limits stay off the page while they are internal ceilings.
- * Team is not on sale, so its column is marked not open, and the rows only
- * Team will have say Coming in its column and nothing in the others.
+ * Team is not on sale: its column checks what it will include, the rows only
+ * Team will have are checked in its column alone, and the lead above the
+ * table says Team is not open yet.
  */
-export const COMING = 'Coming';
 
 export const COMPARE: {
   lead: string;
-  columns: readonly { name: string; note?: string }[];
+  columns: readonly { name: string }[];
   groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
   lead: 'Everything in the Free and Individual columns works today. Team is not open yet: its column shows what it will include.',
-  columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team', note: 'Not open yet' }],
+  columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team' }],
   groups: [
     {
       title: 'Open source, no account needed',
@@ -279,7 +280,7 @@ export const COMPARE: {
     },
     {
       title: 'For teams',
-      rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, COMING] })),
+      rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] })),
     },
   ],
 };
