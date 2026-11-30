@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -78,14 +78,27 @@ describe('pricing.ts', () => {
   });
 
   // The account app's billing page lists these words for the plan it sells,
-  // and follows this wording (Madison, 30 Nov 2026: short and concrete).
+  // and follows this wording (Madison, 30 Nov 2026: a formal feature list).
   it("describes what Individual includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Legesher on your private repositories too',
-      'A model translates your names, comments and docstrings',
-      'More Bridge API requests per minute',
+      'Legesher on private repos',
+      'Model translation of names, comments and docstrings',
+      'Bridge API: 300 requests per minute',
     ]);
+  });
+
+  // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
+  // requests per minute, the hosted plan table's runtime values.
+  it('states the Bridge API requests per minute on each card and in the table', () => {
+    expect(REQUESTS_PER_MINUTE).toEqual({ free: 60, individual: 300, team: 1000 });
+    const free = PLANS.find((plan) => plan.id === 'free');
+    const individual = PLANS.find((plan) => plan.id === 'individual');
+    expect(free?.includes).toContain('Bridge API: 60 requests per minute');
+    expect(individual?.includes).toContain('Bridge API: 300 requests per minute');
+    const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Bridge API in standard mode/.test(row.feature));
+    expect(bridge?.cells).toEqual(['60 per minute', '300 per minute', '1,000 per minute, or custom']);
+    expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
   });
 
   // Card lines are short: the table below carries the detail.

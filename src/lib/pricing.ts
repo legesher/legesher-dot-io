@@ -52,24 +52,35 @@ export type Plan = {
   featured?: boolean;
 };
 
-/** What Team will add. The Team card and the feature table both read this list. */
+/**
+ * Bridge API requests per minute on each plan (Madison, 30 Nov 2026: the
+ * cards state the numbers). They are the runtime values in the hosted plan
+ * table; Team and Enterprise can be set higher by agreement.
+ */
+export const REQUESTS_PER_MINUTE = { free: 60, individual: 300, team: 1000 } as const;
+const perMinute = (count: number) => `${count.toLocaleString('en-US')} requests per minute`;
+
+/**
+ * What Team will add. The Team card and the feature table both read this list.
+ * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
+ */
 export const TEAM_ADDS: readonly string[] = [
-  'One shared map of names for the whole repository',
-  "Your organization's own glossary and private registry",
-  'Review and merge for every new term',
-  "Audit reports on the team's translations",
-  "Reviews in your language, for people who don't code",
+  'Shared map of names for each repository',
+  'Organization glossary and private registry',
+  'Review and merge workflow for new terms',
+  'Audit reports on team translations',
+  'Native-language review for non-developers',
 ];
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'One shared map of names for the whole repository':
+  'Shared map of names for each repository':
     "One map of the repository's names and their translations, kept in step for everyone who works in it.",
-  "Your organization's own glossary and private registry":
+  'Organization glossary and private registry':
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
-  'Review and merge for every new term': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
-  "Audit reports on the team's translations": "Reports that check the team's translations against the record.",
-  "Reviews in your language, for people who don't code": 'Someone who does not write code can review a change in their own language.',
+  'Review and merge workflow for new terms': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
+  'Audit reports on team translations': "Reports that check the team's translations against the record.",
+  'Native-language review for non-developers': 'Someone who does not write code can review a change in their own language.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -92,12 +103,12 @@ export const PLANS: readonly Plan[] = [
     // Pricing SoT: the command line and the VS Code extension stay free forever.
     qualifier: 'The command line and the VS Code extension are free forever.',
     listHeading: 'Get started with:',
-    // Short and concrete (Madison, 30 Nov 2026); the table below has the detail.
+    // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
-      "Python's keywords and built-ins in your language",
-      'Your own code in your language, in public repositories',
-      'The command line, VS Code and the MCP server',
-      'The Bridge API: localize Python over HTTP',
+      'Python keywords and built-ins in your language',
+      'Legesher on public repos',
+      'CLI, VS Code extension and MCP server',
+      `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.free)}`,
     ],
     cta: GET_STARTED,
   },
@@ -115,9 +126,9 @@ export const PLANS: readonly Plan[] = [
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
-      'Legesher on your private repositories too',
-      'A model translates your names, comments and docstrings',
-      'More Bridge API requests per minute',
+      'Legesher on private repos',
+      'Model translation of names, comments and docstrings',
+      `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.individual)}`,
     ],
     cta: GET_STARTED,
     featured: true,
@@ -298,7 +309,7 @@ export const COMPARE: {
     {
       title: 'Hosted by Legesher',
       rows: [
-        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are.", cells: [true, 'Higher limits', 'Highest limits'] },
+        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
