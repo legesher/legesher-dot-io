@@ -131,7 +131,7 @@ describe('pricing.ts', () => {
   it('lists what Team adds apart from what a self-serve plan includes', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.includes).toEqual([]);
-    expect(team?.comingWith).toEqual(TEAM_ADDS);
+    expect(team?.adds).toEqual(TEAM_ADDS);
   });
 
   // Madison, 30 Nov 2026: the page does not say Team is not open, on the
@@ -351,7 +351,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const end = next ? main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${next.id}"`)) : main.indexOf('</section>', main.indexOf('id="plans"'));
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
-    const firstItem = plan.includes[0] ?? plan.comingWith?.[0] ?? '';
+    const firstItem = plan.includes[0] ?? plan.adds?.[0] ?? '';
     const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
@@ -359,7 +359,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   it('lists the Team card items as they are, with no hidden words', () => {
-    const items = [...main.matchAll(/<li[^>]*data-coming[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
+    const items = [...main.matchAll(/<li[^>]*data-team-adds[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
     expect(items).toEqual([...TEAM_ADDS]);
   });
 

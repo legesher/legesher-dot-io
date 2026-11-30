@@ -14,8 +14,8 @@
 //   offer and its $71.68 are public (Madison, 27 Nov 2026); the standing
 //   discount after a language's hundred is not, and the code never is. The
 //   claim page in the account app is the only way to the offer.
-// - No figure for Team or Enterprise. Team is not on sale yet and has no
-//   price; Enterprise and custom work are quoted for each organization.
+// - No figure for Team or Enterprise: both are quoted through a
+//   conversation, as is custom work.
 // - No feature a Free or Individual customer cannot use today. Those
 //   columns of COMPARE are live features only. Team and Enterprise is sold
 //   through a conversation: its column checks what Team includes, and the
@@ -46,7 +46,7 @@ export type Plan = {
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
-  comingWith?: readonly string[];
+  adds?: readonly string[];
   /** A short line under the list: how it is billed. */
   note?: string;
   cta: { label: string; href: string };
@@ -129,7 +129,7 @@ export const PLANS: readonly Plan[] = [
     forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
     listHeading: 'Everything in Individual, and:',
     includes: [],
-    comingWith: TEAM_ADDS,
+    adds: TEAM_ADDS,
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
   },

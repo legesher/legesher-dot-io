@@ -189,8 +189,8 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     <span>{item}</span>
                   </li>
                 ))}
-                {plan.comingWith?.map((item) => (
-                  <li class="flex gap-3" data-coming>
+                {plan.adds?.map((item) => (
+                  <li class="flex gap-3" data-team-adds>
                     <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
                     <span>{item}</span>
                   </li>
