@@ -65,7 +65,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
 
 <Layout
   title="Pricing | Legesher"
-  description="Legesher's plans: Community, free for your public repositories, Pro for your private ones, and Team and Enterprise through a conversation. The language packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
+  description="Legesher's plans: Community, free for your public repositories, Pro for your private ones, and Team and Enterprise through a conversation. The Legesher Language Packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
 >
   <Header />
   <main>
@@ -185,7 +185,10 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
                       <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
-                    <span>{item}</span>
+                    <span>
+                      {item}
+                      {plan.notes?.[item] && <span class="block text-sm text-gray-500" data-item-note>{plan.notes[item]}</span>}
+                    </span>
                   </li>
                 ))}
               </ul>

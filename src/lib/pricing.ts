@@ -47,6 +47,8 @@ export type Plan = {
   listHeading?: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
+  /** A short grey line under a list item, keyed by the item (Madison, 30 Nov 2026). */
+  notes?: Readonly<Record<string, string>>;
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   adds?: readonly string[];
   cta: { label: string; href: string };
@@ -124,12 +126,17 @@ export const PLANS: readonly Plan[] = [
     // line is gone from the card; the open source section says it.
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
-      'Legesher on public repos',
-      // Madison, 30 Nov 2026: the packs by name.
+      // Madison, 30 Nov 2026: products by their Legesher names.
+      // One product to a line, each by its name; a limit is a grey note
+      // under its product (Madison, 30 Nov 2026).
       'Legesher Language Packs in Python',
-      'Command line, VS Code extension and MCP server',
-      `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.free)}`,
+      'Legesher CLI',
+      'Legesher VS Code extension',
+      'Legesher MCP server',
+      'Legesher Bridge API',
+      'Public repositories',
     ],
+    notes: { 'Legesher Bridge API': perMinute(REQUESTS_PER_MINUTE.free) },
     cta: GET_STARTED,
   },
   {
@@ -151,11 +158,15 @@ export const PLANS: readonly Plan[] = [
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
-      'Legesher on private repos',
-      'Model translation of names, comments and docstrings',
+      'Private repositories',
+      'Enhanced mode',
       SHARED_MAP.feature,
-      `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.individual)}`,
+      'Legesher Bridge API',
     ],
+    notes: {
+      'Enhanced mode': 'Model translation of names, comments and docstrings',
+      'Legesher Bridge API': perMinute(REQUESTS_PER_MINUTE.individual),
+    },
     cta: GET_STARTED,
     featured: true,
   },
@@ -230,19 +241,19 @@ export const OPEN_SOURCE: {
   links: readonly { label: string; href: string }[];
 } = {
   heading: "Built on Legesher's open source",
-  lead: 'Three open-source products work together. The language packs carry your language, the editor and the command line are where you write and run your code, and the MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account to run.',
+  lead: 'Three open-source products work together. The Legesher Language Packs carry your language, the editor and the command line are where you write and run your code, and the MCP server brings AI tools along. All three are free forever under the Apache-2.0 license, and none of them needs an account to run.',
   items: [
     {
       icon: 'languages',
       tagline: 'Code in your language',
-      title: 'The language packs',
+      title: 'The Legesher Language Packs',
       text: "Each pack gives Python's keywords, built-ins and exception names a consistent, reliable form in one language, so you can read and write code in your heart language. Free in every repository, public or private.",
     },
     {
       icon: 'terminal',
       tagline: 'Bring your ideas to life',
       title: 'The command line and the VS Code extension',
-      text: 'Write code in your language in VS Code, and run it from the command line. Both work on your computer with the open language packs.',
+      text: 'Write code in your language in VS Code, and run it from the command line. Both work on your computer with the Legesher Language Packs.',
     },
     {
       icon: 'connect',
@@ -275,7 +286,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'Do I need a paid plan for a private repository?',
     answer:
-      "The language packs, the command line and the VS Code extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
+      "The Legesher Language Packs, the command line and the VS Code extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
   },
   {
     question: 'What is a Founding Member?',
@@ -323,8 +334,8 @@ export const COMPARE: {
     {
       title: 'Write in your language',
       rows: [
-        { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: "The language packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
+        { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The Legesher Language Packs and the Legesher Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: "The Legesher Language Packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
         { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', detail: 'You write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
       ],
@@ -332,18 +343,18 @@ export const COMPARE: {
     {
       title: 'Translate your code',
       rows: [
-        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
+        { feature: 'The Legesher Bridge API in standard mode, with the Legesher Language Packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         { ...SHARED_MAP, cells: [false, true, true] },
-        { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
+        { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the Legesher Language Packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },
     {
       title: 'Collaboration and integrations',
       rows: [
         { feature: 'The VS Code extension and the language server', detail: 'Read and write Python in your language inside VS Code. The extension starts the language server on your computer.', cells: [true, true, true] },
-        { feature: 'The MCP server on your computer, with its validation tools', detail: 'Gives an AI assistant on your computer tools to translate code and to check names and keywords against the language packs.', cells: [true, true, true] },
+        { feature: 'The MCP server on your computer, with its validation tools', detail: 'Gives an AI assistant on your computer tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
         ...TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] as Cell[] })),
       ],
     },

@@ -84,11 +84,15 @@ describe('pricing.ts', () => {
   it("describes what Pro includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Legesher on private repos',
-      'Model translation of names, comments and docstrings',
+      'Private repositories',
+      'Enhanced mode',
       'Shared map of names for each repository',
-      'Bridge API: 300 requests per minute',
+      'Legesher Bridge API',
     ]);
+    expect(individual?.notes).toEqual({
+      'Enhanced mode': 'Model translation of names, comments and docstrings',
+      'Legesher Bridge API': '300 requests per minute',
+    });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
@@ -97,9 +101,9 @@ describe('pricing.ts', () => {
     expect(REQUESTS_PER_MINUTE).toEqual({ free: 60, individual: 300, team: 1000 });
     const free = PLANS.find((plan) => plan.id === 'free');
     const individual = PLANS.find((plan) => plan.id === 'individual');
-    expect(free?.includes).toContain('Bridge API: 60 requests per minute');
-    expect(individual?.includes).toContain('Bridge API: 300 requests per minute');
-    const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Bridge API in standard mode/.test(row.feature));
+    expect(free?.notes?.['Legesher Bridge API']).toBe('60 requests per minute');
+    expect(individual?.notes?.['Legesher Bridge API']).toBe('300 requests per minute');
+    const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Legesher Bridge API in standard mode/.test(row.feature));
     expect(bridge?.cells).toEqual(['60 per minute', '300 per minute', '1,000 per minute, or custom']);
     expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
   });
@@ -228,7 +232,7 @@ describe('pricing.ts', () => {
     const [hosted] = COMPARE.groups[0].rows;
     expect(hosted.feature).toBe('Legesher on your code');
     expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
-    expect(COMPARE.groups[1].rows[0].feature).toMatch(/^The Bridge API/);
+    expect(COMPARE.groups[1].rows[0].feature).toMatch(/^The Legesher Bridge API/);
     const together = COMPARE.groups[2].rows.map((row) => row.feature);
     expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
     expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The VS Code', 'The MCP server']);
@@ -471,9 +475,29 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).not.toMatch(/<span class="text-5xl[^"]*"[^>]*>Custom</);
   });
 
-  // Madison, 30 Nov 2026: the Community card names the packs.
-  it('names the language packs on the Community card', () => {
-    expect(PLANS.find((plan) => plan.id === 'free')?.includes).toContain('Legesher Language Packs in Python');
+  // Madison, 30 Nov 2026: each product on its own line by its Legesher name,
+  // a limit as a grey note under it, and "Legesher Language Packs" as the
+  // product name everywhere on the page.
+  it('lists one product to a line by name, with limits as notes', () => {
+    const community = PLANS.find((plan) => plan.id === 'free');
+    expect(community?.includes).toEqual([
+      'Legesher Language Packs in Python',
+      'Legesher CLI',
+      'Legesher VS Code extension',
+      'Legesher MCP server',
+      'Legesher Bridge API',
+      'Public repositories',
+    ]);
+    for (const plan of PLANS) {
+      for (const item of plan.includes) expect(item, item).not.toMatch(/[,:]|\band\b/);
+      for (const [item, note] of Object.entries(plan.notes ?? {})) {
+        expect(plan.includes, `${plan.name}: ${item}`).toContain(item);
+        const card = main.slice(main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${plan.id}"`)));
+        expect(card).toMatch(new RegExp(`data-item-note[^>]*>${note}<`));
+      }
+    }
+    expect(visitorText).not.toMatch(/\b[Ll]anguage packs?\b/);
+    for (const value of [textOf(main)]) expect(value).not.toMatch(/\blanguage packs?\b/);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
