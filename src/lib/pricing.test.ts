@@ -89,24 +89,22 @@ describe('pricing.ts', () => {
       'Shared map of names for each repository',
       'Increased Legesher Bridge API usage',
     ]);
-    expect(individual?.notes).toEqual({
-      'Enhanced mode': 'Model translation of names, comments and docstrings',
-      'Increased Legesher Bridge API usage': '300 requests per minute',
-    });
+    expect(individual?.notes).toEqual({ 'Enhanced mode': 'Model translation of names, comments and docstrings' });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
   // requests per minute, the hosted plan table's runtime values.
-  it('states the Bridge API requests per minute on each card and in the table', () => {
+  it('states the Bridge API requests per minute in the table, not on the cards', () => {
     expect(REQUESTS_PER_MINUTE).toEqual({ free: 60, individual: 300, team: 1000 });
-    const free = PLANS.find((plan) => plan.id === 'free');
-    const individual = PLANS.find((plan) => plan.id === 'individual');
-    expect(free?.notes?.['Limited Legesher Bridge API usage']).toBe('60 requests per minute');
-    expect(individual?.notes?.['Increased Legesher Bridge API usage']).toBe('300 requests per minute');
+    // Madison, 30 Nov 2026: the cards say limited and increased usage, and the
+    // figures live in the table only.
+    const cards = JSON.stringify(PLANS.map((plan) => [plan.includes, plan.notes ?? {}]));
+    expect(cards).not.toMatch(/requests per minute|\bper minute\b/);
     const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Legesher Bridge API in standard mode/.test(row.feature));
     expect(bridge?.cells).toEqual(['60 per minute', '300 per minute', '1,000 per minute, or custom']);
     expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
   });
+
 
   // Card lines are short: the table below carries the detail.
   it('keeps every card line short', () => {

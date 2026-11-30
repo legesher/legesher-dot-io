@@ -62,7 +62,6 @@ export type Plan = {
  * table; Team and Enterprise can be set higher by agreement.
  */
 export const REQUESTS_PER_MINUTE = { free: 60, individual: 300, team: 1000 } as const;
-const perMinute = (count: number) => `${count.toLocaleString('en-US')} requests per minute`;
 
 /**
  * What Team will add. The Team card and the feature table both read this list.
@@ -133,12 +132,11 @@ export const PLANS: readonly Plan[] = [
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      // Madison, 30 Nov 2026: "limited" and "increased" usage, the figure
-      // as the note.
+      // Madison, 30 Nov 2026: "limited" and "increased" usage; the requests
+      // per minute are in the table only.
       'Limited Legesher Bridge API usage',
       'Public repositories',
     ],
-    notes: { 'Limited Legesher Bridge API usage': perMinute(REQUESTS_PER_MINUTE.free) },
     cta: GET_STARTED,
   },
   {
@@ -165,10 +163,7 @@ export const PLANS: readonly Plan[] = [
       SHARED_MAP.feature,
       'Increased Legesher Bridge API usage',
     ],
-    notes: {
-      'Enhanced mode': 'Model translation of names, comments and docstrings',
-      'Increased Legesher Bridge API usage': perMinute(REQUESTS_PER_MINUTE.individual),
-    },
+    notes: { 'Enhanced mode': 'Model translation of names, comments and docstrings' },
     cta: GET_STARTED,
     featured: true,
   },
