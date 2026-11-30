@@ -111,8 +111,9 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             <p class="text-sm text-gray-600"><span class="font-semibold text-[#b8402f]">{BILLING.save.lead}</span> {BILLING.save.rest}</p>
           </div>
         </div>
-        {/* Each card is a column of the same eight rows (name, who it is for, price,
-            the small print, button, divider, list heading, list). On wide
+        {/* Each card is a column of the same seven rows (name, who it is for, price,
+            the small print, button, divider, list). A paid card's list opens
+            with "Everything in X, plus", as Granola's does. On wide
             screens the rows line up across the cards through a subgrid
             (Tailwind 3.4). Each row renders, empty or not, so no card's rows
             shift. */}
@@ -120,7 +121,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
           {PLANS.map((plan) => (
             <li
               class:list={[
-                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
                 plan.featured ? 'relative border-brand-coral ring-1 ring-brand-coral shadow-xl' : 'border-gray-200',
               ]}
               aria-labelledby={`plan-${plan.id}`}
@@ -176,8 +177,8 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                 </ButtonLink>
               </div>
               <hr class="-mx-6 mt-8 border-gray-200 md:-mx-8" />
-              <p class="mt-6 font-semibold" id={`plan-${plan.id}-list`}>{plan.listHeading}</p>
-              <ul class="mt-4 space-y-3" aria-labelledby={`plan-${plan.id}-list`}>
+              <ul class="mt-6 space-y-3" aria-label={`What ${plan.name} includes`}>
+                {plan.listHeading && <li class="font-semibold" data-list-heading>{plan.listHeading}</li>}
                 {[...plan.includes.map((item) => ({ item, team: false })), ...(plan.adds ?? []).map((item) => ({ item, team: true }))].map(({ item, team }) => (
                   <li class="flex gap-3" data-team-adds={team ? '' : undefined}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" data-check>

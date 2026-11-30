@@ -43,8 +43,8 @@ export type Plan = {
   forWhom: string;
   /** Small text under the price: what else to know before choosing the plan. */
   qualifier?: string;
-  /** The line above the feature list: "Get started with:" or "Everything in <plan>, and:". */
-  listHeading: string;
+  /** The first line of the list, as Granola does: none on Community, "Everything in X, plus" on the others. */
+  listHeading?: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
@@ -122,7 +122,6 @@ export const PLANS: readonly Plan[] = [
     forWhom: 'Our open source foundation for code in your language',
     // No small print under the price (Madison, 30 Nov 2026): the free-forever
     // line is gone from the card; the open source section says it.
-    listHeading: 'Get started with:',
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
       'Legesher on public repos',
@@ -147,7 +146,7 @@ export const PLANS: readonly Plan[] = [
     // Madison, 30 Nov 2026: "most localized", not "fully": library names,
     // strings and most error messages still stay as written.
     forWhom: 'Our most localized experience for code in your language',
-    listHeading: 'Everything in Community, and:',
+    listHeading: 'Everything in Community, plus',
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
@@ -165,7 +164,7 @@ export const PLANS: readonly Plan[] = [
     price: { label: 'Custom' },
     // Madison, 30 Nov 2026.
     forWhom: 'Made for global teams who need full customization',
-    listHeading: 'Everything in Pro, and:',
+    listHeading: 'Everything in Pro, plus',
     includes: [],
     adds: TEAM_ADDS,
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
@@ -316,30 +315,23 @@ export const COMPARE: {
 } = {
   lead: 'Everything in the Community and Pro columns works today.',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
-  // Grouped by what you do, in the cards' order (Madison, 30 Nov 2026):
-  // where Legesher works on your code first, then writing, translating, the account and
-  // working together, so the rows where plans differ sit together.
+  // Grouped the way Granola's pricing page groups its table (Madison, 30 Nov
+  // 2026): what you do, then working together and integrations, then trust
+  // and control. Support is left out until the SoT says what each plan gets.
   groups: [
     {
-      title: 'Where Legesher works',
+      title: 'Write in your language',
       rows: [
         { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
-      ],
-    },
-    {
-      title: 'Open source: write and run code in your language',
-      rows: [
         { feature: "The language packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
-        { feature: 'The VS Code extension and the language server', detail: 'Read and write Python in your language inside VS Code. The extension starts the language server on your computer.', cells: [true, true, true] },
-        { feature: 'The MCP server on your computer, with its validation tools', detail: 'Gives an AI assistant on your computer tools to translate code and to check names and keywords against the language packs.', cells: [true, true, true] },
         { feature: 'The guard: a git filter and a pre-commit hook that commit your code in its stored form', detail: 'You write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
       ],
     },
     {
       title: 'Translate your code',
       rows: [
+        { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         { ...SHARED_MAP, cells: [false, true, true] },
@@ -347,8 +339,19 @@ export const COMPARE: {
       ],
     },
     {
-      title: 'Your account',
+      title: 'Collaboration and integrations',
       rows: [
+        { feature: 'The VS Code extension and the language server', detail: 'Read and write Python in your language inside VS Code. The extension starts the language server on your computer.', cells: [true, true, true] },
+        { feature: 'The MCP server on your computer, with its validation tools', detail: 'Gives an AI assistant on your computer tools to translate code and to check names and keywords against the language packs.', cells: [true, true, true] },
+        ...TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] as Cell[] })),
+      ],
+    },
+    {
+      title: 'Trust and control',
+      rows: [
+        // Pricing SoT 2.15 and its guardrails: no training on your code
+        // without consent, on every plan.
+        { feature: 'Your code is never used for training without your opt-in', detail: 'Legesher does not train models on your code unless you choose to contribute it.', cells: [true, true, true] },
         { feature: 'Sign in from the command line, VS Code and the MCP server', detail: 'Sign in with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
@@ -356,11 +359,10 @@ export const COMPARE: {
         { feature: 'API keys, one for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
         { feature: 'Your keys, usage and settings in one place', detail: "See your keys, this month's usage and your settings in your Legesher account.", cells: [true, true, true] },
         { feature: 'Billing, invoices and cancellation in your account', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
+        // The lapse model (Madison, 17 Nov 2026, on production since 23 Nov):
+        // the account moves to Community at once and a lapse deletes nothing.
+        { feature: 'Nothing is deleted when a paid plan ends', detail: 'If a payment fails or you cancel, your account moves to Community. Your keys keep working, and nothing is deleted unless you ask.', cells: ['Not applicable', true, true] },
       ],
-    },
-    {
-      title: 'Working together',
-      rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] })),
     },
   ],
 };

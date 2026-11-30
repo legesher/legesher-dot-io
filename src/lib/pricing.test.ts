@@ -180,10 +180,12 @@ describe('pricing.ts', () => {
   // Each card's list starts from the plan before it (the Attio-style cards,
   // 30 Nov 2026), so "Everything in <plan>" must be true of the table too.
   it('heads each list with the plan before it, and that plan is wholly inside this one', () => {
+    // Madison, 30 Nov 2026: as Granola's cards do, Community's list has no
+    // opening line and each paid list opens "Everything in X, plus".
     expect(PLANS.map((plan) => plan.listHeading)).toEqual([
-      'Get started with:',
-      `Everything in ${PLANS[0].name}, and:`,
-      `Everything in ${PLANS[1].name}, and:`,
+      undefined,
+      `Everything in ${PLANS[0].name}, plus`,
+      `Everything in ${PLANS[1].name}, plus`,
     ]);
     const rows = COMPARE.groups.flatMap((group) => group.rows);
     for (const [lower, higher] of [[0, 1], [1, 2]]) {
@@ -216,19 +218,27 @@ describe('pricing.ts', () => {
   // table, 27 Nov 2026), so a row added without one would show an empty tip.
   // Madison, 30 Nov 2026: grouped by what you do, in the cards' order, and
   // opening, like each card, with where Legesher works.
-  it('groups the feature table by what you do, starting with where Legesher works', () => {
+  // Madison, 30 Nov 2026: grouped as Granola's table is, without its Support
+  // group: what you do, then working together and integrations, then trust
+  // and control.
+  it('groups the feature table the way Granola does, without support', () => {
     expect(COMPARE.groups.map((group) => group.title)).toEqual([
-      'Where Legesher works',
-      'Open source: write and run code in your language',
+      'Write in your language',
       'Translate your code',
-      'Your account',
-      'Working together',
+      'Collaboration and integrations',
+      'Trust and control',
     ]);
-    const [hosted, bridge] = COMPARE.groups[0].rows;
+    const [hosted] = COMPARE.groups[0].rows;
     expect(hosted.feature).toBe('Legesher on your code');
     expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
-    expect(bridge.feature).toMatch(/^The Bridge API/);
-    expect(COMPARE.groups.at(-1)?.rows.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
+    expect(COMPARE.groups[1].rows[0].feature).toMatch(/^The Bridge API/);
+    const together = COMPARE.groups[2].rows.map((row) => row.feature);
+    expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
+    expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The VS Code', 'The MCP server']);
+    const trust = COMPARE.groups[3].rows;
+    expect(trust[0]).toMatchObject({ feature: 'Your code is never used for training without your opt-in', cells: [true, true, true] });
+    expect(trust.at(-1)).toMatchObject({ feature: 'Nothing is deleted when a paid plan ends', cells: ['Not applicable', true, true] });
+    expect(COMPARE.groups.map((group) => group.title).join(' ')).not.toMatch(/support/i);
   });
 
   it('explains every feature row in a sentence of its own', () => {
@@ -503,8 +513,12 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   it('marks every card list item with the same soft check', () => {
     for (const plan of PLANS) {
-      const list = main.slice(main.indexOf(`aria-labelledby="plan-${plan.id}-list"`), main.indexOf('</ul>', main.indexOf(`aria-labelledby="plan-${plan.id}-list"`)));
-      const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
+      const label = `aria-label="What ${plan.name} includes"`;
+      expect(main.indexOf(label), plan.name).toBeGreaterThan(-1);
+      const list = main.slice(main.indexOf(label), main.indexOf('</ul>', main.indexOf(label)));
+      const opening = [...list.matchAll(/<li\b[^>]*data-list-heading[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
+      expect(opening, plan.name).toEqual(plan.listHeading ? [plan.listHeading] : []);
+      const items = [...list.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
       expect(items.length, plan.name).toBe(plan.includes.length + (plan.adds?.length ?? 0));
       for (const inner of items) expect(inner, plan.name).toMatch(SOFT_CHECK);
     }
