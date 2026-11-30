@@ -87,7 +87,7 @@ describe('pricing.ts', () => {
       'Private repositories',
       'Enhanced mode',
       'Shared map of names for each repository',
-      'Increased Legesher Bridge API usage',
+      'Increased usage of the Legesher Bridge API',
     ]);
     expect(individual?.notes).toEqual({ 'Enhanced mode': 'Model translation of names, comments and docstrings' });
   });
@@ -100,7 +100,7 @@ describe('pricing.ts', () => {
     // figures live in the table only.
     const cards = JSON.stringify(PLANS.map((plan) => [plan.includes, plan.notes ?? {}]));
     expect(cards).not.toMatch(/requests per minute|\bper minute\b/);
-    const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => /^The Legesher Bridge API in standard mode/.test(row.feature));
+    const bridge = COMPARE.groups.flatMap((group) => group.rows).find((row) => row.feature === 'Legesher Bridge API, standard mode');
     expect(bridge?.cells).toEqual(['60 per minute', '300 per minute', '1,000 per minute, or custom']);
     expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
   });
@@ -230,15 +230,15 @@ describe('pricing.ts', () => {
     const [hosted] = COMPARE.groups[0].rows;
     expect(hosted.feature).toBe('Legesher on your code');
     expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
-    expect(COMPARE.groups[1].rows[0].feature).toMatch(/^The Legesher Bridge API/);
+    expect(COMPARE.groups[1].rows[0].feature).toBe('Legesher Bridge API, standard mode');
     const together = COMPARE.groups[2].rows.map((row) => row.feature);
     expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
-    expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The Legesher VS', 'The Legesher MCP']);
+    expect(together.slice(0, 2)).toEqual(['Legesher VS Code extension', 'Legesher MCP server']);
     expect(COMPARE.groups[3].rows.map((row) => row.feature)).toEqual([
-      'Sign in from the Legesher CLI, the Legesher VS Code extension and the Legesher MCP server',
-      'API keys, one for each project or machine',
-      'Your keys, usage and settings in one place',
-      'Billing, invoices and cancellation in your account',
+      'Browser sign-in from every Legesher tool',
+      'API keys for each project or machine',
+      'Keys, usage and settings in your account',
+      'Billing, invoices and cancellation',
     ]);
     expect(visitorText).not.toMatch(/\b(?:never|not) used for training\b|\btrain(?:ed|ing)? on your code\b|nothing is deleted/i);
     expect(COMPARE.groups.map((group) => group.title).join(' ')).not.toMatch(/support/i);
@@ -246,6 +246,15 @@ describe('pricing.ts', () => {
 
   // Each row says what the feature means on hover and focus (27 Nov 2026),
   // so a row added without one would show an empty tip.
+  // Madison, 30 Nov 2026: the table names each feature the way the cards do,
+  // a short name first, with the sentence in the row's tip.
+  it('names each feature row briefly, by product where it is one', () => {
+    for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
+      expect(row.feature, row.feature).not.toMatch(/^(?:The|A|An) /);
+      expect(row.feature.length, row.feature).toBeLessThanOrEqual(52);
+    }
+  });
+
   it('explains every feature row in a sentence of its own', () => {
     for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
       expect(row.detail.trim().length, row.feature).toBeGreaterThan(20);
@@ -510,7 +519,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      'Limited Legesher Bridge API usage',
+      'Limited usage of the Legesher Bridge API',
       'Public repositories',
     ]);
     for (const plan of PLANS) {
@@ -532,7 +541,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(pageText).not.toMatch(/\bcommand line\b/i);
     expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|VS Code extension|MCP server|Bridge API)\b/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
-    expect(strong).toEqual(['Limited|Legesher Bridge API usage', 'Increased|Legesher Bridge API usage']);
+    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
