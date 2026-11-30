@@ -391,7 +391,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     // Without the script the switch stays invisible, so the card names the monthly rate in a noscript line.
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
-    expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month with monthly billing.`);
+    expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month when billed monthly.`);
   });
 
   // The switch moves the price, the small print and the pill through classes
