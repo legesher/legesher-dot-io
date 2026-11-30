@@ -1,18 +1,20 @@
 ---
 // The Founding Member patch on the Individual card (Madison, 30 Nov 2026): an
-// embroidered-style round patch with High Flying Peggy in the middle,
-// "FOUNDING MEMBER" around the top and the offer around the bottom. A
-// placeholder until the final artwork. Presentation attributes only, no
-// style attributes, so it sits inside the site's Content Security Policy.
+// embroidered-style round patch with "FOUNDING MEMBER" wrapped twice around
+// the band and the offer in the middle. A placeholder until the final
+// artwork. Presentation attributes only, no style attributes, so it sits
+// inside the site's Content Security Policy.
 interface Props {
   /** What a screen reader hears for the whole patch. */
   label: string;
-  /** The words around the top and the bottom of the band. */
-  top: string;
-  bottom: string;
+  /** The words wrapped twice around the band. */
+  ring: string;
+  /** The lines in the middle, the first one large. */
+  centre: readonly string[];
   class?: string;
 }
-const { label, top, bottom, class: className } = Astro.props;
+const { label, ring, centre, class: className } = Astro.props;
+const [headline, ...lines] = centre;
 
 // Thread colours: a silver merrowed edge, a coral band with golden letters,
 // and a cream twill centre, after a classic embroidered patch.
@@ -22,13 +24,14 @@ const BAND = '#d9573f';
 const BAND_DARK = '#a8402e';
 const LETTERS = '#f6cf4a';
 const CENTRE = '#f5eedc';
+const INK = '#a8402e';
 
-// Peggy's artwork (founding-patch-peggy.png, a small copy of
-// HighFlyingPeggy@4x.png) keeps the 1690 by 2448 shape; centre the bird.
-const peggyWidth = 88;
-const peggyHeight = (peggyWidth * 2448) / 1690;
-const peggyX = 100 - peggyWidth * (855 / 1690);
-const peggyY = 104 - peggyHeight * (1220 / 2448);
+// The ring path runs clockwise from the left: the top half, then the bottom
+// half. One copy of the words sits on each half, a star between them.
+const RING_RADIUS = 68;
+const ringLength = (Math.PI * RING_RADIUS).toFixed(1);
+const left = 100 - RING_RADIUS;
+const right = 100 + RING_RADIUS;
 ---
 
 <svg viewBox="0 0 200 200" class={className} role="img" aria-label={label} data-founding-banner>
@@ -42,11 +45,7 @@ const peggyY = 104 - peggyHeight * (1220 / 2448);
     <filter id="patch-raise" x="-10%" y="-10%" width="120%" height="120%">
       <feDropShadow dx="0" dy="1" stdDeviation="0.7" flood-color="#5a1d12" flood-opacity="0.45"></feDropShadow>
     </filter>
-    <!-- The top words run clockwise and stand outward; the bottom words run
-         left to right along the lower edge and stand inward. -->
-    <path id="patch-top" d="M 100,168 A 68,68 0 1 1 100.01,168" fill="none"></path>
-    <path id="patch-bottom" d="M 16,100 A 84,84 0 0 0 184,100" fill="none"></path>
-    <clipPath id="patch-centre"><circle cx="100" cy="100" r="55"></circle></clipPath>
+    <path id="patch-ring" d={`M ${left},100 A ${RING_RADIUS},${RING_RADIUS} 0 1 1 ${right},100 A ${RING_RADIUS},${RING_RADIUS} 0 1 1 ${left},100`} fill="none"></path>
   </defs>
 
   <circle cx="100" cy="100" r="98" fill={EDGE}></circle>
@@ -55,17 +54,24 @@ const peggyY = 104 - peggyHeight * (1220 / 2448);
   <circle cx="100" cy="100" r="91" fill="url(#patch-thread)"></circle>
   <circle cx="100" cy="100" r="91" fill="none" stroke={BAND_DARK} stroke-width="1.2"></circle>
 
-  <g filter="url(#patch-raise)" fill={LETTERS} font-family="inherit" font-weight="900">
-    <text font-size="16.5" letter-spacing="1.5"><textPath href="#patch-top" startOffset="50%" text-anchor="middle">{top}</textPath></text>
-    <text font-size="14.5" letter-spacing="1.4"><textPath href="#patch-bottom" startOffset="50%" text-anchor="middle">{bottom}</textPath></text>
-    <text x="19" y="118" font-size="12" text-anchor="middle">★</text>
-    <text x="181" y="118" font-size="12" text-anchor="middle">★</text>
+  <g filter="url(#patch-raise)" fill={LETTERS} font-family="inherit" font-weight="900" font-size="16">
+    {['25%', '75%'].map((offset) => (
+      <text textLength={(Number(ringLength) * 0.78).toFixed(1)} lengthAdjust="spacing">
+        <textPath href="#patch-ring" startOffset={offset} text-anchor="middle">{ring}</textPath>
+      </text>
+    ))}
+    {['0%', '50%'].map((offset) => (
+      <text font-size="13"><textPath href="#patch-ring" startOffset={offset} text-anchor="middle">★</textPath></text>
+    ))}
   </g>
 
   <circle cx="100" cy="100" r="58" fill={BAND_DARK}></circle>
   <circle cx="100" cy="100" r="56" fill={CENTRE}></circle>
   <circle cx="100" cy="100" r="56" fill="url(#patch-twill)"></circle>
-  <g clip-path="url(#patch-centre)" filter="url(#patch-raise)">
-    <image href="/founding-patch-peggy.png" x={peggyX.toFixed(1)} y={peggyY.toFixed(1)} width={peggyWidth} height={peggyHeight.toFixed(1)}></image>
+  <g fill={INK} font-family="inherit" font-weight="900" text-anchor="middle">
+    <text x="100" y="103" font-size="27">{headline}</text>
+    {lines.map((line, index) => (
+      <text x="100" y={121 + index * 13} font-size="11" letter-spacing="1.2">{line}</text>
+    ))}
   </g>
 </svg>

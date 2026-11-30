@@ -109,7 +109,9 @@ describe('pricing.ts', () => {
     // Madison, 30 Nov 2026: one title everywhere, and it is Founding Member.
     expect(FOUNDING.title).toBe('Founding Member');
     expect(visitorText).not.toMatch(/Founding Developer/i);
-    expect(FOUNDING.patch.top).toBe(FOUNDING.title.toUpperCase());
+    expect(FOUNDING.patch.ring).toBe(FOUNDING.title.toUpperCase());
+    expect(FOUNDING.patch.centre[0]).toBe(FOUNDING.discount);
+    expect(FOUNDING.patch.centre.join(' ').toLowerCase()).toBe(`${FOUNDING.discount} off your first year`);
     // The questions carry the rest: who qualifies, the first-year price and the price after it.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
     expect(answer).toContain(`first ${FOUNDING.seats} paid annual customers in each language`);
@@ -351,8 +353,9 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: the offer is a Founding Member patch on the
-  // Individual card, a placeholder for the final artwork. Its words are
-  // drawn, so the whole patch is one image with the offer as its name.
+  // Individual card, a placeholder for the final artwork: the title wrapped
+  // twice around the band and the offer in the middle, with no Peggy. Its
+  // words are drawn, so the whole patch is one image with the offer as its name.
   it('shows the founding offer only as a patch on the Individual card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
@@ -364,10 +367,9 @@ suite('the built /pricing page (needs npm run build)', () => {
     const svg = main.slice(main.lastIndexOf('<svg', at), main.indexOf('</svg>', at));
     expect(svg).toMatch(/\brole="img"/);
     expect(decode(svg.match(/aria-label="([^"]*)"/)?.[1] ?? '')).toBe(FOUNDING.banner);
-    expect(textOf(svg)).toContain(FOUNDING.patch.top);
-    expect(textOf(svg)).toContain(FOUNDING.patch.bottom);
-    expect(svg).toContain('href="/founding-patch-peggy.png"');
-    expect(existsSync(join(output, 'founding-patch-peggy.png'))).toBe(true);
+    expect(textOf(svg).split(FOUNDING.patch.ring).length - 1).toBe(2);
+    for (const line of FOUNDING.patch.centre) expect(textOf(svg)).toContain(line);
+    expect(svg).not.toMatch(/<image\b/);
     // The patch hangs over the card's corner. The plans section clips what
     // hangs past the page's edge, so a phone never scrolls sideways.
     expect(main).toMatch(/<section[^>]*class="[^"]*\boverflow-x-clip\b[^"]*"[^>]*id="plans"|<section[^>]*id="plans"[^>]*class="[^"]*\boverflow-x-clip\b/);

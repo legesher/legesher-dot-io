@@ -154,9 +154,10 @@ export const FOUNDING = {
   banner: '$71.68 off your first year on the annual plan, for Founding Members',
   /**
    * The embroidered-style patch on the Individual card (Madison, 30 Nov 2026,
-   * a placeholder): her words around the top, the offer around the bottom.
+   * a placeholder): the title wrapped twice around the band, and "$71.68 off
+   * your first year" in the middle.
    */
-  patch: { top: 'FOUNDING MEMBER', bottom: '$71.68 OFF YEAR ONE' },
+  patch: { ring: 'FOUNDING MEMBER', centre: ['$71.68', 'OFF YOUR', 'FIRST YEAR'] },
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
