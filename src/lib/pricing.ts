@@ -105,8 +105,8 @@ export const PLANS: readonly Plan[] = [
     listHeading: 'Get started with:',
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
-      'Python keywords and built-ins in your language',
       'Legesher on public repos',
+      'Python keywords and built-ins in your language',
       'Command line, VS Code extension and MCP server',
       `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.free)}`,
     ],

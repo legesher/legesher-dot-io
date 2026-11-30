@@ -405,6 +405,17 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
   });
 
+  // Madison, 30 Nov 2026: every card's list uses the same check mark,
+  // Team's included.
+  it('marks every card list item with the same check', () => {
+    for (const plan of PLANS) {
+      const list = main.slice(main.indexOf(`aria-labelledby="plan-${plan.id}-list"`), main.indexOf('</ul>', main.indexOf(`aria-labelledby="plan-${plan.id}-list"`)));
+      const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
+      expect(items.length, plan.name).toBe(plan.includes.length + (plan.adds?.length ?? 0));
+      for (const inner of items) expect(inner, plan.name).toContain('d="M20 6 9 17l-5-5"');
+    }
+  });
+
   it('lists the Team card items as they are, with no hidden words', () => {
     const items = [...main.matchAll(/<li[^>]*data-team-adds[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
     expect(items).toEqual([...TEAM_ADDS]);

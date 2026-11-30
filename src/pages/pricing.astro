@@ -174,8 +174,8 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
               <hr class="-mx-6 mt-8 border-gray-200 md:-mx-8" />
               <p class="mt-6 font-semibold" id={`plan-${plan.id}-list`}>{plan.listHeading}</p>
               <ul class="mt-4 space-y-3" aria-labelledby={`plan-${plan.id}-list`}>
-                {plan.includes.map((item) => (
-                  <li class="flex gap-3">
+                {[...plan.includes.map((item) => ({ item, team: false })), ...(plan.adds ?? []).map((item) => ({ item, team: true }))].map(({ item, team }) => (
+                  <li class="flex gap-3" data-team-adds={team ? '' : undefined}>
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
@@ -189,12 +189,6 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                     >
                       <path d="M20 6 9 17l-5-5"></path>
                     </svg>
-                    <span>{item}</span>
-                  </li>
-                ))}
-                {plan.adds?.map((item) => (
-                  <li class="flex gap-3" data-team-adds>
-                    <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
                     <span>{item}</span>
                   </li>
                 ))}
