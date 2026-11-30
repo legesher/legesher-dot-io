@@ -81,7 +81,6 @@ describe('pricing.ts', () => {
   it("describes what Individual includes in the account app's own words", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
       'Higher limits on the Bridge API',
@@ -98,7 +97,7 @@ describe('pricing.ts', () => {
     expect(FOUNDING.seats).toBe(100);
     // The banner names the discount and that it is for the first year only.
     expect(FOUNDING.banner).toContain(FOUNDING.discount);
-    expect(FOUNDING.banner).toMatch(/\bfirst year\b/);
+    expect(FOUNDING.banner).toMatch(/\bfirst year on the yearly plan\b/);
     expect(FOUNDING.banner).toContain(FOUNDING.title);
     // The questions carry the rest: who qualifies, the first-year price and the price after it.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
@@ -111,11 +110,27 @@ describe('pricing.ts', () => {
     expect(yearly?.per).toMatch(/^a year\b/);
   });
 
-  it('lists what Team will add under its own heading, never as included', () => {
+  it('lists what Team will add as coming, never as included, under a line that says Team is not open', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.includes).toEqual([]);
-    expect(team?.comingWith?.items.length).toBeGreaterThan(0);
-    expect(team?.comingWith?.lead).toMatch(/^Team is not open yet\./);
+    expect(team?.comingWith).toEqual(TEAM_ADDS);
+    expect(team?.qualifier).toMatch(/^Team is not open yet\./);
+  });
+
+  // Each card's list starts from the plan before it (the Attio-style cards,
+  // 30 Nov 2026), so "Everything in <plan>" must be true of the table too.
+  it('heads each list with the plan before it, and that plan is wholly inside this one', () => {
+    expect(PLANS.map((plan) => plan.listHeading)).toEqual([
+      'Get started with:',
+      `Everything in ${PLANS[0].name}, and:`,
+      `Everything in ${PLANS[1].name}, and:`,
+    ]);
+    const rows = COMPARE.groups.flatMap((group) => group.rows);
+    for (const [lower, higher] of [[0, 1], [1, 2]]) {
+      for (const row of rows) {
+        if (row.cells[lower] !== false) expect(row.cells[higher], `${row.feature}: ${COMPARE.columns[higher].name}`).not.toBe(false);
+      }
+    }
   });
 
   it('marks Team not open in the table, and its own rows Coming, never included', () => {
@@ -246,6 +261,21 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(banner).toBeLessThan(team);
     const end = main.indexOf('</p>', banner);
     expect(textOf(main.slice(main.lastIndexOf('<p', banner), end))).toBe(FOUNDING.banner);
+  });
+
+  // Madison, 30 Nov 2026: every card runs name, who it is for, price, small
+  // print, button, divider, list heading, list, so the rows line up across cards.
+  it.each(PLANS.map((plan) => [plan.name, plan] as const))('lays out the %s card in the shared row order', (_name, plan) => {
+    const start = main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${plan.id}"`));
+    const next = PLANS[PLANS.indexOf(plan) + 1];
+    const end = next ? main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${next.id}"`)) : main.indexOf('</ul>', main.lastIndexOf('data-plan-cta'));
+    const card = decode(main.slice(start, end));
+    const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
+    const firstItem = plan.includes[0] ?? plan.comingWith?.[0] ?? '';
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.yearly?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem];
+    const positions = marks.map((mark) => card.indexOf(mark));
+    expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
+    expect(positions).toEqual([...positions].sort((x, y) => x - y));
   });
 
   it('marks the Team column not open in the table head', () => {

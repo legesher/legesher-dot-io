@@ -58,80 +58,75 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
     <section id="plans" class="pb-20 scroll-mt-20" aria-labelledby="plans-heading">
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
-        <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 items-stretch">
+        {/* Each card is a column of the same eight rows (name, who it is for, price,
+            the small print, button, divider, list heading, list), and on wide
+            screens the rows line up across the cards through a subgrid. Every
+            row renders, empty or not, so no card's rows shift. */}
+        <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 lg:gap-y-0">
           {PLANS.map((plan) => (
             <li
               class:list={[
-                'flex flex-col rounded-xl bg-white p-6 md:p-8',
-                plan.featured ? 'border-2 border-brand-coral shadow-xl' : 'border border-gray-200',
+                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+                plan.featured ? 'border-brand-coral ring-1 ring-brand-coral shadow-xl' : 'border-gray-200',
               ]}
               aria-labelledby={`plan-${plan.id}`}
             >
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
-              <p class="mt-4 flex items-baseline gap-2">
+              <p class="mt-2 text-sm text-gray-600">{plan.forWhom}</p>
+              <p class="mt-6 flex items-baseline gap-2">
                 {'amount' in plan.price ? (
                   <>
-                    <span class="text-4xl font-bold">{plan.price.amount}</span>
-                    {plan.price.per && <span class="text-gray-600">{plan.price.per}</span>}
+                    <span class="text-5xl font-bold">{plan.price.amount}</span>
+                    {plan.price.per && <span class="text-sm text-gray-500">{plan.price.per}</span>}
                   </>
                 ) : (
-                  <span class="text-3xl font-bold">{plan.price.label}</span>
+                  <span class="text-5xl font-bold">{plan.price.label}</span>
                 )}
               </p>
-              {plan.yearly && <p class="mt-1 text-sm text-gray-600">Or {plan.yearly.amount} {plan.yearly.per}.</p>}
-              {plan.featured && (
-                <p class="mt-4 flex items-start gap-2 rounded-lg bg-brand-background-coral px-3 py-2 text-sm font-semibold leading-snug text-neutral-900" data-founding-banner>
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
-                  <span>{FOUNDING.banner}</span>
-                </p>
-              )}
-              <p class="mt-4 text-gray-700">{plan.forWhom}</p>
-
-              {plan.includes.length > 0 && (
-                <ul class="mt-6 space-y-3" aria-label={`What ${plan.name} includes`}>
-                  {plan.includes.map((item) => (
-                    <li class="flex gap-3">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="3"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="mt-1 h-4 w-4 shrink-0 text-brand-cyan"
-                        aria-hidden="true"
-                      >
-                        <path d="M20 6 9 17l-5-5"></path>
-                      </svg>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {plan.comingWith && (
-                <div class="mt-6">
-                  <h4 class="font-semibold">{plan.comingWith.heading}</h4>
-                  <p class="mt-1 text-sm text-gray-600">{plan.comingWith.lead}</p>
-                  <ul class="mt-4 space-y-3" aria-label={plan.comingWith.heading}>
-                    {plan.comingWith.items.map((item) => (
-                      <li class="flex gap-3">
-                        <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {plan.note && <p class="mt-6 text-sm text-gray-600">{plan.note}</p>}
-
-              <div class="mt-auto pt-8 space-y-4">
+              <div class="mt-2 space-y-3 text-sm text-gray-900">
+                {plan.yearly && <p>Or {plan.yearly.amount} {plan.yearly.per}.</p>}
+                {plan.qualifier && <p>{plan.qualifier}</p>}
+                {plan.featured && (
+                  <p class="flex items-start gap-2 rounded-lg bg-brand-background-coral px-3 py-2 font-semibold leading-snug text-neutral-900" data-founding-banner>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"></path><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"></circle></svg>
+                    <span>{FOUNDING.banner}</span>
+                  </p>
+                )}
+              </div>
+              <div class="mt-6">
                 <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
                   {plan.cta.label}
                 </ButtonLink>
               </div>
+              <hr class="-mx-6 mt-8 border-gray-200 md:-mx-8" />
+              <p class="mt-6 font-semibold" id={`plan-${plan.id}-list`}>{plan.listHeading}</p>
+              <ul class="mt-4 space-y-3" aria-labelledby={`plan-${plan.id}-list`}>
+                {plan.includes.map((item) => (
+                  <li class="flex gap-3">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="mt-1 h-4 w-4 shrink-0 text-brand-cyan"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5"></path>
+                    </svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
+                {plan.comingWith?.map((item) => (
+                  <li class="flex gap-3" data-coming>
+                    <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              {plan.note && <p class="mt-6 text-sm text-gray-600">{plan.note}</p>}
             </li>
           ))}
         </ul>

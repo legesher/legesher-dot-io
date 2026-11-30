@@ -31,11 +31,15 @@ export type Plan = {
   yearly?: { amount: string; per: string };
   /** How the visitor will use the plan, in one sentence. */
   forWhom: string;
+  /** Small text under the price: what else to know before choosing the plan. */
+  qualifier?: string;
+  /** The line above the feature list: "Get started with:" or "Everything in <plan>, and:". */
+  listHeading: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
-  /** What a plan not yet on sale will add, under its own heading. */
-  comingWith?: { heading: string; lead: string; items: readonly string[] };
-  /** A short line under the list: how it is billed, or why it is not sold yet. */
+  /** What a plan not yet on sale will add, listed with an open marker, never as included. */
+  comingWith?: readonly string[];
+  /** A short line under the list: how it is billed. */
   note?: string;
   cta: { label: string; href: string };
   /** The card the page draws attention to. */
@@ -78,6 +82,9 @@ export const PLANS: readonly Plan[] = [
     name: 'Free',
     price: { amount: '$0' },
     forWhom: 'Write code in your language on your own computer, and share it with the world in your public repositories.',
+    // Pricing SoT: the command line and the VS Code extension stay free forever.
+    qualifier: 'The command line and the VS Code extension are free forever.',
+    listHeading: 'Get started with:',
     includes: [
       'The language packs, in every repository, public or private',
       'The command line, the VS Code extension and the MCP server',
@@ -92,9 +99,9 @@ export const PLANS: readonly Plan[] = [
     price: { amount: '$20', per: 'a month' },
     yearly: { amount: '$240', per: 'a year, paid up front' },
     forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
+    listHeading: 'Everything in Free, and:',
     // The same three points the app's billing page lists, so the two agree.
     includes: [
-      'Everything in Free',
       'Legesher on your private repositories, not only your public ones',
       'Model-assisted translation of names, comments and docstrings',
       'Higher limits on the Bridge API',
@@ -107,12 +114,10 @@ export const PLANS: readonly Plan[] = [
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
     forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
+    qualifier: 'Team is not open yet. Contact us to be one of its first teams.',
+    listHeading: 'Everything in Individual, and:',
     includes: [],
-    comingWith: {
-      heading: 'What Team adds',
-      lead: 'Team is not open yet. Contact us to be one of its first teams.',
-      items: TEAM_ADDS,
-    },
+    comingWith: TEAM_ADDS,
     note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
   },
@@ -133,7 +138,7 @@ export const FOUNDING = {
   rate: '$168.32',
   seats: 100,
   /** The banner on the Individual card. */
-  banner: '$71.68 off your first year for Founding Developers',
+  banner: '$71.68 off your first year on the yearly plan, for Founding Developers',
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
@@ -197,7 +202,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What is a Founding Developer?',
     answer:
-      'Founding Developer is a title for the first 100 paid yearly customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat.',
+      'Founding Developer is a title for the first 100 paid yearly customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
   },
   {
     question: 'What happens if I cancel?',
