@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
 // shows; these tests pin what it may say, so a price, a plan or a promise
@@ -37,7 +38,7 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -120,6 +121,11 @@ describe('pricing.ts', () => {
     expect(individual?.monthly).toEqual({ amount: '$25', per: '/month' });
     expect(cents(individual?.monthly?.amount ?? '')).toBeGreaterThan(cents(price.amount));
     expect(visitorText).not.toMatch(/\byearly\b/i);
+    // The switch's saving is what the annual price saves on twelve monthly payments.
+    const saving = 1 - cents(individual?.annual?.amount ?? '') / (12 * cents(individual?.monthly?.amount ?? ''));
+    expect(BILLING.save.lead).toBe(`Save ${Math.round(saving * 100)}%`);
+    expect(BILLING.options.map((option) => option.id)).toEqual(['monthly', 'annual']);
+    expect(BILLING.initial).toBe('annual');
   });
 
   it('lists what Team will add as coming, never as included, under a line that says Team is not open', () => {
@@ -265,17 +271,45 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
   it('says the annual and monthly billing on the Individual card, and the invitation above the plans', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    const shown = textOf(individual.replace(/<span class="sr-only"[^>]*>[^<]*<\/span>/g, ''));
-    expect(shown).toContain('$20 /month Billed annually, $240 a year. Or $25 /month billed monthly.');
+    // Both billings are in the page; the switch shows one. Annual is shown first.
+    const roll = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(\$\d+)<\/span>/g)].map(([, cls, figure]) => ({ figure, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
+    expect(roll).toEqual([{ figure: '$20', hidden: false }, { figure: '$25', hidden: true }]);
+    const terms = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(Billed [^<]*)<\/span>/g)].map(([, cls, words]) => ({ words, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
+    expect(terms).toEqual([{ words: 'Billed annually, $240 a year.', hidden: false }, { words: 'Billed monthly.', hidden: true }]);
     // A screen reader hears "per month", never "slash month".
-    const heard = textOf(individual.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ''));
-    expect(heard).toContain('$20 per month Billed annually, $240 a year. Or $25 per month billed monthly.');
+    const price = individual.slice(individual.indexOf('data-roll'), individual.indexOf('data-billing-terms'));
+    const heard = textOf(price.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ''));
+    expect(heard).toContain('per month');
     expect(heard).not.toContain('/');
     expect(text).not.toMatch(/\byearly\b/i);
     const invitation = main.indexOf('data-invitation');
     expect(invitation).toBeGreaterThan(main.indexOf('id="plans"'));
     expect(invitation).toBeLessThan(main.search(/<li[^>]*aria-labelledby="plan-free"/));
     expect(textOf(main.slice(main.lastIndexOf('<p', invitation), main.indexOf('</p>', invitation)))).toBe(INVITATION);
+  });
+
+  it('puts a hidden Monthly and Annual switch above the cards, with Annual chosen and the script that shows it', () => {
+    expect(main).toMatch(new RegExp(`<section[^>]*id="plans"[^>]*data-billing="${BILLING.initial}"`));
+    expect(main.match(/data-billing-switch/g)?.length).toBe(1);
+    const at = main.indexOf('data-billing-switch');
+    expect(main.slice(main.lastIndexOf('<', at), main.indexOf('>', at))).toMatch(/\bhidden\b/);
+    expect(at).toBeGreaterThan(main.indexOf('data-invitation'));
+    expect(at).toBeLessThan(main.search(/<li[^>]*aria-labelledby="plan-free"/));
+    const buttons = [...main.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-billing-option="([a-z]+)"[^>]*>([\s\S]*?)<\/button>/g)].map(([, pressed, id, label]) => ({ id, label: textOf(label), pressed: pressed === 'true' }));
+    expect(buttons).toEqual(BILLING.options.map((option) => ({ ...option, pressed: option.id === BILLING.initial })));
+    expect(text).toContain(`${BILLING.save.lead} ${BILLING.save.rest}`);
+    expect(html).toContain('<script src="/scripts/pricing-billing.js"');
+  });
+
+  // The switch moves the price, the small print and the pill through classes
+  // keyed on data-billing. Tailwind only emits a class it finds written out
+  // whole, so a class built from pieces would leave the switch doing nothing.
+  it('ships a style rule for every billing class the page uses', () => {
+    const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
+    const used = new Set(main.match(/group-data-\[billing=[a-z]+\]\/billing:[^\s"]+/g) ?? []);
+    expect(used.size).toBeGreaterThanOrEqual(7);
+    const escaped = (name: string) => name.replace(/[[\]=/:.%(),+]/g, '\\$&');
+    expect([...used].filter((name) => !sheets.includes(`.${escaped(name)}`))).toEqual([]);
   });
 
   it('shows the founding offer only as a banner on the Individual card', () => {
@@ -321,5 +355,44 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(body.slice(body.indexOf('<thead'), body.indexOf('</thead>')))).toMatch(/\bTeam$/);
     expect(textOf(body)).not.toMatch(/\b(?:coming|not open yet)\b/i);
     expect(text).toContain(COMPARE.lead);
+  });
+});
+
+// The switch's script, run against a stand-in page: it shows the switch, and
+// each click sets the billing and which button is pressed.
+describe('pricing-billing.js', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-billing.js'), 'utf-8');
+
+  const page = () => {
+    const attrs = (initial: Record<string, string>) => {
+      const map = new Map(Object.entries(initial));
+      return { getAttribute: (name: string) => map.get(name) ?? null, setAttribute: (name: string, value: string) => void map.set(name, value) };
+    };
+    const options = BILLING.options.map((option) => {
+      const element = { ...attrs({ 'data-billing-option': option.id, 'aria-pressed': String(option.id === BILLING.initial) }), click: () => {}, listeners: [] as (() => void)[] };
+      Object.assign(element, { addEventListener: (_type: string, fn: () => void) => element.listeners.push(fn) });
+      element.click = () => element.listeners.forEach((fn) => fn());
+      return element;
+    });
+    const switchElement = { hidden: true };
+    const root = {
+      ...attrs({ 'data-billing': BILLING.initial }),
+      querySelectorAll: (selector: string) => (selector === '[data-billing-option]' ? options : selector === '[data-billing-switch]' ? [switchElement] : []),
+    };
+    runInNewContext(source, { document: { querySelector: (selector: string) => (selector === '[data-billing-root]' ? root : null) } });
+    return { root, options, switchElement };
+  };
+
+  it('shows the switch once it can work', () => {
+    expect(page().switchElement.hidden).toBe(false);
+  });
+
+  it('sets the billing and the pressed button on each click, and back again', () => {
+    const { root, options } = page();
+    for (const index of [0, 1, 0]) {
+      options[index].click();
+      expect(root.getAttribute('data-billing')).toBe(BILLING.options[index].id);
+      expect(options.map((option) => option.getAttribute('aria-pressed'))).toEqual(options.map((_, i) => String(i === index)));
+    }
   });
 });

@@ -154,6 +154,20 @@ export const FOUNDING = {
 /** The line under the plans. Legesher is the seller. */
 export const PRICE_TERMS = 'Prices are in US dollars and exclude tax.';
 
+/**
+ * The billing switch above the plans (Madison, 30 Nov 2026, after Attio's).
+ * Annual is chosen when the page opens. The saving is what the annual price
+ * saves on twelve monthly payments; pricing.test.ts checks the figure.
+ */
+export const BILLING = {
+  options: [
+    { id: 'monthly', label: 'Monthly' },
+    { id: 'annual', label: 'Annual' },
+  ],
+  initial: 'annual',
+  save: { lead: 'Save 20%', rest: 'with annual billing' },
+} as const;
+
 /** The line between the page's opening and the plans (Madison, 30 Nov 2026). */
 export const INVITATION = 'There are 7,168 living languages in the world, what will you build when technology speaks your language?';
 
