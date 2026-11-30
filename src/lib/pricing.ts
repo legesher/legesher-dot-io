@@ -161,7 +161,8 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
-    forWhom: 'Work together in private repositories, each person in their own language, or bring Legesher into your organization\'s own pipeline.',
+    // Madison, 30 Nov 2026.
+    forWhom: 'Specifically made for teams who need full customization.',
     listHeading: 'Everything in Pro, and:',
     includes: [],
     adds: TEAM_ADDS,
@@ -216,7 +217,8 @@ export const BILLING = {
 } as const;
 
 /** The page's subtitle, under the headline (Madison, 30 Nov 2026). */
-export const INVITATION = 'There are 7,168 living languages in the world, what will you build when technology speaks your language?';
+// Madison, 30 Nov 2026: option 4 of the subtitle drafts.
+export const INVITATION = 'There are 7,168 living languages. Write code in yours.';
 
 /** The open-source products every plan is built on, with the icon each card shows. */
 export const OPEN_SOURCE: {

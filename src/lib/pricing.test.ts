@@ -439,6 +439,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(svg).not.toMatch(/\sstyle="/);
   });
 
+  // Madison, 30 Nov 2026: the subtitle and Team and Enterprise's line, in her words.
+  it('uses the decided subtitle and the Team and Enterprise line', () => {
+    expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('There are 7,168 living languages. Write code in yours.');
+    const team = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    expect(textOf(team)).toContain('Specifically made for teams who need full customization.');
+  });
+
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
   // small print under its price.
   it('prices Community per month and sets the billing terms in small print', () => {
