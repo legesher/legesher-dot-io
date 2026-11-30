@@ -25,7 +25,7 @@ const outlineButton =
 const spoken = (per: string) => (per.startsWith('/') ? ` per ${per.slice(1)}` : ` ${per}`);
 
 // The billing switch sets data-billing on the plans section, and CSS moves
-// everything from it (the same timings as Attio's): the pill slides and the
+// everything from it: the pill slides and the
 // labels change colour over 500 ms; the price rolls over 500 ms, a lower price
 // dropping in from above and a higher one rising from below; the small print
 // crossfades over 150 ms. What is not shown is also invisible, so a screen
@@ -113,7 +113,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
         </div>
         {/* Each card is a column of the same seven rows (name, who it is for, price,
             the small print, button, divider, list). A paid card's list opens
-            with "Everything in X, plus", as Granola's does. On wide
+            with "Everything in X, plus". On wide
             screens the rows line up across the cards through a subgrid
             (Tailwind 3.4). Each row renders, empty or not, so no card's rows
             shift. */}

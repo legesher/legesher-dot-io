@@ -43,7 +43,7 @@ export type Plan = {
   forWhom: string;
   /** Small text under the price: what else to know before choosing the plan. */
   qualifier?: string;
-  /** The first line of the list, as Granola does: none on Community, "Everything in X, plus" on the others. */
+  /** The first line of the list: none on Community, "Everything in X, plus" on the others (Madison, 30 Nov 2026). */
   listHeading?: string;
   /** What the plan includes. Shipped features only, in the present tense. */
   includes: readonly string[];
@@ -201,7 +201,7 @@ export const FOUNDING = {
 export const PRICE_TERMS = 'Prices are in US dollars and exclude tax.';
 
 /**
- * The billing switch above the plans (Madison, 30 Nov 2026, after Attio's).
+ * The billing switch above the plans (Madison, 30 Nov 2026).
  * Annual is chosen when the page opens. The saving is what the annual price
  * saves on twelve monthly payments; pricing.test.ts checks the figure.
  */
@@ -315,9 +315,9 @@ export const COMPARE: {
 } = {
   lead: 'Everything in the Community and Pro columns works today.',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
-  // Grouped the way Granola's pricing page groups its table (Madison, 30 Nov
-  // 2026): what you do, then working together and integrations, then trust
-  // and control. Support is left out until the SoT says what each plan gets.
+  // Grouped by what you do, then working together and integrations, then
+  // trust and control (Madison, 30 Nov 2026). Support is left out until the
+  // SoT says what each plan gets.
   groups: [
     {
       title: 'Write in your language',
@@ -349,9 +349,6 @@ export const COMPARE: {
     {
       title: 'Trust and control',
       rows: [
-        // Pricing SoT 2.15 and its guardrails: no training on your code
-        // without consent, on every plan.
-        { feature: 'Your code is never used for training without your opt-in', detail: 'Legesher does not train models on your code unless you choose to contribute it.', cells: [true, true, true] },
         { feature: 'Sign in from the command line, VS Code and the MCP server', detail: 'Sign in with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
@@ -359,9 +356,6 @@ export const COMPARE: {
         { feature: 'API keys, one for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
         { feature: 'Your keys, usage and settings in one place', detail: "See your keys, this month's usage and your settings in your Legesher account.", cells: [true, true, true] },
         { feature: 'Billing, invoices and cancellation in your account', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
-        // The lapse model (Madison, 17 Nov 2026, on production since 23 Nov):
-        // the account moves to Community at once and a lapse deletes nothing.
-        { feature: 'Nothing is deleted when a paid plan ends', detail: 'If a payment fails or you cancel, your account moves to Community. Your keys keep working, and nothing is deleted unless you ask.', cells: ['Not applicable', true, true] },
       ],
     },
   ],

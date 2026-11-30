@@ -177,10 +177,9 @@ describe('pricing.ts', () => {
     expect(visitorText).not.toMatch(/\bnot open\b|\bcoming\b/i);
   });
 
-  // Each card's list starts from the plan before it (the Attio-style cards,
-  // 30 Nov 2026), so "Everything in <plan>" must be true of the table too.
+  // Each card's list starts from the plan before it (30 Nov 2026), so "Everything in <plan>" must be true of the table too.
   it('heads each list with the plan before it, and that plan is wholly inside this one', () => {
-    // Madison, 30 Nov 2026: as Granola's cards do, Community's list has no
+    // Madison, 30 Nov 2026: Community's list has no
     // opening line and each paid list opens "Everything in X, plus".
     expect(PLANS.map((plan) => plan.listHeading)).toEqual([
       undefined,
@@ -214,14 +213,11 @@ describe('pricing.ts', () => {
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
-  // Each row says what the feature means on hover and focus (the Ramp-style
-  // table, 27 Nov 2026), so a row added without one would show an empty tip.
-  // Madison, 30 Nov 2026: grouped by what you do, in the cards' order, and
-  // opening, like each card, with where Legesher works.
-  // Madison, 30 Nov 2026: grouped as Granola's table is, without its Support
-  // group: what you do, then working together and integrations, then trust
-  // and control.
-  it('groups the feature table the way Granola does, without support', () => {
+  // Madison, 30 Nov 2026: grouped by what you do, then working together and
+  // integrations, then trust and control, with no support group. The trust
+  // rows promise nothing the Terms do not: the Terms keep training (with an
+  // opt-out) and the right to delete after a subscription ends.
+  it('groups the feature table by what you do, with no support group', () => {
     expect(COMPARE.groups.map((group) => group.title)).toEqual([
       'Write in your language',
       'Translate your code',
@@ -235,12 +231,18 @@ describe('pricing.ts', () => {
     const together = COMPARE.groups[2].rows.map((row) => row.feature);
     expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
     expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The VS Code', 'The MCP server']);
-    const trust = COMPARE.groups[3].rows;
-    expect(trust[0]).toMatchObject({ feature: 'Your code is never used for training without your opt-in', cells: [true, true, true] });
-    expect(trust.at(-1)).toMatchObject({ feature: 'Nothing is deleted when a paid plan ends', cells: ['Not applicable', true, true] });
+    expect(COMPARE.groups[3].rows.map((row) => row.feature)).toEqual([
+      'Sign in from the command line, VS Code and the MCP server',
+      'API keys, one for each project or machine',
+      'Your keys, usage and settings in one place',
+      'Billing, invoices and cancellation in your account',
+    ]);
+    expect(visitorText).not.toMatch(/\b(?:never|not) used for training\b|\btrain(?:ed|ing)? on your code\b|nothing is deleted/i);
     expect(COMPARE.groups.map((group) => group.title).join(' ')).not.toMatch(/support/i);
   });
 
+  // Each row says what the feature means on hover and focus (27 Nov 2026),
+  // so a row added without one would show an empty tip.
   it('explains every feature row in a sentence of its own', () => {
     for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
       expect(row.detail.trim().length, row.feature).toBeGreaterThan(20);
