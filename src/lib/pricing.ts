@@ -164,7 +164,7 @@ export const PLANS: readonly Plan[] = [
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
     // Madison, 30 Nov 2026.
-    forWhom: 'Specifically made for teams who need full customization.',
+    forWhom: 'Made for global teams who need full customization',
     listHeading: 'Everything in Pro, and:',
     includes: [],
     adds: TEAM_ADDS,

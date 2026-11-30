@@ -448,7 +448,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     const community = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
     expect(textOf(community)).toContain('Our open source foundation for code in your language');
     const team = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(team)).toContain('Specifically made for teams who need full customization.');
+    expect(textOf(team)).toContain('Made for global teams who need full customization');
+  });
+
+  // Madison, 30 Nov 2026: "Custom" looked too big beside the figures, so the
+  // word is a size smaller than $0 and $20.
+  it('sets Custom a size smaller than the figures', () => {
+    expect(main).toMatch(/<span class="text-4xl font-bold leading-\[3rem\]"[^>]*>Custom<\/span>/);
+    expect(main).not.toMatch(/<span class="text-5xl[^"]*"[^>]*>Custom</);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
