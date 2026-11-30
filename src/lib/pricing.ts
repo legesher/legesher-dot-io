@@ -89,9 +89,10 @@ export const PLANS: readonly Plan[] = [
     id: 'free',
     name: 'Free',
     price: { amount: '$0' },
-    forWhom: 'Write code in your language on your own computer, and share it with the world in your public repositories.',
     // Madison, 30 Nov 2026.
-    qualifier: 'Great for building in public repositories',
+    forWhom: 'Great for building in public repositories',
+    // Pricing SoT: the command line and the VS Code extension stay free forever.
+    qualifier: 'The command line and the VS Code extension are free forever.',
     listHeading: 'Get started with:',
     includes: [
       'The language packs, in every repository, public or private',
