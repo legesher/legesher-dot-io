@@ -284,10 +284,15 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(items).toEqual(TEAM_ADDS.map((item) => `Coming: ${item}`));
   });
 
-  it('heads the Team column with its name alone, and says above the table that Team is not open', () => {
+  // The lead sits above the table, so someone moving cell by cell with a
+  // screen reader may never hear it; the hidden caption tells them inside it.
+  it('heads the Team column with its name alone, and says above and inside the table that Team is not open', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
-    expect(textOf(table.slice(table.indexOf('<thead'), table.indexOf('</thead>')))).toMatch(/\bTeam$/);
-    expect(textOf(table)).not.toMatch(/\b(?:Coming|Not open yet)\b/);
+    const caption = table.match(/<caption[^>]*>([\s\S]*?)<\/caption>/)?.[1] ?? '';
+    expect(textOf(caption)).toMatch(/\bTeam is not open yet\b/);
+    const body = table.replace(/<caption[\s\S]*?<\/caption>/, '');
+    expect(textOf(body.slice(body.indexOf('<thead'), body.indexOf('</thead>')))).toMatch(/\bTeam$/);
+    expect(textOf(body)).not.toMatch(/\b(?:coming|not open yet)\b/i);
     expect(text).toContain(COMPARE.lead);
   });
 });
