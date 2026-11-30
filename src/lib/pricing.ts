@@ -135,7 +135,7 @@ export const PLANS: readonly Plan[] = [
 ];
 
 /**
- * The Founding Developer offer: a title and $71.68 off the first year of the
+ * The Founding Member offer: a title and $71.68 off the first year of the
  * annual plan, for the first hundred paid annual customers in each language.
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
@@ -143,13 +143,15 @@ export const PLANS: readonly Plan[] = [
  * Individual card (Madison, 30 Nov 2026), and the questions explain it.
  */
 export const FOUNDING = {
-  title: 'Founding Developer',
+  // Madison, 30 Nov 2026: the title is Founding Member (it was Founding
+  // Developer); the Pricing SoT and the app's claim page follow.
+  title: 'Founding Member',
   discount: '$71.68',
   listPrice: '$240',
   rate: '$168.32',
   seats: 100,
   /** What a screen reader hears for the patch on the Individual card. */
-  banner: '$71.68 off your first year on the annual plan, for Founding Developers',
+  banner: '$71.68 off your first year on the annual plan, for Founding Members',
   /**
    * The embroidered-style patch on the Individual card (Madison, 30 Nov 2026,
    * a placeholder): her words around the top, the offer around the bottom.
@@ -235,9 +237,9 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
       "The language packs, the command line and the VS Code extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
   },
   {
-    question: 'What is a Founding Developer?',
+    question: 'What is a Founding Member?',
     answer:
-      'Founding Developer is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
+      'Founding Member is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
   },
   {
     question: 'What happens if I cancel?',

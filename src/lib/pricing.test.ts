@@ -14,7 +14,7 @@ import { runInNewContext } from 'node:vm';
 const PLAN_NAMES = ['Free', 'Individual', 'Team and Enterprise'];
 
 // The only figures the page may show: Free, the Individual plan monthly and
-// yearly, and the Founding Developer offer (its discount and the first year it
+// yearly, and the Founding Member offer (its discount and the first year it
 // leaves). Team, Enterprise and custom work carry no figure. A new figure is a
 // pricing decision and changes here on purpose, never as a side effect.
 const ALLOWED_FIGURES = new Set(['$0', '$20', '$25', '$240', '$71.68', '$168.32']);
@@ -96,7 +96,7 @@ describe('pricing.ts', () => {
 
   // Pricing source of truth: the first 100 paid annual customers in each
   // language get $71.68 off the first year, then pay the annual price.
-  it('states the Founding Developer offer as the source of truth sets it', () => {
+  it('states the Founding Member offer as the source of truth sets it', () => {
     const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
     expect(FOUNDING.discount).toBe('$71.68');
     expect(FOUNDING.listPrice).toBe('$240');
@@ -106,6 +106,10 @@ describe('pricing.ts', () => {
     expect(FOUNDING.banner).toContain(FOUNDING.discount);
     expect(FOUNDING.banner).toMatch(/\bfirst year on the annual plan\b/);
     expect(FOUNDING.banner).toContain(FOUNDING.title);
+    // Madison, 30 Nov 2026: one title everywhere, and it is Founding Member.
+    expect(FOUNDING.title).toBe('Founding Member');
+    expect(visitorText).not.toMatch(/Founding Developer/i);
+    expect(FOUNDING.patch.top).toBe(FOUNDING.title.toUpperCase());
     // The questions carry the rest: who qualifies, the first-year price and the price after it.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
     expect(answer).toContain(`first ${FOUNDING.seats} paid annual customers in each language`);
