@@ -59,9 +59,10 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
         {/* Each card is a column of the same eight rows (name, who it is for, price,
-            the small print, button, divider, list heading, list), and on wide
-            screens the rows line up across the cards through a subgrid. Every
-            row renders, empty or not, so no card's rows shift. */}
+            the small print, button, divider, list heading, list), plus Team's
+            Enterprise note as a ninth. On wide screens the rows line up across
+            the cards through a subgrid (Tailwind 3.4). Each of the eight
+            renders, empty or not, so no card's rows shift. */}
         <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 lg:gap-y-0">
           {PLANS.map((plan) => (
             <li
@@ -122,7 +123,7 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 {plan.comingWith?.map((item) => (
                   <li class="flex gap-3" data-coming>
                     <span class="mt-2 h-2 w-2 shrink-0 rounded-full border-2 border-brand-cyan" aria-hidden="true"></span>
-                    <span>{item}</span>
+                    <span><span class="sr-only">Coming: </span>{item}</span>
                   </li>
                 ))}
               </ul>

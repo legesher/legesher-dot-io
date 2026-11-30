@@ -268,14 +268,20 @@ suite('the built /pricing page (needs npm run build)', () => {
   it.each(PLANS.map((plan) => [plan.name, plan] as const))('lays out the %s card in the shared row order', (_name, plan) => {
     const start = main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${plan.id}"`));
     const next = PLANS[PLANS.indexOf(plan) + 1];
-    const end = next ? main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${next.id}"`)) : main.indexOf('</ul>', main.lastIndexOf('data-plan-cta'));
+    const end = next ? main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${next.id}"`)) : main.indexOf('</section>', main.indexOf('id="plans"'));
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
     const firstItem = plan.includes[0] ?? plan.comingWith?.[0] ?? '';
-    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.yearly?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem];
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.yearly?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
+  });
+
+  // A screen reader skips the open marker, so each coming item says so in words.
+  it('announces every coming item on the Team card as coming', () => {
+    const items = [...main.matchAll(/<li[^>]*data-coming[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
+    expect(items).toEqual(TEAM_ADDS.map((item) => `Coming: ${item}`));
   });
 
   it('marks the Team column not open in the table head', () => {
