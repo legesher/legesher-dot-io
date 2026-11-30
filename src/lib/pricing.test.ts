@@ -362,8 +362,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(decode(svg.match(/aria-label="([^"]*)"/)?.[1] ?? '')).toBe(FOUNDING.banner);
     expect(textOf(svg)).toContain(FOUNDING.patch.top);
     expect(textOf(svg)).toContain(FOUNDING.patch.bottom);
-    expect(svg).toContain('href="/HighFlyingPeggy@4x.png"');
-    expect(existsSync(join(output, 'HighFlyingPeggy@4x.png'))).toBe(true);
+    expect(svg).toContain('href="/founding-patch-peggy.png"');
+    expect(existsSync(join(output, 'founding-patch-peggy.png'))).toBe(true);
+    // The patch hangs over the card's corner. The plans section clips what
+    // hangs past the page's edge, so a phone never scrolls sideways.
+    expect(main).toMatch(/<section[^>]*class="[^"]*\boverflow-x-clip\b[^"]*"[^>]*id="plans"|<section[^>]*id="plans"[^>]*class="[^"]*\boverflow-x-clip\b/);
     // Inside the Content Security Policy: no style attribute on the patch.
     expect(svg).not.toMatch(/\sstyle="/);
   });

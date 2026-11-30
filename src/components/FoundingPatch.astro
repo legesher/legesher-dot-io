@@ -23,7 +23,8 @@ const BAND_DARK = '#a8402e';
 const LETTERS = '#f6cf4a';
 const CENTRE = '#f5eedc';
 
-// Peggy's artwork is 1690 by 2448; centre the bird on (100, 100).
+// Peggy's artwork (founding-patch-peggy.png, a small copy of
+// HighFlyingPeggy@4x.png) keeps the 1690 by 2448 shape; centre the bird.
 const peggyWidth = 88;
 const peggyHeight = (peggyWidth * 2448) / 1690;
 const peggyX = 100 - peggyWidth * (855 / 1690);
@@ -65,6 +66,6 @@ const peggyY = 104 - peggyHeight * (1220 / 2448);
   <circle cx="100" cy="100" r="56" fill={CENTRE}></circle>
   <circle cx="100" cy="100" r="56" fill="url(#patch-twill)"></circle>
   <g clip-path="url(#patch-centre)" filter="url(#patch-raise)">
-    <image href="/HighFlyingPeggy@4x.png" x={peggyX.toFixed(1)} y={peggyY.toFixed(1)} width={peggyWidth} height={peggyHeight.toFixed(1)}></image>
+    <image href="/founding-patch-peggy.png" x={peggyX.toFixed(1)} y={peggyY.toFixed(1)} width={peggyWidth} height={peggyHeight.toFixed(1)}></image>
   </g>
 </svg>
