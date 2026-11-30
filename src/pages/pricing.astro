@@ -1,6 +1,6 @@
 ---
 // Pricing (CORE-2098): the plans, with the founding offer as a banner on
-// Individual, the open source every plan is built on, the features of each
+// Pro, the open source every plan is built on, the features of each
 // plan, custom work and education, and the questions people ask before paying.
 // Every price, plan name and plan promise comes from src/lib/pricing.ts; this
 // file only lays them out. The questions are native <details> elements, so
@@ -158,7 +158,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               </p>
               <div class="mt-2 space-y-3 text-sm text-gray-900">
                 {plan.annual && (
-                  <p class="grid" data-billing-terms>
+                  <p class="grid text-xs text-gray-500" data-billing-terms>
                     <span class={fade.annual}>{BILLING.terms.annual}</span>
                     {plan.monthly && <span class={fade.monthly}>{BILLING.terms.monthly}</span>}
                   </p>

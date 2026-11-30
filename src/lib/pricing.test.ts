@@ -13,7 +13,7 @@ import { runInNewContext } from 'node:vm';
 // Team and Enterprise share one column: one price structure, sold through a conversation.
 const PLAN_NAMES = ['Community', 'Pro', 'Team and Enterprise'];
 
-// The only figures the page may show: Free, the Individual plan monthly and
+// The only figures the page may show: Community, the Pro plan monthly and
 // yearly, and the Founding Member offer (its discount and the first year it
 // leaves). Team, Enterprise and custom work carry no figure. A new figure is a
 // pricing decision and changes here on purpose, never as a side effect.
@@ -81,7 +81,7 @@ describe('pricing.ts', () => {
 
   // The account app's billing page lists these words for the plan it sells,
   // and follows this wording (Madison, 30 Nov 2026: a formal feature list).
-  it("describes what Individual includes in the words the account app will use", () => {
+  it("describes what Pro includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
       'Legesher on private repos',
@@ -138,9 +138,9 @@ describe('pricing.ts', () => {
     expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
   });
 
-  // Madison, 30 Nov 2026: Individual leads with $20 a month billed annually,
+  // Madison, 30 Nov 2026: Pro leads with $20 a month billed annually,
   // and $25 for paying month by month. The page says "annual", never "yearly".
-  it('leads Individual with the month of the annual price, and names the monthly rate', () => {
+  it('leads Pro with the month of the annual price, and names the monthly rate', () => {
     const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const price = individual?.price as { amount: string; per?: string };
@@ -156,9 +156,9 @@ describe('pricing.ts', () => {
     expect(BILLING.initial).toBe('annual');
   });
 
-  // Madison, 30 Nov 2026: the map is on Individual for one person, and Team
+  // Madison, 30 Nov 2026: the map is on Pro for one person, and Team
   // shares it with everyone in the repository, as the first thing Team adds.
-  it('gives Individual the map for one person and Team the map for everyone', () => {
+  it('gives Pro the map for one person and Team the map for everyone', () => {
     const rows = COMPARE.groups.flatMap((group) => group.rows);
     expect(rows.find((row) => row.feature === 'Shared map of names for each repository')?.cells).toEqual([false, true, true]);
     expect(TEAM_ADDS[0]).toBe('Shared map for everyone in the repository');
@@ -246,7 +246,7 @@ describe('pricing.ts', () => {
     }
   });
 
-  // Free and Individual: one "Get Started" to the app's sign-up page. Team and
+  // Community and Pro: one "Get Started" to the app's sign-up page. Team and
   // Enterprise is Custom, with Contact Sales.
   it('sends the self-serve plans to sign-up with Get Started, and Team and Enterprise to sales', () => {
     const selfServe = PLANS.filter((plan) => plan.id !== 'team').map((plan) => plan.cta);
@@ -296,6 +296,26 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(builtPage).toBeTruthy();
   });
 
+  // What a visitor sees of the head: the tab title and the descriptions that
+  // search results and link previews show. The rest of the head (hashes,
+  // script references) is not visitor text.
+  const metadata = [
+    ...[...html.matchAll(/<title>([^<]*)<\/title>/g)].map(([, value]) => value),
+    ...[...html.matchAll(/<meta\s+(?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)"\s+content="([^"]*)"/g)].map(([, value]) => value),
+  ].map(decode);
+
+  it('reads the visible metadata: a title and five descriptions or titles', () => {
+    expect(metadata.length).toBe(6);
+  });
+
+  it.each(FORBIDDEN)('never says %s in the visible metadata', (_rule, pattern) => {
+    for (const value of metadata) expect(value).not.toMatch(pattern);
+  });
+
+  it('shows no figure in the visible metadata beyond the decided ones', () => {
+    for (const value of metadata) for (const figure of figures(value)) expect(ALLOWED_FIGURES.has(figure), figure).toBe(true);
+  });
+
   it('shows only the decided figures', () => {
     expect([...figures(text)].sort()).toEqual([...ALLOWED_FIGURES].sort());
   });
@@ -325,15 +345,15 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(missing.map(({ path, id }) => `${path}#${id}`)).toEqual([]);
   });
 
-  // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
-  it('says the annual and monthly billing on the Individual card, and the 7,168 line as the subtitle', () => {
+  // Madison, 30 Nov 2026: no founding section; one banner on the Pro card.
+  it('says the annual and monthly billing on the Pro card, and the 7,168 line as the subtitle', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     // Both billings are in the page; the switch shows one. Annual is shown first.
     const roll = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(\$\d+)<\/span>/g)].map(([, cls, figure]) => ({ figure, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
     expect(roll).toEqual([{ figure: '$20', hidden: false }, { figure: '$25', hidden: true }]);
-    const terms = [...individual.matchAll(/<span class="([^"]*)"[^>]*>((?:Annual|Monthly) billing)<\/span>/g)].map(([, cls, words]) => ({ words, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
-    expect(terms).toEqual([{ words: 'Annual billing', hidden: false }, { words: 'Monthly billing', hidden: true }]);
-    expect(BILLING.terms).toEqual({ annual: 'Annual billing', monthly: 'Monthly billing' });
+    const terms = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(when billed (?:annually|monthly))<\/span>/g)].map(([, cls, words]) => ({ words, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
+    expect(terms).toEqual([{ words: 'when billed annually', hidden: false }, { words: 'when billed monthly', hidden: true }]);
+    expect(BILLING.terms).toEqual({ annual: 'when billed annually', monthly: 'when billed monthly' });
     // A screen reader hears "per month", never "slash month".
     const price = individual.slice(individual.indexOf('data-roll'), individual.indexOf('data-billing-terms'));
     const heard = textOf(price.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ''));
@@ -395,10 +415,10 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: the offer is a Founding Member patch on the
-  // Individual card, a placeholder for the final artwork: the title wrapped
+  // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
-  it('shows the founding offer only as a patch on the Individual card, named for screen readers', () => {
+  it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
     const individual = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
@@ -417,6 +437,23 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<section[^>]*class="[^"]*\boverflow-x-clip\b[^"]*"[^>]*id="plans"|<section[^>]*id="plans"[^>]*class="[^"]*\boverflow-x-clip\b/);
     // Inside the Content Security Policy: no style attribute on the patch.
     expect(svg).not.toMatch(/\sstyle="/);
+  });
+
+  // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
+  // small print under its price.
+  it('prices Community per month and sets the billing terms in small print', () => {
+    const community = PLANS.find((plan) => plan.id === 'free');
+    expect(community?.price).toEqual({ amount: '$0', per: '/month' });
+    const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
+    expect(textOf(card)).toMatch(/\$0 \/month/);
+    expect(main).toMatch(/<p class="grid text-xs text-gray-500"[^>]*data-billing-terms/);
+  });
+
+  // Madison, 30 Nov 2026: the Community card has no small print under its price.
+  it('keeps the free-forever line off the Community card', () => {
+    const card = textOf(main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/)));
+    expect(card).toContain('Community');
+    expect(card).not.toMatch(/free forever/i);
   });
 
   // Madison, 30 Nov 2026: every card runs name, who it is for, price, small

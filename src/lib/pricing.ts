@@ -16,9 +16,9 @@
 //   claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise: both are quoted through a
 //   conversation, as is custom work.
-// - No feature a Free or Individual customer cannot use today. Those
+// - No feature a Community or Pro customer cannot use today. Those
 //   columns of COMPARE are live features only, except the shared map on
-//   Individual (Madison, 30 Nov 2026), which waits on the map's release:
+//   Pro (Madison, 30 Nov 2026), which waits on the map's release:
 //   the page does not merge before it. Team and Enterprise is sold
 //   through a conversation: its column checks what Team includes, and the
 //   page does not say Team is not open (Madison, 30 Nov 2026).
@@ -68,7 +68,7 @@ const perMinute = (count: number) => `${count.toLocaleString('en-US')} requests 
  */
 export const TEAM_ADDS: readonly string[] = [
   // Madison, 30 Nov 2026: Team shares the map with everyone in the repository;
-  // Individual has it for one person.
+  // Pro has it for one person.
   'Shared map for everyone in the repository',
   'Organization glossary and private registry',
   'Review and merge workflow for new terms',
@@ -78,8 +78,8 @@ export const TEAM_ADDS: readonly string[] = [
 
 /**
  * The shared map is a map of a repository's names between languages, so one
- * developer who writes in several languages uses it too: it is on Individual,
- * not only Team (Madison, 30 Nov 2026). Pricing SoT 2.15 gives Individual the
+ * developer who writes in several languages uses it too: it is on Pro,
+ * not only Team (Madison, 30 Nov 2026). Pricing SoT 2.15 gives Individual (Pro) the
  * map on a private repository for one person. The map is not released yet,
  * so the page does not merge until it is.
  */
@@ -102,7 +102,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
 /**
- * The button on Free and Individual: one "Get Started" to the account
+ * The button on Community and Pro: one "Get Started" to the account
  * app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
  * in the app after sign-up. Team and Enterprise is priced per organization,
  * so its button is Contact Sales.
@@ -116,11 +116,12 @@ export const PLANS: readonly Plan[] = [
     // (pay what you want was tried and set aside). The Pricing SoT, the app
     // and the Terms still name it Free.
     name: 'Community',
-    price: { amount: '$0' },
+    // Madison, 30 Nov 2026: "$0 /month", like Pro's price.
+    price: { amount: '$0', per: '/month' },
     // Madison, 30 Nov 2026.
     forWhom: 'Great for building in public repositories',
-    // Pricing SoT: the command line and the VS Code extension stay free forever.
-    qualifier: 'The command line and the VS Code extension are free forever.',
+    // No small print under the price (Madison, 30 Nov 2026): the free-forever
+    // line is gone from the card; the open source section says it.
     listHeading: 'Get started with:',
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
@@ -174,7 +175,7 @@ export const PLANS: readonly Plan[] = [
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
  * its code is never published. The page shows the offer as a banner on the
- * Individual card (Madison, 30 Nov 2026), and the questions explain it.
+ * Pro card (Madison, 30 Nov 2026), and the questions explain it.
  */
 export const FOUNDING = {
   // Madison, 30 Nov 2026: the title is Founding Member (it was Founding
@@ -184,10 +185,10 @@ export const FOUNDING = {
   listPrice: '$240',
   rate: '$168.32',
   seats: 100,
-  /** What a screen reader hears for the patch on the Individual card. */
+  /** What a screen reader hears for the patch on the Pro card. */
   banner: '$71.68 off your first year on the annual plan, for Founding Members',
   /**
-   * The embroidered-style patch on the Individual card (Madison, 30 Nov 2026,
+   * The embroidered-style patch on the Pro card (Madison, 30 Nov 2026,
    * a placeholder): the title wrapped twice around the band, and "$71.68 off
    * your first year" in the middle.
    */
@@ -209,8 +210,9 @@ export const BILLING = {
   ],
   initial: 'annual',
   save: { lead: 'Save 20%', rest: 'with annual billing' },
-  /** The small print under Individual's price, one per choice (Madison, 30 Nov 2026). */
-  terms: { annual: 'Annual billing', monthly: 'Monthly billing' },
+  /** The small print under Pro's price, one per choice (Madison, 30 Nov 2026). */
+  // Madison, 30 Nov 2026: "when billed annually" in small print.
+  terms: { annual: 'when billed annually', monthly: 'when billed monthly' },
 } as const;
 
 /** The page's subtitle, under the headline (Madison, 30 Nov 2026). */
@@ -296,7 +298,7 @@ export type Cell = boolean | string;
 export type CompareRow = { feature: string; detail: string; cells: readonly Cell[] };
 
 /**
- * Every feature, plan by plan. The Free and Individual columns are live
+ * Every feature, plan by plan. The Community and Pro columns are live
  * features only: a row joins when the feature works for a customer on
  * production, and limits stay off the page while they are internal ceilings.
  * Team is sold through a conversation: its column checks what it includes,
