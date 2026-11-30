@@ -449,11 +449,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
     expect(ring).toMatch(/\borigin-\[100px_100px\]/);
     expect(ring).not.toMatch(/(?:^|\s|")animate-/);
-    const spin = ring.match(/\bmotion-safe:animate-\[spin_([\d.]+)s_linear_infinite\]/);
-    expect(spin, 'a slow endless spin under motion-safe').not.toBeNull();
+    const spin = ring.match(/\bmotion-safe:group-data-\[ready\]\/patch:animate-\[spin_([\d.]+)s_linear_infinite\]/);
+    expect(spin, 'a slow endless spin under motion-safe, once the control is ready').not.toBeNull();
     expect(Number(spin?.[1])).toBeGreaterThanOrEqual(45);
-    expect(ring).toContain('group-data-[paused]/patch:[animation-play-state:paused]');
-    expect(ring).toContain('group-hover/patch:[animation-play-state:paused]');
+    expect(ring).toContain('group-data-[paused]/patch:![animation-play-state:paused]');
+    expect(ring).toContain('group-hover/patch:![animation-play-state:paused]');
     const wrapper = main.match(/<div\b[^>]*data-patch(?:\s|>)[^>]*>|<div\b[^>]*data-patch>/)?.[0] ?? '';
     expect(wrapper).toMatch(/\bgroup\/patch\b/);
     const toggle = main.match(/<button\b[^>]*data-patch-toggle[^>]*>/)?.[0] ?? '';
@@ -465,7 +465,8 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main.indexOf('data-patch-toggle')).toBeGreaterThan(main.indexOf('data-patch-ring'));
     expect(html).toContain('<script src="/scripts/pricing-patch.js"');
     const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
-    expect(sheets).toMatch(/\.group\\\/patch\[data-paused\] \.group-data-\\\[paused\\\]\\\/patch\\:\\\[animation-play-state\\:paused\\\]\{animation-play-state:paused\}/);
+    expect(sheets).toContain('animation-play-state:paused!important');
+    expect(sheets).toMatch(/\.group\\\/patch\[data-ready\] [^{]*animate-[^{]*\{animation:spin 60s linear infinite\}/);
   });
 
 
@@ -654,6 +655,10 @@ describe('pricing-patch.js', () => {
 
   it('shows the pause control once it can work', () => {
     expect(page().toggle.classList.contains('invisible')).toBe(false);
+  });
+
+  it('starts the ring only once the control can pause it', () => {
+    expect(page().patch.hasAttribute('data-ready')).toBe(true);
   });
 
   it('pauses and resumes the ring, and says so', () => {
