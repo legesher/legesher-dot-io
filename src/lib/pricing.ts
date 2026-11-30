@@ -21,6 +21,7 @@
 //   through a conversation: its column checks what Team includes, and the
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
+import packSampleData from './pack-samples.json';
 
 /** A price as a visitor reads it: the amount and what it is per. */
 export type Price = { amount: string; per?: string } | { label: string };
@@ -289,7 +290,7 @@ export const COMPARE: {
   columns: [{ name: 'Free' }, { name: 'Individual' }, { name: 'Team' }],
   groups: [
     {
-      title: 'Open source, no account needed',
+      title: 'Open source',
       rows: [
         { feature: "The language packs: Python's keywords, built-ins and exception names in your language", detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'The command line, including running code written in your language', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
@@ -330,4 +331,98 @@ export const COMPARE: {
       rows: TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] })),
     },
   ],
+};
+
+/**
+ * The example under the cards (Madison, 30 Nov 2026): one short Python
+ * program, shown as each plan shows it. Python's own words come from the
+ * language packs (pack-samples.json, written by `legesher translate` and
+ * checked by running it back), never typed here. The names and the comment
+ * stand in for what a model writes for your code, so the page says they are
+ * an example; they want a native speaker's read.
+ */
+type PackWord = 'for' | 'in' | 'range' | 'if' | 'print';
+type NameKey = 'comment' | 'count' | 'number';
+type CodeToken = string | { pack: PackWord } | { name: NameKey };
+type NamesLanguage = 'en' | 'es' | 'hi';
+
+const EXAMPLE_PROGRAM: readonly (readonly CodeToken[])[] = [
+  [{ name: 'comment' }],
+  [{ name: 'count' }, ' = 0'],
+  [{ pack: 'for' }, ' ', { name: 'number' }, ' ', { pack: 'in' }, ' ', { pack: 'range' }, '(10):'],
+  ['    ', { pack: 'if' }, ' ', { name: 'number' }, ' % 2 == 0:'],
+  ['        ', { name: 'count' }, ' += 1'],
+  [{ pack: 'print' }, '(', { name: 'count' }, ')'],
+];
+
+/** The names and the comment as you wrote them (en), and as a model might translate them. */
+export const EXAMPLE_NAMES: Readonly<Record<NamesLanguage, Record<NameKey, string>>> = {
+  en: { comment: '# Count the even numbers', count: 'count', number: 'number' },
+  es: { comment: '# Contar los números pares', count: 'cuenta', number: 'número' },
+  hi: { comment: '# सम संख्याएँ गिनें', count: 'गिनती', number: 'संख्या' },
+};
+
+/** One view of the program: the pack its Python words come from, and the language of its names. */
+export type CodeView = { pack: 'es' | 'hi'; names: NamesLanguage };
+
+export const CODE_BY_PLAN: {
+  heading: string;
+  lead: string;
+  legend: { pack: string; model: string };
+  note: string;
+  panels: readonly { plan: Plan['id']; text: string; views: readonly CodeView[] }[];
+} = {
+  heading: 'What your code looks like on each plan',
+  lead: 'The same short Python program, read in Spanish. Each plan translates more of it.',
+  legend: {
+    pack: "Python's own words, from the open-source language pack",
+    model: 'Your names and comments, translated by a model',
+  },
+  note: 'The translated names and comments are an example. A model chooses its own words for your code.',
+  panels: [
+    {
+      plan: 'free',
+      text: "Python's own words read in your language. Your names and comments stay as you wrote them, unless you translate them with your own model key.",
+      views: [{ pack: 'es', names: 'en' }],
+    },
+    {
+      plan: 'individual',
+      text: 'A model also translates your names, comments and docstrings, in private repositories too.',
+      views: [{ pack: 'es', names: 'es' }],
+    },
+    {
+      plan: 'team',
+      text: 'One shared map of names for the repository, so each person reads the same file in their own language.',
+      views: [
+        { pack: 'es', names: 'es' },
+        { pack: 'hi', names: 'hi' },
+      ],
+    },
+  ],
+};
+
+const packSamples: readonly { code: string; english: string; dir: string; words: Record<string, string> }[] = packSampleData.samples;
+
+/** The language pack sample for a view, by code. */
+export const packFor = (code: string) => {
+  const sample = packSamples.find((s) => s.code === code);
+  if (!sample) throw new Error(`No language pack sample for ${code}`);
+  return sample;
+};
+
+/** A view of the example program, line by line: each piece of text and where it comes from. */
+export const codeLines = (view: CodeView) => {
+  const sample = packFor(view.pack);
+  return EXAMPLE_PROGRAM.map((line) =>
+    line.map((token) => {
+      if (typeof token === 'string') return { text: token, kind: 'plain' as const };
+      if ('pack' in token) {
+        const word = sample.words[token.pack];
+        if (!word) throw new Error(`The ${view.pack} pack sample has no ${token.pack}`);
+        return { text: word, kind: 'pack' as const };
+      }
+      const text = EXAMPLE_NAMES[view.names][token.name];
+      return view.names === 'en' ? { text, kind: 'plain' as const, lang: 'en' } : { text, kind: 'model' as const, lang: view.names };
+    }),
+  );
 };
