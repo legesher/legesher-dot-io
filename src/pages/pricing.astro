@@ -65,7 +65,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
 
 <Layout
   title="Pricing | Legesher"
-  description="Legesher's plans: Community, free for your public repositories, Pro for your private ones, and Team and Enterprise through a conversation. The Legesher Language Packs, the command line, the VS Code extension and the Model Context Protocol (MCP) server are open source and free forever."
+  description="Legesher's plans: Community, free for your public repositories, Pro for your private ones, and Team and Enterprise through a conversation. The Legesher Language Packs, the Legesher CLI, the Legesher VS Code extension and the Legesher MCP server are open source and free forever."
 >
   <Header />
   <main>
@@ -127,12 +127,27 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               aria-labelledby={`plan-${plan.id}`}
             >
               {plan.featured && (
-                <FoundingPatch
-                  label={FOUNDING.banner}
-                  ring={FOUNDING.patch.ring}
-                  centre={FOUNDING.patch.centre}
-                  class="absolute -right-2 -top-10 z-10 h-28 w-28 rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)] lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px]"
-                />
+                <div class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px]" data-patch>
+                  <FoundingPatch
+                    label={FOUNDING.banner}
+                    ring={FOUNDING.patch.ring}
+                    centre={FOUNDING.patch.centre}
+                    class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
+                  />
+                  {/* The ring keeps turning (Madison, 30 Nov 2026), so it has a
+                      pause control (WCAG 2.2.2). The script shows it; without the
+                      script, pointing at the patch still pauses the ring. */}
+                  <button
+                    type="button"
+                    class="invisible absolute -bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#b8402f] shadow ring-1 ring-[#f58b78] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f] motion-reduce:hidden"
+                    aria-label="Pause the turning badge"
+                    aria-pressed="false"
+                    data-patch-toggle
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-3.5 w-3.5 group-data-[paused]/patch:hidden" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="hidden h-3.5 w-3.5 group-data-[paused]/patch:block" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"></path></svg>
+                  </button>
+                </div>
               )}
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
               <p class:list={['mt-2 text-sm text-gray-600', plan.featured && 'pr-16']}>{plan.forWhom}</p>
@@ -186,7 +201,11 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>
-                      {item}
+                      {plan.strong?.[item] && item.startsWith(plan.strong[item]) ? (
+                        <><strong class="font-semibold" data-item-strong>{plan.strong[item]}</strong>{item.slice(plan.strong[item].length)}</>
+                      ) : (
+                        item
+                      )}
                       {plan.notes?.[item] && <span class="block text-sm text-gray-500" data-item-note>{plan.notes[item]}</span>}
                     </span>
                   </li>
@@ -403,6 +422,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   <Footer />
   <script src="/scripts/pricing-tips.js" is:inline></script>
   <script src="/scripts/pricing-billing.js" is:inline></script>
+  <script src="/scripts/pricing-patch.js" is:inline></script>
 </Layout>
 
 <style>

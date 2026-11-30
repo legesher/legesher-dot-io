@@ -53,10 +53,11 @@ const right = 100 + RING_RADIUS;
   <circle cx="100" cy="100" r="91" fill="url(#patch-thread)"></circle>
   <circle cx="100" cy="100" r="91" fill="none" stroke={BAND_LINE} stroke-width="1.2"></circle>
 
-  {/* The ring of words turns once round the centre as the page opens and
-      eases to a stop (Madison, 30 Nov 2026). Five seconds at most, so it
-      needs no pause control (WCAG 2.2.2), and never under reduced motion. */}
-  <g fill={LETTERS} font-family="inherit" font-weight="900" font-size="16" class="origin-[100px_100px] motion-safe:animate-[spin_5s_ease-out_1]" data-patch-ring>
+  {/* The ring of words turns slowly and without end (Madison, 30 Nov 2026),
+      never under reduced motion. Because it lasts more than five seconds it
+      pauses on a control (WCAG 2.2.2): a data-paused attribute on a
+      group/patch ancestor, or pointing at the patch. */}
+  <g fill={LETTERS} font-family="inherit" font-weight="900" font-size="16" class="origin-[100px_100px] motion-safe:animate-[spin_60s_linear_infinite] group-hover/patch:[animation-play-state:paused] group-data-[paused]/patch:[animation-play-state:paused]" data-patch-ring>
     {['25%', '75%'].map((offset) => (
       <text textLength={(Number(ringLength) * 0.78).toFixed(1)} lengthAdjust="spacing">
         <textPath href="#patch-ring" startOffset={offset} text-anchor="middle">{ring}</textPath>

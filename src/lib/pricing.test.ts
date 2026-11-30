@@ -233,9 +233,9 @@ describe('pricing.ts', () => {
     expect(COMPARE.groups[1].rows[0].feature).toMatch(/^The Legesher Bridge API/);
     const together = COMPARE.groups[2].rows.map((row) => row.feature);
     expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
-    expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The VS Code', 'The MCP server']);
+    expect(together.slice(0, 2).map((feature) => feature.split(' ').slice(0, 3).join(' '))).toEqual(['The Legesher VS', 'The Legesher MCP']);
     expect(COMPARE.groups[3].rows.map((row) => row.feature)).toEqual([
-      'Sign in from the command line, VS Code and the MCP server',
+      'Sign in from the Legesher CLI, the Legesher VS Code extension and the Legesher MCP server',
       'API keys, one for each project or machine',
       'Your keys, usage and settings in one place',
       'Billing, invoices and cancellation in your account',
@@ -433,18 +433,32 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
-  // Madison, 30 Nov 2026: the ring of words turns round the centre. It runs
-  // a finite number of times for five seconds at most, so it needs no pause
-  // control (WCAG 2.2.2), and never under reduced motion.
-  it('turns the patch ring round its centre for five seconds at most, never under reduced motion', () => {
+  // Madison, 30 Nov 2026: the ring of words keeps turning, slowly. Moving
+  // content that lasts more than five seconds needs a way to pause it (WCAG
+  // 2.2.2): a button, and pointing at the patch. Never under reduced motion.
+  it('turns the patch ring slowly round its centre, with a pause control', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
     expect(ring).toMatch(/\borigin-\[100px_100px\]/);
-    expect(ring).not.toMatch(/(?:^|\s)animate-/);
-    const spin = ring.match(/\bmotion-safe:animate-\[spin_([\d.]+)s_[a-z-]+_(\d+)\]/);
-    expect(spin, 'a finite spin under motion-safe').not.toBeNull();
-    expect(Number(spin?.[1]) * Number(spin?.[2])).toBeLessThanOrEqual(5);
-    expect(ring).not.toMatch(/infinite/);
+    expect(ring).not.toMatch(/(?:^|\s|")animate-/);
+    const spin = ring.match(/\bmotion-safe:animate-\[spin_([\d.]+)s_linear_infinite\]/);
+    expect(spin, 'a slow endless spin under motion-safe').not.toBeNull();
+    expect(Number(spin?.[1])).toBeGreaterThanOrEqual(45);
+    expect(ring).toContain('group-data-[paused]/patch:[animation-play-state:paused]');
+    expect(ring).toContain('group-hover/patch:[animation-play-state:paused]');
+    const wrapper = main.match(/<div\b[^>]*data-patch(?:\s|>)[^>]*>|<div\b[^>]*data-patch>/)?.[0] ?? '';
+    expect(wrapper).toMatch(/\bgroup\/patch\b/);
+    const toggle = main.match(/<button\b[^>]*data-patch-toggle[^>]*>/)?.[0] ?? '';
+    expect(toggle).toMatch(/\btype="button"/);
+    expect(toggle).toMatch(/aria-label="Pause the turning badge"/);
+    expect(toggle).toMatch(/aria-pressed="false"/);
+    expect(toggle).toMatch(/\binvisible\b/);
+    expect(toggle).toMatch(/\bmotion-reduce:hidden\b/);
+    expect(main.indexOf('data-patch-toggle')).toBeGreaterThan(main.indexOf('data-patch-ring'));
+    expect(html).toContain('<script src="/scripts/pricing-patch.js"');
+    const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
+    expect(sheets).toMatch(/\.group\\\/patch\[data-paused\] \.group-data-\\\[paused\\\]\\\/patch\\:\\\[animation-play-state\\:paused\\\]\{animation-play-state:paused\}/);
   });
+
 
   it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
@@ -509,6 +523,16 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
     expect(visitorText).not.toMatch(/\b[Ll]anguage packs?\b/);
     for (const value of [textOf(main)]) expect(value).not.toMatch(/\blanguage packs?\b/);
+  });
+
+  // Madison, 30 Nov 2026: Legesher's products by their Legesher names
+  // everywhere on the page, and "Limited" and "Increased" in bold.
+  it('names every product with Legesher, and bolds limited and increased usage', () => {
+    const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
+    expect(pageText).not.toMatch(/\bcommand line\b/i);
+    expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|VS Code extension|MCP server|Bridge API)\b/);
+    const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
+    expect(strong).toEqual(['Limited|Legesher Bridge API usage', 'Increased|Legesher Bridge API usage']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
@@ -594,6 +618,45 @@ suite('the built /pricing page (needs npm run build)', () => {
 
 // The switch's script, run against a stand-in page: it shows the switch, and
 // each click sets the billing and which button is pressed.
+describe('pricing-patch.js', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'), 'utf-8');
+
+  const page = () => {
+    const patchAttrs = new Map<string, string>();
+    const toggleAttrs = new Map<string, string>([['aria-pressed', 'false']]);
+    const classes = new Set(['invisible']);
+    const listeners: (() => void)[] = [];
+    const toggle = {
+      getAttribute: (name: string) => toggleAttrs.get(name) ?? null,
+      setAttribute: (name: string, value: string) => void toggleAttrs.set(name, value),
+      addEventListener: (_type: string, fn: () => void) => void listeners.push(fn),
+      click: () => listeners.forEach((fn) => fn()),
+      classList: { remove: (name: string) => void classes.delete(name), contains: (name: string) => classes.has(name) },
+    };
+    const patch = {
+      hasAttribute: (name: string) => patchAttrs.has(name),
+      setAttribute: (name: string, value: string) => void patchAttrs.set(name, value),
+      removeAttribute: (name: string) => void patchAttrs.delete(name),
+      querySelector: (selector: string) => (selector === '[data-patch-toggle]' ? toggle : null),
+    };
+    runInNewContext(source, { document: { querySelectorAll: (selector: string) => (selector === '[data-patch]' ? [patch] : []) } });
+    return { patch, toggle };
+  };
+
+  it('shows the pause control once it can work', () => {
+    expect(page().toggle.classList.contains('invisible')).toBe(false);
+  });
+
+  it('pauses and resumes the ring, and says so', () => {
+    const { patch, toggle } = page();
+    for (const paused of [true, false, true]) {
+      toggle.click();
+      expect(patch.hasAttribute('data-paused')).toBe(paused);
+      expect(toggle.getAttribute('aria-pressed')).toBe(String(paused));
+    }
+  });
+});
+
 describe('pricing-billing.js', () => {
   const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-billing.js'), 'utf-8');
 
