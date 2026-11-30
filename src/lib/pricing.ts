@@ -315,13 +315,13 @@ export const COMPARE: {
   lead: 'Everything in the Community and Pro columns works today.',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Grouped by what you do, in the cards' order (Madison, 30 Nov 2026):
-  // where Legesher's hosted features work first, then writing, translating, the account and
+  // where Legesher works on your code first, then writing, translating, the account and
   // working together, so the rows where plans differ sit together.
   groups: [
     {
       title: 'Where Legesher works',
       rows: [
-        { feature: "Legesher's hosted features", detail: "Legesher on your own code: your names and comments in your language, and the hosted features that work on it. Community covers public repositories, and Pro adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
+        { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The language packs and the Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'The Bridge API in standard mode, with the open language packs', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
       ],
     },

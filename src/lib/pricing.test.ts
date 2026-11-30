@@ -225,7 +225,7 @@ describe('pricing.ts', () => {
       'Working together',
     ]);
     const [hosted, bridge] = COMPARE.groups[0].rows;
-    expect(hosted.feature).toBe("Legesher's hosted features");
+    expect(hosted.feature).toBe('Legesher on your code');
     expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
     expect(bridge.feature).toMatch(/^The Bridge API/);
     expect(COMPARE.groups.at(-1)?.rows.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
