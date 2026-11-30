@@ -169,7 +169,7 @@ export const BILLING = {
   save: { lead: 'Save 20%', rest: 'with annual billing' },
 } as const;
 
-/** The line between the page's opening and the plans (Madison, 30 Nov 2026). */
+/** The page's subtitle, under the headline (Madison, 30 Nov 2026). */
 export const INVITATION = 'There are 7,168 living languages in the world, what will you build when technology speaks your language?';
 
 /** The open-source products every plan is built on, with the icon each card shows. */

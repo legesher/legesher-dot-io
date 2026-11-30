@@ -269,7 +269,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
-  it('says the annual and monthly billing on the Individual card, and the invitation above the plans', () => {
+  it('says the annual and monthly billing on the Individual card, and the 7,168 line as the subtitle', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     // Both billings are in the page; the switch shows one. Annual is shown first.
     const roll = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(\$\d+)<\/span>/g)].map(([, cls, figure]) => ({ figure, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
@@ -282,18 +282,25 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(heard).toContain('per month');
     expect(heard).not.toContain('/');
     expect(text).not.toMatch(/\byearly\b/i);
+    // Madison, 30 Nov 2026: the line is the subtitle, right under the headline,
+    // in place of the old one, and not a band of its own above the plans.
+    expect(main.match(/data-invitation/g)?.length).toBe(1);
     const invitation = main.indexOf('data-invitation');
-    expect(invitation).toBeGreaterThan(main.indexOf('id="plans"'));
-    expect(invitation).toBeLessThan(main.search(/<li[^>]*aria-labelledby="plan-free"/));
-    expect(textOf(main.slice(main.lastIndexOf('<p', invitation), main.indexOf('</p>', invitation)))).toBe(INVITATION);
+    expect(invitation).toBeGreaterThan(main.indexOf('</h1>'));
+    expect(invitation).toBeLessThan(main.indexOf('id="plans"'));
+    expect(textOf(main.slice(main.indexOf('</h1>'), main.indexOf('</p>', invitation)))).toBe(INVITATION);
+    expect(text).not.toContain('Write and read code in the language you think in');
   });
 
-  it('puts a hidden Monthly and Annual switch above the cards, with Annual chosen and the script that shows it', () => {
+  it('puts an invisible, space-holding Monthly and Annual switch above the cards, with Annual chosen and the script that shows it', () => {
     expect(main).toMatch(new RegExp(`<section[^>]*id="plans"[^>]*data-billing="${BILLING.initial}"`));
     expect(main.match(/data-billing-switch/g)?.length).toBe(1);
     const at = main.indexOf('data-billing-switch');
-    expect(main.slice(main.lastIndexOf('<', at), main.indexOf('>', at))).toMatch(/\bhidden\b/);
-    expect(at).toBeGreaterThan(main.indexOf('data-invitation'));
+    // invisible keeps its space, so the cards do not jump when the script shows it; hidden would not.
+    const tag = main.slice(main.lastIndexOf('<', at), main.indexOf('>', at));
+    expect(tag).toMatch(/class="(?:[^"]*\s)?invisible(?:\s[^"]*)?"/);
+    expect(tag).not.toMatch(/\shidden(?:[\s=>]|$)/);
+    expect(at).toBeGreaterThan(main.indexOf('id="plans"'));
     expect(at).toBeLessThan(main.search(/<li[^>]*aria-labelledby="plan-free"/));
     const buttons = [...main.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-billing-option="([a-z]+)"[^>]*>([\s\S]*?)<\/button>/g)].map(([, pressed, id, label]) => ({ id, label: textOf(label), pressed: pressed === 'true' }));
     expect(buttons).toEqual(BILLING.options.map((option) => ({ ...option, pressed: option.id === BILLING.initial })));
@@ -303,7 +310,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const buttonClasses = [...main.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-billing-option=/g)].map(([, cls]) => cls);
     expect(buttonClasses).toHaveLength(BILLING.options.length);
     for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)text-gray-600(?:\s|$)/);
-    // Without the script the switch stays hidden, so the card names the monthly rate in a noscript line.
+    // Without the script the switch stays invisible, so the card names the monthly rate in a noscript line.
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
     expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month, billed monthly.`);
@@ -382,7 +389,8 @@ describe('pricing-billing.js', () => {
       element.click = () => element.listeners.forEach((fn) => fn());
       return element;
     });
-    const switchElement = { hidden: true };
+    const classes = new Set(['mb-10', 'invisible']);
+    const switchElement = { classList: { remove: (name: string) => void classes.delete(name), contains: (name: string) => classes.has(name) } };
     const root = {
       ...attrs({ 'data-billing': BILLING.initial }),
       querySelectorAll: (selector: string) => (selector === '[data-billing-option]' ? options : selector === '[data-billing-switch]' ? [switchElement] : []),
@@ -392,7 +400,7 @@ describe('pricing-billing.js', () => {
   };
 
   it('shows the switch once it can work', () => {
-    expect(page().switchElement.hidden).toBe(false);
+    expect(page().switchElement.classList.contains('invisible')).toBe(false);
   });
 
   it('sets the billing and the pressed button on each click, and back again', () => {

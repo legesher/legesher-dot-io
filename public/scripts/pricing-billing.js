@@ -2,8 +2,8 @@
 // section, and CSS does the rest: the pill slides, the price rolls and the
 // small print crossfades. Setting one attribute means a quick second click
 // simply reverses the transitions already running, with nothing to race.
-// The switch is hidden in the HTML and shown here, so it never appears on a
-// page where it could not work.
+// The switch is invisible in the HTML, holding its space, and shown here, so
+// it never appears on a page where it could not work and the cards never jump.
 (function () {
   var root = document.querySelector('[data-billing-root]');
   if (!root) return;
@@ -17,6 +17,6 @@
     });
   });
   root.querySelectorAll('[data-billing-switch]').forEach(function (element) {
-    element.hidden = false;
+    element.classList.remove('invisible');
   });
 })();
