@@ -125,7 +125,8 @@ export const PLANS: readonly Plan[] = [
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
       'Legesher on public repos',
-      'Python keywords and built-ins in your language',
+      // Madison, 30 Nov 2026: the packs by name.
+      'Legesher Language Packs in Python',
       'Command line, VS Code extension and MCP server',
       `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.free)}`,
     ],

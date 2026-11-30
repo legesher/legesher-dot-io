@@ -177,7 +177,8 @@ describe('pricing.ts', () => {
     expect(visitorText).not.toMatch(/\bnot open\b|\bcoming\b/i);
   });
 
-  // Each card's list starts from the plan before it (30 Nov 2026), so "Everything in <plan>" must be true of the table too.
+  // Each card's list starts from the plan before it (30 Nov 2026), so
+  // "Everything in <plan>" must be true of the table too.
   it('heads each list with the plan before it, and that plan is wholly inside this one', () => {
     // Madison, 30 Nov 2026: Community's list has no
     // opening line and each paid list opens "Everything in X, plus".
@@ -468,6 +469,11 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('sets Custom a size smaller than the figures', () => {
     expect(main).toMatch(/<span class="text-4xl font-bold leading-\[3rem\]"[^>]*>Custom<\/span>/);
     expect(main).not.toMatch(/<span class="text-5xl[^"]*"[^>]*>Custom</);
+  });
+
+  // Madison, 30 Nov 2026: the Community card names the packs.
+  it('names the language packs on the Community card', () => {
+    expect(PLANS.find((plan) => plan.id === 'free')?.includes).toContain('Legesher Language Packs in Python');
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
