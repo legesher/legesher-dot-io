@@ -11,7 +11,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import { COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -58,6 +58,9 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
     <section id="plans" class="pb-20 scroll-mt-20" aria-labelledby="plans-heading">
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
+        <p class="mx-auto mb-12 max-w-3xl text-center text-xl md:text-2xl font-semibold leading-snug text-neutral-900" data-invitation>
+          {INVITATION}
+        </p>
         {/* Each card is a column of the same eight rows (name, who it is for, price,
             the small print, button, divider, list heading, list), plus Team's
             Enterprise note as a ninth. On wide screens the rows line up across
@@ -85,7 +88,12 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                 )}
               </p>
               <div class="mt-2 space-y-3 text-sm text-gray-900">
-                {plan.yearly && <p>Or {plan.yearly.amount} {plan.yearly.per}.</p>}
+                {plan.annual && (
+                  <p>
+                    Billed annually, {plan.annual.amount} {plan.annual.per}.
+                    {plan.monthly && <> Or {plan.monthly.amount} {plan.monthly.per} billed monthly.</>}
+                  </p>
+                )}
                 {plan.qualifier && <p>{plan.qualifier}</p>}
                 {plan.featured && (
                   <p class="flex items-start gap-2 rounded-lg bg-brand-background-coral px-3 py-2 font-semibold leading-snug text-neutral-900" data-founding-banner>

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { COMPARE, CUSTOM, FAQ, FOUNDING, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
+import { COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, PLANS, PRICE_TERMS, TEAM_ADDS } from './pricing';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
 // shows; these tests pin what it may say, so a price, a plan or a promise
@@ -16,10 +16,10 @@ const PLAN_NAMES = ['Free', 'Individual', 'Team and Enterprise'];
 // yearly, and the Founding Developer offer (its discount and the first year it
 // leaves). Team, Enterprise and custom work carry no figure. A new figure is a
 // pricing decision and changes here on purpose, never as a side effect.
-const ALLOWED_FIGURES = new Set(['$0', '$20', '$240', '$71.68', '$168.32']);
+const ALLOWED_FIGURES = new Set(['$0', '$20', '$25', '$240', '$71.68', '$168.32']);
 
 // Words that must never reach this page. The founding offer is public, but the
-// standing yearly discount after a language's first hundred seats is not
+// standing annual discount after a language's first hundred seats is not
 // (7.168%, $222.80, or its 1,720 cents); discount codes never are. Legesher is the
 // seller, so the payment processor is not named. Nothing public mentions a
 // free map or reader.
@@ -37,7 +37,7 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, INVITATION, OPEN_SOURCE, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -87,8 +87,8 @@ describe('pricing.ts', () => {
     ]);
   });
 
-  // Pricing source of truth: the first 100 paid yearly customers in each
-  // language get $71.68 off the first year, then pay the yearly price.
+  // Pricing source of truth: the first 100 paid annual customers in each
+  // language get $71.68 off the first year, then pay the annual price.
   it('states the Founding Developer offer as the source of truth sets it', () => {
     const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
     expect(FOUNDING.discount).toBe('$71.68');
@@ -97,17 +97,29 @@ describe('pricing.ts', () => {
     expect(FOUNDING.seats).toBe(100);
     // The banner names the discount and that it is for the first year only.
     expect(FOUNDING.banner).toContain(FOUNDING.discount);
-    expect(FOUNDING.banner).toMatch(/\bfirst year on the yearly plan\b/);
+    expect(FOUNDING.banner).toMatch(/\bfirst year on the annual plan\b/);
     expect(FOUNDING.banner).toContain(FOUNDING.title);
     // The questions carry the rest: who qualifies, the first-year price and the price after it.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
-    expect(answer).toContain(`first ${FOUNDING.seats} paid yearly customers in each language`);
+    expect(answer).toContain(`first ${FOUNDING.seats} paid annual customers in each language`);
     expect(answer).toContain(FOUNDING.discount);
     expect(answer).toContain(FOUNDING.rate);
     expect(answer).toContain(`${FOUNDING.listPrice} a year`);
-    const yearly = PLANS.find((plan) => plan.id === 'individual')?.yearly;
-    expect(yearly?.amount).toBe(FOUNDING.listPrice);
-    expect(yearly?.per).toMatch(/^a year\b/);
+    const individual = PLANS.find((plan) => plan.id === 'individual');
+    expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
+  });
+
+  // Madison, 30 Nov 2026: Individual leads with $20 a month billed annually,
+  // and $25 for paying month by month. The page says "annual", never "yearly".
+  it('leads Individual with the month of the annual price, and names the monthly rate', () => {
+    const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
+    const individual = PLANS.find((plan) => plan.id === 'individual');
+    const price = individual?.price as { amount: string; per?: string };
+    expect(price).toEqual({ amount: '$20', per: '/month' });
+    expect(cents(price.amount) * 12).toBe(cents(individual?.annual?.amount ?? ''));
+    expect(individual?.monthly).toEqual({ amount: '$25', per: '/month' });
+    expect(cents(individual?.monthly?.amount ?? '')).toBeGreaterThan(cents(price.amount));
+    expect(visitorText).not.toMatch(/\byearly\b/i);
   });
 
   it('lists what Team will add as coming, never as included, under a line that says Team is not open', () => {
@@ -251,6 +263,16 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: no founding section; one banner on the Individual card.
+  it('says the annual and monthly billing on the Individual card, and the invitation above the plans', () => {
+    const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    expect(textOf(individual)).toContain('$20 /month Billed annually, $240 a year. Or $25 /month billed monthly.');
+    expect(text).not.toMatch(/\byearly\b/i);
+    const invitation = main.indexOf('data-invitation');
+    expect(invitation).toBeGreaterThan(main.indexOf('id="plans"'));
+    expect(invitation).toBeLessThan(main.search(/<li[^>]*aria-labelledby="plan-free"/));
+    expect(textOf(main.slice(main.lastIndexOf('<p', invitation), main.indexOf('</p>', invitation)))).toBe(INVITATION);
+  });
+
   it('shows the founding offer only as a banner on the Individual card', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
@@ -272,7 +294,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
     const firstItem = plan.includes[0] ?? plan.comingWith?.[0] ?? '';
-    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.yearly?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.annual?.amount ?? '', 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
     expect(positions).toEqual([...positions].sort((x, y) => x - y));

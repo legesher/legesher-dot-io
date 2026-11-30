@@ -8,7 +8,7 @@
 // needs a deliberate edit there too.
 //
 // What the page does not show, and why:
-// - Any yearly discount other than the founding offer, and any discount code.
+// - Any annual discount other than the founding offer, and any discount code.
 //   The founding offer and its $71.68 are public (Madison, 27 Nov 2026); the
 //   standing discount after a language's hundred is not, and the code never
 //   is. The claim page in the account app is the only way to the offer.
@@ -28,8 +28,12 @@ export type Plan = {
   /** The plan's name, as the app and the Terms of Service name it. */
   name: string;
   price: Price;
-  /** The same plan paid yearly, shown as a line under the price. */
-  yearly?: { amount: string; per: string };
+  /**
+   * How the price is billed, shown under it: the annual total the price is a
+   * month of, and the higher rate for paying month by month.
+   */
+  annual?: { amount: string; per: string };
+  monthly?: { amount: string; per: string };
   /** How the visitor will use the plan, in one sentence. */
   forWhom: string;
   /** Small text under the price: what else to know before choosing the plan. */
@@ -97,8 +101,12 @@ export const PLANS: readonly Plan[] = [
   {
     id: 'individual',
     name: 'Individual',
-    price: { amount: '$20', per: 'a month' },
-    yearly: { amount: '$240', per: 'a year, paid up front' },
+    // Madison, 30 Nov 2026: $20 a month billed annually ($240 a year), or $25
+    // billed monthly. The SoT, the payment products and the hosted plan table
+    // still say $20 monthly; the page does not merge until the app charges $25.
+    price: { amount: '$20', per: '/month' },
+    annual: { amount: '$240', per: 'a year' },
+    monthly: { amount: '$25', per: '/month' },
     forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
     listHeading: 'Everything in Free, and:',
     // The same three points the app's billing page lists, so the two agree.
@@ -126,7 +134,7 @@ export const PLANS: readonly Plan[] = [
 
 /**
  * The Founding Developer offer: a title and $71.68 off the first year of the
- * yearly plan, for the first hundred paid yearly customers in each language.
+ * annual plan, for the first hundred paid annual customers in each language.
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
  * its code is never published. The page shows the offer as a banner on the
@@ -139,11 +147,14 @@ export const FOUNDING = {
   rate: '$168.32',
   seats: 100,
   /** The banner on the Individual card. */
-  banner: '$71.68 off your first year on the yearly plan, for Founding Developers',
+  banner: '$71.68 off your first year on the annual plan, for Founding Developers',
 } as const;
 
 /** The line under the plans. Legesher is the seller. */
 export const PRICE_TERMS = 'Prices are in US dollars and exclude tax.';
+
+/** The line between the page's opening and the plans (Madison, 30 Nov 2026). */
+export const INVITATION = 'There are 7,168 living languages in the world, what will you build when technology speaks your language?';
 
 /** The open-source products every plan is built on, with the icon each card shows. */
 export const OPEN_SOURCE: {
@@ -203,7 +214,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'What is a Founding Developer?',
     answer:
-      'Founding Developer is a title for the first 100 paid yearly customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
+      'Founding Developer is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Individual is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
   },
   {
     question: 'What happens if I cancel?',
