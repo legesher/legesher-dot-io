@@ -107,15 +107,15 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
           </div>
         </div>
         {/* Each card is a column of the same eight rows (name, who it is for, price,
-            the small print, button, divider, list heading, list), plus Team's
-            Enterprise note as a ninth. On wide screens the rows line up across
-            the cards through a subgrid (Tailwind 3.4). Each of the eight
-            renders, empty or not, so no card's rows shift. */}
+            the small print, button, divider, list heading, list). On wide
+            screens the rows line up across the cards through a subgrid
+            (Tailwind 3.4). Each row renders, empty or not, so no card's rows
+            shift. */}
         <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 lg:gap-y-0">
           {PLANS.map((plan) => (
             <li
               class:list={[
-                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-9 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-8 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
                 plan.featured ? 'border-brand-coral ring-1 ring-brand-coral shadow-xl' : 'border-gray-200',
               ]}
               aria-labelledby={`plan-${plan.id}`}
@@ -196,11 +196,16 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
                   </li>
                 ))}
               </ul>
-              {plan.note && <p class="mt-6 text-sm text-gray-600">{plan.note}</p>}
             </li>
           ))}
         </ul>
-        <p class="mt-8 text-center text-sm text-gray-600">{PRICE_TERMS}</p>
+        <p class="mt-10 text-center">
+          <a href="#features" class="inline-flex items-center gap-1 text-lg font-semibold text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-[#b8402f] transition-colors duration-300" data-see-all-features>
+            See All Features
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+          </a>
+        </p>
+        <p class="mt-6 text-center text-sm text-gray-600">{PRICE_TERMS}</p>
       </div>
     </section>
 

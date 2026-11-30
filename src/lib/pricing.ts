@@ -47,8 +47,6 @@ export type Plan = {
   includes: readonly string[];
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   adds?: readonly string[];
-  /** A short line under the list: how it is billed. */
-  note?: string;
   cta: { label: string; href: string };
   /** The card the page draws attention to. */
   featured?: boolean;
@@ -56,22 +54,22 @@ export type Plan = {
 
 /** What Team will add. The Team card and the feature table both read this list. */
 export const TEAM_ADDS: readonly string[] = [
-  'The shared map, for everyone in the repository',
-  'An organization glossary and private registry entries',
-  'Governance for new terms, with review and merge',
-  'Verification and audit reports for the whole team',
-  'Review in your language, for reviewers who do not write code',
+  'One shared map of names for the whole repository',
+  "Your organization's own glossary and private registry",
+  'Review and merge for every new term',
+  "Audit reports on the team's translations",
+  'Reviews in your language, no coding needed',
 ];
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'The shared map, for everyone in the repository':
+  'One shared map of names for the whole repository':
     "One map of the repository's names and their translations, kept in step for everyone who works in it.",
-  'An organization glossary and private registry entries':
+  "Your organization's own glossary and private registry":
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
-  'Governance for new terms, with review and merge': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
-  'Verification and audit reports for the whole team': "Reports that check the team's translations against the record.",
-  'Review in your language, for reviewers who do not write code': 'Someone who does not write code can review a change in their own language.',
+  'Review and merge for every new term': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
+  "Audit reports on the team's translations": "Reports that check the team's translations against the record.",
+  'Reviews in your language, no coding needed': 'Someone who does not write code can review a change in their own language.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -94,11 +92,12 @@ export const PLANS: readonly Plan[] = [
     // Pricing SoT: the command line and the VS Code extension stay free forever.
     qualifier: 'The command line and the VS Code extension are free forever.',
     listHeading: 'Get started with:',
+    // Short and concrete (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
-      'The language packs, in every repository, public or private',
-      'The command line, the VS Code extension and the MCP server',
-      'Writing and committing code in your language in public repositories',
-      'The Legesher Bridge API in standard mode, with the open language packs',
+      "Python's keywords and built-ins in your language",
+      'Code in your language, in public repositories',
+      'The command line, VS Code and the MCP server',
+      'The Bridge API: localize Python over HTTP',
     ],
     cta: GET_STARTED,
   },
@@ -113,11 +112,12 @@ export const PLANS: readonly Plan[] = [
     monthly: { amount: '$25', per: '/month' },
     forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
     listHeading: 'Everything in Free, and:',
-    // The same three points the app's billing page lists, so the two agree.
+    // The app's billing page lists the same three points, so the two agree;
+    // the app follows this wording (Madison, 30 Nov 2026).
     includes: [
-      'Legesher on your private repositories, not only your public ones',
-      'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Bridge API',
+      'Your language in private repositories too',
+      'A model translates your names, comments and docstrings',
+      'More Bridge API requests per minute',
     ],
     cta: GET_STARTED,
     featured: true,
@@ -130,7 +130,6 @@ export const PLANS: readonly Plan[] = [
     listHeading: 'Everything in Individual, and:',
     includes: [],
     adds: TEAM_ADDS,
-    note: 'Enterprise adds integration into your own repositories and pipeline, quoted for each organization and paid by invoice.',
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
   },
 ];

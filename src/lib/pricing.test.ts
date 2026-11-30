@@ -77,15 +77,21 @@ describe('pricing.ts', () => {
     expect(rows[0].cells[individual]).toBe(true);
   });
 
-  // The account app's billing page lists these words for the plan it sells;
-  // the two must agree, so a change on one side fails here until the other follows.
-  it("describes what Individual includes in the account app's own words", () => {
+  // The account app's billing page lists these words for the plan it sells,
+  // and follows this wording (Madison, 30 Nov 2026: short and concrete).
+  it("describes what Individual includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Legesher on your private repositories, not only your public ones',
-      'Model-assisted translation of names, comments and docstrings',
-      'Higher limits on the Bridge API',
+      'Your language in private repositories too',
+      'A model translates your names, comments and docstrings',
+      'More Bridge API requests per minute',
     ]);
+  });
+
+  // Card lines are short: the table below carries the detail.
+  it('keeps every card line short', () => {
+    for (const plan of PLANS) for (const item of [...plan.includes, ...(plan.adds ?? [])]) expect(item.length, item).toBeLessThanOrEqual(56);
+    expect(PLANS.flatMap((plan) => plan.includes).join(' ')).not.toMatch(/\bhigher limits\b/i);
   });
 
   // Pricing source of truth: the first 100 paid annual customers in each
@@ -331,6 +337,15 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect([...used].filter((name) => !sheets.includes(`.${escaped(name)}`))).toEqual([]);
   });
 
+  it('links from under the cards to the feature breakdown', () => {
+    const at = main.indexOf('data-see-all-features');
+    expect(at).toBeGreaterThan(main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    expect(at).toBeLessThan(main.indexOf('id="features"'));
+    const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
+    expect(tag).toMatch(/href="#features"/);
+    expect(textOf(tag)).toBe('See All Features');
+  });
+
   it('shows the founding offer only as a banner on the Individual card', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
     expect(main.match(/data-founding-banner/g)?.length).toBe(1);
@@ -352,7 +367,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
     const firstItem = plan.includes[0] ?? plan.adds?.[0] ?? '';
-    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem, plan.note ?? ''].filter(Boolean);
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
