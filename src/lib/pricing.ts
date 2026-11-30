@@ -17,7 +17,9 @@
 // - No figure for Team or Enterprise: both are quoted through a
 //   conversation, as is custom work.
 // - No feature a Free or Individual customer cannot use today. Those
-//   columns of COMPARE are live features only. Team and Enterprise is sold
+//   columns of COMPARE are live features only, except the shared map on
+//   Individual (Madison, 30 Nov 2026), which waits on the map's release:
+//   the page does not merge before it. Team and Enterprise is sold
 //   through a conversation: its column checks what Team includes, and the
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
@@ -66,17 +68,26 @@ const perMinute = (count: number) => `${count.toLocaleString('en-US')} requests 
  * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
  */
 export const TEAM_ADDS: readonly string[] = [
-  'Shared map of names for each repository',
   'Organization glossary and private registry',
   'Review and merge workflow for new terms',
   'Audit reports on team translations',
   "Review in your language, for people who don't code",
 ];
 
+/**
+ * The shared map is a map of a repository's names between languages, so one
+ * developer who writes in several languages uses it too: it is on Individual,
+ * not only Team (Madison, 30 Nov 2026). Pricing SoT 2.15 gives Individual the
+ * map on a private repository for one person. The map is not released yet,
+ * so the page does not merge until it is.
+ */
+export const SHARED_MAP = {
+  feature: 'Shared map of names for each repository',
+  detail: "One map of the repository's names and their translations between languages, so the same code reads in each language you use, kept in step for everyone who works in it.",
+} as const;
+
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'Shared map of names for each repository':
-    "One map of the repository's names and their translations, kept in step for everyone who works in it.",
   'Organization glossary and private registry':
     "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
   'Review and merge workflow for new terms': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
@@ -132,6 +143,7 @@ export const PLANS: readonly Plan[] = [
     includes: [
       'Legesher on private repos',
       'Model translation of names, comments and docstrings',
+      SHARED_MAP.feature,
       `Bridge API: ${perMinute(REQUESTS_PER_MINUTE.individual)}`,
     ],
     cta: GET_STARTED,
@@ -317,6 +329,7 @@ export const COMPARE: {
       rows: [
         { feature: 'Translating with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
+        { ...SHARED_MAP, cells: [false, true, true] },
         { feature: 'A legibility report on an existing codebase', detail: 'Shows, file by file, how much of an existing codebase the language packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Bridge API', 'On your computer and through the Bridge API'] },
       ],
     },

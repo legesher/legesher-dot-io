@@ -58,6 +58,10 @@ const ICONS: Record<(typeof OPEN_SOURCE.items)[number]['icon'], string[]> = {
   connect: ['M12 22v-5', 'M9 8V2', 'M15 8V2', 'M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z'],
 };
 
+// One check mark for the cards and the feature table (Madison, 30 Nov 2026):
+// a soft green disc with a dark green tick, quieter than a solid green.
+const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
+
 // The example under the cards: each panel names its plan from PLANS, so a
 // renamed plan renames its panel too.
 const planName = (id: string) => PLANS.find((plan) => plan.id === id)?.name ?? id;
@@ -79,7 +83,7 @@ const codeWord = {
         <div class="mx-auto max-w-3xl space-y-6 text-center">
           <p class="text-sm font-semibold uppercase tracking-widest text-[#b8402f]">Pricing</p>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-            Build the digital future, in <span class="text-gradient">your language</span>
+            Start building the digital future, in <span class="text-gradient">your language</span>
           </h1>
           <p class="text-lg md:text-xl text-gray-700" data-invitation>{INVITATION}</p>
         </div>
@@ -185,18 +189,9 @@ const codeWord = {
               <ul class="mt-4 space-y-3" aria-labelledby={`plan-${plan.id}-list`}>
                 {[...plan.includes.map((item) => ({ item, team: false })), ...(plan.adds ?? []).map((item) => ({ item, team: true }))].map(({ item, team }) => (
                   <li class="flex gap-3" data-team-adds={team ? '' : undefined}>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="mt-1 h-4 w-4 shrink-0 text-brand-cyan"
-                      aria-hidden="true"
-                    >
-                      <path d="M20 6 9 17l-5-5"></path>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" data-check>
+                      <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
+                      <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>{item}</span>
                   </li>
@@ -363,9 +358,9 @@ const codeWord = {
                       <td class="border-t border-gray-100 p-4 text-center text-gray-700">
                         {cell === true ? (
                           <>
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-emerald-600" aria-hidden="true">
-                              <circle cx="12" cy="12" r="11" fill="currentColor"></circle>
-                              <path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6" aria-hidden="true" data-check>
+                              <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
+                              <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                             </svg>
                             <span class="sr-only">Included</span>
                           </>

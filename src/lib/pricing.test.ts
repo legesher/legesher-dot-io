@@ -107,6 +107,7 @@ describe('pricing.ts', () => {
     expect(individual?.includes).toEqual([
       'Legesher on private repos',
       'Model translation of names, comments and docstrings',
+      'Shared map of names for each repository',
       'Bridge API: 300 requests per minute',
     ]);
   });
@@ -446,14 +447,29 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: every card's list uses the same check mark,
-  // Team's included.
-  it('marks every card list item with the same check', () => {
+  // Team's included. The cards and the feature table share one check: a soft
+  // green disc with a dark green tick, never a solid bold green (Madison, 30 Nov 2026).
+  const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
+  it('heads the page with the decided title', () => {
+    expect(textOf(main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '')).toBe('Start building the digital future, in your language');
+  });
+
+  it('marks every card list item with the same soft check', () => {
     for (const plan of PLANS) {
       const list = main.slice(main.indexOf(`aria-labelledby="plan-${plan.id}-list"`), main.indexOf('</ul>', main.indexOf(`aria-labelledby="plan-${plan.id}-list"`)));
       const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
       expect(items.length, plan.name).toBe(plan.includes.length + (plan.adds?.length ?? 0));
-      for (const inner of items) expect(inner, plan.name).toContain('d="M20 6 9 17l-5-5"');
+      for (const inner of items) expect(inner, plan.name).toMatch(SOFT_CHECK);
     }
+  });
+
+  it('marks every included feature in the table with the same soft check', () => {
+    const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
+    const included = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, inner]) => inner).filter((inner) => inner.includes('>Included<'));
+    const expected = COMPARE.groups.flatMap((group) => group.rows).flatMap((row) => row.cells).filter((cell) => cell === true).length;
+    expect(included.length).toBe(expected);
+    for (const inner of included) expect(inner).toMatch(SOFT_CHECK);
+    expect(main).not.toMatch(/emerald-600|stroke="#fff"/);
   });
 
   it('lists the Team card items as they are, with no hidden words', () => {
