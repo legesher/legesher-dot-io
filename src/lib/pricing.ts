@@ -144,7 +144,8 @@ export const PLANS: readonly Plan[] = [
     price: { amount: '$20', per: '/month' },
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
-    forWhom: 'Bring your language to all of your own code, private repositories included, and let a model translate your names and comments too.',
+    // Madison, 30 Nov 2026: "Pro is our fully localized experience for code in your language".
+    forWhom: 'Our fully localized experience for code in your language',
     listHeading: 'Everything in Community, and:',
     // The app's billing page lists the same three points, so the two agree;
     // the app follows this wording (Madison, 30 Nov 2026).

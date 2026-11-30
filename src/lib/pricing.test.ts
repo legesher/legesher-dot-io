@@ -440,8 +440,10 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // Madison, 30 Nov 2026: the subtitle and Team and Enterprise's line, in her words.
-  it('uses the decided subtitle and the Team and Enterprise line', () => {
+  it('uses the decided subtitle and the Pro and Team and Enterprise lines', () => {
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('There are 7,168 living languages. Write code in yours.');
+    const pro = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    expect(textOf(pro)).toContain('Our fully localized experience for code in your language');
     const team = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
     expect(textOf(team)).toContain('Specifically made for teams who need full customization.');
   });
