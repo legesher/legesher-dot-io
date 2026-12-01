@@ -17,9 +17,9 @@
 // - No figure for Team or Enterprise: both are quoted through a
 //   conversation, as is custom work.
 // - No feature a Community or Pro customer cannot use today. Those
-//   columns of COMPARE are live features only, except the shared map on
-//   Pro (Madison, 30 Nov 2026), which waits on the map's release:
-//   the page does not merge before it. Team and Enterprise is sold
+//   columns of COMPARE are live features only. The map is not released,
+//   so the page launches without it on Pro (Madison, 1 Dec 2026); it joins
+//   Pro when it ships. Team and Enterprise is sold
 //   through a conversation: its column checks what Team includes, and the
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
@@ -70,26 +70,14 @@ export const REQUESTS_PER_MINUTE = { free: 60, individual: 300, team: 1000 } as 
  * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
  */
 export const TEAM_ADDS: readonly string[] = [
-  // Madison, 30 Nov 2026: Team shares the map with everyone in the repository;
-  // Pro has it for one person.
+  // Madison, 30 Nov 2026: Team shares the map with everyone in the repository.
+  // Pro launches without the map (Madison, 1 Dec 2026).
   'Shared map for everyone in the repository',
   'Organization glossary and private registry',
   'Review and merge workflow for new terms',
   'Audit reports on team translations',
   "Review in your language, for people who don't code",
 ];
-
-/**
- * The shared map is a map of a repository's names between languages, so one
- * developer who writes in several languages uses it too: it is on Pro,
- * not only Team (Madison, 30 Nov 2026). Pricing SoT 2.15 gives Individual (Pro) the
- * map on a private repository for one person. The map is not released yet,
- * so the page does not merge until it is.
- */
-export const SHARED_MAP = {
-  feature: 'Shared map of names for each repository',
-  detail: "One map of the repository's names and their translations between languages, so the same code reads in each language you use.",
-} as const;
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
@@ -163,7 +151,6 @@ export const PLANS: readonly Plan[] = [
     includes: [
       'Private repositories',
       'Enhanced mode',
-      SHARED_MAP.feature,
       'Increased usage of the Legesher Bridge API',
     ],
     strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage' },
@@ -313,7 +300,6 @@ export const COMPARE: {
         { feature: 'Legesher Bridge API, standard mode', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language with the Legesher Language Packs, and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Translation with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
         { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
-        { ...SHARED_MAP, cells: [false, true, true] },
         { feature: 'Legibility report', detail: 'Shows, file by file, how much of an existing codebase the Legesher Language Packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Legesher Bridge API', 'On your computer and through the Legesher Bridge API'] },
       ],
     },

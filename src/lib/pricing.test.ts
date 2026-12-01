@@ -86,7 +86,6 @@ describe('pricing.ts', () => {
     expect(individual?.includes).toEqual([
       'Private repositories',
       'Enhanced mode',
-      'Shared map of names for each repository',
       'Increased usage of the Legesher Bridge API',
     ]);
     expect(individual?.notes).toEqual({ 'Enhanced mode': 'Model translation of names, comments and docstrings' });
@@ -158,11 +157,21 @@ describe('pricing.ts', () => {
     expect(BILLING.initial).toBe('annual');
   });
 
-  // Madison, 30 Nov 2026: the map is on Pro for one person, and Team
-  // shares it with everyone in the repository, as the first thing Team adds.
-  it('gives Pro the map for one person and Team the map for everyone', () => {
+  // Madison, 1 Dec 2026: the map is not released, so the page launches
+  // without it on Pro. Team, sold through a conversation, still shares it
+  // with everyone in the repository, as the first thing Team adds.
+  it('keeps the map off Community and Pro until it is released', () => {
+    const mentionsMap = (words: string) => /\bmaps?\b/i.test(words);
+    for (const plan of PLANS.filter((p) => p.id !== 'team')) {
+      const words = [plan.forWhom, plan.listHeading ?? '', ...plan.includes, ...Object.values(plan.notes ?? {})];
+      expect(words.filter(mentionsMap), plan.name).toEqual([]);
+    }
     const rows = COMPARE.groups.flatMap((group) => group.rows);
-    expect(rows.find((row) => row.feature === 'Shared map of names for each repository')?.cells).toEqual([false, true, true]);
+    const community = COMPARE.columns.findIndex((column) => column.name === 'Community');
+    const pro = COMPARE.columns.findIndex((column) => column.name === 'Pro');
+    for (const row of rows.filter((r) => mentionsMap(`${r.feature} ${r.detail}`))) {
+      expect([row.cells[community], row.cells[pro]], row.feature).toEqual([false, false]);
+    }
     expect(TEAM_ADDS[0]).toBe('Shared map for everyone in the repository');
     expect(rows.find((row) => row.feature === TEAM_ADDS[0])?.cells).toEqual([false, false, true]);
   });
@@ -608,6 +617,19 @@ suite('the built /pricing page (needs npm run build)', () => {
       const items = [...list.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
       expect(items.length, plan.name).toBe(plan.includes.length + (plan.adds?.length ?? 0));
       for (const inner of items) expect(inner, plan.name).toMatch(SOFT_CHECK);
+    }
+  });
+
+  // Madison, 1 Dec 2026: Pro launches without the map. Each card runs from
+  // its own label to the next card's, and Team, the last card, is not checked.
+  it('shows no map on the Community or Pro card', () => {
+    for (const [i, plan] of PLANS.entries()) {
+      if (plan.id === 'team') continue;
+      const start = main.indexOf(`aria-labelledby="plan-${plan.id}"`);
+      const end = main.indexOf(`aria-labelledby="plan-${PLANS[i + 1].id}"`);
+      expect(start, plan.name).toBeGreaterThan(-1);
+      expect(end, plan.name).toBeGreaterThan(start);
+      expect(textOf(main.slice(start, end)), plan.name).not.toMatch(/\bmaps?\b/i);
     }
   });
 
