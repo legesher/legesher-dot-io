@@ -83,7 +83,9 @@ export const TEAM_ADDS: readonly string[] = [
   'Custom usage of the Legesher Bridge API',
   'Organization registry configuration',
   'Priority support',
-  'Personalized migration support',
+  // Madison, 2 Dec 2026: the card and the table both say Personalized
+  // onboarding and Organization registry configuration.
+  'Personalized onboarding',
 ];
 
 
@@ -307,15 +309,15 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
 /**
  * The feature-table row that carries each line of Team's card (Madison,
  * 2 Dec 2026), so the card never promises what the table leaves out. Custom
- * usage is the note under Team's Legesher Bridge API usage, and migration
- * support is onboarding.
+ * usage is the note under Team's Legesher Bridge API usage; every other line
+ * is a row of the same name.
  */
 export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
   'Shared code dictionary (Legesher Map)': 'Shared code dictionary',
   'Custom usage of the Legesher Bridge API': 'Legesher Bridge API usage',
-  'Organization registry configuration': 'Private organization registry',
+  'Organization registry configuration': 'Organization registry configuration',
   'Priority support': 'Priority support',
-  'Personalized migration support': 'Onboarding',
+  'Personalized onboarding': 'Personalized onboarding',
 };
 
 export const COMPARE: {
@@ -424,7 +426,7 @@ export const COMPARE: {
         { feature: 'Usage overview', detail: "This month's usage in your Legesher account.", cells: [true, true, true] },
         { feature: 'Self-serve billing', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
         { feature: 'Centralized billing and user management', detail: "One bill and one place to manage your team's seats.", cells: [false, false, true] },
-        { feature: 'Private organization registry', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
+        { feature: 'Organization registry configuration', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
       ],
     },
     {
@@ -435,7 +437,7 @@ export const COMPARE: {
         { feature: 'Priority support', detail: 'Your questions answered first.', cells: [false, false, true] },
         { feature: 'Custom terms', detail: 'Terms agreed for your organization.', cells: [false, false, true] },
         { feature: 'Uptime SLA', detail: 'A service level agreed in your contract.', cells: [false, false, true] },
-        { feature: 'Onboarding', detail: 'Help setting up Legesher and moving your code onto it.', cells: [false, false, true] },
+        { feature: 'Personalized onboarding', detail: 'Help setting up Legesher and moving your code onto it.', cells: [false, false, true] },
       ],
     },
   ],

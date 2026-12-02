@@ -311,9 +311,9 @@ describe('pricing.ts', () => {
       'Usage overview',
       'Self-serve billing',
       'Centralized billing and user management',
-      'Private organization registry',
+      'Organization registry configuration',
     ]);
-    expect(groups['Support']).toEqual(['Priority support', 'Custom terms', 'Uptime SLA', 'Onboarding'].map((feature) => [feature, [false, false, true]]));
+    expect(groups['Support']).toEqual(['Priority support', 'Custom terms', 'Uptime SLA', 'Personalized onboarding'].map((feature) => [feature, [false, false, true]]));
     // Single sign-on and its kin are roadmap until a buyer asks (Pricing SoT
     // 2.3), so the table does not offer them.
     expect(visitorText).not.toMatch(/\b(?:SSO|SAML|SCIM)\b|single sign-on/i);
@@ -751,7 +751,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Custom usage of the Legesher Bridge API',
       'Organization registry configuration',
       'Priority support',
-      'Personalized migration support',
+      'Personalized onboarding',
     ]);
     expect(visitorText).not.toMatch(/review in your language/i);
   });
