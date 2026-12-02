@@ -316,7 +316,7 @@ export const FAQ: readonly FaqItem[] = [
   },
   {
     // Every account records the languages its owner chooses, any ISO 639-1
-    // language, supported or not (legesher-app src/lib/languages.ts).
+    // language, supported or not (the account app's language picker).
     question: "Legesher doesn't support my language yet. What do I do?",
     answer:
       'You can help others wanting to create in your language by offering words for your language in our Legesher Language Packs. Be sure to select that language in your own Legesher account. Inviting your friends, family and community to join Legesher also helps us know which languages to support.',
