@@ -651,6 +651,12 @@ suite('the built /pricing page (needs npm run build)', () => {
     const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
     const items = [...card.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
     expect(items.at(-1)).toBe(`Legesher tech layer ${TECH_LAYER_PARTS}`);
+    // The names guard lets the parts stand bare only here, so the phrase
+    // appears nowhere else on the page or in its data.
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+    expect(textOf(main).split(TECH_LAYER_PARTS).length - 1).toBe(1);
+    expect(visitorText.split(TECH_LAYER_PARTS).length - 1).toBe(1);
+    expect(description).not.toContain(TECH_LAYER_PARTS);
     expect(items.filter((item) => /^Legesher (?:CLI|IDE extension|MCP server)\b/.test(item))).toEqual([]);
     expect(main).not.toMatch(/<img\b[^>]*(?:python|cursor|windsurf|vscode|devin)/i);
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
