@@ -76,8 +76,10 @@ export const TEAM_ADDS: readonly string[] = [
   // (Pro launches without it, Madison, 1 Dec 2026). Review in your language
   // left the list: it is an add-on to any plan, not built yet (CORE-3003).
   'Legesher Map Integration + Support',
+  // Madison, 2 Dec 2026: the Legesher Bridge API second, "Custom usage" in
+  // bold, as Community's "Limited usage" and Pro's "Increased usage".
+  'Custom usage for Legesher Bridge API',
   'Organization registry configuration',
-  'Custom usage plan and rate limits',
   'Priority support',
   'Personalized migration support',
 ];
@@ -88,7 +90,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
     "Legesher's map set up in your repositories, with our help: everyone who works in them reads the same names, each in their own language, and the map stays in step as the code changes.",
   'Organization registry configuration':
     "Your organization's own terms set up once in a private registry and used in every repository, with entries only your team can see.",
-  'Custom usage plan and rate limits': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
+  'Custom usage for Legesher Bridge API': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
   'Priority support': 'Your questions go to the front of the queue with the Legesher team.',
   'Personalized migration support': 'We help move your existing code and workflow onto Legesher.',
 };
@@ -182,6 +184,7 @@ export const PLANS: readonly Plan[] = [
     listHeading: 'Everything in Pro, plus',
     includes: [],
     adds: TEAM_ADDS,
+    strong: { 'Custom usage for Legesher Bridge API': 'Custom usage' },
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
   },
 ];
@@ -232,12 +235,13 @@ export const BILLING = {
   terms: { annual: 'when billed annually', monthly: 'when billed monthly' },
 } as const;
 
-/** The page's subtitle, under the headline (Madison, 30 Nov 2026). */
-// Madison, 30 Nov 2026: option 4 of the subtitle drafts.
-export const INVITATION = 'There are 7,168 living languages. Write code in yours.';
-
-/** The line under the subtitle (Madison, 2 Dec 2026), in her words. */
-export const LANGUAGE_ROADMAP = 'Every account tells us which languages to build next. Paid accounts move theirs up the list.';
+/**
+ * The page's subtitle, under the headline, in Madison's words (2 Dec 2026). It
+ * replaces the 30 Nov subtitle and the language roadmap line under it, and the
+ * page has no "Pricing" label above the headline.
+ */
+export const INVITATION =
+  'There are 7,168 living languages in the world today, and every account helps us know which languages to build next. Write code in your language through a community or paid plan to support the continued development of your language in the digital future.';
 
 /** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
 export const CUSTOM = {

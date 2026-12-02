@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, LANGUAGE_ROADMAP, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -40,7 +40,7 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, LANGUAGE_ROADMAP, COMPARE, CUSTOM, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -504,9 +504,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(CUSTOM.lead).not.toMatch(/^Hire our team/);
   });
 
-  // Madison, 30 Nov 2026: the subtitle and Team and Enterprise's line, in her words.
+  // Madison, 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, in her words.
   it('uses the decided subtitle and the line under each plan name', () => {
-    expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('There are 7,168 living languages. Write code in yours.');
+    expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
+      'There are 7,168 living languages in the world today, and every account helps us know which languages to build next. Write code in your language through a community or paid plan to support the continued development of your language in the digital future.',
+    );
     const pro = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     expect(textOf(pro)).toContain('Our most localized experience for code in your language');
     expect(visitorText).not.toMatch(/fully locali[sz]ed/i);
@@ -550,12 +552,12 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // Madison, 30 Nov 2026: Legesher's products by their Legesher names
   // everywhere on the page, and "Limited" and "Increased" in bold.
-  it('names every product with Legesher, and bolds limited and increased usage', () => {
+  it('names every product with Legesher, and bolds limited, increased and custom usage', () => {
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\bcommand line\b/i);
     expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|VS Code extension|MCP server|Bridge API)\b/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
-    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API']);
+    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Custom usage|for Legesher Bridge API']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
@@ -633,8 +635,8 @@ suite('the built /pricing page (needs npm run build)', () => {
   it("lists Team's lines in Madison's words", () => {
     expect(TEAM_ADDS).toEqual([
       'Legesher Map Integration + Support',
+      'Custom usage for Legesher Bridge API',
       'Organization registry configuration',
-      'Custom usage plan and rate limits',
       'Priority support',
       'Personalized migration support',
     ]);
@@ -656,14 +658,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<span class="font-semibold text-\[#1f6f8b\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
-  // Madison, 2 Dec 2026: the language roadmap line sits under the subtitle.
-  it('puts the language roadmap line right under the subtitle', () => {
-    expect(LANGUAGE_ROADMAP).toBe('Every account tells us which languages to build next. Paid accounts move theirs up the list.');
-    const invitation = main.indexOf('data-invitation');
-    const line = main.indexOf('data-language-roadmap');
-    expect(line).toBeGreaterThan(invitation);
-    expect(line).toBeLessThan(main.indexOf('id="plans"'));
-    expect(textOf(main.slice(main.indexOf('>', line) + 1, main.indexOf('</p>', line)))).toBe(LANGUAGE_ROADMAP);
+  // Madison, 2 Dec 2026: no "Pricing" label above the headline, and the
+  // language roadmap is part of the subtitle, not a line of its own.
+  it('opens on the headline, with the subtitle the only line under it', () => {
+    expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe('');
+    expect(main).not.toMatch(/data-language-roadmap/);
+    const plans = main.lastIndexOf('<section', main.indexOf('id="plans"'));
+    expect(textOf(main.slice(main.indexOf('</h1>'), plans))).toBe(INVITATION);
   });
 
   // Madison, 2 Dec 2026: "billed annually" in small print under Team's Custom.
