@@ -597,13 +597,18 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).not.toMatch(/\bid="custom"/);
     expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
     expect(main).not.toMatch(/\bid="education"|For schools and course providers/);
-    // On the pale blue band, the native names and the open marks use colours
-    // dark enough to read: gray-600 (6.85:1) and deep coral (4.99:1).
+    // The native names and the open marks use colours dark enough to read on
+    // white or pale blue: gray-600 and deep coral.
     const faq = main.slice(main.indexOf('id="questions"'));
     expect(faq).not.toMatch(/\btext-gray-500\b|\btext-brand-coral\b/);
     expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-native-name/g)].every(([, cls]) => /\btext-gray-600\b/.test(cls))).toBe(true);
     expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-faq-mark/g)].map(([, cls]) => /text-\[#b8402f\]/.test(cls))).toEqual(FAQ.map(() => true));
-    expect(main).toMatch(/<section\b[^>]*id="questions"[^>]*class="[^"]*\bbg-brand-background-cyan\b|<section\b[^>]*class="[^"]*\bbg-brand-background-cyan\b[^"]*"[^>]*id="questions"/);
+    // 2 Dec 2026: the feature table's section is the pale blue band, the
+    // table itself white; the FAQ is on white.
+    const sectionTag = (id: string) => main.match(new RegExp(`<section\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
+    expect(sectionTag('features')).toMatch(/\bbg-brand-background-cyan\b/);
+    expect(sectionTag('questions')).not.toMatch(/\bbg-/);
+    expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-white\b[^"]*"[^>]*data-features-table/);
   });
 
   // 2 Dec 2026: the section is the FAQ, and opens with what
