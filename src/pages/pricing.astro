@@ -254,27 +254,26 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   </th>
                 </tr>
                 {group.rows.map((row, r) => (
-                  // Pointing anywhere on the row highlights it and opens the
-                  // feature's description above its name; so does focusing the
-                  // feature, and a tap on the row on a touch screen.
-                  <tr class="group/row cursor-default align-top transition-colors duration-150 hover:bg-gray-100 focus-within:bg-gray-100" data-feature-tip>
-                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white max-md:group-hover/row:bg-gray-100 max-md:group-focus-within/row:bg-gray-100">
-                      <span class="relative inline-block">
+                  // Madison, 2 Dec 2026: like a dotted-underline hint. Each
+                  // feature name is underlined with dots, the cursor turns to a
+                  // question mark on it, and pointing at it or focusing it opens
+                  // its short tip above. A tap on the row on a touch screen
+                  // focuses the name, so the tip opens there too.
+                  <tr class="group/row cursor-default align-top transition-colors duration-150 hover:bg-gray-50 focus-within:bg-gray-50" data-feature-tip>
+                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white max-md:group-hover/row:bg-gray-50 max-md:group-focus-within/row:bg-gray-50">
+                      <span class="group/tip relative inline-block">
                         <button
                           type="button"
-                          class="cursor-help text-start focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f]"
+                          class="cursor-help text-start underline decoration-gray-400 decoration-dotted decoration-[1.5px] underline-offset-[5px] transition-colors duration-150 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
                           aria-describedby={`feature-detail-${g}-${r}`}
+                          data-feature-name
                         >
                           {row.feature}
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ms-1 inline-block h-4 w-4 align-[-0.15em] text-gray-500 group-hover/row:text-gray-700" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M12 16v-4M12 8h.01"></path>
-                          </svg>
                         </button>
                         <span
                           role="tooltip"
                           id={`feature-detail-${g}-${r}`}
-                          class="invisible absolute bottom-full start-0 z-30 w-72 pb-2 opacity-0 transition-opacity duration-150 group-hover/row:visible group-hover/row:opacity-100 group-focus-within/row:visible group-focus-within/row:opacity-100 group-data-[dismissed]/row:invisible group-data-[dismissed]/row:opacity-0"
+                          class="invisible absolute bottom-full start-0 z-30 w-max max-w-[16rem] pb-2 opacity-0 transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-data-[dismissed]/row:invisible group-data-[dismissed]/row:opacity-0"
                         >
                           <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
                         </span>

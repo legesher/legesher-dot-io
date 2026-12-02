@@ -87,13 +87,11 @@ export const TEAM_ADDS: readonly string[] = [
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'Legesher Map Integration + Support':
-    "Legesher's map set up in your repositories, with our help: everyone who works in them reads the same names, each in their own language, and the map stays in step as the code changes.",
-  'Organization registry configuration':
-    "Your organization's own terms set up once in a private registry and used in every repository, with entries only your team can see.",
-  'Custom usage of the Legesher Bridge API': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
-  'Priority support': 'Your questions go to the front of the queue with the Legesher team.',
-  'Personalized migration support': 'We help move your existing code and workflow onto Legesher.',
+  'Legesher Map Integration + Support': 'Everyone reads the same names, each in their own language.',
+  'Custom usage of the Legesher Bridge API': 'Usage and rate limits set for your organization.',
+  'Organization registry configuration': "Your organization's own terms, private to your team.",
+  'Priority support': 'Your questions answered first.',
+  'Personalized migration support': 'Help moving your code and workflow onto Legesher.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -337,45 +335,58 @@ export const COMPARE: {
   // are live features only.
   heading: 'Compare features across plans',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
-  // Grouped by what you do, then working together and integrations, then
-  // trust and control (Madison, 30 Nov 2026). Team's services
-  // close the table in a group of their own (Madison, 2 Dec 2026).
+  // Madison, 2 Dec 2026: plain category names, and a tip of a few words or
+  // one sentence on each row; the product pages explain the rest. What
+  // standard and enhanced mode do is broken down by what you get in your
+  // language, and the Legesher Bridge API is one row of requests per minute.
   groups: [
     {
-      title: 'Write in your language',
+      title: 'Code management',
       rows: [
-        { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The Legesher Language Packs and the Legesher Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Legesher CLI', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
-        { feature: 'Git filter and pre-commit hook', detail: 'The guard: you write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
+        { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [true, true, true] },
+        { feature: 'Private repositories', detail: 'Legesher on code in private repositories.', cells: [false, true, true] },
       ],
     },
     {
-      title: 'Translate your code',
+      title: 'Translation',
       rows: [
-        { feature: 'Legesher Bridge API, standard mode', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language with the Legesher Language Packs, and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
-        { feature: 'Translation with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Legesher Bridge API, enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
-        { feature: 'Legibility report', detail: 'Shows, file by file, how much of an existing codebase the Legesher Language Packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Legesher Bridge API', 'On your computer and through the Legesher Bridge API'] },
+        { feature: 'Keywords in your language', detail: 'Standard mode, from the Legesher Language Packs.', cells: [true, true, true] },
+        { feature: 'Built-in functions in your language', detail: 'Standard mode, with exception names too.', cells: [true, true, true] },
+        { feature: 'Names, comments and docstrings in your language', detail: "Enhanced mode, translated by Legesher's model.", cells: [false, true, true] },
+        { feature: 'Your own model key', detail: "Translate names and comments with your own provider's key.", cells: [true, true, true] },
       ],
     },
     {
-      title: 'Collaboration and integrations',
+      title: 'Legesher Bridge API',
       rows: [
-        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code. The extension is also on Open VSX, a registry many editors built on VS Code install from. It starts the Legesher language server on your computer.', cells: [true, true, true] },
-        { feature: 'Legesher MCP server', detail: 'Runs on your computer and gives an AI assistant tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
-        ...teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
+        { feature: 'Requests per minute', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free}`, `${REQUESTS_PER_MINUTE.individual}`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')}, or custom`] },
       ],
     },
     {
-      title: 'Trust and control',
+      title: 'Legesher tech layer',
       rows: [
-        { feature: 'Browser sign-in from every Legesher tool', detail: 'Sign in to the Legesher CLI, the Legesher IDE extension and the Legesher MCP server with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
+        { feature: 'Legesher CLI', detail: 'Translate and run code from your terminal.', cells: [true, true, true] },
+        // No other editor is named until the extension is tested there (CORE-3005).
+        { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
+        { feature: 'Legesher MCP server', detail: 'Translation tools for your AI assistant.', cells: [true, true, true] },
+        { feature: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
+        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
+      ],
+    },
+    {
+      title: 'Team collaboration',
+      rows: teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
+    },
+    {
+      title: 'Account and security',
+      rows: [
+        { feature: 'Browser sign-in from every Legesher tool', detail: 'Approve a sign-in in your browser, with no key to copy.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
-        { feature: 'API keys for each project or machine', detail: 'Make a separate key for each project, machine or CI job, so you can revoke or rotate one without breaking the rest.', cells: [true, true, true] },
-        { feature: 'Keys, usage and settings in your account', detail: "See your API keys, this month's usage and your settings in one place in your Legesher account.", cells: [true, true, true] },
-        { feature: 'Billing, invoices and cancellation', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
+        { feature: 'API keys for each project or machine', detail: 'Revoke or rotate one key without breaking the rest.', cells: [true, true, true] },
+        { feature: 'Keys, usage and settings in your account', detail: 'All in one place in your Legesher account.', cells: [true, true, true] },
+        { feature: 'Billing, invoices and cancellation', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
       ],
     },
     {
