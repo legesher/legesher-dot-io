@@ -337,27 +337,44 @@ export const COMPARE: {
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Madison, 2 Dec 2026: plain category names, and a tip of a few words or
   // one sentence on each row; the product pages explain the rest. What
-  // standard and enhanced mode do is broken down by what you get in your
-  // language, and the Legesher Bridge API is one row of requests per minute.
+  // standard and enhanced mode do is broken down term category by term
+  // category, and the Legesher Bridge API is one row of requests per minute.
+  // The page says "localization", never "translation" (Madison, 2 Dec 2026).
   groups: [
     {
       title: 'Code management',
       rows: [
         { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [true, true, true] },
-        // The packs and the local tools work in any repository; what Community
-        // leaves out on a private one is the hosted features (reviewer, 2 Dec 2026).
-        { feature: 'Private repositories', detail: 'Packs and tools work anywhere; hosted features need a paid plan.', cells: [false, true, true] },
+        // The Language Packs work in any repository. Your own code (names,
+        // comments, own-key generation) and the hosted features are paid in a
+        // private one (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).
+        { feature: 'Private repositories', detail: 'Packs work anywhere; your own code and hosted features need Pro.', cells: [false, true, true] },
       ],
     },
     {
-      title: 'Translation',
+      // Madison, 2 Dec 2026: "localization", not "translation", and each term
+      // category on its own row. The categories are the Pricing SoT's list
+      // of pack features (2.15), all standard mode and free in every repository.
+      title: 'Localization (via available Legesher Language Packs)',
       rows: [
-        { feature: 'Keywords in your language', detail: 'Standard mode, from the Legesher Language Packs.', cells: [true, true, true] },
-        { feature: 'Built-in functions in your language', detail: 'Standard mode, with exception names too.', cells: [true, true, true] },
-        // Named for who translates, so the row beside it with your own key reads
-        // as a different thing, not a contradiction (reviewer, 2 Dec 2026).
-        { feature: "Names, comments and docstrings, by Legesher's model", detail: 'Enhanced mode, in your language.', cells: [false, true, true] },
-        { feature: 'Names and comments, with your own model key', detail: "Translated with a key from your own model provider.", cells: [true, true, true] },
+        { feature: 'Keywords', detail: 'Words such as if, for and def.', cells: [true, true, true] },
+        { feature: 'Built-in functions', detail: 'Functions such as print and len.', cells: [true, true, true] },
+        { feature: 'Exception names', detail: 'Errors such as ValueError.', cells: [true, true, true] },
+        { feature: 'Dunder names', detail: 'Special names such as __init__.', cells: [true, true, true] },
+        { feature: 'Native digits', detail: "Type numbers in your script's own digits.", cells: [true, true, true] },
+        { feature: 'F-string prefix', detail: "Formatted strings with your language's prefix.", cells: [true, true, true] },
+      ],
+    },
+    {
+      // Madison, 2 Dec 2026: your own code's categories, each on its own row.
+      // Legesher's model localizes them in enhanced mode; your own key does
+      // it on public repositories on Community (Pricing SoT 2.15).
+      title: 'Localization of your own code',
+      rows: [
+        { feature: 'Names', detail: "Your variables, functions and classes, by Legesher's model.", cells: [false, true, true] },
+        { feature: 'Comments', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
+        { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
+        { feature: 'Names and comments with your own model key', detail: 'Localized with a key from your own model provider.', cells: ['Public repositories', true, true] },
       ],
     },
     {
@@ -369,10 +386,10 @@ export const COMPARE: {
     {
       title: 'Legesher tech layer',
       rows: [
-        { feature: 'Legesher CLI', detail: 'Translate and run code from your terminal.', cells: [true, true, true] },
+        { feature: 'Legesher CLI', detail: 'Localize and run code from your terminal.', cells: [true, true, true] },
         // No other editor is named until the extension is tested there (CORE-3005).
         { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
-        { feature: 'Legesher MCP server', detail: 'Translation tools for your AI assistant.', cells: [true, true, true] },
+        { feature: 'Legesher MCP server', detail: 'Localization tools for your AI assistant.', cells: [true, true, true] },
         { feature: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
         { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
       ],

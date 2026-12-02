@@ -73,7 +73,7 @@ describe('pricing.ts', () => {
   // 2 Dec 2026: named as the Legesher Bridge API's enhanced mode.
   it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
     // Madison, 2 Dec 2026: the table shows what enhanced mode gives.
-    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === "Names, comments and docstrings, by Legesher's model");
+    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Names');
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const individual = COMPARE.columns.findIndex((column) => column.name === 'Pro');
@@ -241,7 +241,8 @@ describe('pricing.ts', () => {
     const groups = Object.fromEntries(COMPARE.groups.map((group) => [group.title, group.rows.map((row) => [row.feature, row.cells])]));
     expect(Object.keys(groups)).toEqual([
       'Code management',
-      'Translation',
+      'Localization (via available Legesher Language Packs)',
+      'Localization of your own code',
       'Legesher Bridge API',
       'Legesher tech layer',
       'Team collaboration',
@@ -256,14 +257,20 @@ describe('pricing.ts', () => {
     // the packs and the local tools work in any repository (FAQ), so the tip
     // says so (reviewer, 2 Dec 2026).
     const privateRow = COMPARE.groups[0].rows.find((row) => row.feature === 'Private repositories');
-    expect(privateRow?.detail).toMatch(/\btools work anywhere\b/);
+    expect(privateRow?.detail).toMatch(/^Packs work anywhere\b/);
+    expect(privateRow?.detail).toMatch(/\byour own code\b/);
     expect(privateRow?.detail).toMatch(/\bhosted features\b/);
-    expect(groups['Translation']).toEqual([
-      ['Keywords in your language', [true, true, true]],
-      ['Built-in functions in your language', [true, true, true]],
-      ["Names, comments and docstrings, by Legesher's model", [false, true, true]],
-      ['Names and comments, with your own model key', [true, true, true]],
+    // Madison, 2 Dec 2026: "localization", and each term category on a row.
+    expect(groups['Localization (via available Legesher Language Packs)']).toEqual(
+      ['Keywords', 'Built-in functions', 'Exception names', 'Dunder names', 'Native digits', 'F-string prefix'].map((feature) => [feature, [true, true, true]]),
+    );
+    expect(groups['Localization of your own code']).toEqual([
+      ['Names', [false, true, true]],
+      ['Comments', [false, true, true]],
+      ['Docstrings', [false, true, true]],
+      ['Names and comments with your own model key', ['Public repositories', true, true]],
     ]);
+    expect(visitorText).not.toMatch(/translat/i);
     expect(groups['Legesher tech layer'].map(([feature]) => feature)).toEqual([
       'Legesher CLI',
       'Legesher IDE extension',
@@ -769,6 +776,12 @@ suite('the built /pricing page (needs npm run build)', () => {
       // A grey note may follow an item's words, so each item starts with them.
       for (const [i, item] of plan.includes.slice(0, 2).entries()) expect(items[i]?.startsWith(item), `${plan.name}: ${item}`).toBe(true);
     }
+  });
+
+  // Madison, 2 Dec 2026: "localization", never "translation", on the page.
+  it('says localization, never translation, on the built page', () => {
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+    expect(`${textOf(main)} ${description}`).not.toMatch(/translat/i);
   });
 
   // Madison, 2 Dec 2026: each feature name is underlined with dots, the
