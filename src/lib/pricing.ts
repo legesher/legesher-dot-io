@@ -75,7 +75,8 @@ export const TEAM_ADDS: readonly string[] = [
   // Madison, 2 Dec 2026: Team's lines, in her words. The map is Team's
   // (Pro launches without it, Madison, 1 Dec 2026). Review in your language
   // left the list: it is an add-on to any plan, not built yet (CORE-3003).
-  'Legesher Map Integration + Support',
+  // Madison, 2 Dec 2026: named as the table names it.
+  'Shared code dictionary (Legesher Map)',
   // Madison, 2 Dec 2026: the Legesher Bridge API second, "Custom usage" in
   // bold, as Community's "Limited usage" and Pro's "Increased usage", and
   // "of the" like theirs.
@@ -310,7 +311,7 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  * support is onboarding.
  */
 export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
-  'Legesher Map Integration + Support': 'Shared code dictionary',
+  'Shared code dictionary (Legesher Map)': 'Shared code dictionary',
   'Custom usage of the Legesher Bridge API': 'Legesher Bridge API usage',
   'Organization registry configuration': 'Private organization registry',
   'Priority support': 'Priority support',
@@ -420,7 +421,7 @@ export const COMPARE: {
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
         { feature: 'API key management', detail: 'A key per project or machine, each revoked on its own.', cells: [true, true, true] },
-        { feature: 'Usage dashboard', detail: "This month's usage in your Legesher account.", cells: [true, true, true] },
+        { feature: 'Usage overview', detail: "This month's usage in your Legesher account.", cells: [true, true, true] },
         { feature: 'Self-serve billing', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
         { feature: 'Centralized billing and user management', detail: "One bill and one place to manage your team's seats.", cells: [false, false, true] },
         { feature: 'Private organization registry', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },

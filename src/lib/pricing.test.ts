@@ -184,7 +184,7 @@ describe('pricing.ts', () => {
     for (const row of rows.filter((r) => mentionsMap(`${r.feature} ${r.note ?? ''} ${r.detail}`))) {
       expect([row.cells[community], row.cells[pro]], row.feature).toEqual([false, false]);
     }
-    expect(TEAM_ADDS[0]).toBe('Legesher Map Integration + Support');
+    expect(TEAM_ADDS[0]).toBe('Shared code dictionary (Legesher Map)');
     expect(rows.find((row) => row.feature === TEAM_LINE_IN_TABLE[TEAM_ADDS[0]])?.cells).toEqual([false, false, true]);
   });
 
@@ -308,7 +308,7 @@ describe('pricing.ts', () => {
     expect(groups['User management'].map(([feature]) => feature)).toEqual([
       'Secure login',
       'API key management',
-      'Usage dashboard',
+      'Usage overview',
       'Self-serve billing',
       'Centralized billing and user management',
       'Private organization registry',
@@ -747,7 +747,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   // in your language off the card (an add-on to any plan, CORE-3003).
   it("lists Team's lines in Madison's words", () => {
     expect(TEAM_ADDS).toEqual([
-      'Legesher Map Integration + Support',
+      'Shared code dictionary (Legesher Map)',
       'Custom usage of the Legesher Bridge API',
       'Organization registry configuration',
       'Priority support',
