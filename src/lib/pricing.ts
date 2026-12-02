@@ -10,7 +10,7 @@
 // What the page does not show, and why:
 // - No discount besides the annual rate and the founding offer, and no
 //   discount code. The annual rate is $20 a month against $25 monthly
-//   (Madison, 30 Nov 2026; the SoT follows in CORE-2983). The founding
+//   (Madison, 30 Nov 2026; in the Pricing SoT since 1 Dec). The founding
 //   offer and its $71.68 are public (Madison, 27 Nov 2026); the standing
 //   discount after a language's hundred is not, and the code never is. The
 //   claim page in the account app is the only way to the offer.
@@ -45,7 +45,7 @@ export type Plan = {
   qualifier?: string;
   /** How a plan without a figure is billed, in small print under the price (Madison, 2 Dec 2026). */
   billed?: string;
-  /** The first line of the list: none on Community, "Everything in X, plus" on the others (Madison, 30 Nov 2026). */
+  /** The first line of the list: "Key Features" on Community (Madison, 2 Dec 2026), "Everything in X, plus" on the others (Madison, 30 Nov 2026). */
   listHeading?: string;
   /** What the plan includes: shipped features in the present tense, and Pro's early access (Madison, 2 Dec 2026). */
   includes: readonly string[];
@@ -72,24 +72,25 @@ export const REQUESTS_PER_MINUTE = { free: 60, individual: 300, team: 1000 } as 
  * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
  */
 export const TEAM_ADDS: readonly string[] = [
-  // Madison, 30 Nov 2026: Team shares the map with everyone in the repository.
-  // Pro launches without the map (Madison, 1 Dec 2026).
-  'Shared map for everyone in the repository',
-  'Organization glossary and private registry',
-  'Review and merge workflow for new terms',
-  'Audit reports on team translations',
-  "Review in your language, for people who don't code",
+  // Madison, 2 Dec 2026: Team's lines, in her words. The map is Team's
+  // (Pro launches without it, Madison, 1 Dec 2026). Review in your language
+  // left the list: it is an add-on to any plan, not built yet (CORE-3003).
+  'Legesher Map Integration + Support',
+  'Organization registry configuration',
+  'Custom usage plan and rate limits',
+  'Priority support',
+  'Personalized migration support',
 ];
 
 /** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
 const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'Shared map for everyone in the repository':
-    'Everyone who works in the repository reads it through the same map, each in their own language, and the map stays in step as the code changes.',
-  'Organization glossary and private registry':
-    "Your organization's own terms, translated once and used in every repository, with entries only your team can see.",
-  'Review and merge workflow for new terms': 'A new term is reviewed before it joins the glossary, the way code is reviewed before it merges.',
-  'Audit reports on team translations': "Reports that check the team's translations against the record.",
-  "Review in your language, for people who don't code": 'Someone who does not write code can review a change in their own language.',
+  'Legesher Map Integration + Support':
+    "Legesher's map set up in your repositories, with our help: everyone who works in them reads the same names, each in their own language, and the map stays in step as the code changes.",
+  'Organization registry configuration':
+    "Your organization's own terms set up once in a private registry and used in every repository, with entries only your team can see.",
+  'Custom usage plan and rate limits': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
+  'Priority support': 'Your questions go to the front of the queue with the Legesher team.',
+  'Personalized migration support': 'We help move your existing code and workflow onto Legesher.',
 };
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
@@ -106,13 +107,16 @@ export const PLANS: readonly Plan[] = [
   {
     id: 'free',
     // Madison, 30 Nov 2026: the first plan is named Community, at $0 for now
-    // (pay what you want was tried and set aside). The Pricing SoT, the app
-    // and the Terms still name it Free.
+    // (pay what you want was tried and set aside). The Pricing SoT has said
+    // Community since 1 Dec; the app and the hosted service follow (CORE-3000)
+    // before this page merges.
     name: 'Community',
     // Madison, 30 Nov 2026: "$0 /month", like Pro's price.
     price: { amount: '$0', per: '/month' },
     // Madison, 30 Nov 2026: limited, but not minimized.
     forWhom: 'Our open source foundation for code in your language',
+    // Madison, 2 Dec 2026: a heading like the paid cards', so the rows align.
+    listHeading: 'Key Features',
     // No small print under the price (Madison, 30 Nov 2026): the free-forever
     // line is gone from the card; the open source section says it.
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
@@ -126,7 +130,8 @@ export const PLANS: readonly Plan[] = [
       // Madison, 30 Nov 2026: products by their Legesher names.
       // One product to a line, each by its name; a limit is a grey note
       // under its product (Madison, 30 Nov 2026).
-      'Legesher Language Packs in Python',
+      // Madison, 2 Dec 2026: "for Python".
+      'Legesher Language Packs for Python',
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
@@ -136,13 +141,14 @@ export const PLANS: readonly Plan[] = [
   },
   {
     id: 'individual',
-    // Madison, 30 Nov 2026: the plan is named Pro on the page. The id stays
-    // 'individual', the app's tier id; the SoT, the app and the Terms still
-    // say Individual and follow before this page merges.
+    // Madison, 30 Nov 2026: the plan is named Pro (the Pricing SoT since
+    // 1 Dec). The ids here are this page's own keys; the hosted tier ids move
+    // to community and pro under CORE-3000, and the app and the hosted
+    // service say Pro before this page merges.
     name: 'Pro',
     // Madison, 30 Nov 2026: $20 a month billed annually ($240 a year), or $25
-    // billed monthly. The SoT, the payment products and the hosted plan table
-    // still say $20 monthly; the page does not merge until the app charges $25.
+    // billed monthly (the Pricing SoT since 1 Dec). The page does not merge
+    // until the checkout and the hosted plan table charge $25 (CORE-2983, CORE-2984).
     price: { amount: '$20', per: '/month' },
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
@@ -230,6 +236,9 @@ export const BILLING = {
 // Madison, 30 Nov 2026: option 4 of the subtitle drafts.
 export const INVITATION = 'There are 7,168 living languages. Write code in yours.';
 
+/** The line under the subtitle (Madison, 2 Dec 2026), in her words. */
+export const LANGUAGE_ROADMAP = 'Every account tells us which languages to build next. Paid accounts move theirs up the list.';
+
 /** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
 export const CUSTOM = {
   // Madison, 30 Nov 2026: "Hire our team of experts" as the heading.
@@ -291,14 +300,14 @@ export const COMPARE: {
   lead: 'Everything in the Community and Pro columns works today.',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Grouped by what you do, then working together and integrations, then
-  // trust and control (Madison, 30 Nov 2026). Support is left out until the
-  // SoT says what each plan gets.
+  // trust and control (Madison, 30 Nov 2026). Support appears only as
+  // Team's priority support (Madison, 2 Dec 2026).
   groups: [
     {
       title: 'Write in your language',
       rows: [
         { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The Legesher Language Packs and the Legesher Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Legesher Language Packs in Python', detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
+        { feature: 'Legesher Language Packs for Python', detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'Legesher CLI', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
         { feature: 'Git filter and pre-commit hook', detail: 'The guard: you write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
       ],

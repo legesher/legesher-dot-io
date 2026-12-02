@@ -16,16 +16,18 @@ interface Props {
 const { label, ring, centre, class: className } = Astro.props;
 const [headline, ...lines] = centre;
 
-// Brand colours only (Madison, 30 Nov 2026, option D "soft coral"): a coral
-// stitched edge, a pale coral band with deep coral letters, a white centre.
-const EDGE = '#ec6756';
-const EDGE_LIGHT = '#f58b78';
-const BAND = '#fdece9';
-const BAND_LINE = '#f58b78';
-const RING = '#ec6756';
-const LETTERS = '#b8402f';
+// The blue colourway, like the Pro card it sits on (Madison, 2 Dec 2026;
+// it was soft coral from 30 Nov): a brand cyan stitched edge, a pale cyan
+// band with deep blue letters, a white centre. The deep blue reads at over
+// 4.5:1 on the pale band and on white.
+const EDGE = '#6cc5e0';
+const EDGE_LIGHT = '#90d7eb';
+const BAND = '#e8f6fd';
+const BAND_LINE = '#90d7eb';
+const RING = '#6cc5e0';
+const LETTERS = '#1f6f8b';
 const CENTRE = '#ffffff';
-const INK = '#b8402f';
+const INK = '#1f6f8b';
 const SMALL_INK = '#4b5563';
 
 // The ring path runs clockwise from the left: the top half, then the bottom
