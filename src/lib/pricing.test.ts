@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_SERVICES } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -69,9 +69,10 @@ describe('pricing.ts', () => {
   });
 
   // Enhanced mode is a row in the plan breakdown, with no notice on the cards
-  // (Madison, 27 Nov 2026). Free has no model-assisted translation.
+  // (Madison, 27 Nov 2026). Free has no model-assisted translation. Madison,
+  // 2 Dec 2026: named as the Legesher Bridge API's enhanced mode.
   it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
-    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Enhanced mode');
+    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Legesher Bridge API, enhanced mode');
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const individual = COMPARE.columns.findIndex((column) => column.name === 'Pro');
@@ -86,10 +87,12 @@ describe('pricing.ts', () => {
     expect(individual?.includes).toEqual([
       'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
-      'Enhanced mode',
+      'Enhanced mode for the Legesher Bridge API',
       'Early access to advanced Legesher features',
     ]);
-    expect(individual?.notes).toEqual({ 'Enhanced mode': 'Model translation of names, comments and docstrings' });
+    expect(individual?.notes).toEqual({ 'Enhanced mode for the Legesher Bridge API': 'Model translation of names, comments and docstrings' });
+    // Madison, 2 Dec 2026: the Bridge API's modes by name, standard on Community.
+    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Limited usage of the Legesher Bridge API': 'Standard mode' });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
@@ -213,7 +216,7 @@ describe('pricing.ts', () => {
     const team = COMPARE.columns.findIndex((column) => column.name === 'Team');
     expect(team).toBe(COMPARE.columns.length - 1);
     const teamOnly = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.cells.filter((cell) => cell !== false).length === 1 && row.cells[team] !== false);
-    expect(teamOnly.map((row) => row.feature)).toEqual([...TEAM_ADDS]);
+    expect(teamOnly.map((row) => row.feature).sort()).toEqual([...TEAM_ADDS].sort());
     for (const row of teamOnly) expect(row.cells[team], row.feature).toBe(true);
   });
 
@@ -230,19 +233,24 @@ describe('pricing.ts', () => {
   // integrations, then trust and control, with no support group. The trust
   // rows promise nothing the Terms do not: the Terms keep training (with an
   // opt-out) and the right to delete after a subscription ends.
-  it('groups the feature table by what you do, with no support group', () => {
+  it('groups the feature table by what you do, with support and services last', () => {
     expect(COMPARE.groups.map((group) => group.title)).toEqual([
       'Write in your language',
       'Translate your code',
       'Collaboration and integrations',
       'Trust and control',
+      'Support and services',
     ]);
     const [hosted] = COMPARE.groups[0].rows;
     expect(hosted.feature).toBe('Legesher on your code');
     expect(hosted.cells).toEqual(['Public repositories', 'Public and private repositories', 'Public and private repositories']);
     expect(COMPARE.groups[1].rows[0].feature).toBe('Legesher Bridge API, standard mode');
     const together = COMPARE.groups[2].rows.map((row) => row.feature);
-    expect(together.slice(-TEAM_ADDS.length)).toEqual([...TEAM_ADDS]);
+    // Madison, 2 Dec 2026: Team's services close the table in their own group.
+    const collaboration = TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature));
+    expect(together.slice(-collaboration.length)).toEqual(collaboration);
+    expect(COMPARE.groups[4].rows.map((row) => row.feature)).toEqual(['Custom usage of the Legesher Bridge API', 'Priority support', 'Personalized migration support']);
+    for (const feature of TEAM_SERVICES) expect(TEAM_ADDS, feature).toContain(feature);
     expect(together.slice(0, 2)).toEqual(['Legesher VS Code extension', 'Legesher MCP server']);
     expect(COMPARE.groups[3].rows.map((row) => row.feature)).toEqual([
       'Browser sign-in from every Legesher tool',
@@ -251,7 +259,10 @@ describe('pricing.ts', () => {
       'Billing, invoices and cancellation',
     ]);
     expect(visitorText).not.toMatch(/\b(?:never|not) used for training\b|\btrain(?:ed|ing)? on your code\b|nothing is deleted/i);
-    expect(COMPARE.groups.map((group) => group.title).join(' ')).not.toMatch(/support/i);
+    // Madison, 2 Dec 2026: support appears only in Team's last group.
+    const supportGroups = COMPARE.groups.filter((group) => /support/i.test(group.title));
+    expect(supportGroups.map((group) => group.title)).toEqual(['Support and services']);
+    for (const row of supportGroups[0].rows) expect(row.cells, row.feature).toEqual([false, false, true]);
   });
 
   // Each row says what the feature means on hover and focus (27 Nov 2026),
@@ -454,23 +465,32 @@ suite('the built /pricing page (needs npm run build)', () => {
   // words are drawn, so the whole patch is one image with the offer as its name.
   // Madison, 30 Nov 2026: the ring of words keeps turning, slowly, and
   // stops while the pointer is on the patch. Never under reduced motion.
-  // Madison, 2 Dec 2026: no pause button, so no script either.
-  it('turns the patch ring slowly round its centre, with no pause button', () => {
+  // Madison, 2 Dec 2026: the patch itself is the pause control, for keyboard
+  // and touch visitors (WCAG 2.2.2); the ring turns only once it can work.
+  it('turns the patch ring slowly round its centre, and the patch pauses it', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
     expect(ring).toMatch(/\borigin-\[100px_100px\]/);
-    expect(ring).not.toMatch(/(?:^|\s|")animate-/);
-    const spin = ring.match(/(?:^|\s|")motion-safe:animate-\[spin_([\d.]+)s_linear_infinite\]/);
-    expect(spin, 'a slow endless spin under motion-safe').not.toBeNull();
+    expect(ring).not.toMatch(/(?:^|\s|")(?:motion-safe:)?animate-/);
+    const spin = ring.match(/\bmotion-safe:group-data-\[ready\]\/patch:animate-\[spin_([\d.]+)s_linear_infinite\]/);
+    expect(spin, 'a slow endless spin under motion-safe, once the patch can pause it').not.toBeNull();
     expect(Number(spin?.[1])).toBeGreaterThanOrEqual(45);
     expect(ring).toContain('group-hover/patch:![animation-play-state:paused]');
-    const wrapper = main.match(/<div\b[^>]*data-patch(?:\s|>)[^>]*>|<div\b[^>]*data-patch>/)?.[0] ?? '';
-    expect(wrapper).toMatch(/\bgroup\/patch\b/);
-    expect(main).not.toMatch(/data-patch-toggle|Pause the turning badge/);
-    expect(html).not.toContain('pricing-patch.js');
-    expect(existsSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'))).toBe(false);
+    expect(ring).toContain('group-data-[paused]/patch:![animation-play-state:paused]');
+    const button = main.match(/<button\b[^>]*data-patch-toggle[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+    const tag = button.match(/^<button\b[^>]*>/)?.[0] ?? '';
+    expect(tag).toMatch(/\btype="button"/);
+    expect(tag).toMatch(/aria-pressed="false"/);
+    expect(tag).toMatch(/\bgroup\/patch\b/);
+    expect(tag).toMatch(/\bdata-patch\b/);
+    expect(tag).toMatch(/\bfocus-visible:outline\b/);
+    expect(button).toContain('data-founding-banner');
+    expect(button).toContain('data-patch-ring');
+    expect(button).toMatch(new RegExp(`<span class="sr-only"[^>]*>${FOUNDING.pause}</span>`));
+    expect(main.match(/data-patch-toggle/g)?.length).toBe(1);
+    expect(html).toContain('<script src="/scripts/pricing-patch.js"');
     const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
     expect(sheets).toContain('animation-play-state:paused!important');
-    expect(sheets).toMatch(/\.motion-safe\\:animate-\\\[spin_60s_linear_infinite\\\][^{]*\{animation:spin 60s linear infinite\}/);
+    expect(sheets).toMatch(/\.group\\\/patch\[data-ready\] [^{]*animate-[^{]*\{animation:spin 60s linear infinite\}/);
   });
 
   it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
@@ -507,7 +527,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Madison, 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, in her words.
   it('uses the decided subtitle and the line under each plan name', () => {
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
-      'There are 7,168 living languages in the world today, and every account helps us know which languages to build next. Write code in your language through a community or paid plan to support the continued development of your language in the digital future.',
+      'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.',
     );
     const pro = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     expect(textOf(pro)).toContain('Our most localized experience for code in your language');
@@ -557,7 +577,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(pageText).not.toMatch(/\bcommand line\b/i);
     expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|VS Code extension|MCP server|Bridge API)\b/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
-    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Custom usage|for Legesher Bridge API']);
+    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Custom usage|of the Legesher Bridge API']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
@@ -635,7 +655,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   it("lists Team's lines in Madison's words", () => {
     expect(TEAM_ADDS).toEqual([
       'Legesher Map Integration + Support',
-      'Custom usage for Legesher Bridge API',
+      'Custom usage of the Legesher Bridge API',
       'Organization registry configuration',
       'Priority support',
       'Personalized migration support',
@@ -687,7 +707,8 @@ suite('the built /pricing page (needs npm run build)', () => {
       const label = `aria-label="What ${plan.name} includes"`;
       const list = main.slice(main.indexOf(label), main.indexOf('</ul>', main.indexOf(label)));
       const items = [...list.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
-      expect(items.slice(0, 2), plan.name).toEqual(plan.includes.slice(0, 2));
+      // A grey note may follow an item's words, so each item starts with them.
+      for (const [i, item] of plan.includes.slice(0, 2).entries()) expect(items[i]?.startsWith(item), `${plan.name}: ${item}`).toBe(true);
     }
   });
 
@@ -731,6 +752,41 @@ suite('the built /pricing page (needs npm run build)', () => {
 
 // The switch's script, run against a stand-in page: it shows the switch, and
 // each click sets the billing and which button is pressed.
+// The patch's pause control (Madison, 2 Dec 2026): each click toggles the
+// pause and the pressed state, and the ring is readied only by the script.
+describe('pricing-patch.js', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'), 'utf-8');
+
+  const page = () => {
+    const attrs = new Map<string, string>([['aria-pressed', 'false']]);
+    const listeners: (() => void)[] = [];
+    const patch = {
+      hasAttribute: (name: string) => attrs.has(name),
+      getAttribute: (name: string) => attrs.get(name) ?? null,
+      setAttribute: (name: string, value: string) => void attrs.set(name, value),
+      removeAttribute: (name: string) => void attrs.delete(name),
+      addEventListener: (type: string, fn: () => void) => void (type === 'click' && listeners.push(fn)),
+      click: () => listeners.forEach((fn) => fn()),
+    };
+    runInNewContext(source, { document: { querySelectorAll: (selector: string) => (selector === '[data-patch-toggle]' ? [patch] : []) } });
+    return patch;
+  };
+
+  it('readies the ring once the patch can pause it', () => {
+    expect(page().hasAttribute('data-ready')).toBe(true);
+  });
+
+  it('pauses on a click and turns again on the next, with the pressed state', () => {
+    const patch = page();
+    patch.click();
+    expect(patch.hasAttribute('data-paused')).toBe(true);
+    expect(patch.getAttribute('aria-pressed')).toBe('true');
+    patch.click();
+    expect(patch.hasAttribute('data-paused')).toBe(false);
+    expect(patch.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
 describe('pricing-billing.js', () => {
   const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-billing.js'), 'utf-8');
 

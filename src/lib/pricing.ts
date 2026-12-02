@@ -77,8 +77,9 @@ export const TEAM_ADDS: readonly string[] = [
   // left the list: it is an add-on to any plan, not built yet (CORE-3003).
   'Legesher Map Integration + Support',
   // Madison, 2 Dec 2026: the Legesher Bridge API second, "Custom usage" in
-  // bold, as Community's "Limited usage" and Pro's "Increased usage".
-  'Custom usage for Legesher Bridge API',
+  // bold, as Community's "Limited usage" and Pro's "Increased usage", and
+  // "of the" like theirs.
+  'Custom usage of the Legesher Bridge API',
   'Organization registry configuration',
   'Priority support',
   'Personalized migration support',
@@ -90,7 +91,7 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
     "Legesher's map set up in your repositories, with our help: everyone who works in them reads the same names, each in their own language, and the map stays in step as the code changes.",
   'Organization registry configuration':
     "Your organization's own terms set up once in a private registry and used in every repository, with entries only your team can see.",
-  'Custom usage for Legesher Bridge API': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
+  'Custom usage of the Legesher Bridge API': "Usage and Legesher Bridge API rate limits set for your organization's needs, beyond the self-serve plans.",
   'Priority support': 'Your questions go to the front of the queue with the Legesher team.',
   'Personalized migration support': 'We help move your existing code and workflow onto Legesher.',
 };
@@ -139,6 +140,8 @@ export const PLANS: readonly Plan[] = [
       'Legesher MCP server',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage' },
+    // Madison, 2 Dec 2026: Community's Bridge API is the standard mode.
+    notes: { 'Limited usage of the Legesher Bridge API': 'Standard mode' },
     cta: GET_STARTED,
   },
   {
@@ -165,11 +168,13 @@ export const PLANS: readonly Plan[] = [
     includes: [
       'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
-      'Enhanced mode',
+      // Madison, 2 Dec 2026: the Bridge API's two modes by name, standard
+      // on Community and enhanced on Pro, in place of a new name.
+      'Enhanced mode for the Legesher Bridge API',
       'Early access to advanced Legesher features',
     ],
     strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage' },
-    notes: { 'Enhanced mode': 'Model translation of names, comments and docstrings' },
+    notes: { 'Enhanced mode for the Legesher Bridge API': 'Model translation of names, comments and docstrings' },
     cta: GET_STARTED,
     featured: true,
   },
@@ -184,7 +189,7 @@ export const PLANS: readonly Plan[] = [
     listHeading: 'Everything in Pro, plus',
     includes: [],
     adds: TEAM_ADDS,
-    strong: { 'Custom usage for Legesher Bridge API': 'Custom usage' },
+    strong: { 'Custom usage of the Legesher Bridge API': 'Custom usage' },
     cta: { label: 'Contact Sales', href: mailto('Legesher for my team') },
   },
 ];
@@ -207,6 +212,8 @@ export const FOUNDING = {
   seats: 100,
   /** What a screen reader hears for the patch on the Pro card. */
   banner: '$71.68 off your first year on the annual plan, for Founding Members',
+  /** The patch is a button that pauses its turning ring (Madison, 2 Dec 2026). */
+  pause: 'Pause the turning badge',
   /**
    * The embroidered-style patch on the Pro card (Madison, 30 Nov 2026,
    * a placeholder): the title wrapped twice around the band, and "$71.68 off
@@ -241,7 +248,7 @@ export const BILLING = {
  * page has no "Pricing" label above the headline.
  */
 export const INVITATION =
-  'There are 7,168 living languages in the world today, and every account helps us know which languages to build next. Write code in your language through a community or paid plan to support the continued development of your language in the digital future.';
+  'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.';
 
 /** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
 export const CUSTOM = {
@@ -296,6 +303,20 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  * and the rows only Team has are checked in its column alone.
  */
 
+/**
+ * Team's lines that are services, not features: the table shows them in a
+ * group of their own (Madison, 2 Dec 2026). The rest of Team's lines sit with
+ * collaboration and integrations.
+ */
+export const TEAM_SERVICES: ReadonlySet<string> = new Set([
+  'Custom usage of the Legesher Bridge API',
+  'Priority support',
+  'Personalized migration support',
+]);
+
+const teamRows = (features: readonly string[]): CompareRow[] =>
+  features.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] }));
+
 export const COMPARE: {
   lead: string;
   columns: readonly { name: string }[];
@@ -304,8 +325,8 @@ export const COMPARE: {
   lead: 'Everything in the Community and Pro columns works today.',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Grouped by what you do, then working together and integrations, then
-  // trust and control (Madison, 30 Nov 2026). Support appears only as
-  // Team's priority support (Madison, 2 Dec 2026).
+  // trust and control (Madison, 30 Nov 2026). Team's services
+  // close the table in a group of their own (Madison, 2 Dec 2026).
   groups: [
     {
       title: 'Write in your language',
@@ -321,7 +342,7 @@ export const COMPARE: {
       rows: [
         { feature: 'Legesher Bridge API, standard mode', detail: "Localize Python over HTTP. Standard mode rewrites Python's own words into your language with the Legesher Language Packs, and leaves your names and strings as they are. Each plan shows how many requests a minute it allows.", cells: [`${REQUESTS_PER_MINUTE.free} per minute`, `${REQUESTS_PER_MINUTE.individual} per minute`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} per minute, or custom`] },
         { feature: 'Translation with your own model key', detail: "Translate names and comments with a model, using a key from your own provider account.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
+        { feature: 'Legesher Bridge API, enhanced mode', detail: 'A model also translates your names, comments and docstrings, so much more of the file reads in your language.', cells: [false, true, true] },
         { feature: 'Legibility report', detail: 'Shows, file by file, how much of an existing codebase the Legesher Language Packs cover, and what would still need translating.', cells: ['On your computer', 'On your computer and through the Legesher Bridge API', 'On your computer and through the Legesher Bridge API'] },
       ],
     },
@@ -330,7 +351,7 @@ export const COMPARE: {
       rows: [
         { feature: 'Legesher VS Code extension', detail: 'Read and write Python in your language inside VS Code. The extension starts the Legesher language server on your computer.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Runs on your computer and gives an AI assistant tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
-        ...TEAM_ADDS.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] as Cell[] })),
+        ...teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
       ],
     },
     {
@@ -344,6 +365,11 @@ export const COMPARE: {
         { feature: 'Keys, usage and settings in your account', detail: "See your API keys, this month's usage and your settings in one place in your Legesher account.", cells: [true, true, true] },
         { feature: 'Billing, invoices and cancellation', detail: 'Cancel or resume your plan, update your card and get your invoices from your account.', cells: [false, true, true] },
       ],
+    },
+    {
+      // Madison, 2 Dec 2026: Team's services in a group of their own.
+      title: 'Support and services',
+      rows: teamRows(TEAM_ADDS.filter((feature) => TEAM_SERVICES.has(feature))),
     },
   ],
 };

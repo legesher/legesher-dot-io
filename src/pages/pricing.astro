@@ -123,15 +123,27 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               ]}
               aria-labelledby={`plan-${plan.id}`}
             >
+              {/* The patch is its own pause control (Madison, 2 Dec 2026): a
+                  click, a tap, or Enter or Space on it stops the ring (WCAG
+                  2.2.2), and pointing at it pauses the ring too. The ring
+                  turns only once the script has run (data-ready), so without
+                  the script it stands still. */}
               {plan.featured && (
-                <div class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px]" data-patch>
+                <button
+                  type="button"
+                  class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 cursor-pointer rounded-full lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
+                  aria-pressed="false"
+                  data-patch
+                  data-patch-toggle
+                >
                   <FoundingPatch
                     label={FOUNDING.banner}
                     ring={FOUNDING.patch.ring}
                     centre={FOUNDING.patch.centre}
                     class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
                   />
-                </div>
+                  <span class="sr-only">{FOUNDING.pause}</span>
+                </button>
               )}
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
               <p class:list={['mt-2 text-sm text-gray-600', plan.featured && 'pr-16']}>{plan.forWhom}</p>
@@ -371,6 +383,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   <Footer />
   <script src="/scripts/pricing-tips.js" is:inline></script>
   <script src="/scripts/pricing-billing.js" is:inline></script>
+  <script src="/scripts/pricing-patch.js" is:inline></script>
 </Layout>
 
 <style>
