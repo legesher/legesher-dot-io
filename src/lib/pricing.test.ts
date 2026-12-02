@@ -603,11 +603,12 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(faq).not.toMatch(/\btext-gray-500\b|\btext-brand-coral\b/);
     expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-native-name/g)].every(([, cls]) => /\btext-gray-600\b/.test(cls))).toBe(true);
     expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-faq-mark/g)].map(([, cls]) => /text-\[#b8402f\]/.test(cls))).toEqual(FAQ.map(() => true));
-    // 2 Dec 2026: the feature table's section is the pale blue band, the
-    // table itself white; the FAQ is on white.
+    // 3 Dec 2026: every section on white, the feature table and the FAQ
+    // included; no coloured band.
     const sectionTag = (id: string) => main.match(new RegExp(`<section\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
-    expect(sectionTag('features')).toMatch(/\bbg-brand-background-cyan\b/);
+    expect(sectionTag('features')).not.toMatch(/\bbg-/);
     expect(sectionTag('questions')).not.toMatch(/\bbg-/);
+    expect(main).not.toMatch(/\bbg-brand-background-cyan\b/);
     expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-white\b[^"]*"[^>]*data-features-table/);
   });
 
