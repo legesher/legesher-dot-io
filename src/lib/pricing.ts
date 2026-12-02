@@ -319,18 +319,22 @@ export const FAQ: readonly FaqItem[] = [
     // language, supported or not (legesher-app src/lib/languages.ts).
     question: "Legesher doesn't support my language yet. What do I do?",
     answer:
-      'You can help others wanting to create in your language by adding that language to our Legesher Language Packs. Be sure to select that language in your own Legesher account. Inviting your friends, family and community to join Legesher also helps us know which languages to support.',
+      'You can help others wanting to create in your language by offering words for your language in our Legesher Language Packs. Be sure to select that language in your own Legesher account. Inviting your friends, family and community to join Legesher also helps us know which languages to support.',
     link: { label: 'Legesher Language Packs', href: LANGUAGE_PACKS_REPO, inline: true },
   },
   {
     question: 'Do I need a paid plan for a private repository?',
+    // Madison, 2 Dec 2026, with the reviewer's correction: the packs and the
+    // tech layer are free in any repository (Apache-2.0; Pricing SoT 2.7).
     answer:
-      'Yes. Legesher for private repositories is only available with a paid plan (Pro, Team or Enterprise). You can use the Community plan for personal use projects in public repositories.',
+      "Yes, for your own code and Legesher's hosted features: those need a paid plan (Pro, Team or Enterprise) in a private repository. The Legesher Language Packs and tech layer work in any repository. You can use the Community plan for personal use projects in public repositories.",
   },
   {
     question: 'What is a Founding Member?',
     answer:
-      "We'd like to celebrate the first 100 users in each language when they sign up for Legesher's Pro plan. There are 7,168 living languages in the world, so we thought it fitting to give $71.68 off your first-year annual subscription. Claim your seat today by adding the languages you know in your Legesher account and signing up for the Pro plan.",
+      // The seat counts in one language the account codes in, and only on the
+      // annual plan (Pricing SoT 2.13).
+      "We'd like to celebrate the first 100 people in each language to buy Legesher Pro annually. There are 7,168 living languages in the world, so we thought it fitting to give $71.68 off your first-year annual subscription. Claim your seat by choosing the language you code in on your Legesher account and taking the annual Pro plan.",
   },
   {
     question: 'What happens if I cancel?',

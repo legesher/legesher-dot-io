@@ -151,8 +151,9 @@ describe('pricing.ts', () => {
     // (2 Dec 2026): the first 100 in each language, on the Pro plan, with
     // the discount on the first year of the annual subscription.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
-    expect(answer).toContain(`first ${FOUNDING.seats} users in each language`);
-    expect(answer).toContain("Legesher's Pro plan");
+    expect(answer).toContain(`first ${FOUNDING.seats} people in each language to buy Legesher Pro annually`);
+    expect(answer).toContain('the language you code in');
+    expect(answer).not.toMatch(/languages you know/);
     expect(answer).toContain(`${FOUNDING.discount} off your first-year annual subscription`);
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
@@ -629,6 +630,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     const english = items.map((inner) => textOf(inner.match(/<span lang="en"[^>]*>([^<]*)</)?.[1] ?? ''));
     expect(english).toEqual([...english].sort((a, b) => a.localeCompare(b, 'en')));
     expect(FAQ[0].answer).toContain('Python (versions 3.10 to 3.14)');
+    // The packs and the tech layer are free in any repository, so the private
+    // repository answer says so (Pricing SoT 2.7; reviewer, 2 Dec 2026).
+    const privateAnswer = FAQ.find((item) => item.question === 'Do I need a paid plan for a private repository?')?.answer ?? '';
+    expect(privateAnswer).toContain('Legesher Language Packs and tech layer work in any repository');
+    expect(privateAnswer).not.toMatch(/only available with a paid plan/);
     for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
