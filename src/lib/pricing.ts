@@ -140,13 +140,13 @@ export const PLANS: readonly Plan[] = [
       // per minute are in the table only.
       'Limited usage of the Legesher Bridge API',
       // Madison, 2 Dec 2026: the standard mode as its own line, like Pro's
-      // enhanced mode, with what it does as its note.
-      'Standard mode for the Legesher Bridge API',
+      // enhanced mode, with what it does as its note; the line reads
+      // "Standard mode" alone, in bold.
+      'Standard mode',
       // Madison, 30 Nov 2026: products by their Legesher names.
       // One product to a line, each by its name; a limit is a grey note
-      // under its product (Madison, 30 Nov 2026).
-      // Madison, 2 Dec 2026: "for Python".
-      'Legesher Language Packs for Python',
+      // under its product (Madison, 30 Nov 2026). Madison, 2 Dec 2026: the
+      // Language Packs are no line of their own; Standard mode's note names them.
       'Legesher CLI',
       // Madison, 2 Dec 2026: an IDE extension, the general term, since it is
       // meant for every editor built on VS Code. No other editor is named
@@ -154,10 +154,10 @@ export const PLANS: readonly Plan[] = [
       'Legesher IDE extension',
       'Legesher MCP server',
     ],
-    strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage', 'Standard mode for the Legesher Bridge API': 'Standard mode' },
+    strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage', 'Standard mode': 'Standard mode' },
     // Madison, 2 Dec 2026: "language packs integration for Python", with the
     // product's name as the page writes it.
-    notes: { 'Standard mode for the Legesher Bridge API': 'Legesher Language Packs integration for Python' },
+    notes: { 'Standard mode': 'Legesher Language Packs integration for Python' },
     // Madison, 2 Dec 2026: the CLI shows a terminal icon.
     icons: { 'Legesher CLI': ['terminal'] },
     cta: GET_STARTED,
@@ -188,12 +188,12 @@ export const PLANS: readonly Plan[] = [
       'Increased usage of the Legesher Bridge API',
       // Madison, 2 Dec 2026: the Bridge API's two modes by name, standard
       // on Community and enhanced on Pro, in place of a new name.
-      'Enhanced mode for the Legesher Bridge API',
+      'Enhanced mode',
       'Early access to advanced Legesher features',
     ],
     // Madison, 2 Dec 2026: "Enhanced mode" in bold, and her note.
-    strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage', 'Enhanced mode for the Legesher Bridge API': 'Enhanced mode' },
-    notes: { 'Enhanced mode for the Legesher Bridge API': 'Names, comments, and docstrings in your language' },
+    strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage', 'Enhanced mode': 'Enhanced mode' },
+    notes: { 'Enhanced mode': 'Names, comments, and docstrings in your language' },
     cta: GET_STARTED,
     featured: true,
   },
@@ -337,11 +337,14 @@ const teamRows = (features: readonly string[]): CompareRow[] =>
   features.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] }));
 
 export const COMPARE: {
-  lead: string;
+  heading: string;
   columns: readonly { name: string }[];
   groups: readonly { title: string; rows: readonly CompareRow[] }[];
 } = {
-  lead: 'Everything in the Community and Pro columns works today.',
+  // Madison, 2 Dec 2026: the heading, and no lead or hint under it. The rule
+  // stands without being said on the page: the Community and Pro columns
+  // are live features only.
+  heading: 'Compare features across plans',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
   // Grouped by what you do, then working together and integrations, then
   // trust and control (Madison, 30 Nov 2026). Team's services
@@ -351,7 +354,6 @@ export const COMPARE: {
       title: 'Write in your language',
       rows: [
         { feature: 'Legesher on your code', detail: "Your own names and comments in your language, and the hosted features that work on your code. Community covers public repositories, and Pro adds private ones. The Legesher Language Packs and the Legesher Bridge API's standard mode work in any repository.", cells: ['Public repositories', 'Public and private repositories', 'Public and private repositories'] },
-        { feature: 'Legesher Language Packs for Python', detail: "Each pack gives Python's keywords, built-in functions and exception names in one human language. The packs are open source and free in any repository.", cells: [true, true, true] },
         { feature: 'Legesher CLI', detail: 'Translate a file between languages from your terminal, and run a program written in your language without converting it first.', cells: [true, true, true] },
         { feature: 'Git filter and pre-commit hook', detail: 'The guard: you write in your language, and each commit keeps the repository in its stored form, so everyone working in it shares the same code.', cells: [true, true, true] },
       ],

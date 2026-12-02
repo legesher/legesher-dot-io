@@ -87,12 +87,12 @@ describe('pricing.ts', () => {
     expect(individual?.includes).toEqual([
       'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
-      'Enhanced mode for the Legesher Bridge API',
+      'Enhanced mode',
       'Early access to advanced Legesher features',
     ]);
-    expect(individual?.notes).toEqual({ 'Enhanced mode for the Legesher Bridge API': 'Names, comments, and docstrings in your language' });
+    expect(individual?.notes).toEqual({ 'Enhanced mode': 'Names, comments, and docstrings in your language' });
     // Madison, 2 Dec 2026: the Bridge API's modes by name, standard on Community.
-    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode for the Legesher Bridge API': 'Legesher Language Packs integration for Python' });
+    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode': 'Legesher Language Packs integration for Python' });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
@@ -553,8 +553,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(community?.includes).toEqual([
       'Available for Public Repositories',
       'Limited usage of the Legesher Bridge API',
-      'Standard mode for the Legesher Bridge API',
-      'Legesher Language Packs for Python',
+      'Standard mode',
       'Legesher CLI',
       'Legesher IDE extension',
       'Legesher MCP server',
@@ -581,7 +580,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(pageText).not.toMatch(/VS Code extension/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
     // Madison, 2 Dec 2026: the two modes in bold too.
-    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Standard mode|for the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Enhanced mode|for the Legesher Bridge API', 'Custom usage|of the Legesher Bridge API']);
+    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Standard mode|', 'Increased usage|of the Legesher Bridge API', 'Enhanced mode|', 'Custom usage|of the Legesher Bridge API']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
@@ -766,7 +765,22 @@ suite('the built /pricing page (needs npm run build)', () => {
     const body = table.replace(/<caption[\s\S]*?<\/caption>/, '');
     expect(textOf(body.slice(body.indexOf('<thead'), body.indexOf('</thead>')))).toMatch(/\bTeam$/);
     expect(text).not.toMatch(/\bnot open\b|\bcoming\b/i);
-    expect(text).toContain(COMPARE.lead);
+  });
+
+  // Madison, 2 Dec 2026: the table is headed "Compare features across plans"
+  // with nothing under the heading, and the Language Packs are no line or row
+  // of their own (Standard mode's note names them).
+  it('heads the feature table alone, with no Language Packs line of its own', () => {
+    const start = main.indexOf('id="features-heading"');
+    const heading = main.slice(main.lastIndexOf('<h2', start), main.indexOf('</h2>', start));
+    expect(textOf(heading)).toBe('Compare features across plans');
+    const between = main.slice(main.indexOf('</h2>', start), main.indexOf('<table', start));
+    expect(textOf(between)).toBe('');
+    expect(text).not.toContain('Hover over or tap a row');
+    expect(text).not.toContain('works today');
+    const rows = COMPARE.groups.flatMap((group) => group.rows).map((row) => row.feature);
+    const lines = PLANS.flatMap((plan) => plan.includes);
+    expect([...rows, ...lines].filter((name) => /^Legesher Language Packs\b/.test(name))).toEqual([]);
   });
 });
 
