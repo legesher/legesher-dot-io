@@ -638,6 +638,22 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
   });
 
+  // Madison, 2 Dec 2026: the CLI shows a terminal icon drawn for this page.
+  // No other company's logo, and no editor but VS Code named, until the
+  // extension is tested in each (CORE-3005).
+  it('draws a terminal icon under the CLI, and names no untested editor', () => {
+    const community = PLANS.find((plan) => plan.id === 'free');
+    expect(community?.icons).toEqual({ 'Legesher CLI': ['terminal'] });
+    const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
+    const items = [...card.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
+    const cli = items.find((inner) => textOf(inner).startsWith('Legesher CLI')) ?? '';
+    expect(cli).toMatch(/data-item-icons[\s\S]*<svg\b[^>]*aria-hidden="true"[^>]*data-icon="terminal"/);
+    expect(items.filter((inner) => inner.includes('data-item-icons'))).toHaveLength(1);
+    expect(main).not.toMatch(/<img\b[^>]*(?:python|cursor|windsurf|vscode|devin)/i);
+    const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
+    expect(pageText).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
+  });
+
   // Madison, 2 Dec 2026: Community's button is grey, Pro's the brand blue,
   // Team and Enterprise's black, and none scales on hover any more.
   it('colours each plan button by plan, with a gentle hover', () => {

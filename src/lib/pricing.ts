@@ -24,6 +24,9 @@
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
 
+/** An icon drawn for this page, never another company's logo. */
+export type ItemIcon = 'terminal';
+
 /** A price as a visitor reads it: the amount and what it is per. */
 export type Price = { amount: string; per?: string } | { label: string };
 
@@ -53,6 +56,12 @@ export type Plan = {
   strong?: Readonly<Record<string, string>>;
   /** A short grey line under a list item, keyed by the item (Madison, 30 Nov 2026). */
   notes?: Readonly<Record<string, string>>;
+  /**
+   * Small icons under a list item, keyed by the item (Madison, 2 Dec 2026).
+   * Legesher's own drawings only: other companies' logos wait on their
+   * brand rules (CORE-3005).
+   */
+  icons?: Readonly<Record<string, readonly ItemIcon[]>>;
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   adds?: readonly string[];
   cta: { label: string; href: string };
@@ -136,14 +145,17 @@ export const PLANS: readonly Plan[] = [
       // Madison, 2 Dec 2026: "for Python".
       'Legesher Language Packs for Python',
       'Legesher CLI',
-      // Madison, 2 Dec 2026: an IDE extension, since it runs in Cursor and
-      // Windsurf as well as VS Code (it is on Open VSX too).
+      // Madison, 2 Dec 2026: an IDE extension, the general term, since it is
+      // meant for every editor built on VS Code. No other editor is named
+      // until the extension is tested there (CORE-3005).
       'Legesher IDE extension',
       'Legesher MCP server',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage' },
     // Madison, 2 Dec 2026: Community's Bridge API is the standard mode.
     notes: { 'Limited usage of the Legesher Bridge API': 'Standard mode' },
+    // Madison, 2 Dec 2026: the CLI shows a terminal icon.
+    icons: { 'Legesher CLI': ['terminal'] },
     cta: GET_STARTED,
   },
   {
@@ -351,7 +363,7 @@ export const COMPARE: {
     {
       title: 'Collaboration and integrations',
       rows: [
-        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code, Cursor, Windsurf and other editors built on VS Code. The extension starts the Legesher language server on your computer.', cells: [true, true, true] },
+        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code. The extension is also on Open VSX, the registry other editors built on VS Code install from. It starts the Legesher language server on your computer.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Runs on your computer and gives an AI assistant tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
         ...teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
       ],

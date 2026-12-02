@@ -12,7 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, type ItemIcon } from '@/lib/pricing';
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -58,6 +58,12 @@ const ctaClass = (plan: (typeof PLANS)[number]) => `${planButton} ${planButtonCo
 // One check mark for the cards and the feature table (Madison, 30 Nov 2026):
 // a soft green disc with a dark green tick, quieter than a solid green.
 const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
+
+// Icons drawn for this page in one line weight (Madison, 2 Dec 2026), never
+// another company's logo: a terminal window with a prompt for the CLI.
+const ICON_PATHS: Record<ItemIcon, string> = {
+  terminal: 'M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V6A1.5 1.5 0 0 1 4 4.5Zm3 5 3 2.5-3 2.5m5 0h5',
+};
 ---
 
 <Layout
@@ -204,6 +210,15 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                         item
                       )}
                       {plan.notes?.[item] && <span class="block text-sm text-gray-500" data-item-note>{plan.notes[item]}</span>}
+                      {plan.icons?.[item] && (
+                        <span class="mt-1.5 flex gap-2 text-gray-500" data-item-icons>
+                          {plan.icons[item].map((icon) => (
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon={icon}>
+                              <path d={ICON_PATHS[icon]}></path>
+                            </svg>
+                          ))}
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}
