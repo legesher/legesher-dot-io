@@ -139,6 +139,9 @@ export const PLANS: readonly Plan[] = [
       // Madison, 30 Nov 2026: "limited" and "increased" usage; the requests
       // per minute are in the table only.
       'Limited usage of the Legesher Bridge API',
+      // Madison, 2 Dec 2026: the standard mode as its own line, like Pro's
+      // enhanced mode, with what it does as its note.
+      'Standard mode for the Legesher Bridge API',
       // Madison, 30 Nov 2026: products by their Legesher names.
       // One product to a line, each by its name; a limit is a grey note
       // under its product (Madison, 30 Nov 2026).
@@ -151,9 +154,10 @@ export const PLANS: readonly Plan[] = [
       'Legesher IDE extension',
       'Legesher MCP server',
     ],
-    strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage' },
-    // Madison, 2 Dec 2026: Community's Bridge API is the standard mode.
-    notes: { 'Limited usage of the Legesher Bridge API': 'Standard mode' },
+    strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage', 'Standard mode for the Legesher Bridge API': 'Standard mode' },
+    // Madison, 2 Dec 2026: "language packs integration for Python", with the
+    // product's name as the page writes it.
+    notes: { 'Standard mode for the Legesher Bridge API': 'Legesher Language Packs integration for Python' },
     // Madison, 2 Dec 2026: the CLI shows a terminal icon.
     icons: { 'Legesher CLI': ['terminal'] },
     cta: GET_STARTED,
@@ -187,8 +191,9 @@ export const PLANS: readonly Plan[] = [
       'Enhanced mode for the Legesher Bridge API',
       'Early access to advanced Legesher features',
     ],
-    strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage' },
-    notes: { 'Enhanced mode for the Legesher Bridge API': 'Model translation of names, comments and docstrings' },
+    // Madison, 2 Dec 2026: "Enhanced mode" in bold, and her note.
+    strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage', 'Enhanced mode for the Legesher Bridge API': 'Enhanced mode' },
+    notes: { 'Enhanced mode for the Legesher Bridge API': 'Names, comments, and docstrings in your language' },
     cta: GET_STARTED,
     featured: true,
   },
@@ -363,7 +368,7 @@ export const COMPARE: {
     {
       title: 'Collaboration and integrations',
       rows: [
-        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code. The extension is also on Open VSX, the registry other editors built on VS Code install from. It starts the Legesher language server on your computer.', cells: [true, true, true] },
+        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code. The extension is also on Open VSX, a registry many editors built on VS Code install from. It starts the Legesher language server on your computer.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Runs on your computer and gives an AI assistant tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
         ...teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
       ],

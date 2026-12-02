@@ -90,9 +90,9 @@ describe('pricing.ts', () => {
       'Enhanced mode for the Legesher Bridge API',
       'Early access to advanced Legesher features',
     ]);
-    expect(individual?.notes).toEqual({ 'Enhanced mode for the Legesher Bridge API': 'Model translation of names, comments and docstrings' });
+    expect(individual?.notes).toEqual({ 'Enhanced mode for the Legesher Bridge API': 'Names, comments, and docstrings in your language' });
     // Madison, 2 Dec 2026: the Bridge API's modes by name, standard on Community.
-    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Limited usage of the Legesher Bridge API': 'Standard mode' });
+    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode for the Legesher Bridge API': 'Legesher Language Packs integration for Python' });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
@@ -553,6 +553,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(community?.includes).toEqual([
       'Available for Public Repositories',
       'Limited usage of the Legesher Bridge API',
+      'Standard mode for the Legesher Bridge API',
       'Legesher Language Packs for Python',
       'Legesher CLI',
       'Legesher IDE extension',
@@ -572,14 +573,15 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // Madison, 30 Nov 2026: Legesher's products by their Legesher names
   // everywhere on the page, and "Limited" and "Increased" in bold.
-  it('names every product with Legesher, and bolds limited, increased and custom usage', () => {
+  it('names every product with Legesher, and bolds each usage level and each mode', () => {
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\bcommand line\b/i);
     expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|IDE extension|MCP server|Bridge API)\b/);
     // Madison, 2 Dec 2026: the extension is named for every editor it runs in.
     expect(pageText).not.toMatch(/VS Code extension/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
-    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Custom usage|of the Legesher Bridge API']);
+    // Madison, 2 Dec 2026: the two modes in bold too.
+    expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Standard mode|for the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Enhanced mode|for the Legesher Bridge API', 'Custom usage|of the Legesher Bridge API']);
   });
 
   // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
