@@ -43,9 +43,11 @@ export type Plan = {
   forWhom: string;
   /** Small text under the price: what else to know before choosing the plan. */
   qualifier?: string;
+  /** How a plan without a figure is billed, in small print under the price (Madison, 2 Dec 2026). */
+  billed?: string;
   /** The first line of the list: none on Community, "Everything in X, plus" on the others (Madison, 30 Nov 2026). */
   listHeading?: string;
-  /** What the plan includes. Shipped features only, in the present tense. */
+  /** What the plan includes: shipped features in the present tense, and Pro's early access (Madison, 2 Dec 2026). */
   includes: readonly string[];
   /** A word at the start of a list item shown in bold, keyed by the item (Madison, 30 Nov 2026). */
   strong?: Readonly<Record<string, string>>;
@@ -115,6 +117,12 @@ export const PLANS: readonly Plan[] = [
     // line is gone from the card; the open source section says it.
     // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
     includes: [
+      // Madison, 2 Dec 2026: where the plan works comes first, in her words,
+      // and the Legesher Bridge API second.
+      'Available for Public Repositories',
+      // Madison, 30 Nov 2026: "limited" and "increased" usage; the requests
+      // per minute are in the table only.
+      'Limited usage of the Legesher Bridge API',
       // Madison, 30 Nov 2026: products by their Legesher names.
       // One product to a line, each by its name; a limit is a grey note
       // under its product (Madison, 30 Nov 2026).
@@ -122,10 +130,6 @@ export const PLANS: readonly Plan[] = [
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      // Madison, 30 Nov 2026: "limited" and "increased" usage; the requests
-      // per minute are in the table only.
-      'Limited usage of the Legesher Bridge API',
-      'Public repositories',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage' },
     cta: GET_STARTED,
@@ -146,12 +150,15 @@ export const PLANS: readonly Plan[] = [
     // strings and most error messages still stay as written.
     forWhom: 'Our most localized experience for code in your language',
     listHeading: 'Everything in Community, plus',
-    // The app's billing page lists the same three points, so the two agree;
-    // the app follows this wording (Madison, 30 Nov 2026).
+    // The app's billing page lists the same points, so the two agree; the
+    // app follows this wording (Madison, 30 Nov 2026; CORE-2985). Madison,
+    // 2 Dec 2026: where it works first, the Legesher Bridge API second, and
+    // early access to advanced features added. "Enhanced mode" may be renamed.
     includes: [
-      'Private repositories',
-      'Enhanced mode',
+      'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
+      'Enhanced mode',
+      'Early access to advanced Legesher features',
     ],
     strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage' },
     notes: { 'Enhanced mode': 'Model translation of names, comments and docstrings' },
@@ -162,6 +169,8 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
+    // Madison, 2 Dec 2026: "billed annually" in small print under Custom.
+    billed: 'billed annually',
     // Madison, 30 Nov 2026.
     forWhom: 'Made for global teams who need full customization',
     listHeading: 'Everything in Pro, plus',

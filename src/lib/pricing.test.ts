@@ -84,9 +84,10 @@ describe('pricing.ts', () => {
   it("describes what Pro includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
-      'Private repositories',
-      'Enhanced mode',
+      'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
+      'Enhanced mode',
+      'Early access to advanced Legesher features',
     ]);
     expect(individual?.notes).toEqual({ 'Enhanced mode': 'Model translation of names, comments and docstrings' });
   });
@@ -451,33 +452,26 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
-  // Madison, 30 Nov 2026: the ring of words keeps turning, slowly. Moving
-  // content that lasts more than five seconds needs a way to pause it (WCAG
-  // 2.2.2): a button, and pointing at the patch. Never under reduced motion.
-  it('turns the patch ring slowly round its centre, with a pause control', () => {
+  // Madison, 30 Nov 2026: the ring of words keeps turning, slowly, and
+  // stops while the pointer is on the patch. Never under reduced motion.
+  // Madison, 2 Dec 2026: no pause button, so no script either.
+  it('turns the patch ring slowly round its centre, with no pause button', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
     expect(ring).toMatch(/\borigin-\[100px_100px\]/);
     expect(ring).not.toMatch(/(?:^|\s|")animate-/);
-    const spin = ring.match(/\bmotion-safe:group-data-\[ready\]\/patch:animate-\[spin_([\d.]+)s_linear_infinite\]/);
-    expect(spin, 'a slow endless spin under motion-safe, once the control is ready').not.toBeNull();
+    const spin = ring.match(/(?:^|\s|")motion-safe:animate-\[spin_([\d.]+)s_linear_infinite\]/);
+    expect(spin, 'a slow endless spin under motion-safe').not.toBeNull();
     expect(Number(spin?.[1])).toBeGreaterThanOrEqual(45);
-    expect(ring).toContain('group-data-[paused]/patch:![animation-play-state:paused]');
     expect(ring).toContain('group-hover/patch:![animation-play-state:paused]');
     const wrapper = main.match(/<div\b[^>]*data-patch(?:\s|>)[^>]*>|<div\b[^>]*data-patch>/)?.[0] ?? '';
     expect(wrapper).toMatch(/\bgroup\/patch\b/);
-    const toggle = main.match(/<button\b[^>]*data-patch-toggle[^>]*>/)?.[0] ?? '';
-    expect(toggle).toMatch(/\btype="button"/);
-    expect(toggle).toMatch(/aria-label="Pause the turning badge"/);
-    expect(toggle).toMatch(/aria-pressed="false"/);
-    expect(toggle).toMatch(/\binvisible\b/);
-    expect(toggle).toMatch(/\bmotion-reduce:hidden\b/);
-    expect(main.indexOf('data-patch-toggle')).toBeGreaterThan(main.indexOf('data-patch-ring'));
-    expect(html).toContain('<script src="/scripts/pricing-patch.js"');
+    expect(main).not.toMatch(/data-patch-toggle|Pause the turning badge/);
+    expect(html).not.toContain('pricing-patch.js');
+    expect(existsSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'))).toBe(false);
     const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
     expect(sheets).toContain('animation-play-state:paused!important');
-    expect(sheets).toMatch(/\.group\\\/patch\[data-ready\] [^{]*animate-[^{]*\{animation:spin 60s linear infinite\}/);
+    expect(sheets).toMatch(/\.motion-safe\\:animate-\\\[spin_60s_linear_infinite\\\][^{]*\{animation:spin 60s linear infinite\}/);
   });
-
 
   it('shows the founding offer only as a patch on the Pro card, named for screen readers', () => {
     expect(main).not.toMatch(/\bid="founding"|data-founding-offer|data-plan-cta="founding"/);
@@ -535,12 +529,12 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('lists one product to a line by name, with limits as notes', () => {
     const community = PLANS.find((plan) => plan.id === 'free');
     expect(community?.includes).toEqual([
+      'Available for Public Repositories',
+      'Limited usage of the Legesher Bridge API',
       'Legesher Language Packs in Python',
       'Legesher CLI',
       'Legesher VS Code extension',
       'Legesher MCP server',
-      'Limited usage of the Legesher Bridge API',
-      'Public repositories',
     ]);
     for (const plan of PLANS) {
       for (const item of plan.includes) expect(item, item).not.toMatch(/[,:]|\band\b/);
@@ -590,7 +584,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const card = decode(main.slice(start, end));
     const price = 'amount' in plan.price ? plan.price.amount : plan.price.label;
     const firstItem = plan.includes[0] ?? plan.adds?.[0] ?? '';
-    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem].filter(Boolean);
+    const marks = [plan.name, plan.forWhom, price, plan.qualifier ?? plan.billed ?? (plan.annual ? BILLING.terms.annual : ''), 'data-plan-cta', '<hr', plan.listHeading, firstItem].filter(Boolean);
     const positions = marks.map((mark) => card.indexOf(mark));
     expect(positions.every((at) => at >= 0), JSON.stringify(marks.filter((_, i) => positions[i] < 0))).toBe(true);
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
@@ -617,6 +611,44 @@ suite('the built /pricing page (needs npm run build)', () => {
       const items = [...list.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
       expect(items.length, plan.name).toBe(plan.includes.length + (plan.adds?.length ?? 0));
       for (const inner of items) expect(inner, plan.name).toMatch(SOFT_CHECK);
+    }
+  });
+
+  // Madison, 2 Dec 2026: Community's button is grey, Pro's the brand blue,
+  // Team and Enterprise's black, and none scales on hover any more.
+  it('colours each plan button by plan, with a gentle hover', () => {
+    const colours = { free: /\bbg-gray-200\b/, individual: /\bfrom-brand-cyan\b/, team: /\bbg-neutral-900\b/ };
+    for (const plan of PLANS) {
+      const tag = main.match(new RegExp(`<a\\b[^>]*data-plan-cta="${plan.id}"[^>]*>`))?.[0] ?? '';
+      expect(tag, plan.name).toMatch(colours[plan.id]);
+      expect(tag, plan.name).not.toMatch(/\b(?:primary|secondary)-button\b|\bscale-|\bborder-2\b/);
+      expect(tag, plan.name).toMatch(/\bhover:-translate-y-0\.5\b/);
+      expect(tag, plan.name).toMatch(/\bduration-200\b/);
+      expect(tag, plan.name).toMatch(/\bmotion-reduce:transform-none\b/);
+    }
+  });
+
+  // Madison, 2 Dec 2026: "billed annually" in small print under Team's Custom.
+  it('says Team and Enterprise is billed annually, in small print under Custom', () => {
+    const team = PLANS.find((plan) => plan.id === 'team');
+    expect(team?.billed).toBe('billed annually');
+    const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    const line = card.match(/<p class="text-xs text-gray-500"[^>]*data-plan-billed[^>]*>([^<]*)<\/p>/);
+    expect(line?.[1]).toBe('billed annually');
+    expect(card.indexOf('data-plan-billed')).toBeGreaterThan(card.indexOf('>Custom<'));
+    expect(PLANS.filter((plan) => plan.billed).map((plan) => plan.id)).toEqual(['team']);
+  });
+
+  // Madison, 2 Dec 2026: each self-serve card opens with where it works, then
+  // the Legesher Bridge API.
+  it('opens each self-serve list with where it works, then the Bridge API', () => {
+    for (const plan of PLANS.filter((p) => p.id !== 'team')) {
+      expect(plan.includes[0], plan.name).toMatch(/^Available for (?:Public|Private) Repositories$/);
+      expect(plan.includes[1], plan.name).toMatch(/usage of the Legesher Bridge API$/);
+      const label = `aria-label="What ${plan.name} includes"`;
+      const list = main.slice(main.indexOf(label), main.indexOf('</ul>', main.indexOf(label)));
+      const items = [...list.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
+      expect(items.slice(0, 2), plan.name).toEqual(plan.includes.slice(0, 2));
     }
   });
 
@@ -660,49 +692,6 @@ suite('the built /pricing page (needs npm run build)', () => {
 
 // The switch's script, run against a stand-in page: it shows the switch, and
 // each click sets the billing and which button is pressed.
-describe('pricing-patch.js', () => {
-  const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'), 'utf-8');
-
-  const page = () => {
-    const patchAttrs = new Map<string, string>();
-    const toggleAttrs = new Map<string, string>([['aria-pressed', 'false']]);
-    const classes = new Set(['invisible']);
-    const listeners: (() => void)[] = [];
-    const toggle = {
-      getAttribute: (name: string) => toggleAttrs.get(name) ?? null,
-      setAttribute: (name: string, value: string) => void toggleAttrs.set(name, value),
-      addEventListener: (_type: string, fn: () => void) => void listeners.push(fn),
-      click: () => listeners.forEach((fn) => fn()),
-      classList: { remove: (name: string) => void classes.delete(name), contains: (name: string) => classes.has(name) },
-    };
-    const patch = {
-      hasAttribute: (name: string) => patchAttrs.has(name),
-      setAttribute: (name: string, value: string) => void patchAttrs.set(name, value),
-      removeAttribute: (name: string) => void patchAttrs.delete(name),
-      querySelector: (selector: string) => (selector === '[data-patch-toggle]' ? toggle : null),
-    };
-    runInNewContext(source, { document: { querySelectorAll: (selector: string) => (selector === '[data-patch]' ? [patch] : []) } });
-    return { patch, toggle };
-  };
-
-  it('shows the pause control once it can work', () => {
-    expect(page().toggle.classList.contains('invisible')).toBe(false);
-  });
-
-  it('starts the ring only once the control can pause it', () => {
-    expect(page().patch.hasAttribute('data-ready')).toBe(true);
-  });
-
-  it('pauses and resumes the ring, and says so', () => {
-    const { patch, toggle } = page();
-    for (const paused of [true, false, true]) {
-      toggle.click();
-      expect(patch.hasAttribute('data-paused')).toBe(paused);
-      expect(toggle.getAttribute('aria-pressed')).toBe(String(paused));
-    }
-  });
-});
-
 describe('pricing-billing.js', () => {
   const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-billing.js'), 'utf-8');
 

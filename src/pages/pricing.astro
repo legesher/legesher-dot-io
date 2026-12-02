@@ -17,8 +17,17 @@ import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
 
-const outlineButton =
-  'w-full !rounded-none border-2 border-neutral-900 font-semibold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors duration-300';
+// The plan buttons (Madison, 2 Dec 2026): Community grey, Pro the brand blue,
+// Team and Enterprise black. On hover a button lifts two pixels and its
+// shadow deepens over 200 ms, in place of the site buttons' 5% scale, which
+// read as abrupt; under reduced motion only the colour changes.
+const planButton =
+  'w-full !rounded-none font-semibold shadow-sm transition-[background-color,box-shadow,transform,filter] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm motion-reduce:transform-none motion-reduce:transition-colors';
+const planButtonColour = {
+  free: 'bg-gray-200 text-neutral-900 hover:bg-gray-300',
+  individual: 'bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-neutral-900 hover:brightness-95',
+  team: 'bg-neutral-900 text-white hover:bg-neutral-700',
+} as const;
 
 // "/month" reads well on screen, but a screen reader says "slash month", so
 // it hears "per month" instead.
@@ -44,11 +53,7 @@ const fade = {
     'col-start-1 row-start-1 opacity-0 invisible transition-[opacity,visibility] duration-150 ease-in-out motion-reduce:transition-none group-data-[billing=monthly]/billing:opacity-100 group-data-[billing=monthly]/billing:visible',
 };
 
-const ctaClass = (plan: (typeof PLANS)[number]) => {
-  if (plan.featured) return 'primary-button w-full';
-  if (plan.id === 'free') return 'secondary-button w-full';
-  return outlineButton;
-};
+const ctaClass = (plan: (typeof PLANS)[number]) => `${planButton} ${planButtonColour[plan.id]}`;
 
 // One check mark for the cards and the feature table (Madison, 30 Nov 2026):
 // a soft green disc with a dark green tick, quieter than a solid green.
@@ -126,19 +131,6 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                     centre={FOUNDING.patch.centre}
                     class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
                   />
-                  {/* The ring keeps turning (Madison, 30 Nov 2026), so it has a
-                      pause control (WCAG 2.2.2). The script shows it and starts
-                      the ring; without the script the ring stands still. */}
-                  <button
-                    type="button"
-                    class="invisible absolute -bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#b8402f] shadow ring-1 ring-[#f58b78] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8402f] motion-reduce:hidden"
-                    aria-label="Pause the turning badge"
-                    aria-pressed="false"
-                    data-patch-toggle
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-3.5 w-3.5 group-data-[paused]/patch:hidden" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="hidden h-3.5 w-3.5 group-data-[paused]/patch:block" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"></path></svg>
-                  </button>
                 </div>
               )}
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
@@ -176,6 +168,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                     <p data-billing-noscript>Or {plan.monthly.amount} a month when billed monthly.</p>
                   </noscript>
                 )}
+                {plan.billed && <p class="text-xs text-gray-500" data-plan-billed>{plan.billed}</p>}
                 {plan.qualifier && <p>{plan.qualifier}</p>}
               </div>
               <div class="mt-6">
@@ -378,7 +371,6 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   <Footer />
   <script src="/scripts/pricing-tips.js" is:inline></script>
   <script src="/scripts/pricing-billing.js" is:inline></script>
-  <script src="/scripts/pricing-patch.js" is:inline></script>
 </Layout>
 
 <style>
