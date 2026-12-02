@@ -181,11 +181,11 @@ describe('pricing.ts', () => {
     const rows = COMPARE.groups.flatMap((group) => group.rows);
     const community = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const pro = COMPARE.columns.findIndex((column) => column.name === 'Pro');
-    for (const row of rows.filter((r) => mentionsMap(`${r.feature} ${r.detail}`))) {
+    for (const row of rows.filter((r) => mentionsMap(`${r.feature} ${r.note ?? ''} ${r.detail}`))) {
       expect([row.cells[community], row.cells[pro]], row.feature).toEqual([false, false]);
     }
     expect(TEAM_ADDS[0]).toBe('Legesher Map Integration + Support');
-    expect(rows.find((row) => row.feature === TEAM_ADDS[0])?.cells).toEqual([false, false, true]);
+    expect(rows.find((row) => row.feature === TEAM_LINE_IN_TABLE[TEAM_ADDS[0]])?.cells).toEqual([false, false, true]);
   });
 
   it('lists what Team adds apart from what a self-serve plan includes', () => {
@@ -297,8 +297,13 @@ describe('pricing.ts', () => {
       ['Comments', [false, true, true]],
       ['Docstrings', [false, true, true]],
       ['Bring Your Own Model', ['Public repositories', true, true]],
-      ['Legesher Map Integration + Support', [false, false, true]],
+      ['Shared code dictionary', [false, false, true]],
+      ['Map sync checks', [false, false, true]],
     ]);
+    // Madison, 2 Dec 2026: the map by what a team gets, with its name and how
+    // it stays current as the notes.
+    expect(rowsByName['Shared code dictionary'].note).toBe('Legesher Map');
+    expect(rowsByName['Map sync checks'].note).toBe('CI workflows/agents');
     expect(visitorText).not.toMatch(/translat/i);
     expect(groups['User management'].map(([feature]) => feature)).toEqual([
       'Secure login',
@@ -825,7 +830,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('shows category and feature notes under their names', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
     expect([...table.matchAll(/data-group-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Via available Legesher Language Packs']);
-    expect([...table.matchAll(/data-row-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Git filter and pre-commit hook']);
+    expect([...table.matchAll(/data-row-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Git filter and pre-commit hook', 'Legesher Map', 'CI workflows/agents']);
     expect(textOf(table)).toContain('Programming language localization Via available Legesher Language Packs');
   });
 

@@ -310,7 +310,7 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  * support is onboarding.
  */
 export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
-  'Legesher Map Integration + Support': 'Legesher Map Integration + Support',
+  'Legesher Map Integration + Support': 'Shared code dictionary',
   'Custom usage of the Legesher Bridge API': 'Legesher Bridge API usage',
   'Organization registry configuration': 'Private organization registry',
   'Priority support': 'Priority support',
@@ -401,8 +401,11 @@ export const COMPARE: {
         { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
         // Madison, 2 Dec 2026: "Bring Your Own Model".
         { feature: 'Bring Your Own Model', detail: "Localize names and comments with your own provider's key.", cells: ['Public repositories', true, true] },
-        // Madison, 2 Dec 2026: the map belongs with enhanced localization.
-        { feature: 'Legesher Map Integration + Support', detail: 'Everyone reads the same names, each in their own language.', cells: [false, false, true] },
+        // Madison, 2 Dec 2026: the map belongs with enhanced localization, named
+        // for what a team gets (option 3): a shared code dictionary, and the
+        // checks in CI that keep it in step with the code.
+        { feature: 'Shared code dictionary', note: 'Legesher Map', detail: "Every name in your code, in each teammate's language.", cells: [false, false, true] },
+        { feature: 'Map sync checks', note: 'CI workflows/agents', detail: 'Checks that keep the dictionary in step with your code.', cells: [false, false, true] },
       ],
     },
     {
