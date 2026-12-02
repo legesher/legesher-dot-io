@@ -312,15 +312,19 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  */
 
 /**
- * Team's lines that are services, not features: the table shows them in a
- * group of their own (Madison, 2 Dec 2026). The rest of Team's lines sit with
- * collaboration and integrations.
+ * Where each of Team's lines sits in the feature table (Madison, 2 Dec 2026):
+ * custom usage with usage, the map and the registry with team collaboration,
+ * and the two services under support. The card lists them in TEAM_ADDS order.
  */
-export const TEAM_SERVICES: ReadonlySet<string> = new Set([
-  'Custom usage of the Legesher Bridge API',
-  'Priority support',
-  'Personalized migration support',
-]);
+export const TEAM_ROW_GROUP: Readonly<Record<string, 'usage' | 'collaboration' | 'support'>> = {
+  'Legesher Map Integration + Support': 'collaboration',
+  'Custom usage of the Legesher Bridge API': 'usage',
+  'Organization registry configuration': 'collaboration',
+  'Priority support': 'support',
+  'Personalized migration support': 'support',
+};
+
+const teamRowsIn = (group: 'usage' | 'collaboration' | 'support') => teamRows(TEAM_ADDS.filter((feature) => TEAM_ROW_GROUP[feature] === group));
 
 const teamRows = (features: readonly string[]): CompareRow[] =>
   features.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] }));
@@ -340,15 +344,32 @@ export const COMPARE: {
   // standard and enhanced mode do is broken down term category by term
   // category, and the Legesher Bridge API is one row of requests per minute.
   // The page says "localization", never "translation" (Madison, 2 Dec 2026).
+  // Madison, 2 Dec 2026: usage and core features first, then localization,
+  // then working as a team, and account and security and support last.
   groups: [
     {
-      title: 'Code management',
+      title: 'Usage',
       rows: [
         { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [true, true, true] },
         // The Language Packs work in any repository. Your own code (names,
         // comments, own-key generation) and the hosted features are paid in a
         // private one (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).
         { feature: 'Private repositories', detail: 'Packs work anywhere; your own code and hosted features need Pro.', cells: [false, true, true] },
+        { feature: 'Legesher Bridge API requests per minute', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free}`, `${REQUESTS_PER_MINUTE.individual}`, REQUESTS_PER_MINUTE.team.toLocaleString('en-US')] },
+        ...teamRowsIn('usage'),
+      ],
+    },
+    {
+      // Madison, 2 Dec 2026: the core features are the parts of the Legesher
+      // tech layer, the line on the Community card.
+      title: 'Core features (Legesher tech layer)',
+      rows: [
+        { feature: 'Legesher CLI', detail: 'Localize and run code from your terminal.', cells: [true, true, true] },
+        // No other editor is named until the extension is tested there (CORE-3005).
+        { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
+        { feature: 'Legesher MCP server', detail: 'Localization tools for your AI assistant.', cells: [true, true, true] },
+        { feature: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
+        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
       ],
     },
     {
@@ -380,25 +401,8 @@ export const COMPARE: {
       ],
     },
     {
-      title: 'Legesher Bridge API',
-      rows: [
-        { feature: 'Requests per minute', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free}`, `${REQUESTS_PER_MINUTE.individual}`, `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')}, or custom`] },
-      ],
-    },
-    {
-      title: 'Legesher tech layer',
-      rows: [
-        { feature: 'Legesher CLI', detail: 'Localize and run code from your terminal.', cells: [true, true, true] },
-        // No other editor is named until the extension is tested there (CORE-3005).
-        { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
-        { feature: 'Legesher MCP server', detail: 'Localization tools for your AI assistant.', cells: [true, true, true] },
-        { feature: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
-        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
-      ],
-    },
-    {
       title: 'Team collaboration',
-      rows: teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
+      rows: teamRowsIn('collaboration'),
     },
     {
       title: 'Account and security',
@@ -413,9 +417,9 @@ export const COMPARE: {
       ],
     },
     {
-      // Madison, 2 Dec 2026: Team's services in a group of their own.
-      title: 'Support and services',
-      rows: teamRows(TEAM_ADDS.filter((feature) => TEAM_SERVICES.has(feature))),
+      // Madison, 2 Dec 2026: support last.
+      title: 'Support',
+      rows: teamRowsIn('support'),
     },
   ],
 };
