@@ -262,7 +262,9 @@ describe('pricing.ts', () => {
     expect(privateRow?.detail).toMatch(/\bhosted features\b/);
     // Madison, 2 Dec 2026: "localization", and each term category on a row.
     expect(groups['Localization (via available Legesher Language Packs)']).toEqual(
-      ['Keywords', 'Built-in functions', 'Exception names', 'Dunder names', 'Native digits', 'F-string prefix'].map((feature) => [feature, [true, true, true]]),
+      // The shipped pack categories and native digits; no dunder names or
+      // f-string prefix until they are built (reviewer, 2 Dec 2026).
+      ['Keywords', 'Built-in functions', 'Exception names', 'self and cls', 'Native digits'].map((feature) => [feature, [true, true, true]]),
     );
     expect(groups['Localization of your own code']).toEqual([
       ['Names', [false, true, true]],

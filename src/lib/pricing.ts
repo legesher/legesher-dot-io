@@ -353,16 +353,18 @@ export const COMPARE: {
     },
     {
       // Madison, 2 Dec 2026: "localization", not "translation", and each term
-      // category on its own row. The categories are the Pricing SoT's list
-      // of pack features (2.15), all standard mode and free in every repository.
+      // category on its own row: the categories the shipped packs carry
+      // (keywords, builtins, exceptions, implicit_params) and native digits,
+      // all standard mode and free in every repository. Dunder names and the
+      // f-string prefix are in the Pricing SoT's list but not built yet
+      // (term_definitions.py "Future term types"), so they wait (reviewer).
       title: 'Localization (via available Legesher Language Packs)',
       rows: [
         { feature: 'Keywords', detail: 'Words such as if, for and def.', cells: [true, true, true] },
         { feature: 'Built-in functions', detail: 'Functions such as print and len.', cells: [true, true, true] },
         { feature: 'Exception names', detail: 'Errors such as ValueError.', cells: [true, true, true] },
-        { feature: 'Dunder names', detail: 'Special names such as __init__.', cells: [true, true, true] },
-        { feature: 'Native digits', detail: "Type numbers in your script's own digits.", cells: [true, true, true] },
-        { feature: 'F-string prefix', detail: "Formatted strings with your language's prefix.", cells: [true, true, true] },
+        { feature: 'self and cls', detail: 'The first parameter of a method.', cells: [true, true, true] },
+        { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
       ],
     },
     {
