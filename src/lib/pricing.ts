@@ -136,7 +136,9 @@ export const PLANS: readonly Plan[] = [
       // Madison, 2 Dec 2026: "for Python".
       'Legesher Language Packs for Python',
       'Legesher CLI',
-      'Legesher VS Code extension',
+      // Madison, 2 Dec 2026: an IDE extension, since it runs in Cursor and
+      // Windsurf as well as VS Code (it is on Open VSX too).
+      'Legesher IDE extension',
       'Legesher MCP server',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage' },
@@ -269,7 +271,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
   {
     question: 'Do I need a paid plan for a private repository?',
     answer:
-      "The Legesher Language Packs, the Legesher CLI and the Legesher VS Code extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
+      "The Legesher Language Packs, the Legesher CLI and the Legesher IDE extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
   },
   {
     question: 'What is a Founding Member?',
@@ -349,7 +351,7 @@ export const COMPARE: {
     {
       title: 'Collaboration and integrations',
       rows: [
-        { feature: 'Legesher VS Code extension', detail: 'Read and write Python in your language inside VS Code. The extension starts the Legesher language server on your computer.', cells: [true, true, true] },
+        { feature: 'Legesher IDE extension', detail: 'Read and write Python in your language inside VS Code, Cursor, Windsurf and other editors built on VS Code. The extension starts the Legesher language server on your computer.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Runs on your computer and gives an AI assistant tools to translate code and to check names and keywords against the Legesher Language Packs.', cells: [true, true, true] },
         ...teamRows(TEAM_ADDS.filter((feature) => !TEAM_SERVICES.has(feature))),
       ],
@@ -357,7 +359,7 @@ export const COMPARE: {
     {
       title: 'Trust and control',
       rows: [
-        { feature: 'Browser sign-in from every Legesher tool', detail: 'Sign in to the Legesher CLI, the Legesher VS Code extension and the Legesher MCP server with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
+        { feature: 'Browser sign-in from every Legesher tool', detail: 'Sign in to the Legesher CLI, the Legesher IDE extension and the Legesher MCP server with a code you approve in your browser. There is no key to copy.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.

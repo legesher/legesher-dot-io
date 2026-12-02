@@ -251,7 +251,7 @@ describe('pricing.ts', () => {
     expect(together.slice(-collaboration.length)).toEqual(collaboration);
     expect(COMPARE.groups[4].rows.map((row) => row.feature)).toEqual(['Custom usage of the Legesher Bridge API', 'Priority support', 'Personalized migration support']);
     for (const feature of TEAM_SERVICES) expect(TEAM_ADDS, feature).toContain(feature);
-    expect(together.slice(0, 2)).toEqual(['Legesher VS Code extension', 'Legesher MCP server']);
+    expect(together.slice(0, 2)).toEqual(['Legesher IDE extension', 'Legesher MCP server']);
     expect(COMPARE.groups[3].rows.map((row) => row.feature)).toEqual([
       'Browser sign-in from every Legesher tool',
       'API keys for each project or machine',
@@ -555,7 +555,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Limited usage of the Legesher Bridge API',
       'Legesher Language Packs for Python',
       'Legesher CLI',
-      'Legesher VS Code extension',
+      'Legesher IDE extension',
       'Legesher MCP server',
     ]);
     for (const plan of PLANS) {
@@ -575,7 +575,9 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('names every product with Legesher, and bolds limited, increased and custom usage', () => {
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\bcommand line\b/i);
-    expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|VS Code extension|MCP server|Bridge API)\b/);
+    expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|IDE extension|MCP server|Bridge API)\b/);
+    // Madison, 2 Dec 2026: the extension is named for every editor it runs in.
+    expect(pageText).not.toMatch(/VS Code extension/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
     expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Increased usage|of the Legesher Bridge API', 'Custom usage|of the Legesher Bridge API']);
   });
