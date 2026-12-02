@@ -10,18 +10,18 @@
 // What the page does not show, and why:
 // - No discount besides the annual rate and the founding offer, and no
 //   discount code. The annual rate is $20 a month against $25 monthly
-//   (Madison, 30 Nov 2026; in the Pricing SoT since 1 Dec). The founding
-//   offer and its $71.68 are public (Madison, 27 Nov 2026); the standing
+//   (30 Nov 2026; in the Pricing SoT since 1 Dec). The founding
+//   offer and its $71.68 are public (27 Nov 2026); the standing
 //   discount after a language's hundred is not, and the code never is. The
 //   claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise: both are quoted through a
 //   conversation.
 // - No feature a Community or Pro customer cannot use today. Those
 //   columns of COMPARE are live features only. The map is not released,
-//   so the page launches without it on Pro (Madison, 1 Dec 2026); it joins
+//   so the page launches without it on Pro (1 Dec 2026); it joins
 //   Pro when it ships. Team and Enterprise is sold
 //   through a conversation: its column checks what Team includes, and the
-//   page does not say Team is not open (Madison, 30 Nov 2026).
+//   page does not say Team is not open (30 Nov 2026).
 import { LINKS } from './links';
 import packSamples from './pack-samples.json';
 
@@ -44,15 +44,15 @@ export type Plan = {
   forWhom: string;
   /** Small text under the price: what else to know before choosing the plan. */
   qualifier?: string;
-  /** How a plan without a figure is billed, in small print under the price (Madison, 2 Dec 2026). */
+  /** How a plan without a figure is billed, in small print under the price (2 Dec 2026). */
   billed?: string;
-  /** The first line of the list: "Key Features" on Community (Madison, 2 Dec 2026), "Everything in X, plus" on the others (Madison, 30 Nov 2026). */
+  /** The first line of the list: "Key Features" on Community (2 Dec 2026), "Everything in X, plus" on the others (30 Nov 2026). */
   listHeading?: string;
-  /** What the plan includes: shipped features in the present tense, and Pro's early access (Madison, 2 Dec 2026). */
+  /** What the plan includes: shipped features in the present tense, and Pro's early access (2 Dec 2026). */
   includes: readonly string[];
-  /** A word at the start of a list item shown in bold, keyed by the item (Madison, 30 Nov 2026). */
+  /** A word at the start of a list item shown in bold, keyed by the item (30 Nov 2026). */
   strong?: Readonly<Record<string, string>>;
-  /** A short grey line under a list item, keyed by the item (Madison, 30 Nov 2026). */
+  /** A short grey line under a list item, keyed by the item (30 Nov 2026). */
   notes?: Readonly<Record<string, string>>;
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   adds?: readonly string[];
@@ -62,7 +62,7 @@ export type Plan = {
 };
 
 /**
- * Bridge API requests per minute on each plan (Madison, 30 Nov 2026: the
+ * Bridge API requests per minute on each plan (30 Nov 2026: the
  * cards state the numbers). They are the runtime values in the hosted plan
  * table; Team and Enterprise can be set higher by agreement.
  */
@@ -70,21 +70,21 @@ export const REQUESTS_PER_MINUTE = { free: 60, individual: 300, team: 1000 } as 
 
 /**
  * What Team will add. The Team card and the feature table both read this list.
- * Card lines are a formal feature list, not sentences (Madison, 30 Nov 2026).
+ * Card lines are a formal feature list, not sentences (30 Nov 2026).
  */
 export const TEAM_ADDS: readonly string[] = [
-  // Madison, 2 Dec 2026: Team's lines, in her words. The map is Team's
-  // (Pro launches without it, Madison, 1 Dec 2026). Review in your language
+  // 2 Dec 2026: Team's lines, as decided. The map is Team's
+  // (Pro launches without it, 1 Dec 2026). Review in your language
   // left the list: it is an add-on to any plan, not built yet (CORE-3003).
-  // Madison, 2 Dec 2026: named as the table names it.
+  // 2 Dec 2026: named as the table names it.
   'Shared code dictionary (Legesher Map)',
-  // Madison, 2 Dec 2026: the Legesher Bridge API second, "Custom usage" in
+  // 2 Dec 2026: the Legesher Bridge API second, "Custom usage" in
   // bold, as Community's "Limited usage" and Pro's "Increased usage", and
   // "of the" like theirs.
   'Custom usage of the Legesher Bridge API',
   'Organization registry configuration',
   'Priority support',
-  // Madison, 2 Dec 2026: the card and the table both say Personalized
+  // 2 Dec 2026: the card and the table both say Personalized
   // onboarding and Organization registry configuration.
   'Personalized onboarding',
 ];
@@ -92,12 +92,12 @@ export const TEAM_ADDS: readonly string[] = [
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
-/** The parts of the Legesher tech layer, the note under its line (Madison, 2 Dec 2026). */
+/** The parts of the Legesher tech layer, the note under its line (2 Dec 2026). */
 export const TECH_LAYER_PARTS = 'CLI, IDE extension, and MCP server';
 
 /**
  * The button on Community and Pro: one "Get Started" to the account
- * app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
+ * app's sign-up page (27 Nov 2026). The plan is chosen
  * in the app after sign-up. Team and Enterprise is priced per organization,
  * so its button is Contact Sales.
  */
@@ -106,32 +106,32 @@ export const GET_STARTED = { label: 'Get Started', href: LINKS.appSignup } as co
 export const PLANS: readonly Plan[] = [
   {
     id: 'free',
-    // Madison, 30 Nov 2026: the first plan is named Community, at $0 for now
+    // 30 Nov 2026: the first plan is named Community, at $0 for now
     // (pay what you want was tried and set aside). The Pricing SoT has said
     // Community since 1 Dec; the app and the hosted service follow (CORE-3000)
     // before this page merges.
     name: 'Community',
-    // Madison, 30 Nov 2026: "$0 /month", like Pro's price.
+    // 30 Nov 2026: "$0 /month", like Pro's price.
     price: { amount: '$0', per: '/month' },
-    // Madison, 30 Nov 2026: limited, but not minimized.
+    // 30 Nov 2026: limited, but not minimized.
     forWhom: 'Our open source foundation for code in your language',
-    // Madison, 2 Dec 2026: a heading like the paid cards', so the rows align.
+    // 2 Dec 2026: a heading like the paid cards', so the rows align.
     listHeading: 'Key Features',
-    // No small print under the price (Madison, 30 Nov 2026): the free-forever
+    // No small print under the price (30 Nov 2026): the free-forever
     // line is gone from the card; the open source section says it.
-    // A formal feature list (Madison, 30 Nov 2026); the table below has the detail.
+    // A formal feature list (30 Nov 2026); the table below has the detail.
     includes: [
-      // Madison, 2 Dec 2026: where the plan works comes first, in her words,
+      // 2 Dec 2026: where the plan works comes first, as decided,
       // and the Legesher Bridge API second.
       'Available for Public Repositories',
-      // Madison, 30 Nov 2026: "limited" and "increased" usage; the requests
+      // 30 Nov 2026: "limited" and "increased" usage; the requests
       // per minute are in the table only.
       'Limited usage of the Legesher Bridge API',
-      // Madison, 2 Dec 2026: the standard mode as its own line, like Pro's
+      // 2 Dec 2026: the standard mode as its own line, like Pro's
       // enhanced mode, with what it does as its note; the line reads
       // "Standard mode" alone, in bold.
       'Standard mode',
-      // Madison, 2 Dec 2026: the tools are one line, the Legesher tech
+      // 2 Dec 2026: the tools are one line, the Legesher tech
       // layer, with its three parts as the note. The Language Packs are no
       // line of their own; Standard mode's note names them. The IDE extension
       // keeps its general name: no other editor is named until it is tested
@@ -139,7 +139,7 @@ export const PLANS: readonly Plan[] = [
       'Legesher tech layer',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage', 'Standard mode': 'Standard mode' },
-    // Madison, 2 Dec 2026: "language packs integration for Python", with the
+    // 2 Dec 2026: "language packs integration for Python", with the
     // product's name as the page writes it.
     notes: {
       'Standard mode': 'Legesher Language Packs integration for Python',
@@ -149,34 +149,34 @@ export const PLANS: readonly Plan[] = [
   },
   {
     id: 'individual',
-    // Madison, 30 Nov 2026: the plan is named Pro (the Pricing SoT since
+    // 30 Nov 2026: the plan is named Pro (the Pricing SoT since
     // 1 Dec). The ids here are this page's own keys; the hosted tier ids move
     // to community and pro under CORE-3000, and the app and the hosted
     // service say Pro before this page merges.
     name: 'Pro',
-    // Madison, 30 Nov 2026: $20 a month billed annually ($240 a year), or $25
+    // 30 Nov 2026: $20 a month billed annually ($240 a year), or $25
     // billed monthly (the Pricing SoT since 1 Dec). The page does not merge
     // until the checkout and the hosted plan table charge $25 (CORE-2983, CORE-2984).
     price: { amount: '$20', per: '/month' },
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
-    // Madison, 30 Nov 2026: "most localized", not "fully": library names,
+    // 30 Nov 2026: "most localized", not "fully": library names,
     // strings and most error messages still stay as written.
     forWhom: 'Our most localized experience for code in your language',
     listHeading: 'Everything in Community, plus',
     // The app's billing page lists the same points, so the two agree; the
-    // app follows this wording (Madison, 30 Nov 2026; CORE-2985). Madison,
+    // app follows this wording (30 Nov 2026; CORE-2985).
     // 2 Dec 2026: where it works first, the Legesher Bridge API second, and
     // early access to advanced features added. "Enhanced mode" may be renamed.
     includes: [
       'Available for Private Repositories',
       'Increased usage of the Legesher Bridge API',
-      // Madison, 2 Dec 2026: the Bridge API's two modes by name, standard
+      // 2 Dec 2026: the Bridge API's two modes by name, standard
       // on Community and enhanced on Pro, in place of a new name.
       'Enhanced mode',
       'Early access to advanced Legesher features',
     ],
-    // Madison, 2 Dec 2026: "Enhanced mode" in bold, and her note.
+    // 2 Dec 2026: "Enhanced mode" in bold, and her note.
     strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage', 'Enhanced mode': 'Enhanced mode' },
     notes: { 'Enhanced mode': 'Names, comments, and docstrings in your language' },
     cta: GET_STARTED,
@@ -186,9 +186,9 @@ export const PLANS: readonly Plan[] = [
     id: 'team',
     name: 'Team and Enterprise',
     price: { label: 'Custom' },
-    // Madison, 2 Dec 2026: "billed annually" in small print under Custom.
+    // 2 Dec 2026: "billed annually" in small print under Custom.
     billed: 'billed annually',
-    // Madison, 30 Nov 2026.
+    // 30 Nov 2026.
     forWhom: 'Made for global teams who need full customization',
     listHeading: 'Everything in Pro, plus',
     includes: [],
@@ -204,10 +204,10 @@ export const PLANS: readonly Plan[] = [
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
  * its code is never published. The page shows the offer as a banner on the
- * Pro card (Madison, 30 Nov 2026), and the questions explain it.
+ * Pro card (30 Nov 2026), and the questions explain it.
  */
 export const FOUNDING = {
-  // Madison, 30 Nov 2026: the title is Founding Member (it was Founding
+  // 30 Nov 2026: the title is Founding Member (it was Founding
   // Developer); the Pricing SoT and the app's claim page follow.
   title: 'Founding Member',
   discount: '$71.68',
@@ -216,10 +216,10 @@ export const FOUNDING = {
   seats: 100,
   /** What a screen reader hears for the patch on the Pro card. */
   banner: '$71.68 off your first year on the annual plan, for Founding Members',
-  /** The patch is a button that pauses its turning ring (Madison, 2 Dec 2026). */
+  /** The patch is a button that pauses its turning ring (2 Dec 2026). */
   pause: 'Pause the turning badge',
   /**
-   * The embroidered-style patch on the Pro card (Madison, 30 Nov 2026,
+   * The embroidered-style patch on the Pro card (30 Nov 2026,
    * a placeholder): the title wrapped twice around the band, and "$71.68 off
    * your first year" in the middle.
    */
@@ -230,7 +230,7 @@ export const FOUNDING = {
 export const PRICE_TERMS = 'Prices are in US dollars and exclude tax.';
 
 /**
- * The billing switch above the plans (Madison, 30 Nov 2026).
+ * The billing switch above the plans (30 Nov 2026).
  * Annual is chosen when the page opens. The saving is what the annual price
  * saves on twelve monthly payments; pricing.test.ts checks the figure.
  */
@@ -241,20 +241,20 @@ export const BILLING = {
   ],
   initial: 'annual',
   save: { lead: 'Save 20%', rest: 'with annual billing' },
-  /** The small print under Pro's price, one per choice (Madison, 30 Nov 2026). */
-  // Madison, 30 Nov 2026: "when billed annually" in small print.
+  /** The small print under Pro's price, one per choice (30 Nov 2026). */
+  // 30 Nov 2026: "when billed annually" in small print.
   terms: { annual: 'when billed annually', monthly: 'when billed monthly' },
 } as const;
 
 /**
- * The page's subtitle, under the headline, in Madison's words (2 Dec 2026). It
+ * The page's subtitle, under the headline, in the decided words (2 Dec 2026). It
  * replaces the 30 Nov subtitle and the language roadmap line under it, and the
  * page has no "Pricing" label above the headline.
  */
 export const INVITATION =
   'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.';
 
-// Madison, 2 Dec 2026: the custom work section ("Hire our team of experts")
+// 2 Dec 2026: the custom work section ("Hire our team of experts")
 // is off the first version of the page; it needs more work. Its copy is in
 // this file's history.
 
@@ -295,7 +295,7 @@ export type FaqItem = {
 };
 
 /**
- * The FAQ, in Madison's words (2 Dec 2026), with grammar and the page's
+ * The FAQ, in the decided words (2 Dec 2026), with grammar and the page's
  * product names applied: what Legesher covers first, then the plan
  * questions, with answers that link to the page that settles them.
  */
@@ -303,7 +303,7 @@ export const FAQ: readonly FaqItem[] = [
   {
     // The packs ship 3.10.yml to 3.14.yml, and the legesher package needs
     // Python 3.10 or later. 3.15 joins the range when the packs carry a 3.15
-    // file (CORE-2833; Madison, 18 Nov 2026: the range moves only then).
+    // file (CORE-2833; 18 Nov 2026: the range moves only then).
     question: 'What programming languages do you support?',
     answer: 'We currently support Python (versions 3.10 to 3.14). Let us know what programming language we should add next.',
     link: { label: 'Email hello@legesher.com', href: LINKS.email },
@@ -324,7 +324,7 @@ export const FAQ: readonly FaqItem[] = [
   },
   {
     question: 'Do I need a paid plan for a private repository?',
-    // Madison, 2 Dec 2026, with the reviewer's correction: the packs and the
+    // 2 Dec 2026, with the reviewer's correction: the packs and the
     // tech layer are free in any repository (Apache-2.0; Pricing SoT 2.7).
     answer:
       "Yes, for your own code and Legesher's hosted features: those need a paid plan (Pro, Team or Enterprise) in a private repository. The Legesher Language Packs and tech layer work in any repository. You can use the Community plan for personal use projects in public repositories.",
@@ -353,7 +353,7 @@ export const FAQ: readonly FaqItem[] = [
 export type Cell = boolean | string | { value: boolean | string; note: string };
 
 /** A feature row: its name, what it means (shown on hover and focus), and one cell per column. */
-export type CompareRow = { feature: string; detail: string; cells: readonly Cell[]; /** Small grey words under the feature's name (Madison, 2 Dec 2026). */ note?: string };
+export type CompareRow = { feature: string; detail: string; cells: readonly Cell[]; /** Small grey words under the feature's name (2 Dec 2026). */ note?: string };
 
 /**
  * Every feature, plan by plan. The Community and Pro columns are live
@@ -364,8 +364,8 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  */
 
 /**
- * The feature-table row that carries each line of Team's card (Madison,
- * 2 Dec 2026), so the card never promises what the table leaves out. Custom
+ * The feature-table row that carries each line of Team's card (2 Dec
+ * 2026), so the card never promises what the table leaves out. Custom
  * usage is the note under Team's Legesher Bridge API usage; every other line
  * is a row of the same name.
  */
@@ -380,33 +380,33 @@ export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
 export const COMPARE: {
   heading: string;
   columns: readonly { name: string }[];
-  groups: readonly { title: string; /** Small grey words under the category's name (Madison, 2 Dec 2026). */ note?: string; rows: readonly CompareRow[] }[];
+  groups: readonly { title: string; /** Small grey words under the category's name (2 Dec 2026). */ note?: string; rows: readonly CompareRow[] }[];
 } = {
-  // Madison, 2 Dec 2026: the heading, and no lead or hint under it. The rule
+  // 2 Dec 2026: the heading, and no lead or hint under it. The rule
   // stands without being said on the page: the Community and Pro columns
   // are live features only.
   heading: 'Compare features across plans',
   columns: [{ name: 'Community' }, { name: 'Pro' }, { name: 'Team' }],
-  // Madison, 2 Dec 2026: plain category names, and a tip of a few words or
+  // 2 Dec 2026: plain category names, and a tip of a few words or
   // one sentence on each row; the product pages explain the rest. What
   // standard and enhanced mode do is broken down term category by term
   // category, and the Legesher Bridge API is one row of requests per minute.
-  // The page says "localization", never "translation" (Madison, 2 Dec 2026).
-  // Madison, 2 Dec 2026: usage and core features first, then programming
+  // The page says "localization", never "translation" (2 Dec 2026).
+  // 2 Dec 2026: usage and core features first, then programming
   // language localization and enhanced localization, then working as a team,
   // with user management and support last. Tips come after the categories.
   groups: [
     {
       title: 'Usage',
       rows: [
-        // Madison, 2 Dec 2026: Community's public repositories are for
+        // 2 Dec 2026: Community's public repositories are for
         // personal use only, said under the check.
         { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [{ value: true, note: 'Personal use only' }, true, true] },
         // The Language Packs work in any repository. Your own code (names,
         // comments, own-key generation) and the hosted features are paid in a
         // private one (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).
         { feature: 'Private repositories', detail: 'Packs work anywhere; your own code and hosted features need Pro.', cells: [false, true, true] },
-        // Madison, 2 Dec 2026: requests per minute in each cell, and Team's
+        // 2 Dec 2026: requests per minute in each cell, and Team's
         // custom usage as the note under its cell, not a row of its own.
         { feature: 'Legesher Bridge API usage', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free} requests per minute`, `${REQUESTS_PER_MINUTE.individual} requests per minute`, { value: `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} requests per minute`, note: 'Custom usage available' }] },
       ],
@@ -418,33 +418,33 @@ export const COMPARE: {
         // No other editor is named until the extension is tested there (CORE-3005).
         { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Localization tools for your AI assistant.', cells: [true, true, true] },
-        // Madison, 2 Dec 2026: the guard by its name, its parts as the note.
+        // 2 Dec 2026: the guard by its name, its parts as the note.
         { feature: 'Commit Guard', note: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
-        // Madison, 2 Dec 2026: tooltips for everyone. The language server the
+        // 2 Dec 2026: tooltips for everyone. The language server the
         // IDE extension starts shows documentation on hover; its keyword and
         // built-in documentation is written for English, Spanish and Arabic
         // so far (hover.py), so the tip says so (reviewer, 2 Dec 2026).
         { feature: 'Tooltip support', detail: 'Hover docs in your language, Spanish and Arabic so far.', cells: [true, true, true] },
-        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', // Madison, 2 Dec 2026: checks, with "Local only" under Community's: the
+        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', // 2 Dec 2026: checks, with "Local only" under Community's: the
         // report runs on your computer through the MCP server; the hosted one
         // through the Legesher Bridge API is paid.
         cells: [{ value: true, note: 'Local only' }, true, true] },
       ],
     },
     {
-      // Madison, 2 Dec 2026: everything specific to the programming language
+      // 2 Dec 2026: everything specific to the programming language
       // is its own core feature, by category. Reserved words are the
       // keywords, built-in functions and exception names; error messages are
       // the packs' messages section (Spanish and Arabic so far); native
       // digits; and self and cls, the packs' implicit parameters. Dunder
       // names and the f-string prefix are not built yet (reviewer).
-      // Madison, 2 Dec 2026: the packs as the category's note.
+      // 2 Dec 2026: the packs as the category's note.
       title: 'Programming language localization',
       note: 'Via available Legesher Language Packs',
       rows: [
         { feature: 'Reserved words', detail: 'Keywords, built-in functions and exception names.', cells: [true, true, true] },
         // Only the Spanish and Arabic packs carry error messages so far
-        // (CORE-2630); the tip says "in packs that carry them". Madison,
+        // (CORE-2630); the tip says "in packs that carry them".
         // 2 Dec 2026: no note under the checks.
         { feature: 'Error messages', detail: 'Error messages in your language, in packs that carry them.', cells: [true, true, true] },
         { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
@@ -452,16 +452,16 @@ export const COMPARE: {
       ],
     },
     {
-      // Madison, 2 Dec 2026: a new name for "Localization of your own code",
+      // 2 Dec 2026: a new name for "Localization of your own code",
       // and your own AI provider's key as a way to connect, not a mode.
       title: 'Enhanced localization',
       rows: [
         { feature: 'Identifier names', detail: "Your variables, functions and classes, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Comments', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
-        // Madison, 2 Dec 2026: "Bring Your Own Model".
+        // 2 Dec 2026: "Bring Your Own Model".
         { feature: 'Bring Your Own Model', detail: "Localize names and comments with your own provider's key.", cells: ['Public repositories', true, true] },
-        // Madison, 2 Dec 2026: the map belongs with enhanced localization, named
+        // 2 Dec 2026: the map belongs with enhanced localization, named
         // for what a team gets (option 3): a shared code dictionary, and the
         // checks in CI that keep it in step with the code.
         { feature: 'Shared code dictionary', note: 'Legesher Map', detail: "Every name in your code, in each teammate's language.", cells: [false, false, true] },
@@ -469,14 +469,14 @@ export const COMPARE: {
       ],
     },
     {
-      // Madison, 2 Dec 2026: "User management" in place of "Account and
+      // 2 Dec 2026: "User management" in place of "Account and
       // security", with the registry and central billing. SSO, SAML and SCIM
       // are not listed: they are roadmap until a buyer asks (Pricing SoT 2.3).
       title: 'User management',
       rows: [
-        // Madison, 2 Dec 2026: the user management lines as proposed.
+        // 2 Dec 2026: the user management lines as proposed.
         { feature: 'Secure login', detail: 'Sign in from any Legesher tool through your browser.', cells: [true, true, true] },
-        // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
+        // Keys are not a plan difference (27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
         { feature: 'API key management', detail: 'A key per project or machine, each revoked on its own.', cells: [true, true, true] },
@@ -487,7 +487,7 @@ export const COMPARE: {
       ],
     },
     {
-      // Madison, 2 Dec 2026: support last, with custom terms, an uptime SLA
+      // 2 Dec 2026: support last, with custom terms, an uptime SLA
       // and onboarding (platform setup and migration).
       title: 'Support',
       rows: [

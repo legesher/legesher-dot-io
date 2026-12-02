@@ -32,7 +32,7 @@ const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   ['beta', /\bbeta\b/i],
   ['a free map or reader', /\bfree\s+(?:map|reader|reading)\b/i],
   ['an em dash', /—|&mdash;|&#8212;|&#x2014;/i],
-  // Madison, 30 Nov 2026: the paid self-serve plan is named Pro on the page.
+  // 30 Nov 2026: the paid self-serve plan is named Pro on the page.
   ['the old plan name Individual', /\bIndividual\b/],
 ];
 
@@ -55,7 +55,7 @@ describe('pricing.ts', () => {
   });
 
   // Every figure shown is a decided one, and the four prices always show.
-  // Madison, 2 Dec 2026: the Founding Member answer no longer states the
+  // 2 Dec 2026: the Founding Member answer no longer states the
   // first-year rate or the price after it.
   it('shows only the decided figures', () => {
     const shown = figures(visitorText);
@@ -78,10 +78,10 @@ describe('pricing.ts', () => {
   });
 
   // Enhanced mode is a row in the plan breakdown, with no notice on the cards
-  // (Madison, 27 Nov 2026). Free has no model-assisted translation. Madison,
+  // (27 Nov 2026). Community has no model-assisted translation.
   // 2 Dec 2026: named as the Legesher Bridge API's enhanced mode.
-  it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
-    // Madison, 2 Dec 2026: the table shows what enhanced mode gives.
+  it('lists enhanced mode as a row of the plan breakdown, off on Community', () => {
+    // 2 Dec 2026: the table shows what enhanced mode gives.
     const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Identifier names');
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
@@ -91,7 +91,7 @@ describe('pricing.ts', () => {
   });
 
   // The account app's billing page lists these words for the plan it sells,
-  // and follows this wording (Madison, 30 Nov 2026: a formal feature list).
+  // and follows this wording (30 Nov 2026: a formal feature list).
   it("describes what Pro includes in the words the account app will use", () => {
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.includes).toEqual([
@@ -101,21 +101,21 @@ describe('pricing.ts', () => {
       'Early access to advanced Legesher features',
     ]);
     expect(individual?.notes).toEqual({ 'Enhanced mode': 'Names, comments, and docstrings in your language' });
-    // Madison, 2 Dec 2026: the Bridge API's modes by name, standard on Community.
+    // 2 Dec 2026: the Bridge API's modes by name, standard on Community.
     expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode': 'Legesher Language Packs integration for Python', 'Legesher tech layer': TECH_LAYER_PARTS });
   });
 
-  // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
+  // 30 Nov 2026: the cards and the table state the Bridge API's
   // requests per minute, the hosted plan table's runtime values.
   it('states the Bridge API requests per minute in the table, not on the cards', () => {
     expect(REQUESTS_PER_MINUTE).toEqual({ free: 60, individual: 300, team: 1000 });
-    // Madison, 30 Nov 2026: the cards say limited and increased usage, and the
+    // 30 Nov 2026: the cards say limited and increased usage, and the
     // figures live in the table only.
     const cards = JSON.stringify(PLANS.map((plan) => [plan.includes, plan.notes ?? {}]));
     expect(cards).not.toMatch(/requests per minute|\bper minute\b/);
-    // Madison, 2 Dec 2026: one row of requests per minute across the plans.
-    // Team's custom usage is its own row under usage (Madison, 2 Dec 2026).
-    // Madison, 2 Dec 2026: requests per minute in each cell, custom usage as
+    // 2 Dec 2026: one row of requests per minute across the plans.
+    // Team's custom usage is its own row under usage (2 Dec 2026).
+    // 2 Dec 2026: requests per minute in each cell, custom usage as
     // the note under Team's.
     const usage = COMPARE.groups.flatMap((group) => group.rows).filter((row) => /Bridge API usage/.test(row.feature));
     expect(usage.map((row) => [row.feature, row.cells])).toEqual([['Legesher Bridge API usage', ['60 requests per minute', '300 requests per minute', { value: '1,000 requests per minute', note: 'Custom usage available' }]]]);
@@ -141,13 +141,13 @@ describe('pricing.ts', () => {
     expect(FOUNDING.banner).toContain(FOUNDING.discount);
     expect(FOUNDING.banner).toMatch(/\bfirst year on the annual plan\b/);
     expect(FOUNDING.banner).toContain(FOUNDING.title);
-    // Madison, 30 Nov 2026: one title everywhere, and it is Founding Member.
+    // 30 Nov 2026: one title everywhere, and it is Founding Member.
     expect(FOUNDING.title).toBe('Founding Member');
     expect(visitorText).not.toMatch(/Founding Developer/i);
     expect(FOUNDING.patch.ring).toBe(FOUNDING.title.toUpperCase());
     expect(FOUNDING.patch.centre[0]).toBe(FOUNDING.discount);
     expect(FOUNDING.patch.centre.join(' ').toLowerCase()).toBe(`${FOUNDING.discount} off your first year`);
-    // The question carries who qualifies and the offer, in Madison's words
+    // The question carries who qualifies and the offer, as decided
     // (2 Dec 2026): the first 100 in each language, on the Pro plan, with
     // the discount on the first year of the annual subscription.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
@@ -159,7 +159,7 @@ describe('pricing.ts', () => {
     expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
   });
 
-  // Madison, 30 Nov 2026: Pro leads with $20 a month billed annually,
+  // 30 Nov 2026: Pro leads with $20 a month billed annually,
   // and $25 for paying month by month. The page says "annual", never "yearly".
   it('leads Pro with the month of the annual price, and names the monthly rate', () => {
     const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
@@ -177,7 +177,7 @@ describe('pricing.ts', () => {
     expect(BILLING.initial).toBe('annual');
   });
 
-  // Madison, 1 Dec 2026: the map is not released, so the page launches
+  // 1 Dec 2026: the map is not released, so the page launches
   // without it on Pro. Team, sold through a conversation, still shares it
   // with everyone in the repository, as the first thing Team adds.
   it('keeps the map off Community and Pro until it is released', () => {
@@ -202,7 +202,7 @@ describe('pricing.ts', () => {
     expect(team?.adds).toEqual(TEAM_ADDS);
   });
 
-  // Madison, 30 Nov 2026: the page does not say Team is not open, on the
+  // 30 Nov 2026: the page does not say Team is not open, on the
   // card, above the table, or in words only a screen reader hears.
   it('never says Team is not open or coming', () => {
     expect(visitorText).not.toMatch(/\bnot open\b|\bcoming\b/i);
@@ -211,8 +211,8 @@ describe('pricing.ts', () => {
   // Each card's list starts from the plan before it (30 Nov 2026), so
   // "Everything in <plan>" must be true of the table too.
   it('heads each list with the plan before it, and that plan is wholly inside this one', () => {
-    // Madison, 30 Nov 2026: each paid list opens "Everything in X, plus".
-    // Madison, 2 Dec 2026: Community's opens "Key Features", so the rows align.
+    // 30 Nov 2026: each paid list opens "Everything in X, plus".
+    // 2 Dec 2026: Community's opens "Key Features", so the rows align.
     expect(PLANS.map((plan) => plan.listHeading)).toEqual([
       'Key Features',
       `Everything in ${PLANS[0].name}, plus`,
@@ -226,7 +226,7 @@ describe('pricing.ts', () => {
     }
   });
 
-  // Madison, 30 Nov 2026: the Team column checks what Team includes, with no
+  // 30 Nov 2026: the Team column checks what Team includes, with no
   // Coming marks and no "Not open yet".
   it("checks Team's own rows in the Team column alone", () => {
     const team = COMPARE.columns.findIndex((column) => column.name === 'Team');
@@ -234,7 +234,7 @@ describe('pricing.ts', () => {
     const rows = COMPARE.groups.flatMap((group) => group.rows);
     const teamOnly = rows.filter((row) => row.cells.filter((cell) => valueOf(cell) !== false).length === 1 && valueOf(row.cells[team]) !== false);
     for (const row of teamOnly) expect(row.cells[team], row.feature).toBe(true);
-    // Madison, 2 Dec 2026: every line of Team's card has the table row that
+    // 2 Dec 2026: every line of Team's card has the table row that
     // carries it, and Team has it there.
     expect(Object.keys(TEAM_LINE_IN_TABLE).sort()).toEqual([...TEAM_ADDS].sort());
     for (const [line, feature] of Object.entries(TEAM_LINE_IN_TABLE)) {
@@ -253,7 +253,7 @@ describe('pricing.ts', () => {
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
-  // Madison, 2 Dec 2026: usage and core features first; programming language
+  // 2 Dec 2026: usage and core features first; programming language
   // localization as its own feature, category by category; enhanced
   // localization; team collaboration; user management and support last. The
   // user management rows promise nothing the Terms do not: the Terms keep
@@ -269,7 +269,7 @@ describe('pricing.ts', () => {
       'User management',
       'Support',
     ]);
-    // Madison, 2 Dec 2026: Community's public repositories are for personal use.
+    // 2 Dec 2026: Community's public repositories are for personal use.
     expect(groups['Usage'].map(([feature]) => feature)).toEqual(['Public repositories', 'Private repositories', 'Legesher Bridge API usage']);
     expect(groups['Usage'][0][1]).toEqual([{ value: true, note: 'Personal use only' }, true, true]);
     expect(groups['Usage'][1][1]).toEqual([false, true, true]);
@@ -281,22 +281,22 @@ describe('pricing.ts', () => {
     expect(privateRow?.detail).toMatch(/\byour own code\b/);
     expect(privateRow?.detail).toMatch(/\bhosted features\b/);
     expect(groups['Core features'].map(([feature]) => feature)).toEqual(['Legesher CLI', 'Legesher IDE extension', 'Legesher MCP server', 'Commit Guard', 'Tooltip support', 'Legibility report']);
-    // Madison, 2 Dec 2026: the guard by name, with its parts as the row's note,
+    // 2 Dec 2026: the guard by name, with its parts as the row's note,
     // and tooltips for everyone.
     const rowsByName = Object.fromEntries(COMPARE.groups.flatMap((group) => group.rows).map((row) => [row.feature, row]));
     expect(rowsByName['Commit Guard'].note).toBe('Git filter and pre-commit hook');
-    // Madison, 2 Dec 2026: the legibility report is checked on every plan,
+    // 2 Dec 2026: the legibility report is checked on every plan,
     // local only on Community.
     expect(rowsByName['Legibility report'].cells).toEqual([{ value: true, note: 'Local only' }, true, true]);
     expect(rowsByName['Tooltip support'].cells).toEqual([true, true, true]);
     // Hover documentation is written for Spanish and Arabic so far (reviewer).
     expect(rowsByName['Tooltip support'].detail).toMatch(/Spanish and Arabic so far/);
-    // Madison, 2 Dec 2026: the packs are the category's note, not its title.
+    // 2 Dec 2026: the packs are the category's note, not its title.
     expect(COMPARE.groups.find((group) => group.title === 'Programming language localization')?.note).toBe('Via available Legesher Language Packs');
     expect(TECH_LAYER_PARTS).toBe('CLI, IDE extension, and MCP server');
     // The categories the shipped packs carry; no dunder names or f-string
     // prefix until they are built (reviewer, 2 Dec 2026).
-    // Madison, 2 Dec 2026: no note under the error messages checks.
+    // 2 Dec 2026: no note under the error messages checks.
     expect(groups['Programming language localization']).toEqual(
       ['Reserved words', 'Error messages', 'Native digits', 'Implicit parameters (self and cls)'].map((feature) => [feature, [true, true, true]]),
     );
@@ -308,7 +308,7 @@ describe('pricing.ts', () => {
       ['Shared code dictionary', [false, false, true]],
       ['Map sync checks', [false, false, true]],
     ]);
-    // Madison, 2 Dec 2026: the map by what a team gets, with its name and how
+    // 2 Dec 2026: the map by what a team gets, with its name and how
     // it stays current as the notes.
     expect(rowsByName['Shared code dictionary'].note).toBe('Legesher Map');
     expect(rowsByName['Map sync checks'].note).toBe('CI workflows/agents');
@@ -330,7 +330,7 @@ describe('pricing.ts', () => {
     expect(COMPARE.groups.filter((group) => /support/i.test(group.title)).map((group) => group.title)).toEqual(['Support']);
   });
 
-  // Madison, 2 Dec 2026: a tip is a helper note, a handful of words or one
+  // 2 Dec 2026: a tip is a helper note, a handful of words or one
   // sentence; the product pages explain each product.
   it('keeps every feature tip to one short sentence', () => {
     for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
@@ -341,7 +341,7 @@ describe('pricing.ts', () => {
 
   // Each row says what the feature means on hover and focus (27 Nov 2026),
   // so a row added without one would show an empty tip.
-  // Madison, 30 Nov 2026: the table names each feature the way the cards do,
+  // 30 Nov 2026: the table names each feature the way the cards do,
   // a short name first, with the sentence in the row's tip.
   it('names each feature row briefly, by product where it is one', () => {
     for (const row of COMPARE.groups.flatMap((group) => group.rows)) {
@@ -464,7 +464,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(missing.map(({ path, id }) => `${path}#${id}`)).toEqual([]);
   });
 
-  // Madison, 30 Nov 2026: no founding section; one banner on the Pro card.
+  // 30 Nov 2026: no founding section; one banner on the Pro card.
   it('says the annual and monthly billing on the Pro card, and the 7,168 line as the subtitle', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     // Both billings are in the page; the switch shows one. Annual is shown first.
@@ -479,7 +479,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(heard).toContain('per month');
     expect(heard).not.toContain('/');
     expect(text).not.toMatch(/\byearly\b/i);
-    // Madison, 30 Nov 2026: the line is the subtitle, right under the headline,
+    // 30 Nov 2026: the line is the subtitle, right under the headline,
     // in place of the old one, and not a band of its own above the plans.
     expect(main.match(/data-invitation/g)?.length).toBe(1);
     const invitation = main.indexOf('data-invitation');
@@ -533,13 +533,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(tag)).toBe('See All Features');
   });
 
-  // Madison, 30 Nov 2026: the offer is a Founding Member patch on the
+  // 30 Nov 2026: the offer is a Founding Member patch on the
   // Pro card, a placeholder for the final artwork: the title wrapped
   // twice around the band and the offer in the middle, with no Peggy. Its
   // words are drawn, so the whole patch is one image with the offer as its name.
-  // Madison, 30 Nov 2026: the ring of words keeps turning, slowly, and
+  // 30 Nov 2026: the ring of words keeps turning, slowly, and
   // stops while the pointer is on the patch. Never under reduced motion.
-  // Madison, 2 Dec 2026: the patch itself is the pause control, for keyboard
+  // 2 Dec 2026: the patch itself is the pause control, for keyboard
   // and touch visitors (WCAG 2.2.2); the ring turns only once it can work.
   it('turns the patch ring slowly round its centre, and the patch pauses it', () => {
     const ring = main.match(/<g\b[^>]*data-patch-ring[^>]*>/)?.[0] ?? '';
@@ -588,14 +588,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(svg).not.toMatch(/\sstyle="/);
   });
 
-  // Madison, 30 Nov 2026: the open source section is off the page for now.
-  // Madison, 2 Dec 2026: so is the custom work section, which needs more work.
+  // 30 Nov 2026: the open source section is off the page for now.
+  // 2 Dec 2026: so is the custom work section, which needs more work.
   it('leaves out the open source and custom work sections', () => {
     expect(main).not.toMatch(/\bid="open-source"/);
     expect(main).not.toMatch(/Built on Legesher's open source/);
     expect(main).not.toMatch(/\bid="custom"/);
     expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
-    // Madison, 2 Dec 2026: the education card sits on the page itself, with
+    // 2 Dec 2026: the education card sits on the page itself, with
     // no dark band behind it.
     const education = main.match(/<section\b[^>]*id="education"[^>]*>/)?.[0] ?? '';
     expect(education).not.toBe('');
@@ -603,7 +603,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-\[#333333\][^"]*\btext-white\b[^"]*"[^>]*data-education-card/);
   });
 
-  // Madison, 2 Dec 2026: the section is the FAQ, and opens with what
+  // 2 Dec 2026: the section is the FAQ, and opens with what
   // Legesher covers: programming languages, natural languages, and what to do
   // when yours is missing.
   it('heads the FAQ with what Legesher covers', () => {
@@ -643,7 +643,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
-  // Madison, 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, in her words.
+  // 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, as decided.
   it('uses the decided subtitle and the line under each plan name', () => {
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.',
@@ -657,14 +657,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(team)).toContain('Made for global teams who need full customization');
   });
 
-  // Madison, 30 Nov 2026: "Custom" looked too big beside the figures, so the
+  // 30 Nov 2026: "Custom" looked too big beside the figures, so the
   // word is a size smaller than $0 and $20.
   it('sets Custom a size smaller than the figures', () => {
     expect(main).toMatch(/<span class="text-4xl font-bold leading-\[3rem\]"[^>]*>Custom<\/span>/);
     expect(main).not.toMatch(/<span class="text-5xl[^"]*"[^>]*>Custom</);
   });
 
-  // Madison, 30 Nov 2026: each product on its own line by its Legesher name,
+  // 30 Nov 2026: each product on its own line by its Legesher name,
   // a limit as a grey note under it, and "Legesher Language Packs" as the
   // product name everywhere on the page.
   it('lists one product to a line by name, with limits as notes', () => {
@@ -687,22 +687,22 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const value of [textOf(main)]) expect(value).not.toMatch(/\blanguage packs?\b/);
   });
 
-  // Madison, 30 Nov 2026: Legesher's products by their Legesher names
+  // 30 Nov 2026: Legesher's products by their Legesher names
   // everywhere on the page, and "Limited" and "Increased" in bold.
   it('names every product with Legesher, and bolds each usage level and each mode', () => {
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\bcommand line\b/i);
     // The tech layer's note names its parts under the "Legesher tech layer"
-    // line (Madison, 2 Dec 2026), so it is the one place they stand alone.
+    // line (2 Dec 2026), so it is the one place they stand alone.
     expect(pageText.split(TECH_LAYER_PARTS).join(' ')).not.toMatch(/(?<!Legesher )\b(?:CLI|IDE extension|MCP server|Bridge API)\b/);
-    // Madison, 2 Dec 2026: the extension is named for every editor it runs in.
+    // 2 Dec 2026: the extension is named for every editor it runs in.
     expect(pageText).not.toMatch(/VS Code extension/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
-    // Madison, 2 Dec 2026: the two modes in bold too.
+    // 2 Dec 2026: the two modes in bold too.
     expect(strong).toEqual(['Limited usage|of the Legesher Bridge API', 'Standard mode|', 'Increased usage|of the Legesher Bridge API', 'Enhanced mode|', 'Custom usage|of the Legesher Bridge API']);
   });
 
-  // Madison, 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
+  // 30 Nov 2026: Community reads "$0 /month", and Pro's billing is
   // small print under its price.
   it('prices Community per month and sets the billing terms in small print', () => {
     const community = PLANS.find((plan) => plan.id === 'free');
@@ -712,14 +712,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<p class="grid text-xs text-gray-500"[^>]*data-billing-terms/);
   });
 
-  // Madison, 30 Nov 2026: the Community card has no small print under its price.
+  // 30 Nov 2026: the Community card has no small print under its price.
   it('keeps the free-forever line off the Community card', () => {
     const card = textOf(main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/)));
     expect(card).toContain('Community');
     expect(card).not.toMatch(/free forever/i);
   });
 
-  // Madison, 30 Nov 2026: every card runs name, who it is for, price, small
+  // 30 Nov 2026: every card runs name, who it is for, price, small
   // print, button, divider, list heading, list, so the rows line up across cards.
   it.each(PLANS.map((plan) => [plan.name, plan] as const))('lays out the %s card in the shared row order', (_name, plan) => {
     const start = main.search(new RegExp(`<li[^>]*aria-labelledby="plan-${plan.id}"`));
@@ -734,11 +734,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(positions).toEqual([...positions].sort((x, y) => x - y));
   });
 
-  // Madison, 30 Nov 2026: every card's list uses the same check mark,
+  // 30 Nov 2026: every card's list uses the same check mark,
   // Team's included. The cards and the feature table share one check: a soft
-  // green disc with a dark green tick, never a solid bold green (Madison, 30 Nov 2026).
+  // green disc with a dark green tick, never a solid bold green (30 Nov 2026).
   const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
-  // Madison, 30 Nov 2026: the title sits on one line from tablet width up.
+  // 30 Nov 2026: the title sits on one line from tablet width up.
   it('heads the page with the decided title, on one line', () => {
     const h1 = main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
     expect(textOf(h1)).toBe('Start building in your language');
@@ -758,10 +758,10 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
   });
 
-  // Madison, 2 Dec 2026: the CLI shows a terminal icon drawn for this page.
+  // 2 Dec 2026: the CLI shows a terminal icon drawn for this page.
   // No other company's logo, and no editor but VS Code named, until the
   // extension is tested in each (CORE-3005).
-  // Madison, 2 Dec 2026: the tools are one line, the Legesher tech layer,
+  // 2 Dec 2026: the tools are one line, the Legesher tech layer,
   // with "CLI, IDE extension, and MCP server" as its note.
   it('lists the tools as the Legesher tech layer, and names no untested editor', () => {
     const community = PLANS.find((plan) => plan.id === 'free');
@@ -782,7 +782,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(pageText).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
   });
 
-  // Madison, 2 Dec 2026: Community's button is grey, Pro's the brand blue,
+  // 2 Dec 2026: Community's button is grey, Pro's the brand blue,
   // Team and Enterprise's black, and none scales on hover any more.
   it('colours each plan button by plan, with a gentle hover', () => {
     const colours = { free: /\bbg-gray-200\b/, individual: /\bfrom-brand-cyan\b/, team: /\bbg-neutral-900\b/ };
@@ -796,9 +796,9 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
   });
 
-  // Madison, 2 Dec 2026: Team's lines in her words, the map first, and review
+  // 2 Dec 2026: Team's lines as decided, the map first, and review
   // in your language off the card (an add-on to any plan, CORE-3003).
-  it("lists Team's lines in Madison's words", () => {
+  it("lists Team's lines as decided", () => {
     expect(TEAM_ADDS).toEqual([
       'Shared code dictionary (Legesher Map)',
       'Custom usage of the Legesher Bridge API',
@@ -809,7 +809,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(visitorText).not.toMatch(/review in your language/i);
   });
 
-  // Madison, 2 Dec 2026: Pro's outline, the patch and "Save 20%" in the blue
+  // 2 Dec 2026: Pro's outline, the patch and "Save 20%" in the blue
   // colourway, with no coral left on the card or the patch.
   it("draws Pro's outline, the patch and the saving in blue", () => {
     const start = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
@@ -824,7 +824,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<span class="font-semibold text-\[#1f6f8b\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
-  // Madison, 2 Dec 2026: no "Pricing" label above the headline, and the
+  // 2 Dec 2026: no "Pricing" label above the headline, and the
   // language roadmap is part of the subtitle, not a line of its own.
   it('opens on the headline, with the subtitle the only line under it', () => {
     expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe('');
@@ -833,7 +833,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(main.slice(main.indexOf('</h1>'), plans))).toBe(INVITATION);
   });
 
-  // Madison, 2 Dec 2026: "billed annually" in small print under Team's Custom.
+  // 2 Dec 2026: "billed annually" in small print under Team's Custom.
   it('says Team and Enterprise is billed annually, in small print under Custom', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.billed).toBe('billed annually');
@@ -844,7 +844,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(PLANS.filter((plan) => plan.billed).map((plan) => plan.id)).toEqual(['team']);
   });
 
-  // Madison, 2 Dec 2026: each self-serve card opens with where it works, then
+  // 2 Dec 2026: each self-serve card opens with where it works, then
   // the Legesher Bridge API.
   it('opens each self-serve list with where it works, then the Bridge API', () => {
     for (const plan of PLANS.filter((p) => p.id !== 'team')) {
@@ -858,13 +858,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
   });
 
-  // Madison, 2 Dec 2026: "localization", never "translation", on the page.
+  // 2 Dec 2026: "localization", never "translation", on the page.
   it('says localization, never translation, on the built page', () => {
     const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
     expect(`${textOf(main)} ${description}`).not.toMatch(/translat/i);
   });
 
-  // Madison, 2 Dec 2026: a short note under a cell's mark or words:
+  // 2 Dec 2026: a short note under a cell's mark or words:
   // "Personal use only" under Community's public repositories check, and
   // "Custom usage available" under Team's requests per minute.
   it('shows a cell note under its mark or words', () => {
@@ -878,7 +878,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
   });
 
-  // Madison, 2 Dec 2026: a category can carry a note under its name, and a
+  // 2 Dec 2026: a category can carry a note under its name, and a
   // feature a note under its name.
   it('shows category and feature notes under their names', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
@@ -887,7 +887,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(table)).toContain('Programming language localization Via available Legesher Language Packs');
   });
 
-  // Madison, 2 Dec 2026: each feature name is underlined with dots, the
+  // 2 Dec 2026: each feature name is underlined with dots, the
   // cursor is a question mark on it, and its tip opens from the name, with no
   // info icon.
   it('marks each feature name with a dotted underline that opens its tip', () => {
@@ -909,7 +909,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(table).not.toContain('M12 16v-4M12 8h.01');
   });
 
-  // Madison, 1 Dec 2026: Pro launches without the map. Each card runs from
+  // 1 Dec 2026: Pro launches without the map. Each card runs from
   // its own label to the next card's, and Team, the last card, is not checked.
   it('shows no map on the Community or Pro card', () => {
     for (const [i, plan] of PLANS.entries()) {
@@ -936,7 +936,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(items).toEqual([...TEAM_ADDS]);
   });
 
-  // Madison, 30 Nov 2026: nothing on the built page, seen or heard, says Team
+  // 30 Nov 2026: nothing on the built page, seen or heard, says Team
   // is not open or coming.
   it('heads the Team column with its name alone, and never says Team is not open or coming', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
@@ -945,7 +945,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(text).not.toMatch(/\bnot open\b|\bcoming\b/i);
   });
 
-  // Madison, 2 Dec 2026: the table is headed "Compare features across plans"
+  // 2 Dec 2026: the table is headed "Compare features across plans"
   // with nothing under the heading, and the Language Packs are no line or row
   // of their own (Standard mode's note names them).
   it('heads the feature table alone, with no Language Packs line of its own', () => {
@@ -964,7 +964,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
 // The switch's script, run against a stand-in page: it shows the switch, and
 // each click sets the billing and which button is pressed.
-// The patch's pause control (Madison, 2 Dec 2026): each click toggles the
+// The patch's pause control (2 Dec 2026): each click toggles the
 // pause and the pressed state, and the ring is readied only by the script.
 describe('pricing-patch.js', () => {
   const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-patch.js'), 'utf-8');

@@ -7,7 +7,7 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 ## Layout
 
-- `src/pages/`: `index.astro`, `legesher-for-education.astro`, the four legal pages (`privacy.astro`,
+- `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders `src/lib/pricing.ts`), the four legal pages (`privacy.astro`,
   `terms.astro`, `usage-policy.astro`, `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -29,13 +29,15 @@ data. Page and layout changes are visual work and are reviewed as such.
   at the top, a numbered section list on the left built from the level-2 headings, and the
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
-  `Footer`, `ButtonLink`), `LegalTable` (a legal document's table in its own sideways scroll box)
+  `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG), `LegalTable` (a legal document's table in its own sideways scroll box)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
-  stripping for the tests that read HTML), `pack-samples.json` (the education
-  page's sample program in every Python pack, generated with `legesher translate`), and the
+  stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
+  on `/pricing`; `pricing.test.ts` holds the page to it), `pack-samples.json` (the education
+  page's sample program in every Python pack, generated with `legesher translate`; the pricing
+  page's FAQ reads its language count and list from it, so regenerate it when a pack ships), and the
   co-located `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images, `robots.txt`, `legal/` (the legal documents' PDFs, made by
@@ -67,7 +69,7 @@ guards once per document in `src/content/legal`, and the runtime-secret guard on
 under `src/`.
 
 - `npm test`: ` Test Files  20 passed (20)` then `      Tests  521 passed (521)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  16 passed | 4 skipped (20)` then `      Tests  397 passed | 97 skipped (494)`
+  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  404 passed | 96 skipped (500)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
