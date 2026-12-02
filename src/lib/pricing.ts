@@ -265,49 +265,82 @@ export const INVITATION =
  */
 export const NATURAL_LANGUAGE_COUNT = packSamples.samples.length;
 
+/** A language with a Legesher Language Pack, by its English and native names. */
+export type PackLanguage = { code: string; english: string; native: string; dir: 'ltr' | 'rtl' };
+
+/** Every language with a Legesher Language Pack, from the generated pack samples. */
+export const PACK_LANGUAGES: readonly PackLanguage[] = packSamples.samples
+  .map((sample): PackLanguage => ({
+    code: sample.code,
+    english: sample.english,
+    native: sample.name,
+    dir: sample.dir === 'rtl' ? 'rtl' : 'ltr',
+  }))
+  // Alphabetical by English name, so a visitor can find theirs.
+  .sort((a, b) => a.english.localeCompare(b.english, 'en'));
+
+/** The docs page with each language's pack: its native name, direction and status. */
+export const SUPPORTED_LANGUAGES_DOC = `${LINKS.docs}reference/supported-languages/`;
+
+/** The public repository where the Legesher Language Packs are reviewed and grown. */
+export const LANGUAGE_PACKS_REPO = 'https://github.com/legesher/language-packs';
+
+export type FaqItem = {
+  question: string;
+  answer: string;
+  /** A link; when inline, its label is a phrase of the answer and links there. */
+  link?: { label: string; href: string; inline?: boolean };
+  /** The languages listed under the answer. */
+  languages?: readonly PackLanguage[];
+};
+
 /**
- * The FAQ (Madison, 2 Dec 2026): what Legesher covers first, then the plan
- * questions, with answers that link to the policy that settles them.
+ * The FAQ, in Madison's words (2 Dec 2026), with grammar and the page's
+ * product names applied: what Legesher covers first, then the plan
+ * questions, with answers that link to the page that settles them.
  */
-export const FAQ: readonly { question: string; answer: string; link?: { label: string; href: string } }[] = [
+export const FAQ: readonly FaqItem[] = [
   {
-    // The packs are written for Python 3.10 to 3.14, and the legesher
-    // package needs Python 3.10 or later.
+    // The packs ship 3.10.yml to 3.14.yml, and the legesher package needs
+    // Python 3.10 or later. 3.15 joins the range when the packs carry a 3.15
+    // file (CORE-2833; Madison, 18 Nov 2026: the range moves only then).
     question: 'What programming languages do you support?',
-    answer: 'Python, versions 3.10 to 3.14. More programming languages are on our roadmap.',
-  },
-  {
-    question: 'How many natural languages do you support?',
-    answer: `${NATURAL_LANGUAGE_COUNT}, English included. Each has its own Legesher Language Pack, and some packs go further than others.`,
-  },
-  {
-    // Every account records the languages its owner chooses at sign-up, and
-    // those tell Legesher which to build next (the page's subtitle).
-    question: "Legesher doesn't support my language yet. What do I do?",
-    answer: 'Tell us which language you need, and choose it on your account when you sign up. Every account helps us know which languages to build next.',
+    answer: 'We currently support Python (versions 3.10 to 3.14). Let us know what programming language we should add next.',
     link: { label: 'Email hello@legesher.com', href: LINKS.email },
   },
   {
-    question: 'Do I need a paid plan for a private repository?',
-    // Pricing SoT 2.7: in a private repository, your own code and the hosted
-    // features are paid; the packs and the open tools work anywhere.
+    question: 'How many natural languages do you support?',
+    answer: `We currently support ${NATURAL_LANGUAGE_COUNT} different languages, listed below. You can see the breakdown of each one at Supported languages.`,
+    link: { label: 'Supported languages', href: SUPPORTED_LANGUAGES_DOC, inline: true },
+    languages: PACK_LANGUAGES,
+  },
+  {
+    // Every account records the languages its owner chooses, any ISO 639-1
+    // language, supported or not (legesher-app src/lib/languages.ts).
+    question: "Legesher doesn't support my language yet. What do I do?",
     answer:
-      "The Legesher Language Packs and the Legesher tech layer are free in every repository. Localizing your own code and Legesher's hosted features in a private repository need Pro.",
+      'You can help others wanting to create in your language by adding that language to our Legesher Language Packs. Be sure to select that language in your own Legesher account. Inviting your friends, family and community to join Legesher also helps us know which languages to support.',
+    link: { label: 'Legesher Language Packs', href: LANGUAGE_PACKS_REPO, inline: true },
+  },
+  {
+    question: 'Do I need a paid plan for a private repository?',
+    answer:
+      'Yes. Legesher for private repositories is only available with a paid plan (Pro, Team or Enterprise). You can use the Community plan for personal use projects in public repositories.',
   },
   {
     question: 'What is a Founding Member?',
     answer:
-      'Founding Member is a title for the first 100 paid annual customers in each language. You get $71.68 off your first year, so it costs $168.32; then Pro is $240 a year, and you keep the title. The language is the one you choose on your account, and it is set when you claim your seat in your account after you sign up.',
+      "We'd like to celebrate the first 100 users in each language when they sign up for Legesher's Pro plan. There are 7,168 living languages in the world, so we thought it fitting to give $71.68 off your first-year annual subscription. Claim your seat today by adding the languages you know in your Legesher account and signing up for the Pro plan.",
   },
   {
     question: 'What happens if I cancel?',
     answer:
-      'Your plan keeps working to the end of the period you paid for. Then your account moves to the Community plan. The code in your repositories keeps running. To avoid the next charge, cancel at least a day before your renewal date.',
+      'If you cancel your Pro subscription, your account will be moved to the Community plan at the end of the period that you paid for. To avoid an unwanted charge, cancel at least a day before your renewal date.',
     link: { label: 'Subscriptions and cancellation', href: '/terms#payments' },
   },
   {
-    question: 'Who do I pay?',
-    answer: `You pay Legesher. ${PRICE_TERMS}`,
+    question: 'How do I pay?',
+    answer: `Subscriptions are processed through your Legesher account, in the "Billing" section. ${PRICE_TERMS}`,
     link: { label: 'Payments', href: '/terms#payments' },
   },
 ];

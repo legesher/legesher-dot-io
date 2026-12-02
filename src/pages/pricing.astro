@@ -351,14 +351,32 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   <span class="text-2xl leading-none text-brand-coral transition-transform duration-300 group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
                 <p class="mt-3 text-gray-700">
-                  {item.answer}
-                  {item.link && (
+                  {item.link?.inline && item.answer.includes(item.link.label) ? (
+                    <>{item.answer.slice(0, item.answer.indexOf(item.link.label))}<a href={item.link.href} class={linkClass}>{item.link.label}</a>{item.answer.slice(item.answer.indexOf(item.link.label) + item.link.label.length)}</>
+                  ) : (
                     <>
-                      {' '}
-                      <a href={item.link.href} class={linkClass}>{item.link.label}</a>
+                      {item.answer}
+                      {item.link && (
+                        <>
+                          {' '}
+                          <a href={item.link.href} class={linkClass}>{item.link.label}</a>
+                        </>
+                      )}
                     </>
                   )}
                 </p>
+                {item.languages && (
+                  <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-700 sm:grid-cols-3" aria-label="Supported languages" data-faq-languages>
+                    {item.languages.map((language) => (
+                      <li lang={language.code}>
+                        <span lang="en">{language.english}</span>
+                        {language.native !== language.english && (
+                          <span class="text-gray-500"> (<bdi dir={language.dir}>{language.native}</bdi>)</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </details>
             ))}
           </div>

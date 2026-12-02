@@ -54,8 +54,13 @@ describe('pricing.ts', () => {
     expect(PLANS.map((plan) => plan.name)).toEqual(PLAN_NAMES);
   });
 
+  // Every figure shown is a decided one, and the four prices always show.
+  // Madison, 2 Dec 2026: the Founding Member answer no longer states the
+  // first-year rate or the price after it.
   it('shows only the decided figures', () => {
-    expect([...figures(visitorText)].sort()).toEqual([...ALLOWED_FIGURES].sort());
+    const shown = figures(visitorText);
+    for (const figure of shown) expect(ALLOWED_FIGURES.has(figure), figure).toBe(true);
+    for (const figure of ['$0', '$20', '$25', '$71.68']) expect(shown.has(figure), figure).toBe(true);
   });
 
   it('gives a figure only to Community and Pro', () => {
@@ -142,12 +147,13 @@ describe('pricing.ts', () => {
     expect(FOUNDING.patch.ring).toBe(FOUNDING.title.toUpperCase());
     expect(FOUNDING.patch.centre[0]).toBe(FOUNDING.discount);
     expect(FOUNDING.patch.centre.join(' ').toLowerCase()).toBe(`${FOUNDING.discount} off your first year`);
-    // The questions carry the rest: who qualifies, the first-year price and the price after it.
+    // The question carries who qualifies and the offer, in Madison's words
+    // (2 Dec 2026): the first 100 in each language, on the Pro plan, with
+    // the discount on the first year of the annual subscription.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
-    expect(answer).toContain(`first ${FOUNDING.seats} paid annual customers in each language`);
-    expect(answer).toContain(FOUNDING.discount);
-    expect(answer).toContain(FOUNDING.rate);
-    expect(answer).toContain(`${FOUNDING.listPrice} a year`);
+    expect(answer).toContain(`first ${FOUNDING.seats} users in each language`);
+    expect(answer).toContain("Legesher's Pro plan");
+    expect(answer).toContain(`${FOUNDING.discount} off your first-year annual subscription`);
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
   });
@@ -427,7 +433,9 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   it('shows only the decided figures', () => {
-    expect([...figures(text)].sort()).toEqual([...ALLOWED_FIGURES].sort());
+    const shown = figures(text);
+    for (const figure of shown) expect(ALLOWED_FIGURES.has(figure), figure).toBe(true);
+    for (const figure of ['$0', '$20', '$25', '$71.68']) expect(shown.has(figure), figure).toBe(true);
   });
 
   it.each(FORBIDDEN)('never says %s', (_rule, pattern) => {
@@ -603,8 +611,24 @@ suite('the built /pricing page (needs npm run build)', () => {
     // The count follows the shipped packs, English included.
     expect(NATURAL_LANGUAGE_COUNT).toBe(packSamples.samples.length);
     expect(packSamples.samples.map((sample: { code: string }) => sample.code)).toContain('en');
-    expect(FAQ[1].answer).toMatch(new RegExp(`^${NATURAL_LANGUAGE_COUNT}, English included\\.`));
-    expect(FAQ[2].link?.href).toBe(LINKS.email);
+    expect(FAQ[1].answer).toContain(`We currently support ${NATURAL_LANGUAGE_COUNT} different languages`);
+    // Every language is listed under the answer, by its English and native
+    // names, native names in their own direction.
+    const list = faq.match(/<ul\b[^>]*data-faq-languages[^>]*>[\s\S]*?<\/ul>/)?.[0] ?? '';
+    const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
+    expect(items).toHaveLength(NATURAL_LANGUAGE_COUNT);
+    expect(list).toMatch(/<bdi dir="rtl"[^>]*>العربية<\/bdi>/);
+    // The answers link inline: the supported-languages doc page and the
+    // public language packs repository; "Let us know" goes to hello@.
+    expect(faq).toMatch(/<a href="https:\/\/docs\.legesher\.io\/reference\/supported-languages\/"[^>]*>Supported languages<\/a>/);
+    expect(faq).toMatch(/our\s+<a href="https:\/\/github\.com\/legesher\/language-packs"[^>]*>Legesher Language Packs<\/a>/);
+    expect(FAQ[0].link?.href).toBe(LINKS.email);
+    // An inline link sits flush against the words after it, with no stray space.
+    expect(faq).not.toMatch(/<\/a>\s+[.,]/);
+    // The list is alphabetical by English name.
+    const english = items.map((inner) => textOf(inner.match(/<span lang="en"[^>]*>([^<]*)</)?.[1] ?? ''));
+    expect(english).toEqual([...english].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(FAQ[0].answer).toContain('Python (versions 3.10 to 3.14)');
     for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
