@@ -595,7 +595,12 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).not.toMatch(/Built on Legesher's open source/);
     expect(main).not.toMatch(/\bid="custom"/);
     expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
-    expect(main).toMatch(/<section\b[^>]*id="education"/);
+    // Madison, 2 Dec 2026: the education card sits on the page itself, with
+    // no dark band behind it.
+    const education = main.match(/<section\b[^>]*id="education"[^>]*>/)?.[0] ?? '';
+    expect(education).not.toBe('');
+    expect(education).not.toMatch(/\bbg-|\bborder-t/);
+    expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-\[#333333\][^"]*\btext-white\b[^"]*"[^>]*data-education-card/);
   });
 
   // Madison, 2 Dec 2026: the section is the FAQ, and opens with what
