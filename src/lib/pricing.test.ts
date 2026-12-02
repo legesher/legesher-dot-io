@@ -256,9 +256,8 @@ describe('pricing.ts', () => {
     expect(Object.keys(groups)).toEqual([
       'Usage',
       'Core features',
-      'Programming language localization (via available Legesher Language Packs)',
+      'Programming language localization',
       'Enhanced localization',
-      'Team collaboration',
       'User management',
       'Support',
     ]);
@@ -273,26 +272,29 @@ describe('pricing.ts', () => {
     expect(privateRow?.detail).toMatch(/^Packs work anywhere\b/);
     expect(privateRow?.detail).toMatch(/\byour own code\b/);
     expect(privateRow?.detail).toMatch(/\bhosted features\b/);
-    expect(groups['Core features'].map(([feature]) => feature)).toEqual(['Legesher CLI', 'Legesher IDE extension', 'Legesher MCP server', 'Git filter and pre-commit hook', 'Legibility report']);
+    expect(groups['Core features'].map(([feature]) => feature)).toEqual(['Legesher CLI', 'Legesher IDE extension', 'Legesher MCP server', 'Commit Guard', 'Tooltip support', 'Legibility report']);
+    // Madison, 2 Dec 2026: the guard by name, with its parts as the row's note,
+    // and tooltips for everyone.
+    const rowsByName = Object.fromEntries(COMPARE.groups.flatMap((group) => group.rows).map((row) => [row.feature, row]));
+    expect(rowsByName['Commit Guard'].note).toBe('Git filter and pre-commit hook');
+    expect(rowsByName['Tooltip support'].cells).toEqual([true, true, true]);
+    // Madison, 2 Dec 2026: the packs are the category's note, not its title.
+    expect(COMPARE.groups.find((group) => group.title === 'Programming language localization')?.note).toBe('Via available Legesher Language Packs');
     expect(TECH_LAYER_PARTS).toBe('CLI, IDE extension, and MCP server');
     // The categories the shipped packs carry; no dunder names or f-string
     // prefix until they are built (reviewer, 2 Dec 2026).
-    expect(groups['Programming language localization (via available Legesher Language Packs)']).toEqual(
-      [
-        ['Reserved words', [true, true, true]],
-        ['Error messages', Array(3).fill({ value: true, note: 'Spanish and Arabic so far' })],
-        ['Native digits', [true, true, true]],
-        ['Implicit parameters (self and cls)', [true, true, true]],
-      ],
+    // Madison, 2 Dec 2026: no note under the error messages checks.
+    expect(groups['Programming language localization']).toEqual(
+      ['Reserved words', 'Error messages', 'Native digits', 'Implicit parameters (self and cls)'].map((feature) => [feature, [true, true, true]]),
     );
     expect(groups['Enhanced localization']).toEqual([
       ['Identifier names', [false, true, true]],
       ['Comments', [false, true, true]],
       ['Docstrings', [false, true, true]],
-      ["Connect your AI provider's API key", ['Public repositories', true, true]],
+      ['Bring Your Own Model', ['Public repositories', true, true]],
+      ['Legesher Map Integration + Support', [false, false, true]],
     ]);
     expect(visitorText).not.toMatch(/translat/i);
-    expect(groups['Team collaboration'].map(([feature]) => feature)).toEqual(['Legesher Map Integration + Support']);
     expect(groups['User management'].map(([feature]) => feature)).toEqual([
       'Browser sign-in from every Legesher tool',
       'API keys for each project or machine',
@@ -808,9 +810,17 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(notes.map((inner) => textOf(inner))).toEqual([
       'Included Personal use only',
       '1,000 requests per minute Custom usage available',
-      ...Array(3).fill('Included Spanish and Arabic so far'),
     ]);
     expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
+  });
+
+  // Madison, 2 Dec 2026: a category can carry a note under its name, and a
+  // feature a note under its name.
+  it('shows category and feature notes under their names', () => {
+    const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
+    expect([...table.matchAll(/data-group-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Via available Legesher Language Packs']);
+    expect([...table.matchAll(/data-row-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Git filter and pre-commit hook']);
+    expect(textOf(table)).toContain('Programming language localization Via available Legesher Language Packs');
   });
 
   // Madison, 2 Dec 2026: each feature name is underlined with dots, the

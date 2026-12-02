@@ -250,7 +250,10 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               <tbody>
                 <tr>
                   <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-gray-200 bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
-                    <span class="inline-block max-md:sticky max-md:left-4">{group.title}</span>
+                    <span class="inline-block max-md:sticky max-md:left-4">
+                      {group.title}
+                      {group.note && <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-gray-500" data-group-note>{group.note}</span>}
+                    </span>
                   </th>
                 </tr>
                 {group.rows.map((row, r) => (
@@ -270,6 +273,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                         >
                           {row.feature}
                         </button>
+                        {row.note && <span class="block text-sm text-gray-500" data-row-note>{row.note}</span>}
                         <span
                           role="tooltip"
                           id={`feature-detail-${g}-${r}`}

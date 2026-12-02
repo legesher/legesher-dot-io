@@ -293,7 +293,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
 export type Cell = boolean | string | { value: boolean | string; note: string };
 
 /** A feature row: its name, what it means (shown on hover and focus), and one cell per column. */
-export type CompareRow = { feature: string; detail: string; cells: readonly Cell[] };
+export type CompareRow = { feature: string; detail: string; cells: readonly Cell[]; /** Small grey words under the feature's name (Madison, 2 Dec 2026). */ note?: string };
 
 /**
  * Every feature, plan by plan. The Community and Pro columns are live
@@ -320,7 +320,7 @@ export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
 export const COMPARE: {
   heading: string;
   columns: readonly { name: string }[];
-  groups: readonly { title: string; rows: readonly CompareRow[] }[];
+  groups: readonly { title: string; /** Small grey words under the category's name (Madison, 2 Dec 2026). */ note?: string; rows: readonly CompareRow[] }[];
 } = {
   // Madison, 2 Dec 2026: the heading, and no lead or hint under it. The rule
   // stands without being said on the page: the Community and Pro columns
@@ -358,7 +358,11 @@ export const COMPARE: {
         // No other editor is named until the extension is tested there (CORE-3005).
         { feature: 'Legesher IDE extension', detail: 'Read and write in your language in VS Code.', cells: [true, true, true] },
         { feature: 'Legesher MCP server', detail: 'Localization tools for your AI assistant.', cells: [true, true, true] },
-        { feature: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
+        // Madison, 2 Dec 2026: the guard by its name, its parts as the note.
+        { feature: 'Commit Guard', note: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
+        // Madison, 2 Dec 2026: tooltips for everyone. The language server the
+        // IDE extension starts shows documentation on hover.
+        { feature: 'Tooltip support', detail: 'Hover in your editor for documentation in your language.', cells: [true, true, true] },
         { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
       ],
     },
@@ -369,12 +373,15 @@ export const COMPARE: {
       // the packs' messages section (Spanish and Arabic so far); native
       // digits; and self and cls, the packs' implicit parameters. Dunder
       // names and the f-string prefix are not built yet (reviewer).
-      title: 'Programming language localization (via available Legesher Language Packs)',
+      // Madison, 2 Dec 2026: the packs as the category's note.
+      title: 'Programming language localization',
+      note: 'Via available Legesher Language Packs',
       rows: [
         { feature: 'Reserved words', detail: 'Keywords, built-in functions and exception names.', cells: [true, true, true] },
         // Only the Spanish and Arabic packs carry error messages so far
-        // (CORE-2630), so each check says so (reviewer, 2 Dec 2026).
-        { feature: 'Error messages', detail: 'Error messages in your language, in packs that carry them.', cells: Array(3).fill({ value: true, note: 'Spanish and Arabic so far' }) },
+        // (CORE-2630); the tip says "in packs that carry them". Madison,
+        // 2 Dec 2026: no note under the checks.
+        { feature: 'Error messages', detail: 'Error messages in your language, in packs that carry them.', cells: [true, true, true] },
         { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
         { feature: 'Implicit parameters (self and cls)', detail: 'The first parameter of a method.', cells: [true, true, true] },
       ],
@@ -387,12 +394,9 @@ export const COMPARE: {
         { feature: 'Identifier names', detail: "Your variables, functions and classes, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Comments', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
-        { feature: "Connect your AI provider's API key", detail: 'Localize names and comments with your own key.', cells: ['Public repositories', true, true] },
-      ],
-    },
-    {
-      title: 'Team collaboration',
-      rows: [
+        // Madison, 2 Dec 2026: "Bring Your Own Model".
+        { feature: 'Bring Your Own Model', detail: "Localize names and comments with your own provider's key.", cells: ['Public repositories', true, true] },
+        // Madison, 2 Dec 2026: the map belongs with enhanced localization.
         { feature: 'Legesher Map Integration + Support', detail: 'Everyone reads the same names, each in their own language.', cells: [false, false, true] },
       ],
     },
