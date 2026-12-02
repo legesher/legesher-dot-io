@@ -589,18 +589,15 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // 30 Nov 2026: the open source section is off the page for now.
-  // 2 Dec 2026: so is the custom work section, which needs more work.
-  it('leaves out the open source and custom work sections', () => {
+  // 2 Dec 2026: so are the custom work and education sections, and the FAQ
+  // sits on a pale blue band.
+  it('leaves out the open source, custom work and education sections', () => {
     expect(main).not.toMatch(/\bid="open-source"/);
     expect(main).not.toMatch(/Built on Legesher's open source/);
     expect(main).not.toMatch(/\bid="custom"/);
     expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
-    // 2 Dec 2026: the education card sits on the page itself, with
-    // no dark band behind it.
-    const education = main.match(/<section\b[^>]*id="education"[^>]*>/)?.[0] ?? '';
-    expect(education).not.toBe('');
-    expect(education).not.toMatch(/\bbg-|\bborder-t/);
-    expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-\[#333333\][^"]*\btext-white\b[^"]*"[^>]*data-education-card/);
+    expect(main).not.toMatch(/\bid="education"|For schools and course providers/);
+    expect(main).toMatch(/<section\b[^>]*id="questions"[^>]*class="[^"]*\bbg-brand-background-cyan\b|<section\b[^>]*class="[^"]*\bbg-brand-background-cyan\b[^"]*"[^>]*id="questions"/);
   });
 
   // 2 Dec 2026: the section is the FAQ, and opens with what

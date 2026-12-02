@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Pricing page.** A page at `/pricing` with the Community, Pro, and Team and Enterprise plans,
   monthly and annual billing (annual saves 20%), the Founding Member offer as a badge on Pro, a
-  feature table by category with a short note on each feature, an education card and an FAQ. Every
+  feature table by category with a short note on each feature, and an FAQ. Every
   price, plan and promise comes from `src/lib/pricing.ts`, and `src/lib/pricing.test.ts` holds the
   page to it: the decided figures only, live features only in the Community and Pro columns, one
   name per product, and the scripts and styles inside the Content Security Policy.

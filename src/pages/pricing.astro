@@ -1,7 +1,7 @@
 ---
 // Pricing (CORE-2098): the plans, with the founding offer as a banner on
 // Pro, the open source every plan is built on, the features of each
-// plan, education, and the FAQ.
+// plan, and the FAQ.
 // Every price, plan name and plan promise comes from src/lib/pricing.ts; this
 // file only lays them out. The questions are native <details> elements, so
 // they need no script; the feature-row tips load one external script, and the
@@ -322,25 +322,8 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
       </div>
     </section>
 
-    {/* 2 Dec 2026: no band behind the education card, just the card. */}
-    <section id="education" class="pt-4 pb-4 scroll-mt-20">
-      <div class="container mx-auto px-4 max-w-6xl">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 rounded-2xl bg-[#333333] p-6 text-white md:p-10" data-education-card>
-          <div class="max-w-2xl space-y-4">
-            <p class="text-sm font-semibold uppercase tracking-widest text-brand-light-coral">Education</p>
-            <h2 class="text-3xl md:text-4xl font-bold text-white">For schools and course providers</h2>
-            <p class="text-lg text-[#d9dde0]">
-              We localize the courses you already teach, every code sample included, into your learners' languages.
-            </p>
-          </div>
-          <div class="flex items-start">
-            <ButtonLink href="/legesher-for-education" size="lg" class="primary-button">Legesher for Education</ButtonLink>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="questions" class="py-20 scroll-mt-20">
+    {/* 2 Dec 2026: the FAQ on a pale blue band, so the page ends in Pro's colour. */}
+    <section id="questions" class="bg-brand-background-cyan py-20 scroll-mt-20">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl">
           <h2 class="text-3xl md:text-4xl font-bold leading-tight">FAQ</h2>
