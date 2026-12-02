@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_ROW_GROUP, TECH_LAYER_PARTS } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, type Cell } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -40,6 +40,9 @@ const ALLOWED_ADDRESSES = new Set(['hello@legesher.com']);
 const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 
 /** Every string the page renders from pricing.ts, comments excluded. */
+/** A cell's mark or words, without the note under it. */
+const valueOf = (cell: Cell) => (typeof cell === 'object' ? cell.value : cell);
+
 const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, CUSTOM, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
@@ -73,7 +76,7 @@ describe('pricing.ts', () => {
   // 2 Dec 2026: named as the Legesher Bridge API's enhanced mode.
   it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
     // Madison, 2 Dec 2026: the table shows what enhanced mode gives.
-    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Names');
+    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Identifier names');
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const individual = COMPARE.columns.findIndex((column) => column.name === 'Pro');
@@ -106,8 +109,10 @@ describe('pricing.ts', () => {
     expect(cards).not.toMatch(/requests per minute|\bper minute\b/);
     // Madison, 2 Dec 2026: one row of requests per minute across the plans.
     // Team's custom usage is its own row under usage (Madison, 2 Dec 2026).
-    const rpm = COMPARE.groups.flatMap((group) => group.rows).filter((row) => /requests per minute/i.test(row.feature));
-    expect(rpm.map((row) => [row.feature, row.cells])).toEqual([['Legesher Bridge API requests per minute', ['60', '300', '1,000']]]);
+    // Madison, 2 Dec 2026: requests per minute in each cell, custom usage as
+    // the note under Team's.
+    const usage = COMPARE.groups.flatMap((group) => group.rows).filter((row) => /Bridge API usage/.test(row.feature));
+    expect(usage.map((row) => [row.feature, row.cells])).toEqual([['Legesher Bridge API usage', ['60 requests per minute', '300 requests per minute', { value: '1,000 requests per minute', note: 'Custom usage available' }]]]);
     expect(visitorText).not.toMatch(/\bmore Bridge API requests\b|\bhighe(?:r|st) limits\b/i);
   });
 
@@ -218,9 +223,17 @@ describe('pricing.ts', () => {
   it("checks Team's own rows in the Team column alone", () => {
     const team = COMPARE.columns.findIndex((column) => column.name === 'Team');
     expect(team).toBe(COMPARE.columns.length - 1);
-    const teamOnly = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.cells.filter((cell) => cell !== false).length === 1 && row.cells[team] !== false);
-    expect(teamOnly.map((row) => row.feature).sort()).toEqual([...TEAM_ADDS].sort());
+    const rows = COMPARE.groups.flatMap((group) => group.rows);
+    const teamOnly = rows.filter((row) => row.cells.filter((cell) => valueOf(cell) !== false).length === 1 && valueOf(row.cells[team]) !== false);
     for (const row of teamOnly) expect(row.cells[team], row.feature).toBe(true);
+    // Madison, 2 Dec 2026: every line of Team's card has the table row that
+    // carries it, and Team has it there.
+    expect(Object.keys(TEAM_LINE_IN_TABLE).sort()).toEqual([...TEAM_ADDS].sort());
+    for (const [line, feature] of Object.entries(TEAM_LINE_IN_TABLE)) {
+      const row = rows.find((r) => r.feature === feature);
+      expect(row, line).toBeDefined();
+      expect(valueOf(row!.cells[team]), line).not.toBe(false);
+    }
   });
 
   // Keys are a security habit, not a plan feature: every plan gets the same
@@ -232,29 +245,27 @@ describe('pricing.ts', () => {
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
-  // Madison, 2 Dec 2026: usage and core features first, core features being
-  // the parts of the Legesher tech layer; then localization, term category
-  // by term category; then team collaboration; account and security and
-  // support last. The account rows promise nothing the Terms do not: the
-  // Terms keep training (with an opt-out) and the right to delete after a
-  // subscription ends.
-  it('orders the feature table usage and core features first, security and support last', () => {
+  // Madison, 2 Dec 2026: usage and core features first; programming language
+  // localization as its own feature, category by category; enhanced
+  // localization; team collaboration; user management and support last. The
+  // user management rows promise nothing the Terms do not: the Terms keep
+  // training (with an opt-out) and the right to delete after a subscription
+  // ends.
+  it('orders the feature table usage and core features first, user management and support last', () => {
     const groups = Object.fromEntries(COMPARE.groups.map((group) => [group.title, group.rows.map((row) => [row.feature, row.cells])]));
     expect(Object.keys(groups)).toEqual([
       'Usage',
-      'Core features (Legesher tech layer)',
-      'Localization (via available Legesher Language Packs)',
-      'Localization of your own code',
+      'Core features',
+      'Programming language localization (via available Legesher Language Packs)',
+      'Enhanced localization',
       'Team collaboration',
-      'Account and security',
+      'User management',
       'Support',
     ]);
-    expect(groups['Usage']).toEqual([
-      ['Public repositories', [true, true, true]],
-      ['Private repositories', [false, true, true]],
-      ['Legesher Bridge API requests per minute', ['60', '300', '1,000']],
-      ['Custom usage of the Legesher Bridge API', [false, false, true]],
-    ]);
+    // Madison, 2 Dec 2026: Community's public repositories are for personal use.
+    expect(groups['Usage'].map(([feature]) => feature)).toEqual(['Public repositories', 'Private repositories', 'Legesher Bridge API usage']);
+    expect(groups['Usage'][0][1]).toEqual([{ value: true, note: 'Personal use only' }, true, true]);
+    expect(groups['Usage'][1][1]).toEqual([false, true, true]);
     // Community's cross on private repositories: the Language Packs work in
     // any repository, and your own code and the hosted features need Pro
     // (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).
@@ -262,37 +273,33 @@ describe('pricing.ts', () => {
     expect(privateRow?.detail).toMatch(/^Packs work anywhere\b/);
     expect(privateRow?.detail).toMatch(/\byour own code\b/);
     expect(privateRow?.detail).toMatch(/\bhosted features\b/);
-    // The core features are the tech layer's parts, the CLI, the IDE
-    // extension and the MCP server first, as the Community card names them.
-    const core = groups['Core features (Legesher tech layer)'].map(([feature]) => feature);
-    expect(core).toEqual(['Legesher CLI', 'Legesher IDE extension', 'Legesher MCP server', 'Git filter and pre-commit hook', 'Legibility report']);
+    expect(groups['Core features'].map(([feature]) => feature)).toEqual(['Legesher CLI', 'Legesher IDE extension', 'Legesher MCP server', 'Git filter and pre-commit hook', 'Legibility report']);
     expect(TECH_LAYER_PARTS).toBe('CLI, IDE extension, and MCP server');
-    // Madison, 2 Dec 2026: "localization", and each term category on a row.
-    // The shipped pack categories and native digits; no dunder names or
-    // f-string prefix until they are built (reviewer, 2 Dec 2026).
-    expect(groups['Localization (via available Legesher Language Packs)']).toEqual(
-      ['Keywords', 'Built-in functions', 'Exception names', 'self and cls', 'Native digits'].map((feature) => [feature, [true, true, true]]),
+    // The categories the shipped packs carry; no dunder names or f-string
+    // prefix until they are built (reviewer, 2 Dec 2026).
+    expect(groups['Programming language localization (via available Legesher Language Packs)']).toEqual(
+      ['Reserved words', 'Error messages', 'Native digits', 'Implicit parameters (self and cls)'].map((feature) => [feature, [true, true, true]]),
     );
-    expect(groups['Localization of your own code']).toEqual([
-      ['Names', [false, true, true]],
+    expect(groups['Enhanced localization']).toEqual([
+      ['Identifier names', [false, true, true]],
       ['Comments', [false, true, true]],
       ['Docstrings', [false, true, true]],
-      ['Names and comments with your own model key', ['Public repositories', true, true]],
+      ["Connect your AI provider's API key", ['Public repositories', true, true]],
     ]);
     expect(visitorText).not.toMatch(/translat/i);
-    expect(groups['Team collaboration'].map(([feature]) => feature)).toEqual(['Legesher Map Integration + Support', 'Organization registry configuration']);
-    expect(groups['Account and security'].map(([feature]) => feature)).toEqual([
+    expect(groups['Team collaboration'].map(([feature]) => feature)).toEqual(['Legesher Map Integration + Support']);
+    expect(groups['User management'].map(([feature]) => feature)).toEqual([
       'Browser sign-in from every Legesher tool',
       'API keys for each project or machine',
       'Keys, usage and settings in your account',
       'Billing, invoices and cancellation',
+      'Centralized billing and user management',
+      'Organization registry configuration',
     ]);
-    expect(groups['Support']).toEqual([
-      ['Priority support', [false, false, true]],
-      ['Personalized migration support', [false, false, true]],
-    ]);
-    // Every Team line has a place in the table.
-    expect(Object.keys(TEAM_ROW_GROUP).sort()).toEqual([...TEAM_ADDS].sort());
+    expect(groups['Support']).toEqual(['Priority support', 'Custom terms', 'Uptime SLA', 'Onboarding'].map((feature) => [feature, [false, false, true]]));
+    // Single sign-on and its kin are roadmap until a buyer asks (Pricing SoT
+    // 2.3), so the table does not offer them.
+    expect(visitorText).not.toMatch(/\b(?:SSO|SAML|SCIM)\b|single sign-on/i);
     expect(visitorText).not.toMatch(/\b(?:never|not) used for training\b|\btrain(?:ed|ing)? on your code\b|nothing is deleted/i);
     // Support appears only in its own last group, Team-only.
     expect(COMPARE.groups.filter((group) => /support/i.test(group.title)).map((group) => group.title)).toEqual(['Support']);
@@ -787,6 +794,16 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(`${textOf(main)} ${description}`).not.toMatch(/translat/i);
   });
 
+  // Madison, 2 Dec 2026: a short note under a cell's mark or words:
+  // "Personal use only" under Community's public repositories check, and
+  // "Custom usage available" under Team's requests per minute.
+  it('shows a cell note under its mark or words', () => {
+    const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
+    const notes = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, inner]) => inner).filter((inner) => inner.includes('data-cell-note'));
+    expect(notes.map((inner) => textOf(inner))).toEqual(['Included Personal use only', '1,000 requests per minute Custom usage available']);
+    expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
+  });
+
   // Madison, 2 Dec 2026: each feature name is underlined with dots, the
   // cursor is a question mark on it, and its tip opens from the name, with no
   // info icon.
@@ -825,7 +842,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('marks every included feature in the table with the same soft check', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
     const included = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, inner]) => inner).filter((inner) => inner.includes('>Included<'));
-    const expected = COMPARE.groups.flatMap((group) => group.rows).flatMap((row) => row.cells).filter((cell) => cell === true).length;
+    const expected = COMPARE.groups.flatMap((group) => group.rows).flatMap((row) => row.cells).filter((cell) => valueOf(cell) === true).length;
     expect(included.length).toBe(expected);
     for (const inner of included) expect(inner).toMatch(SOFT_CHECK);
     expect(main).not.toMatch(/emerald-600|stroke="#fff"/);

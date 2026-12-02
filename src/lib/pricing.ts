@@ -85,14 +85,6 @@ export const TEAM_ADDS: readonly string[] = [
   'Personalized migration support',
 ];
 
-/** What each Team row means, shown when a visitor points at or focuses the row. Draft wording for Madison's read. */
-const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
-  'Legesher Map Integration + Support': 'Everyone reads the same names, each in their own language.',
-  'Custom usage of the Legesher Bridge API': 'Usage and rate limits set for your organization.',
-  'Organization registry configuration': "Your organization's own terms, private to your team.",
-  'Priority support': 'Your questions answered first.',
-  'Personalized migration support': 'Help moving your code and workflow onto Legesher.',
-};
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
@@ -298,7 +290,7 @@ export const FAQ: readonly { question: string; answer: string; link?: { label: s
 ];
 
 /** A cell in the feature table: included, not included, or a short qualifier. */
-export type Cell = boolean | string;
+export type Cell = boolean | string | { value: boolean | string; note: string };
 
 /** A feature row: its name, what it means (shown on hover and focus), and one cell per column. */
 export type CompareRow = { feature: string; detail: string; cells: readonly Cell[] };
@@ -312,22 +304,18 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
  */
 
 /**
- * Where each of Team's lines sits in the feature table (Madison, 2 Dec 2026):
- * custom usage with usage, the map and the registry with team collaboration,
- * and the two services under support. The card lists them in TEAM_ADDS order.
+ * The feature-table row that carries each line of Team's card (Madison,
+ * 2 Dec 2026), so the card never promises what the table leaves out. Custom
+ * usage is the note under Team's Legesher Bridge API usage, and migration
+ * support is onboarding.
  */
-export const TEAM_ROW_GROUP: Readonly<Record<string, 'usage' | 'collaboration' | 'support'>> = {
-  'Legesher Map Integration + Support': 'collaboration',
-  'Custom usage of the Legesher Bridge API': 'usage',
-  'Organization registry configuration': 'collaboration',
-  'Priority support': 'support',
-  'Personalized migration support': 'support',
+export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
+  'Legesher Map Integration + Support': 'Legesher Map Integration + Support',
+  'Custom usage of the Legesher Bridge API': 'Legesher Bridge API usage',
+  'Organization registry configuration': 'Organization registry configuration',
+  'Priority support': 'Priority support',
+  'Personalized migration support': 'Onboarding',
 };
-
-const teamRowsIn = (group: 'usage' | 'collaboration' | 'support') => teamRows(TEAM_ADDS.filter((feature) => TEAM_ROW_GROUP[feature] === group));
-
-const teamRows = (features: readonly string[]): CompareRow[] =>
-  features.map((feature) => ({ feature, detail: TEAM_ADD_DETAILS[feature] ?? '', cells: [false, false, true] }));
 
 export const COMPARE: {
   heading: string;
@@ -344,25 +332,27 @@ export const COMPARE: {
   // standard and enhanced mode do is broken down term category by term
   // category, and the Legesher Bridge API is one row of requests per minute.
   // The page says "localization", never "translation" (Madison, 2 Dec 2026).
-  // Madison, 2 Dec 2026: usage and core features first, then localization,
-  // then working as a team, and account and security and support last.
+  // Madison, 2 Dec 2026: usage and core features first, then programming
+  // language localization and enhanced localization, then working as a team,
+  // with user management and support last. Tips come after the categories.
   groups: [
     {
       title: 'Usage',
       rows: [
-        { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [true, true, true] },
+        // Madison, 2 Dec 2026: Community's public repositories are for
+        // personal use only, said under the check.
+        { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [{ value: true, note: 'Personal use only' }, true, true] },
         // The Language Packs work in any repository. Your own code (names,
         // comments, own-key generation) and the hosted features are paid in a
         // private one (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).
         { feature: 'Private repositories', detail: 'Packs work anywhere; your own code and hosted features need Pro.', cells: [false, true, true] },
-        { feature: 'Legesher Bridge API requests per minute', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free}`, `${REQUESTS_PER_MINUTE.individual}`, REQUESTS_PER_MINUTE.team.toLocaleString('en-US')] },
-        ...teamRowsIn('usage'),
+        // Madison, 2 Dec 2026: requests per minute in each cell, and Team's
+        // custom usage as the note under its cell, not a row of its own.
+        { feature: 'Legesher Bridge API usage', detail: 'How many requests your plan can make each minute.', cells: [`${REQUESTS_PER_MINUTE.free} requests per minute`, `${REQUESTS_PER_MINUTE.individual} requests per minute`, { value: `${REQUESTS_PER_MINUTE.team.toLocaleString('en-US')} requests per minute`, note: 'Custom usage available' }] },
       ],
     },
     {
-      // Madison, 2 Dec 2026: the core features are the parts of the Legesher
-      // tech layer, the line on the Community card.
-      title: 'Core features (Legesher tech layer)',
+      title: 'Core features',
       rows: [
         { feature: 'Legesher CLI', detail: 'Localize and run code from your terminal.', cells: [true, true, true] },
         // No other editor is named until the extension is tested there (CORE-3005).
@@ -373,39 +363,42 @@ export const COMPARE: {
       ],
     },
     {
-      // Madison, 2 Dec 2026: "localization", not "translation", and each term
-      // category on its own row: the categories the shipped packs carry
-      // (keywords, builtins, exceptions, implicit_params) and native digits,
-      // all standard mode and free in every repository. Dunder names and the
-      // f-string prefix are in the Pricing SoT's list but not built yet
-      // (term_definitions.py "Future term types"), so they wait (reviewer).
-      title: 'Localization (via available Legesher Language Packs)',
+      // Madison, 2 Dec 2026: everything specific to the programming language
+      // is its own core feature, by category. Reserved words are the
+      // keywords, built-in functions and exception names; error messages are
+      // the packs' messages section (Spanish and Arabic so far); native
+      // digits; and self and cls, the packs' implicit parameters. Dunder
+      // names and the f-string prefix are not built yet (reviewer).
+      title: 'Programming language localization (via available Legesher Language Packs)',
       rows: [
-        { feature: 'Keywords', detail: 'Words such as if, for and def.', cells: [true, true, true] },
-        { feature: 'Built-in functions', detail: 'Functions such as print and len.', cells: [true, true, true] },
-        { feature: 'Exception names', detail: 'Errors such as ValueError.', cells: [true, true, true] },
-        { feature: 'self and cls', detail: 'The first parameter of a method.', cells: [true, true, true] },
+        { feature: 'Reserved words', detail: 'Keywords, built-in functions and exception names.', cells: [true, true, true] },
+        { feature: 'Error messages', detail: 'In packs that carry them, Spanish and Arabic so far.', cells: [true, true, true] },
         { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
+        { feature: 'Implicit parameters (self and cls)', detail: 'The first parameter of a method.', cells: [true, true, true] },
       ],
     },
     {
-      // Madison, 2 Dec 2026: your own code's categories, each on its own row.
-      // Legesher's model localizes them in enhanced mode; your own key does
-      // it on public repositories on Community (Pricing SoT 2.15).
-      title: 'Localization of your own code',
+      // Madison, 2 Dec 2026: a new name for "Localization of your own code",
+      // and your own AI provider's key as a way to connect, not a mode.
+      title: 'Enhanced localization',
       rows: [
-        { feature: 'Names', detail: "Your variables, functions and classes, by Legesher's model.", cells: [false, true, true] },
+        { feature: 'Identifier names', detail: "Your variables, functions and classes, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Comments', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
         { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
-        { feature: 'Names and comments with your own model key', detail: 'Localized with a key from your own model provider.', cells: ['Public repositories', true, true] },
+        { feature: "Connect your AI provider's API key", detail: 'Localize names and comments with your own key.', cells: ['Public repositories', true, true] },
       ],
     },
     {
       title: 'Team collaboration',
-      rows: teamRowsIn('collaboration'),
+      rows: [
+        { feature: 'Legesher Map Integration + Support', detail: 'Everyone reads the same names, each in their own language.', cells: [false, false, true] },
+      ],
     },
     {
-      title: 'Account and security',
+      // Madison, 2 Dec 2026: "User management" in place of "Account and
+      // security", with the registry and central billing. SSO, SAML and SCIM
+      // are not listed: they are roadmap until a buyer asks (Pricing SoT 2.3).
+      title: 'User management',
       rows: [
         { feature: 'Browser sign-in from every Legesher tool', detail: 'Approve a sign-in in your browser, with no key to copy.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
@@ -414,12 +407,20 @@ export const COMPARE: {
         { feature: 'API keys for each project or machine', detail: 'Revoke or rotate one key without breaking the rest.', cells: [true, true, true] },
         { feature: 'Keys, usage and settings in your account', detail: 'All in one place in your Legesher account.', cells: [true, true, true] },
         { feature: 'Billing, invoices and cancellation', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
+        { feature: 'Centralized billing and user management', detail: "One bill and one place to manage your team's seats.", cells: [false, false, true] },
+        { feature: 'Organization registry configuration', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
       ],
     },
     {
-      // Madison, 2 Dec 2026: support last.
+      // Madison, 2 Dec 2026: support last, with custom terms, an uptime SLA
+      // and onboarding (platform setup and migration).
       title: 'Support',
-      rows: teamRowsIn('support'),
+      rows: [
+        { feature: 'Priority support', detail: 'Your questions answered first.', cells: [false, false, true] },
+        { feature: 'Custom terms', detail: 'Terms agreed for your organization.', cells: [false, false, true] },
+        { feature: 'Uptime SLA', detail: 'A service level agreed in your contract.', cells: [false, false, true] },
+        { feature: 'Onboarding', detail: 'Help setting up Legesher and moving your code onto it.', cells: [false, false, true] },
+      ],
     },
   ],
 };
