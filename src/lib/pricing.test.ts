@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -43,7 +44,7 @@ const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 /** A cell's mark or words, without the note under it. */
 const valueOf = (cell: Cell) => (typeof cell === 'object' ? cell.value : cell);
 
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, CUSTOM, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, PRICE_TERMS });
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -367,8 +368,6 @@ describe('pricing.ts', () => {
     expect(team?.price).toEqual({ label: 'Custom' });
     expect(team?.cta.label).toBe('Contact Sales');
     expect(team?.cta.href).toMatch(/^mailto:hello@legesher\.com\?/);
-    // Custom work is a conversation, not a sign-up.
-    expect(CUSTOM.cta.href).toMatch(/^mailto:hello@legesher\.com\?/);
   });
 });
 
@@ -580,14 +579,33 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(svg).not.toMatch(/\sstyle="/);
   });
 
-  // Madison, 30 Nov 2026: the open source section is off the page for now,
-  // and the custom-work section is headed "Hire our team of experts".
-  it('leaves out the open source section, and heads custom work with the team of experts', () => {
+  // Madison, 30 Nov 2026: the open source section is off the page for now.
+  // Madison, 2 Dec 2026: so is the custom work section, which needs more work.
+  it('leaves out the open source and custom work sections', () => {
     expect(main).not.toMatch(/\bid="open-source"/);
     expect(main).not.toMatch(/Built on Legesher's open source/);
-    expect(CUSTOM.heading).toBe('Hire our team of experts');
-    expect(textOf(main)).toContain('Hire our team of experts');
-    expect(CUSTOM.lead).not.toMatch(/^Hire our team/);
+    expect(main).not.toMatch(/\bid="custom"/);
+    expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
+    expect(main).toMatch(/<section\b[^>]*id="education"/);
+  });
+
+  // Madison, 2 Dec 2026: the section is the FAQ, and opens with what
+  // Legesher covers: programming languages, natural languages, and what to do
+  // when yours is missing.
+  it('heads the FAQ with what Legesher covers', () => {
+    const faq = main.slice(main.indexOf('id="questions"'));
+    expect(textOf(faq.slice(faq.indexOf('<h2'), faq.indexOf('</h2>')))).toBe('FAQ');
+    expect(FAQ.slice(0, 3).map((item) => item.question)).toEqual([
+      'What programming languages do you support?',
+      'How many natural languages do you support?',
+      "Legesher doesn't support my language yet. What do I do?",
+    ]);
+    // The count follows the shipped packs, English included.
+    expect(NATURAL_LANGUAGE_COUNT).toBe(packSamples.samples.length);
+    expect(packSamples.samples.map((sample: { code: string }) => sample.code)).toContain('en');
+    expect(FAQ[1].answer).toMatch(new RegExp(`^${NATURAL_LANGUAGE_COUNT}, English included\\.`));
+    expect(FAQ[2].link?.href).toBe(LINKS.email);
+    for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
   // Madison, 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, in her words.

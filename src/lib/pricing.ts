@@ -15,7 +15,7 @@
 //   discount after a language's hundred is not, and the code never is. The
 //   claim page in the account app is the only way to the offer.
 // - No figure for Team or Enterprise: both are quoted through a
-//   conversation, as is custom work.
+//   conversation.
 // - No feature a Community or Pro customer cannot use today. Those
 //   columns of COMPARE are live features only. The map is not released,
 //   so the page launches without it on Pro (Madison, 1 Dec 2026); it joins
@@ -23,6 +23,7 @@
 //   through a conversation: its column checks what Team includes, and the
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
+import packSamples from './pack-samples.json';
 
 /** A price as a visitor reads it: the amount and what it is per. */
 export type Price = { amount: string; per?: string } | { label: string };
@@ -253,26 +254,45 @@ export const BILLING = {
 export const INVITATION =
   'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.';
 
-/** Custom work: integration and builds, quoted for each organization. Education follows it on the page. */
-export const CUSTOM = {
-  // Madison, 30 Nov 2026: "Hire our team of experts" as the heading.
-  heading: 'Hire our team of experts',
-  lead: 'We build out your custom solutions for localized software.',
-  items: [
-    { title: 'Your repositories and pipeline', text: 'Legesher built into the way your organization already writes, reviews and ships code.' },
-    { title: 'Your own systems', text: 'A Legesher engine that runs inside your organization, for teams whose code cannot leave it.' },
-    { title: 'Your learning platform', text: 'Localized code in the courses and tools your learners already use.' },
-  ],
-  note: 'Quoted for each project and paid by invoice.',
-  cta: { label: 'Talk to us', href: mailto('Custom work with Legesher') },
-} as const;
+// Madison, 2 Dec 2026: the custom work section ("Hire our team of experts")
+// is off the first version of the page; it needs more work. Its copy is in
+// this file's history.
 
-/** Questions, with answers that link to the policy that settles them. */
+/**
+ * How many natural languages have a Legesher Language Pack, English
+ * included: the generated pack samples hold one entry per shipped pack, so
+ * the count follows the packs, never a number typed here.
+ */
+export const NATURAL_LANGUAGE_COUNT = packSamples.samples.length;
+
+/**
+ * The FAQ (Madison, 2 Dec 2026): what Legesher covers first, then the plan
+ * questions, with answers that link to the policy that settles them.
+ */
 export const FAQ: readonly { question: string; answer: string; link?: { label: string; href: string } }[] = [
   {
+    // The packs are written for Python 3.10 to 3.14, and the legesher
+    // package needs Python 3.10 or later.
+    question: 'What programming languages do you support?',
+    answer: 'Python, versions 3.10 to 3.14. More programming languages are on our roadmap.',
+  },
+  {
+    question: 'How many natural languages do you support?',
+    answer: `${NATURAL_LANGUAGE_COUNT}, English included. Each has its own Legesher Language Pack, and some packs go further than others.`,
+  },
+  {
+    // Every account records the languages its owner chooses at sign-up, and
+    // those tell Legesher which to build next (the page's subtitle).
+    question: "Legesher doesn't support my language yet. What do I do?",
+    answer: 'Tell us which language you need, and choose it on your account when you sign up. Every account helps us know which languages to build next.',
+    link: { label: 'Email hello@legesher.com', href: LINKS.email },
+  },
+  {
     question: 'Do I need a paid plan for a private repository?',
+    // Pricing SoT 2.7: in a private repository, your own code and the hosted
+    // features are paid; the packs and the open tools work anywhere.
     answer:
-      "The Legesher Language Packs, the Legesher CLI and the Legesher IDE extension are free in every repository. Legesher's hosted features on a private repository need a paid plan.",
+      "The Legesher Language Packs and the Legesher tech layer are free in every repository. Localizing your own code and Legesher's hosted features in a private repository need Pro.",
   },
   {
     question: 'What is a Founding Member?',
