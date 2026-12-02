@@ -312,7 +312,7 @@ export type CompareRow = { feature: string; detail: string; cells: readonly Cell
 export const TEAM_LINE_IN_TABLE: Readonly<Record<string, string>> = {
   'Legesher Map Integration + Support': 'Legesher Map Integration + Support',
   'Custom usage of the Legesher Bridge API': 'Legesher Bridge API usage',
-  'Organization registry configuration': 'Organization registry configuration',
+  'Organization registry configuration': 'Private organization registry',
   'Priority support': 'Priority support',
   'Personalized migration support': 'Onboarding',
 };
@@ -365,7 +365,10 @@ export const COMPARE: {
         // built-in documentation is written for English, Spanish and Arabic
         // so far (hover.py), so the tip says so (reviewer, 2 Dec 2026).
         { feature: 'Tooltip support', detail: 'Hover docs in your language, Spanish and Arabic so far.', cells: [true, true, true] },
-        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
+        { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', // Madison, 2 Dec 2026: checks, with "Local only" under Community's: the
+        // report runs on your computer through the MCP server; the hosted one
+        // through the Legesher Bridge API is paid.
+        cells: [{ value: true, note: 'Local only' }, true, true] },
       ],
     },
     {
@@ -408,15 +411,16 @@ export const COMPARE: {
       // are not listed: they are roadmap until a buyer asks (Pricing SoT 2.3).
       title: 'User management',
       rows: [
-        { feature: 'Browser sign-in from every Legesher tool', detail: 'Approve a sign-in in your browser, with no key to copy.', cells: [true, true, true] },
+        // Madison, 2 Dec 2026: the user management lines as proposed.
+        { feature: 'Secure login', detail: 'Sign in from any Legesher tool through your browser.', cells: [true, true, true] },
         // Keys are not a plan difference (Madison, 27 Nov 2026): every plan gets
         // the same allowance, so a key per machine or project and a rotation
         // without downtime are open to everyone. Usage is what plans limit.
-        { feature: 'API keys for each project or machine', detail: 'Revoke or rotate one key without breaking the rest.', cells: [true, true, true] },
-        { feature: 'Keys, usage and settings in your account', detail: 'All in one place in your Legesher account.', cells: [true, true, true] },
-        { feature: 'Billing, invoices and cancellation', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
+        { feature: 'API key management', detail: 'A key per project or machine, each revoked on its own.', cells: [true, true, true] },
+        { feature: 'Usage dashboard', detail: "This month's usage in your Legesher account.", cells: [true, true, true] },
+        { feature: 'Self-serve billing', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
         { feature: 'Centralized billing and user management', detail: "One bill and one place to manage your team's seats.", cells: [false, false, true] },
-        { feature: 'Organization registry configuration', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
+        { feature: 'Private organization registry', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
       ],
     },
     {

@@ -241,7 +241,7 @@ describe('pricing.ts', () => {
   it('never sells more keys as a plan difference', () => {
     // Any wording that sells a bigger allowance: more, extra, additional, or a count.
     expect(visitorText).not.toMatch(/\b(?:more|extra|additional|\d+)\s+(?:API\s+)?keys\b/i);
-    const keys = COMPARE.groups.flatMap((group) => group.rows).find((row) => /API keys/.test(row.feature));
+    const keys = COMPARE.groups.flatMap((group) => group.rows).find((row) => /API key/.test(row.feature));
     expect(keys?.cells.every((cell) => cell === true)).toBe(true);
   });
 
@@ -277,6 +277,9 @@ describe('pricing.ts', () => {
     // and tooltips for everyone.
     const rowsByName = Object.fromEntries(COMPARE.groups.flatMap((group) => group.rows).map((row) => [row.feature, row]));
     expect(rowsByName['Commit Guard'].note).toBe('Git filter and pre-commit hook');
+    // Madison, 2 Dec 2026: the legibility report is checked on every plan,
+    // local only on Community.
+    expect(rowsByName['Legibility report'].cells).toEqual([{ value: true, note: 'Local only' }, true, true]);
     expect(rowsByName['Tooltip support'].cells).toEqual([true, true, true]);
     // Hover documentation is written for Spanish and Arabic so far (reviewer).
     expect(rowsByName['Tooltip support'].detail).toMatch(/Spanish and Arabic so far/);
@@ -298,12 +301,12 @@ describe('pricing.ts', () => {
     ]);
     expect(visitorText).not.toMatch(/translat/i);
     expect(groups['User management'].map(([feature]) => feature)).toEqual([
-      'Browser sign-in from every Legesher tool',
-      'API keys for each project or machine',
-      'Keys, usage and settings in your account',
-      'Billing, invoices and cancellation',
+      'Secure login',
+      'API key management',
+      'Usage dashboard',
+      'Self-serve billing',
       'Centralized billing and user management',
-      'Organization registry configuration',
+      'Private organization registry',
     ]);
     expect(groups['Support']).toEqual(['Priority support', 'Custom terms', 'Uptime SLA', 'Onboarding'].map((feature) => [feature, [false, false, true]]));
     // Single sign-on and its kin are roadmap until a buyer asks (Pricing SoT
@@ -812,6 +815,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(notes.map((inner) => textOf(inner))).toEqual([
       'Included Personal use only',
       '1,000 requests per minute Custom usage available',
+      'Included Local only',
     ]);
     expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
   });
