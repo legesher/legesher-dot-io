@@ -372,7 +372,9 @@ export const COMPARE: {
       title: 'Programming language localization (via available Legesher Language Packs)',
       rows: [
         { feature: 'Reserved words', detail: 'Keywords, built-in functions and exception names.', cells: [true, true, true] },
-        { feature: 'Error messages', detail: 'In packs that carry them, Spanish and Arabic so far.', cells: [true, true, true] },
+        // Only the Spanish and Arabic packs carry error messages so far
+        // (CORE-2630), so each check says so (reviewer, 2 Dec 2026).
+        { feature: 'Error messages', detail: 'Error messages in your language, in packs that carry them.', cells: Array(3).fill({ value: true, note: 'Spanish and Arabic so far' }) },
         { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
         { feature: 'Implicit parameters (self and cls)', detail: 'The first parameter of a method.', cells: [true, true, true] },
       ],

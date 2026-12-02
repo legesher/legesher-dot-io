@@ -278,7 +278,12 @@ describe('pricing.ts', () => {
     // The categories the shipped packs carry; no dunder names or f-string
     // prefix until they are built (reviewer, 2 Dec 2026).
     expect(groups['Programming language localization (via available Legesher Language Packs)']).toEqual(
-      ['Reserved words', 'Error messages', 'Native digits', 'Implicit parameters (self and cls)'].map((feature) => [feature, [true, true, true]]),
+      [
+        ['Reserved words', [true, true, true]],
+        ['Error messages', Array(3).fill({ value: true, note: 'Spanish and Arabic so far' })],
+        ['Native digits', [true, true, true]],
+        ['Implicit parameters (self and cls)', [true, true, true]],
+      ],
     );
     expect(groups['Enhanced localization']).toEqual([
       ['Identifier names', [false, true, true]],
@@ -800,7 +805,11 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('shows a cell note under its mark or words', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
     const notes = [...table.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(([, inner]) => inner).filter((inner) => inner.includes('data-cell-note'));
-    expect(notes.map((inner) => textOf(inner))).toEqual(['Included Personal use only', '1,000 requests per minute Custom usage available']);
+    expect(notes.map((inner) => textOf(inner))).toEqual([
+      'Included Personal use only',
+      '1,000 requests per minute Custom usage available',
+      ...Array(3).fill('Included Spanish and Arabic so far'),
+    ]);
     expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
   });
 
