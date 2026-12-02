@@ -361,8 +361,10 @@ export const COMPARE: {
         // Madison, 2 Dec 2026: the guard by its name, its parts as the note.
         { feature: 'Commit Guard', note: 'Git filter and pre-commit hook', detail: 'Every commit keeps the shared stored form.', cells: [true, true, true] },
         // Madison, 2 Dec 2026: tooltips for everyone. The language server the
-        // IDE extension starts shows documentation on hover.
-        { feature: 'Tooltip support', detail: 'Hover in your editor for documentation in your language.', cells: [true, true, true] },
+        // IDE extension starts shows documentation on hover; its keyword and
+        // built-in documentation is written for English, Spanish and Arabic
+        // so far (hover.py), so the tip says so (reviewer, 2 Dec 2026).
+        { feature: 'Tooltip support', detail: 'Hover docs in your language, Spanish and Arabic so far.', cells: [true, true, true] },
         { feature: 'Legibility report', detail: 'How much of a codebase the packs already cover.', cells: ['On your computer', 'Also through the Legesher Bridge API', 'Also through the Legesher Bridge API'] },
       ],
     },

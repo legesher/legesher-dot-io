@@ -278,6 +278,8 @@ describe('pricing.ts', () => {
     const rowsByName = Object.fromEntries(COMPARE.groups.flatMap((group) => group.rows).map((row) => [row.feature, row]));
     expect(rowsByName['Commit Guard'].note).toBe('Git filter and pre-commit hook');
     expect(rowsByName['Tooltip support'].cells).toEqual([true, true, true]);
+    // Hover documentation is written for Spanish and Arabic so far (reviewer).
+    expect(rowsByName['Tooltip support'].detail).toMatch(/Spanish and Arabic so far/);
     // Madison, 2 Dec 2026: the packs are the category's note, not its title.
     expect(COMPARE.groups.find((group) => group.title === 'Programming language localization')?.note).toBe('Via available Legesher Language Packs');
     expect(TECH_LAYER_PARTS).toBe('CLI, IDE extension, and MCP server');
