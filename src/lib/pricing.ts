@@ -24,9 +24,6 @@
 //   page does not say Team is not open (Madison, 30 Nov 2026).
 import { LINKS } from './links';
 
-/** An icon drawn for this page, never another company's logo. */
-export type ItemIcon = 'terminal';
-
 /** A price as a visitor reads it: the amount and what it is per. */
 export type Price = { amount: string; per?: string } | { label: string };
 
@@ -56,12 +53,6 @@ export type Plan = {
   strong?: Readonly<Record<string, string>>;
   /** A short grey line under a list item, keyed by the item (Madison, 30 Nov 2026). */
   notes?: Readonly<Record<string, string>>;
-  /**
-   * Small icons under a list item, keyed by the item (Madison, 2 Dec 2026).
-   * Legesher's own drawings only: other companies' logos wait on their
-   * brand rules (CORE-3005).
-   */
-  icons?: Readonly<Record<string, readonly ItemIcon[]>>;
   /** What Team adds, listed with an open marker apart from what a self-serve plan includes. */
   adds?: readonly string[];
   cta: { label: string; href: string };
@@ -107,6 +98,9 @@ const TEAM_ADD_DETAILS: Readonly<Record<string, string>> = {
 
 const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent(subject)}`;
 
+/** The parts of the Legesher tech layer, the note under its line (Madison, 2 Dec 2026). */
+export const TECH_LAYER_PARTS = 'CLI, IDE extension, and MCP server';
+
 /**
  * The button on Community and Pro: one "Get Started" to the account
  * app's sign-up page (Madison, 27 Nov 2026). The plan is chosen
@@ -143,23 +137,20 @@ export const PLANS: readonly Plan[] = [
       // enhanced mode, with what it does as its note; the line reads
       // "Standard mode" alone, in bold.
       'Standard mode',
-      // Madison, 30 Nov 2026: products by their Legesher names.
-      // One product to a line, each by its name; a limit is a grey note
-      // under its product (Madison, 30 Nov 2026). Madison, 2 Dec 2026: the
-      // Language Packs are no line of their own; Standard mode's note names them.
-      'Legesher CLI',
-      // Madison, 2 Dec 2026: an IDE extension, the general term, since it is
-      // meant for every editor built on VS Code. No other editor is named
-      // until the extension is tested there (CORE-3005).
-      'Legesher IDE extension',
-      'Legesher MCP server',
+      // Madison, 2 Dec 2026: the tools are one line, the Legesher tech
+      // layer, with its three parts as the note. The Language Packs are no
+      // line of their own; Standard mode's note names them. The IDE extension
+      // keeps its general name: no other editor is named until it is tested
+      // there (CORE-3005).
+      'Legesher tech layer',
     ],
     strong: { 'Limited usage of the Legesher Bridge API': 'Limited usage', 'Standard mode': 'Standard mode' },
     // Madison, 2 Dec 2026: "language packs integration for Python", with the
     // product's name as the page writes it.
-    notes: { 'Standard mode': 'Legesher Language Packs integration for Python' },
-    // Madison, 2 Dec 2026: the CLI shows a terminal icon.
-    icons: { 'Legesher CLI': ['terminal'] },
+    notes: {
+      'Standard mode': 'Legesher Language Packs integration for Python',
+      'Legesher tech layer': TECH_LAYER_PARTS,
+    },
     cta: GET_STARTED,
   },
   {

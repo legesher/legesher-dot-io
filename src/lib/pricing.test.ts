@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_SERVICES } from './pricing';
+import { BILLING, COMPARE, CUSTOM, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_SERVICES, TECH_LAYER_PARTS } from './pricing';
 import { runInNewContext } from 'node:vm';
 
 // Guards for /pricing (CORE-2098). pricing.ts holds every plan fact the page
@@ -92,7 +92,7 @@ describe('pricing.ts', () => {
     ]);
     expect(individual?.notes).toEqual({ 'Enhanced mode': 'Names, comments, and docstrings in your language' });
     // Madison, 2 Dec 2026: the Bridge API's modes by name, standard on Community.
-    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode': 'Legesher Language Packs integration for Python' });
+    expect(PLANS.find((plan) => plan.id === 'free')?.notes).toEqual({ 'Standard mode': 'Legesher Language Packs integration for Python', 'Legesher tech layer': TECH_LAYER_PARTS });
   });
 
   // Madison, 30 Nov 2026: the cards and the table state the Bridge API's
@@ -554,9 +554,7 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Available for Public Repositories',
       'Limited usage of the Legesher Bridge API',
       'Standard mode',
-      'Legesher CLI',
-      'Legesher IDE extension',
-      'Legesher MCP server',
+      'Legesher tech layer',
     ]);
     for (const plan of PLANS) {
       for (const item of plan.includes) expect(item, item).not.toMatch(/[,:]|\band\b/);
@@ -575,7 +573,9 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('names every product with Legesher, and bolds each usage level and each mode', () => {
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\bcommand line\b/i);
-    expect(pageText).not.toMatch(/(?<!Legesher )\b(?:CLI|IDE extension|MCP server|Bridge API)\b/);
+    // The tech layer's note names its parts under the "Legesher tech layer"
+    // line (Madison, 2 Dec 2026), so it is the one place they stand alone.
+    expect(pageText.split(TECH_LAYER_PARTS).join(' ')).not.toMatch(/(?<!Legesher )\b(?:CLI|IDE extension|MCP server|Bridge API)\b/);
     // Madison, 2 Dec 2026: the extension is named for every editor it runs in.
     expect(pageText).not.toMatch(/VS Code extension/);
     const strong = [...main.matchAll(/<strong\b[^>]*data-item-strong[^>]*>([^<]*)<\/strong>([^<]*)/g)].map(([, word, rest]) => `${word}|${rest.trim()}`);
@@ -642,14 +642,16 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Madison, 2 Dec 2026: the CLI shows a terminal icon drawn for this page.
   // No other company's logo, and no editor but VS Code named, until the
   // extension is tested in each (CORE-3005).
-  it('draws a terminal icon under the CLI, and names no untested editor', () => {
+  // Madison, 2 Dec 2026: the tools are one line, the Legesher tech layer,
+  // with "CLI, IDE extension, and MCP server" as its note.
+  it('lists the tools as the Legesher tech layer, and names no untested editor', () => {
     const community = PLANS.find((plan) => plan.id === 'free');
-    expect(community?.icons).toEqual({ 'Legesher CLI': ['terminal'] });
+    expect(community?.includes.at(-1)).toBe('Legesher tech layer');
+    expect(community?.notes?.['Legesher tech layer']).toBe('CLI, IDE extension, and MCP server');
     const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
-    const items = [...card.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => inner);
-    const cli = items.find((inner) => textOf(inner).startsWith('Legesher CLI')) ?? '';
-    expect(cli).toMatch(/data-item-icons[\s\S]*<svg\b[^>]*aria-hidden="true"[^>]*data-icon="terminal"/);
-    expect(items.filter((inner) => inner.includes('data-item-icons'))).toHaveLength(1);
+    const items = [...card.matchAll(/<li\b(?![^>]*data-list-heading)[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => textOf(inner));
+    expect(items.at(-1)).toBe(`Legesher tech layer ${TECH_LAYER_PARTS}`);
+    expect(items.filter((item) => /^Legesher (?:CLI|IDE extension|MCP server)\b/.test(item))).toEqual([]);
     expect(main).not.toMatch(/<img\b[^>]*(?:python|cursor|windsurf|vscode|devin)/i);
     const pageText = `${visitorText} ${textOf(main)} ${decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')}`;
     expect(pageText).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
