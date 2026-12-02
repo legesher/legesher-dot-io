@@ -73,7 +73,7 @@ describe('pricing.ts', () => {
   // 2 Dec 2026: named as the Legesher Bridge API's enhanced mode.
   it('lists enhanced mode as a row of the plan breakdown, off on Free', () => {
     // Madison, 2 Dec 2026: the table shows what enhanced mode gives.
-    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === 'Names, comments and docstrings in your language');
+    const rows = COMPARE.groups.flatMap((group) => group.rows).filter((row) => row.feature === "Names, comments and docstrings, by Legesher's model");
     expect(rows).toHaveLength(1);
     const free = COMPARE.columns.findIndex((column) => column.name === 'Community');
     const individual = COMPARE.columns.findIndex((column) => column.name === 'Pro');
@@ -252,11 +252,17 @@ describe('pricing.ts', () => {
       ['Public repositories', [true, true, true]],
       ['Private repositories', [false, true, true]],
     ]);
+    // Community's cross on private repositories is about the hosted features:
+    // the packs and the local tools work in any repository (FAQ), so the tip
+    // says so (reviewer, 2 Dec 2026).
+    const privateRow = COMPARE.groups[0].rows.find((row) => row.feature === 'Private repositories');
+    expect(privateRow?.detail).toMatch(/\btools work anywhere\b/);
+    expect(privateRow?.detail).toMatch(/\bhosted features\b/);
     expect(groups['Translation']).toEqual([
       ['Keywords in your language', [true, true, true]],
       ['Built-in functions in your language', [true, true, true]],
-      ['Names, comments and docstrings in your language', [false, true, true]],
-      ['Your own model key', [true, true, true]],
+      ["Names, comments and docstrings, by Legesher's model", [false, true, true]],
+      ['Names and comments, with your own model key', [true, true, true]],
     ]);
     expect(groups['Legesher tech layer'].map(([feature]) => feature)).toEqual([
       'Legesher CLI',

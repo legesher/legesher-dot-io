@@ -344,7 +344,9 @@ export const COMPARE: {
       title: 'Code management',
       rows: [
         { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [true, true, true] },
-        { feature: 'Private repositories', detail: 'Legesher on code in private repositories.', cells: [false, true, true] },
+        // The packs and the local tools work in any repository; what Community
+        // leaves out on a private one is the hosted features (reviewer, 2 Dec 2026).
+        { feature: 'Private repositories', detail: 'Packs and tools work anywhere; hosted features need a paid plan.', cells: [false, true, true] },
       ],
     },
     {
@@ -352,8 +354,10 @@ export const COMPARE: {
       rows: [
         { feature: 'Keywords in your language', detail: 'Standard mode, from the Legesher Language Packs.', cells: [true, true, true] },
         { feature: 'Built-in functions in your language', detail: 'Standard mode, with exception names too.', cells: [true, true, true] },
-        { feature: 'Names, comments and docstrings in your language', detail: "Enhanced mode, translated by Legesher's model.", cells: [false, true, true] },
-        { feature: 'Your own model key', detail: "Translate names and comments with your own provider's key.", cells: [true, true, true] },
+        // Named for who translates, so the row beside it with your own key reads
+        // as a different thing, not a contradiction (reviewer, 2 Dec 2026).
+        { feature: "Names, comments and docstrings, by Legesher's model", detail: 'Enhanced mode, in your language.', cells: [false, true, true] },
+        { feature: 'Names and comments, with your own model key', detail: "Translated with a key from your own model provider.", cells: [true, true, true] },
       ],
     },
     {

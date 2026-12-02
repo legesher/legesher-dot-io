@@ -1,5 +1,5 @@
 // The feature descriptions in the pricing table open when the pointer is on
-// the row or the feature has focus (CSS only). A tap on a row focuses its
+// the feature's name or the name has focus (CSS only). A tap on a row focuses its
 // feature, since touch screens have no hover and Safari does not focus a
 // button on click. Escape hides an open description without moving the
 // pointer or the focus; it comes back once the pointer or focus leaves.
