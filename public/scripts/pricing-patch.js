@@ -1,4 +1,4 @@
-// The Founding Member patch is its own pause control (Madison, 2 Dec 2026).
+// The Founding Member patch is its own pause control (2 Dec 2026).
 // Its ring of words turns without end, so a visitor can stop it (WCAG 2.2.2):
 // a click, a tap, or Enter or Space on the patch sets data-paused, and CSS
 // pauses the ring. The ring turns only once this script has run, so it never

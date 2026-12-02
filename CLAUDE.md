@@ -7,8 +7,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 ## Layout
 
-- `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders `src/lib/pricing.ts`), the four legal pages (`privacy.astro`,
-  `terms.astro`, `usage-policy.astro`, `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
+- `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
+  `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
   `cookies.mdx`), the
@@ -29,7 +30,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   at the top, a numbered section list on the left built from the level-2 headings, and the
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
-  `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG), `LegalTable` (a legal document's table in its own sideways scroll box)
+  `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
+  `LegalTable` (a legal document's table in its own sideways scroll box)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -43,7 +45,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `public/`: static images, `robots.txt`, `legal/` (the legal documents' PDFs, made by
   `npm run legal:pdf`), and `scripts/` (plain JS the components load, including
   `analytics.js`, the PostHog loader the layout renders only when the build carries
-  `PUBLIC_POSTHOG_KEY`).
+  `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
+  `pricing-tips.js` (the feature tips) and `pricing-patch.js` (the patch's pause control)).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
