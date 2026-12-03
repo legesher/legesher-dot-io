@@ -274,7 +274,7 @@ describe('pricing.ts', () => {
     ]);
     // 2 Dec 2026: Community's public repositories are for personal use.
     expect(groups['Usage'].map(([feature]) => feature)).toEqual(['Public repositories', 'Private repositories', 'Legesher Bridge API usage']);
-    expect(groups['Usage'][0][1]).toEqual([{ value: true, note: 'Personal use only' }, true, true]);
+    expect(groups['Usage'][0][1]).toEqual([{ value: true, note: 'Personal use only', noteHref: '/terms#use-of-our-services' }, true, true]);
     expect(groups['Usage'][1][1]).toEqual([false, true, true]);
     // Community's cross on private repositories: the Language Packs work in
     // any repository, and your own code and the hosted features need Pro
@@ -1015,6 +1015,20 @@ suite('the built /pricing page (needs npm run build)', () => {
       'Included Local only',
     ]);
     expect(notes[0]).toMatch(/data-check[\s\S]*data-cell-note/);
+  });
+
+  // 3 Dec 2026: "Personal use only" links to Terms Section 3, which says
+  // use through the Community plan is personal and non-commercial. It is
+  // the only cell note that links, and the heading it names exists.
+  it('links the personal-use note to the Terms section that says it', () => {
+    const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
+    const linked = [...table.matchAll(/<a\b[^>]*data-cell-note[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(linked.map(([tag, inner]) => [tag.match(/href="([^"]*)"/)?.[1], textOf(inner)])).toEqual([
+      ['/terms#use-of-our-services', 'Personal use only'],
+    ]);
+    const terms = readFileSync(join(import.meta.dirname, '..', 'content', 'legal', 'terms.mdx'), 'utf-8');
+    const section = terms.slice(terms.indexOf('{#use-of-our-services}'));
+    expect(section.slice(0, section.indexOf('\n## '))).toContain('Use of our Services through the Community plan is for your personal, non-commercial use only.');
   });
 
   // 2 Dec 2026: a category can carry a note under its name, and a
