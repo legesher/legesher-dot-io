@@ -21,7 +21,7 @@
     }
     var box = band.getBoundingClientRect();
     var height = window.innerHeight || 1;
-    // -1 when the band's middle is a screen below the viewport's middle, 1 a screen above.
+    // 1 when the band's middle is a screen below the viewport's middle, -1 a screen above.
     var p = Math.max(-1, Math.min(1, (box.top + box.height / 2 - height / 2) / height));
     bubbles.style.setProperty('--drop', 22 + p * 30 + '%');
     line.style.transform = 'translateY(' + p * -24 + 'px)';
