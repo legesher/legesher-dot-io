@@ -752,11 +752,18 @@ suite('the built /pricing page (needs npm run build)', () => {
   // Team's included. The cards and the feature table share one check: a soft
   // green disc with a dark green tick, never a solid bold green (30 Nov 2026).
   const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
-  // 30 Nov 2026: the title sits on one line from tablet width up.
-  it('heads the page with the decided title, on one line', () => {
+  // 30 Nov 2026: the decided title. 3 Dec 2026: on two lines, "Start
+  // building" then "in your language" in the gradient, each line unbroken from
+  // tablet width up.
+  it('heads the page with the decided title, on two lines', () => {
     const h1 = main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
     expect(textOf(h1)).toBe('Start building in your language');
     expect(h1).toMatch(/^<h1\b[^>]*\bmd:whitespace-nowrap\b/);
+    expect(h1).toMatch(/^<h1\b[^>]*\bfont-extrabold\b/);
+    const lines = [...h1.matchAll(/<span class="([^"]*)"[^>]*data-title-line[^>]*>([\s\S]*?)<\/span>/g)];
+    expect(lines.map(([, , words]) => textOf(words))).toEqual(['Start building', 'in your language']);
+    expect(lines.map(([, classes]) => /\bblock\b/.test(classes))).toEqual([true, true]);
+    expect(lines.map(([, classes]) => /\btext-gradient\b/.test(classes))).toEqual([false, true]);
   });
 
   it('marks every card list item with the same soft check', () => {
