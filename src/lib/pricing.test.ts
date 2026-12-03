@@ -835,9 +835,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(visitorText).not.toMatch(/review in your language/i);
   });
 
-  // 2 Dec 2026: Pro's outline, the patch and "Save 20%" in the blue
-  // colourway, with no coral left on the card or the patch.
-  it("draws Pro's outline, the patch and the saving in blue", () => {
+  // 2 Dec 2026: Pro's outline and the patch in the blue colourway, with no
+  // coral left on the card or the patch. 3 Dec 2026: "Save 20%" back in coral,
+  // the dark coral that keeps 4.5:1 over the plans section's blue glow (the
+  // brand coral is 2.6:1 there).
+  it("draws Pro's outline and the patch in blue, and the saving in dark coral", () => {
     const start = main.search(/<li[^>]*aria-labelledby="plan-individual"/);
     const open = main.slice(main.lastIndexOf('<li', start), main.indexOf('>', start) + 1);
     expect(open).toMatch(/\bborder-brand-cyan\b/);
@@ -847,7 +849,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(svg.length).toBeGreaterThan(0);
     expect(svg.toLowerCase()).not.toMatch(/#ec6756|#f58b78|#fdece9|#b8402f/);
     expect(svg.toLowerCase()).toContain('#6cc5e0');
-    expect(main).toMatch(/<span class="font-semibold text-\[#1f6f8b\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
+    expect(main).toMatch(/<span class="font-semibold text-\[#b8402f\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
   // 3 Dec 2026: the header links Pricing; the footer does not.
