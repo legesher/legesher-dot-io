@@ -357,8 +357,17 @@ export const FAQ: readonly FaqItem[] = [
   },
 ];
 
-/** A cell in the feature table: included, not included, or a short qualifier. */
-export type Cell = boolean | string | { value: boolean | string; note: string };
+/**
+ * A cell in the feature table: included, not included, or a short qualifier.
+ * Its note may link to the page that says more (3 Dec 2026).
+ */
+export type Cell = boolean | string | { value: boolean | string; note: string; noteHref?: string };
+
+/**
+ * Where Community's "Personal use only" note points: Terms Section 3, which
+ * says use through the Community plan is personal and non-commercial (3 Dec 2026).
+ */
+export const PERSONAL_USE_TERMS = '/terms#use-of-our-services';
 
 /** A feature row: its name, what it means (shown on hover and focus), and one cell per column. */
 export type CompareRow = { feature: string; detail: string; cells: readonly Cell[]; /** Small grey words under the feature's name (2 Dec 2026). */ note?: string };
@@ -409,7 +418,7 @@ export const COMPARE: {
       rows: [
         // 2 Dec 2026: Community's public repositories are for
         // personal use only, said under the check.
-        { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [{ value: true, note: 'Personal use only' }, true, true] },
+        { feature: 'Public repositories', detail: 'Legesher on code in public repositories.', cells: [{ value: true, note: 'Personal use only', noteHref: PERSONAL_USE_TERMS }, true, true] },
         // The Language Packs work in any repository. Your own code (names,
         // comments, own-key generation) and the hosted features are paid in a
         // private one (Pricing SoT 2.7 and 2.15; reviewer, 2 Dec 2026).

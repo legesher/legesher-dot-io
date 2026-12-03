@@ -320,6 +320,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       // (2 Dec 2026).
                       const value = typeof cell === 'object' ? cell.value : cell;
                       const note = typeof cell === 'object' ? cell.note : undefined;
+                      const noteHref = typeof cell === 'object' ? cell.noteHref : undefined;
                       return (
                         <td class="border-t border-gray-100 p-4 text-center text-gray-700">
                           {value === true ? (
@@ -341,7 +342,11 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                           ) : (
                             <span class="text-sm">{value}</span>
                           )}
-                          {note && <span class="mt-1 block text-xs text-gray-500" data-cell-note>{note}</span>}
+                          {note && (noteHref ? (
+                            <a href={noteHref} class="mt-1 block text-xs text-gray-500 underline decoration-gray-400 underline-offset-2 transition-colors duration-150 hover:text-gray-900 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]" data-cell-note>{note}</a>
+                          ) : (
+                            <span class="mt-1 block text-xs text-gray-500" data-cell-note>{note}</span>
+                          ))}
                         </td>
                       );
                     })}
