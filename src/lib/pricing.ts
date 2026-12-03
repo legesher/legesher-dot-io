@@ -252,7 +252,7 @@ export const BILLING = {
  * idiom, and the one place the page says "translation": the product is
  * described as localization.
  */
-export const LEAD_IN_LINES: readonly string[] = ['your next innovation', 'shouldn\u2019t get', 'lost in translation.'];
+export const LEAD_IN_LINES: readonly string[] = ['Your next innovation', 'shouldn\u2019t get', 'lost in translation.'];
 export const LEAD_IN = LEAD_IN_LINES.join(' ');
 
 /**

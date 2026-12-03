@@ -220,11 +220,12 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
     </section>
 
     {/* 3 Dec 2026: the speech-bubble band under the plans, as on the Canva design's page 5: the
-        line in the mono face on the left, the bubbles on the right, on charcoal that fades into the
-        white of the feature table, with the link on to it inside the band. The bubbles are one picture,
-        silent to screen readers; the line is real text. */}
-    <section id="lead-in" class="overflow-x-clip" data-lead-in-section>
-      <div class="bg-[#3d3d3d] pt-20 pb-16" data-lead-in-band>
+        line in the mono face on the left with the link on to the feature table under it, the
+        bubbles on the right, on charcoal. The bubbles break out over the band's lower edge into the
+        white, and drift a little as the page scrolls (parallax, off under reduced motion). The
+        bubbles are one picture, silent to screen readers; the line is real text. */}
+    <section id="lead-in" class="overflow-x-clip pb-28" data-lead-in-section>
+      <div class="relative bg-[#3d3d3d] pt-20 pb-8" data-lead-in-band>
         <div class="container mx-auto max-w-6xl px-4">
           <div class="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14" data-lead-in-art>
             <div>
@@ -239,11 +240,11 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                 </a>
               </p>
             </div>
-            <img src="/pricing/lead-in-bubbles.webp" alt="" width="1200" height="804" class="mx-auto block h-auto w-full max-w-[600px]" loading="lazy" decoding="async" />
+            {/* The bubbles hang over the band's lower edge; pricing-parallax.js lets them drift as the page scrolls. */}
+            <img src="/pricing/lead-in-bubbles.webp" alt="" width="1200" height="804" class="relative z-10 mx-auto block h-auto w-full max-w-[600px] [transform:translateY(var(--drop,22%))] will-change-transform" loading="lazy" decoding="async" data-lead-in-bubbles />
           </div>
         </div>
       </div>
-      <div class="h-28 bg-gradient-to-b from-[#3d3d3d] to-white" aria-hidden="true" data-lead-in-fade></div>
     </section>
 
 
@@ -397,6 +398,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   <script src="/scripts/pricing-tips.js" is:inline></script>
   <script src="/scripts/pricing-billing.js" is:inline></script>
   <script src="/scripts/pricing-patch.js" is:inline></script>
+  <script src="/scripts/pricing-parallax.js" is:inline></script>
 </Layout>
 
 <style>

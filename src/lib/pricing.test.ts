@@ -658,7 +658,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
   it('uses the decided lead-in, subtitle and line under each plan name', () => {
-    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('your next innovation shouldn\u2019t get lost in translation.');
+    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('Your next innovation shouldn\u2019t get lost in translation.');
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
@@ -862,19 +862,19 @@ suite('the built /pricing page (needs npm run build)', () => {
   // 3 Dec 2026: the speech-bubble band as on the Canva design's page 5: the
   // line in the mono face on the left, in white, on charcoal; the bubbles a
   // silent picture beside it; the band fading into the white of the feature table.
-  it('sets the speech-bubble band beside its line, on charcoal fading to white', () => {
-    expect(LEAD_IN_LINES).toEqual(['your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
+  it('sets the speech-bubble band beside its line, on charcoal, with the bubbles breaking out', () => {
+    expect(LEAD_IN_LINES).toEqual(['Your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
     expect(LEAD_IN).toBe(LEAD_IN_LINES.join(' '));
     const band = main.slice(main.lastIndexOf('<section', main.indexOf('id="lead-in"')), main.indexOf('</section>', main.indexOf('id="lead-in"')));
     expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-\[#3d3d3d\]/);
-    // The fade from the charcoal to white, then the link on the white.
-    const fade = band.match(/<div\b[^>]*data-lead-in-fade[^>]*>/)?.[0] ?? '';
-    for (const cls of ['bg-gradient-to-b', 'from-[#3d3d3d]', 'to-white']) expect(fade, cls).toContain(cls);
-    expect(band.indexOf('data-lead-in-band')).toBeLessThan(band.indexOf('data-lead-in-fade'));
+    // 3 Dec 2026: no fade. The bubbles hang over the band's lower edge, above
+    // it, and the section leaves room under the band for them.
+    expect(band).not.toMatch(/data-lead-in-fade|bg-gradient-to-b/);
+    expect(band.match(/^<section\b[^>]*>/)?.[0]).toMatch(/\bpb-28\b/);
     // 3 Dec 2026: the link on to the feature table sits inside the band, under the line, in white.
     const link = band.indexOf('data-see-all-features');
     expect(link).toBeGreaterThan(band.indexOf('data-lead-in'));
-    expect(link).toBeLessThan(band.indexOf('data-lead-in-fade'));
+    expect(link).toBeLessThan(band.indexOf('<img'));
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\btext-white\b/);
     // A white focus ring, so keyboard focus shows on any band colour.
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
@@ -882,7 +882,9 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
     expect(img).toMatch(/\bwidth="1200"[^>]*\bheight="804"/);
-    expect(band.indexOf('<img')).toBeLessThan(band.indexOf('data-lead-in-fade'));
+    for (const cls of ['relative', 'z-10', '[transform:translateY(var(--drop,22%))]']) expect(img, cls).toContain(cls);
+    expect(img).toMatch(/\bdata-lead-in-bubbles\b/);
+    expect(html).toContain('<script src="/scripts/pricing-parallax.js"');
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
     // The line comes first, so it reads before the picture and sits on its left.
     const p = band.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
@@ -1087,6 +1089,68 @@ describe('pricing-patch.js', () => {
     patch.click();
     expect(patch.hasAttribute('data-paused')).toBe(false);
     expect(patch.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+// The speech-bubble band's parallax (3 Dec 2026), run against a stand-in
+// page: the bubbles' drop and the line's drift follow the band's place in the
+// viewport, on scroll, and nothing moves under reduced motion.
+describe('pricing-parallax.js', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'pricing-parallax.js'), 'utf-8');
+
+  const page = ({ top, reduce = false, band = true }: { top: number; reduce?: boolean; band?: boolean }) => {
+    const style = () => {
+      const props = new Map<string, string>();
+      return { props, transform: '', setProperty: (k: string, v: string) => void props.set(k, v), removeProperty: (k: string) => void props.delete(k) };
+    };
+    const bubbles = { style: style() };
+    const line = { style: style() };
+    const box = { top, height: 600 };
+    const bandElement = {
+      getBoundingClientRect: () => box,
+      querySelector: (selector: string) => (selector === '[data-lead-in-bubbles]' ? bubbles : selector === '[data-lead-in]' ? line : null),
+    };
+    const listeners: Record<string, (() => void)[]> = {};
+    const frames: (() => void)[] = [];
+    const window = {
+      innerHeight: 1000,
+      matchMedia: () => ({ matches: reduce, addEventListener: () => {} }),
+      addEventListener: (type: string, fn: () => void) => void (listeners[type] ??= []).push(fn),
+      requestAnimationFrame: (fn: () => void) => void frames.push(fn),
+    };
+    runInNewContext(source, { window, document: { querySelector: (selector: string) => (band && selector === '[data-lead-in-band]' ? bandElement : null) } });
+    const scrollTo = (next: number) => {
+      box.top = next;
+      (listeners.scroll ?? []).forEach((fn) => fn());
+      frames.splice(0).forEach((fn) => fn());
+    };
+    return { bubbles, line, scrollTo };
+  };
+
+  it('rests the bubbles over the band edge when the band is centred, and drifts them as it scrolls', () => {
+    // Band middle at the viewport middle: top 200 + 300 = 500 of 1000.
+    const { bubbles, line, scrollTo } = page({ top: 200 });
+    expect(bubbles.style.props.get('--drop')).toBe('22%');
+    expect(line.style.transform).toBe('translateY(0px)');
+    // A screen lower: the bubbles sit lower and the line higher.
+    scrollTo(1200);
+    expect(bubbles.style.props.get('--drop')).toBe('52%');
+    expect(line.style.transform).toBe('translateY(-24px)');
+    // A screen higher: the other way, and never past one screen's worth.
+    scrollTo(-3000);
+    expect(bubbles.style.props.get('--drop')).toBe('-8%');
+    expect(line.style.transform).toBe('translateY(24px)');
+  });
+
+  it('moves nothing for a visitor who asks for reduced motion', () => {
+    const { bubbles, line, scrollTo } = page({ top: 1200, reduce: true });
+    scrollTo(-3000);
+    expect(bubbles.style.props.has('--drop')).toBe(false);
+    expect(line.style.transform).toBe('');
+  });
+
+  it('does nothing on a page without the band', () => {
+    expect(() => page({ top: 0, band: false })).not.toThrow();
   });
 });
 
