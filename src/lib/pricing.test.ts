@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_PIECES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
@@ -658,7 +658,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
   it('uses the decided lead-in, subtitle and line under each plan name', () => {
-    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
+    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe('your next innovation shouldn\u2019t get lost in translation.');
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
@@ -859,36 +859,37 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(footer).not.toMatch(/href="\/pricing"|>\s*Pricing\s*</);
   });
 
-  // 3 Dec 2026: the lead-in as designed in Canva (page 4). The bubbles are a
-  // silent picture; the line over them is real text in the mono face, in four
-  // staggered pieces that read in order as the one sentence.
-  it('lays the lead-in over the speech bubbles as real text', () => {
-    expect(LEAD_IN_PIECES.flat().join(' ')).toBe(LEAD_IN);
-    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/p>\s*<\/div>/)?.[0] ?? '';
-    expect(art).toMatch(/\[container-type:inline-size\]/);
-    const img = art.match(/<img\b[^>]*>/)?.[0] ?? '';
+  // 3 Dec 2026: the speech-bubble band as on the Canva design's page 5: the
+  // line in the mono face on the left, in white, on charcoal; the bubbles a
+  // silent picture beside it; the band fading into the white of the feature table.
+  it('sets the speech-bubble band beside its line, on charcoal fading to white', () => {
+    expect(LEAD_IN_LINES).toEqual(['your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
+    expect(LEAD_IN).toBe(LEAD_IN_LINES.join(' '));
+    const band = main.slice(main.lastIndexOf('<section', main.indexOf('id="lead-in"')), main.indexOf('</section>', main.indexOf('id="lead-in"')));
+    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-\[#3d3d3d\]/);
+    // The fade from the charcoal to white, then the link on the white.
+    const fade = band.match(/<div\b[^>]*data-lead-in-fade[^>]*>/)?.[0] ?? '';
+    for (const cls of ['bg-gradient-to-b', 'from-[#3d3d3d]', 'to-white']) expect(fade, cls).toContain(cls);
+    expect(band.indexOf('data-lead-in-band')).toBeLessThan(band.indexOf('data-lead-in-fade'));
+    expect(band.indexOf('data-lead-in-fade')).toBeLessThan(band.indexOf('data-see-all-features'));
+    const img = band.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
-    expect(img).toMatch(/\bwidth="1400"[^>]*\bheight="912"/);
+    expect(img).toMatch(/\bwidth="1200"[^>]*\bheight="804"/);
+    expect(band.indexOf('<img')).toBeLessThan(band.indexOf('data-lead-in-fade'));
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
-    const p = art.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
-    for (const cls of ['absolute', 'inset-0', 'font-noto-mono', 'font-bold', 'text-[length:6.28cqw]']) expect(p, cls).toContain(cls);
-    // The text a screen reader gets: tags dropped, not turned into spaces, a
-    // line break read as one space. The spaces between pieces are in the
-    // markup, so a reformat cannot run "your" into "next".
-    const spoken = decode((art.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
+    // The line comes first, so it reads before the picture and sits on its left.
+    const p = band.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
+    expect(band.indexOf('data-lead-in')).toBeLessThan(band.indexOf('<img'));
+    for (const cls of ['font-noto-mono', 'font-bold', 'text-white', 'whitespace-nowrap']) expect(p, cls).toContain(cls);
+    // The text a screen reader gets: tags dropped, not turned into spaces. The
+    // spaces between lines are in the markup, so a reformat cannot run them together.
+    const spoken = decode((band.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, ''))
       .replace(/\s+/g, ' ')
       .trim();
     expect(spoken).toBe(LEAD_IN);
-    const pieces = [...art.matchAll(/<span class="([^"]*)"[^>]*data-lead-in-piece[^>]*>([\s\S]*?)<\/span>/g)];
-    expect(pieces.map(([, , inner]) => textOf(inner))).toEqual(LEAD_IN_PIECES.map((lines) => lines.join(' ')));
-    expect(pieces.map(([, , inner]) => (inner.match(/<br\b/g) ?? []).length)).toEqual(LEAD_IN_PIECES.map((lines) => lines.length - 1));
-    expect(pieces.map(([classes]) => classes.match(/left-\[[\d.]+%\] top-\[[\d.]+%\]/)?.[0])).toEqual([
-      'left-[3.12%] top-[2.48%]',
-      'left-[38.08%] top-[31.05%]',
-      'left-[11.43%] top-[51.09%]',
-      'left-[48.75%] top-[67.31%]',
-    ]);
+    const lines = [...band.matchAll(/<span class="block"[^>]*data-lead-in-line[^>]*>([\s\S]*?)<\/span>/g)].map(([, inner]) => textOf(inner));
+    expect(lines).toEqual([...LEAD_IN_LINES]);
   });
 
   // 2 Dec 2026: no "Pricing" label above the headline, and the

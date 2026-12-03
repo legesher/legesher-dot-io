@@ -247,23 +247,13 @@ export const BILLING = {
 } as const;
 
 /**
- * The line above the headline, in the decided words (3 Dec 2026). "Lost in
- * translation" is the idiom, and the one place the page says "translation":
- * the product is described as localization.
+ * The line beside the speech bubbles under the plans, in the decided words and
+ * lines (3 Dec 2026, the Canva design's page 5). "Lost in translation" is the
+ * idiom, and the one place the page says "translation": the product is
+ * described as localization.
  */
-export const LEAD_IN = "“Don't allow your next innovation to get lost in translation.”";
-
-/**
- * The lead-in as laid out over the speech bubbles (3 Dec 2026, the Canva
- * design's page 4): four pieces, staggered, each a line or two. The page
- * places them; together they read as LEAD_IN.
- */
-export const LEAD_IN_PIECES: readonly (readonly string[])[] = [
-  ["“Don't", 'allow your'],
-  ['next innovation'],
-  ['to get'],
-  ['lost in', 'translation.”'],
-];
+export const LEAD_IN_LINES: readonly string[] = ['your next innovation', 'shouldn\u2019t get', 'lost in translation.'];
+export const LEAD_IN = LEAD_IN_LINES.join(' ');
 
 /**
  * The page's subtitle, under the headline, in the decided words (3 Dec 2026).
