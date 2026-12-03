@@ -45,6 +45,8 @@ const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 const valueOf = (cell: Cell) => (typeof cell === 'object' ? cell.value : cell);
 
 const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, PRICE_TERMS });
+// The subtitle's idiom (3 Dec 2026), the one "translation" the page allows.
+const withoutIdiom = (text: string) => text.replace(/\blost in translation\b/, '');
 
 // A figure ends at its last digit, so the comma or full stop after it is not part of it.
 const figures = (text: string) => new Set(text.match(/\$\s?\d+(?:,\d{3})*(?:\.\d+)?/g) ?? []);
@@ -312,7 +314,7 @@ describe('pricing.ts', () => {
     // it stays current as the notes.
     expect(rowsByName['Shared code dictionary'].note).toBe('Legesher Map');
     expect(rowsByName['Map sync checks'].note).toBe('CI workflows/agents');
-    expect(visitorText).not.toMatch(/translat/i);
+    expect(withoutIdiom(visitorText)).not.toMatch(/translat/i);
     expect(groups['User management'].map(([feature]) => feature)).toEqual([
       'Secure login',
       'API key management',
@@ -652,18 +654,18 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
-  // 2 Dec 2026: the subtitle; 30 Nov 2026: Team and Enterprise's line, as decided.
+  // 3 Dec 2026: the subtitle and the line under each plan name, as decided.
   it('uses the decided subtitle and the line under each plan name', () => {
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
-      'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.',
+      "Don't allow your next innovation to get lost in translation. Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
     const pro = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(pro)).toContain('Our most localized experience for code in your language');
+    expect(textOf(pro)).toContain('Best for builders to create in their language');
     expect(visitorText).not.toMatch(/fully locali[sz]ed/i);
     const community = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
-    expect(textOf(community)).toContain('Our open source foundation for code in your language');
+    expect(textOf(community)).toContain('Perfect for a glimpse of technology in your language');
     const team = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(team)).toContain('Made for global teams who need full customization');
+    expect(textOf(team)).toContain('Perfect for local teams to drive global impact');
   });
 
   // 30 Nov 2026: "Custom" looked too big beside the figures, so the
@@ -867,10 +869,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     }
   });
 
-  // 2 Dec 2026: "localization", never "translation", on the page.
+  // 2 Dec 2026: "localization", never "translation", on the page. 3 Dec 2026:
+  // the subtitle's "lost in translation" is the one exception, once.
   it('says localization, never translation, on the built page', () => {
     const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
-    expect(`${textOf(main)} ${description}`).not.toMatch(/translat/i);
+    const text = `${textOf(main)} ${description}`;
+    expect(text.match(/translat/gi)).toHaveLength(1);
+    expect(withoutIdiom(text)).not.toMatch(/translat/i);
   });
 
   // 2 Dec 2026: a short note under a cell's mark or words:

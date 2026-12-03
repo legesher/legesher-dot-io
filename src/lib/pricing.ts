@@ -113,8 +113,8 @@ export const PLANS: readonly Plan[] = [
     name: 'Community',
     // 30 Nov 2026: "$0 /month", like Pro's price.
     price: { amount: '$0', per: '/month' },
-    // 30 Nov 2026: limited, but not minimized.
-    forWhom: 'Our open source foundation for code in your language',
+    // 3 Dec 2026: the line under each plan name, in the decided words.
+    forWhom: 'Perfect for a glimpse of technology in your language',
     // 2 Dec 2026: a heading like the paid cards', so the rows align.
     listHeading: 'Key Features',
     // No small print under the price (30 Nov 2026): the free-forever
@@ -160,9 +160,9 @@ export const PLANS: readonly Plan[] = [
     price: { amount: '$20', per: '/month' },
     annual: { amount: '$240', per: 'a year' },
     monthly: { amount: '$25', per: '/month' },
-    // 30 Nov 2026: "most localized", not "fully": library names,
-    // strings and most error messages still stay as written.
-    forWhom: 'Our most localized experience for code in your language',
+    // 3 Dec 2026: the decided words. Never "fully localized": library
+    // names, strings and most error messages still stay as written.
+    forWhom: 'Best for builders to create in their language',
     listHeading: 'Everything in Community, plus',
     // The app's billing page lists the same points, so the two agree; the
     // app follows this wording (30 Nov 2026; CORE-2985).
@@ -188,8 +188,8 @@ export const PLANS: readonly Plan[] = [
     price: { label: 'Custom' },
     // 2 Dec 2026: "billed annually" in small print under Custom.
     billed: 'billed annually',
-    // 30 Nov 2026.
-    forWhom: 'Made for global teams who need full customization',
+    // 3 Dec 2026.
+    forWhom: 'Perfect for local teams to drive global impact',
     listHeading: 'Everything in Pro, plus',
     includes: [],
     adds: TEAM_ADDS,
@@ -247,12 +247,13 @@ export const BILLING = {
 } as const;
 
 /**
- * The page's subtitle, under the headline, in the decided words (2 Dec 2026). It
- * replaces the 30 Nov subtitle and the language roadmap line under it, and the
- * page has no "Pricing" label above the headline.
+ * The page's subtitle, under the headline, in the decided words (3 Dec 2026). It
+ * replaces the 2 Dec subtitle, and the page has no "Pricing" label above the
+ * headline. "Lost in translation" is the idiom, and the one place the page
+ * says "translation": the product is described as localization.
  */
 export const INVITATION =
-  'There are 7,168 living languages in the world, and every account helps us know which languages to build next. Write code in your language through a Community or paid plan to support the continued development of your language in the digital future.';
+  "Don't allow your next innovation to get lost in translation. Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.";
 
 // 2 Dec 2026: the custom work section ("Hire our team of experts")
 // is off the first version of the page; it needs more work. Its copy is in
