@@ -764,6 +764,9 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(lines.map(([, , words]) => textOf(words))).toEqual(['Start building', 'in your language']);
     expect(lines.map(([, classes]) => /\bblock\b/.test(classes))).toEqual([true, true]);
     expect(lines.map(([, classes]) => /\btext-gradient\b/.test(classes))).toEqual([false, true]);
+    // The gradient is clipped to the line's box: tight leading cuts off the
+    // g's tail unless the line keeps room below it.
+    expect(lines[1]?.[1]).toMatch(/\bpb-\[0\.12em\]/);
   });
 
   it('marks every card list item with the same soft check', () => {
