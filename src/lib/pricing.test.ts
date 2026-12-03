@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
 import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
@@ -391,17 +392,30 @@ const decode = (html: string) =>
   html
     .replace(/&#39;|&#x27;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&nbsp;/g, ' ');
+    .replace(/&nbsp;/g, ' ')
+    // Last, so an escaped entity ("&amp;quot;") is unescaped once, not twice.
+    .replace(/&amp;/g, '&');
 
-/** The text a visitor reads: no head, scripts, styles, comments or tags. */
+/**
+ * The text a visitor reads: no head, scripts, styles, comments or tags. Tags
+ * become spaces, so words in neighbouring elements stay apart. Each removal
+ * repeats until nothing changes, as in html-text.ts, so removing one match
+ * cannot join its neighbours into a new one.
+ */
+const untilStable = (text: string, step: (text: string) => string) => {
+  let previous: string;
+  do {
+    previous = text;
+    text = step(text);
+  } while (text !== previous);
+  return text;
+};
 const textOf = (html: string) =>
   decode(
-    html
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<head[\s>][\s\S]*?<\/head>/i, '')
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
-      .replace(/<[^>]+>/g, ' '),
+    untilStable(
+      untilStable(stripHtmlComments(html).replace(/<head[\s>][\s\S]*?<\/head>/i, ''), (text) => text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')),
+      (text) => text.replace(/<[^>]*>/g, ' '),
+    ),
   )
     .replace(/\s+/g, ' ')
     .trim();
@@ -442,7 +456,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   it.each(FORBIDDEN)('never says %s', (_rule, pattern) => {
-    expect(decode(main.replace(/<!--[\s\S]*?-->/g, ''))).not.toMatch(pattern);
+    expect(decode(stripHtmlComments(main))).not.toMatch(pattern);
   });
 
   it('names no address but hello@', () => {
@@ -521,7 +535,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
     const used = new Set(main.match(/group-data-\[billing=[a-z]+\]\/billing:[^\s"]+/g) ?? []);
     expect(used.size).toBeGreaterThanOrEqual(7);
-    const escaped = (name: string) => name.replace(/[[\]=/:.%(),+]/g, '\\$&');
+    const escaped = (name: string) => name.replace(/[\\[\]=/:.%(),+]/g, '\\$&');
     expect([...used].filter((name) => !sheets.includes(`.${escaped(name)}`))).toEqual([]);
   });
 
@@ -910,7 +924,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(link).toBeLessThan(band.indexOf('<img'));
     const heading = main.match(/<th scope="rowgroup"[^>]*class="([^"]*)"/)?.[1] ?? '';
     for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest']) expect(heading, cls).toMatch(new RegExp(`(^|\\s)${cls}(\\s|$)`));
-    for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest', 'text-brand-light-coral', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]]/g, '\\$&')}(\\s|")`));
+    for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest', 'text-brand-light-coral', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]\\]/g, '\\$&')}(\\s|")`));
     expect(band.slice(band.lastIndexOf('<a', link), band.indexOf('</a>', link))).toMatch(/<svg\b/);
     // A white focus ring, so keyboard focus shows on any band colour.
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
@@ -928,7 +942,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const cls of ['font-noto-mono', 'font-bold', 'text-white', 'whitespace-nowrap']) expect(p, cls).toContain(cls);
     // The text a screen reader gets: tags dropped, not turned into spaces. The
     // spaces between lines are in the markup, so a reformat cannot run them together.
-    const spoken = decode((band.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, ''))
+    const spoken = decode(stripTags(band.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))
       .replace(/\s+/g, ' ')
       .trim();
     expect(spoken).toBe(LEAD_IN);
