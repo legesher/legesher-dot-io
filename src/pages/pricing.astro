@@ -1,0 +1,428 @@
+---
+// Pricing (CORE-2098): the plans, with the founding offer as a banner on
+// Pro, the open source every plan is built on, the features of each
+// plan, and the FAQ.
+// Every price, plan name and plan promise comes from src/lib/pricing.ts; this
+// file only lays them out. The questions are native <details> elements, so
+// they need no script; the feature-row tips load one external script, and the
+// page has no inline style attributes or event handlers, so it sits inside the
+// site's Content Security Policy unchanged.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import FoundingPatch from '../components/FoundingPatch.astro';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_LINES, PLANS, PRICE_TERMS } from '@/lib/pricing';
+
+
+const linkClass =
+  'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
+
+// The plan buttons (2 Dec 2026): Community grey, Pro the brand blue,
+// Team and Enterprise black. On hover a button lifts two pixels and its
+// shadow deepens over 200 ms, in place of the site buttons' 5% scale, which
+// read as abrupt; under reduced motion only the colour changes.
+const planButton =
+  'w-full !rounded-none font-semibold shadow-sm transition-[background-color,box-shadow,transform,filter] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm motion-reduce:transform-none motion-reduce:transition-colors';
+const planButtonColour = {
+  free: 'bg-gray-200 text-neutral-900 hover:bg-gray-300',
+  individual: 'bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-neutral-900 hover:brightness-95',
+  team: 'bg-neutral-900 text-white hover:bg-neutral-700',
+} as const;
+
+// "/month" reads well on screen, but a screen reader says "slash month", so
+// it hears "per month" instead.
+const spoken = (per: string) => (per.startsWith('/') ? ` per ${per.slice(1)}` : ` ${per}`);
+
+// The billing switch sets data-billing on the plans section, and CSS moves
+// everything from it: the pill slides and the
+// labels change colour over 500 ms; the price rolls over 500 ms, a lower price
+// dropping in from above and a higher one rising from below; the small print
+// crossfades over 150 ms. What is not shown is also invisible, so a screen
+// reader reads only the chosen billing.
+// Tailwind finds classes by reading this file, so each is written out whole.
+const roll = {
+  annual:
+    'col-start-1 row-start-1 transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none group-data-[billing=monthly]/billing:-translate-y-full group-data-[billing=monthly]/billing:opacity-0 group-data-[billing=monthly]/billing:invisible',
+  monthly:
+    'col-start-1 row-start-1 translate-y-full opacity-0 invisible transition-[opacity,transform,visibility] duration-500 ease-out motion-reduce:transition-none group-data-[billing=monthly]/billing:translate-y-0 group-data-[billing=monthly]/billing:opacity-100 group-data-[billing=monthly]/billing:visible',
+};
+const fade = {
+  annual:
+    'col-start-1 row-start-1 transition-[opacity,visibility] duration-150 ease-in-out motion-reduce:transition-none group-data-[billing=monthly]/billing:opacity-0 group-data-[billing=monthly]/billing:invisible',
+  monthly:
+    'col-start-1 row-start-1 opacity-0 invisible transition-[opacity,visibility] duration-150 ease-in-out motion-reduce:transition-none group-data-[billing=monthly]/billing:opacity-100 group-data-[billing=monthly]/billing:visible',
+};
+
+const ctaClass = (plan: (typeof PLANS)[number]) => `${planButton} ${planButtonColour[plan.id]}`;
+
+// One check mark for the cards and the feature table (30 Nov 2026):
+// a soft green disc with a dark green tick, quieter than a solid green.
+const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
+---
+
+<Layout
+  title="Pricing | Legesher"
+  description="Legesher's plans: Community, free for your public repositories, Pro for your private ones, and Team and Enterprise through a conversation. The Legesher Language Packs, the Legesher CLI, the Legesher IDE extension and the Legesher MCP server are open source and free forever."
+>
+  <Header />
+  <main>
+    {/* 3 Dec 2026: a stronger blue wash from the top right, and a glow at the bottom centre that
+        runs on into the plans section and down to the Pro card, which glows blue to draw the eye. */}
+    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_960px_300px_at_50%_calc(100%_+_180px),rgba(108,197,224,0.42),rgba(108,197,224,0.21)_50%,rgba(108,197,224,0))]" data-hero>
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-5xl space-y-6 text-center">
+          {/* 3 Dec 2026: the title on two lines, larger and heavier, the second line in the gradient.
+              The gradient is clipped to the text box, so the second line keeps room for its descenders. */}
+          <h1 class="text-[2.5rem] md:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.08] tracking-tight md:whitespace-nowrap">
+            <span class="block" data-title-line>Start building</span> <span class="block text-gradient pb-[0.12em]" data-title-line>in your language</span>
+          </h1>
+          <p class="mx-auto max-w-3xl text-lg md:text-xl text-gray-700" data-invitation>{INVITATION}</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20 bg-[radial-gradient(ellipse_960px_300px_at_50%_180px,rgba(108,197,224,0.42),rgba(108,197,224,0.21)_50%,rgba(108,197,224,0))]" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
+      <div class="container mx-auto px-4">
+        <h2 id="plans-heading" class="sr-only">Plans</h2>
+        {/* Invisible until pricing-billing.js runs, but holding its space, so
+            the cards do not jump when it appears (30 Nov 2026).
+            Without the script it stays an empty gap, since the switch would
+            do nothing, and the card names the monthly rate in a noscript line. */}
+        <div class="invisible mb-10" data-billing-switch>
+          <div class="flex flex-col items-center gap-2">
+            <div class="rounded-xl bg-gray-100 p-0.5" role="group" aria-label="Billing period">
+              <div class="relative grid grid-cols-2 gap-x-0.5">
+                <span
+                  class="absolute left-0 top-0 h-full w-[calc((100%-2px)/2)] rounded-[10px] bg-white shadow-[0_4px_4px_-2px_rgba(24,39,75,0.06),0_2px_4px_-2px_rgba(24,39,75,0.02),0_0_2px_0_#e0e0e0] transition-transform duration-500 ease-in-out motion-reduce:transition-none group-data-[billing=annual]/billing:translate-x-[calc(100%+2px)]"
+                  aria-hidden="true"
+                ></span>
+                {BILLING.options.map((option) => (
+                  <button
+                    type="button"
+                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-gray-600 transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-neutral-900 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
+                    aria-pressed={option.id === BILLING.initial ? 'true' : 'false'}
+                    data-billing-option={option.id}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p class="text-sm text-gray-600"><span class="font-semibold text-[#b8402f]" data-save>{BILLING.save.lead}</span> {BILLING.save.rest}</p>
+          </div>
+        </div>
+        {/* Each card is a column of the same seven rows (name, who it is for, price,
+            the small print, button, divider, list). A paid card's list opens
+            with "Everything in X, plus". On wide
+            screens the rows line up across the cards through a subgrid
+            (Tailwind 3.4). Each row renders, empty or not, so no card's rows
+            shift. */}
+        <ul class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3 lg:gap-y-0">
+          {PLANS.map((plan) => (
+            <li
+              class:list={[
+                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+                // 2 Dec 2026: Pro's outline and patch in the blue colourway.
+                plan.featured ? 'relative border-brand-cyan ring-1 ring-brand-cyan shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]' : 'border-gray-200',
+              ]}
+              aria-labelledby={`plan-${plan.id}`}
+            >
+              {/* The patch is its own pause control (2 Dec 2026): a
+                  click, a tap, or Enter or Space on it stops the ring (WCAG
+                  2.2.2), and pointing at it pauses the ring too. The ring
+                  turns only once the script has run (data-ready), so without
+                  the script it stands still. */}
+              {plan.featured && (
+                <button
+                  type="button"
+                  class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 cursor-pointer rounded-full lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
+                  aria-pressed="false"
+                  data-patch
+                  data-patch-toggle
+                >
+                  <FoundingPatch
+                    label={FOUNDING.banner}
+                    ring={FOUNDING.patch.ring}
+                    centre={FOUNDING.patch.centre}
+                    class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
+                  />
+                  <span class="sr-only">{FOUNDING.pause}</span>
+                </button>
+              )}
+              <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
+              <p class:list={['mt-2 text-sm text-gray-600', plan.featured && 'pr-16']}>{plan.forWhom}</p>
+              <p class="mt-6 flex items-baseline gap-2">
+                {'amount' in plan.price ? (
+                  <>
+                    {plan.monthly ? (
+                      <span class="inline-grid overflow-y-hidden text-5xl font-bold" data-roll>
+                        <span class={roll.annual}>{plan.price.amount}</span>
+                        <span class={roll.monthly}>{plan.monthly.amount}</span>
+                      </span>
+                    ) : (
+                      <span class="text-5xl font-bold">{plan.price.amount}</span>
+                    )}
+                    {plan.price.per && (
+                      <span class="text-sm text-gray-500">
+                        <span aria-hidden="true">{plan.price.per}</span><span class="sr-only">{spoken(plan.price.per)}</span>
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span class="text-4xl font-bold leading-[3rem]">{plan.price.label}</span>
+                )}
+              </p>
+              <div class="mt-2 space-y-3 text-sm text-gray-900">
+                {plan.annual && (
+                  <p class="grid text-xs text-gray-500" data-billing-terms>
+                    <span class={fade.annual}>{BILLING.terms.annual}</span>
+                    {plan.monthly && <span class={fade.monthly}>{BILLING.terms.monthly}</span>}
+                  </p>
+                )}
+                {plan.monthly && (
+                  <noscript>
+                    <p data-billing-noscript>Or {plan.monthly.amount} a month when billed monthly.</p>
+                  </noscript>
+                )}
+                {plan.billed && <p class="text-xs text-gray-500" data-plan-billed>{plan.billed}</p>}
+                {plan.qualifier && <p>{plan.qualifier}</p>}
+              </div>
+              <div class="mt-6">
+                <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
+                  {plan.cta.label}
+                </ButtonLink>
+              </div>
+              <hr class="-mx-6 mt-8 border-gray-200 md:-mx-8" />
+              <ul class="mt-6 space-y-3" aria-label={`What ${plan.name} includes`}>
+                {plan.listHeading && <li class="font-semibold" data-list-heading>{plan.listHeading}</li>}
+                {[...plan.includes.map((item) => ({ item, team: false })), ...(plan.adds ?? []).map((item) => ({ item, team: true }))].map(({ item, team }) => (
+                  <li class="flex gap-3" data-team-adds={team ? '' : undefined}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" data-check>
+                      <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
+                      <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <span>
+                      {plan.strong?.[item] && item.startsWith(plan.strong[item]) ? (
+                        <><strong class="font-semibold" data-item-strong>{plan.strong[item]}</strong>{item.slice(plan.strong[item].length)}</>
+                      ) : (
+                        item
+                      )}
+                      {plan.notes?.[item] && <span class="block text-sm text-gray-500" data-item-note>{plan.notes[item]}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        {/* 3 Dec 2026: the price terms right under the cards. */}
+        <p class="mt-8 text-center text-sm text-gray-600" data-price-terms>{PRICE_TERMS}</p>
+      </div>
+    </section>
+
+    {/* 3 Dec 2026: the speech-bubble band under the plans, as on the Canva design's page 5: the
+        line in the mono face on the left with the link on to the feature table under it, the
+        bubbles on the right, on charcoal. The bubbles drift within the band as the page scrolls
+        (parallax, off under reduced motion), and the band clips them, so they never reach the white.
+        The bubbles are one picture, silent to screen readers; the line is real text. */}
+    <section id="lead-in" class="overflow-x-clip" data-lead-in-section>
+      <div class="relative overflow-hidden bg-[#3d3d3d] py-16" data-lead-in-band>
+        <div class="container mx-auto max-w-6xl px-4">
+          <div class="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14" data-lead-in-art>
+            <div>
+              <p class="whitespace-nowrap font-noto-mono text-[1.4rem] font-bold leading-snug text-white sm:text-3xl lg:text-[2.25rem]" data-lead-in>
+                {LEAD_IN_LINES.map((line, i) => <>{i > 0 && ' '}<span class="block" data-lead-in-line>{line}</span></>)}
+              </p>
+              {/* 3 Dec 2026: the way on to the feature table sits inside the band, under the line, in the
+                  style of the feature table's category headings (small, semibold, capitals, wide tracking).
+                  The headings' dark coral cannot be read on charcoal, so the link takes the lighter brand
+                  coral, 4.6:1 on charcoal, which meets AA at this size. */}
+              <p class="mt-8">
+                <a href="#features" class="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-brand-light-coral underline decoration-brand-light-coral decoration-2 underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-colors duration-300" data-see-all-features>
+                  See All Features
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+                </a>
+              </p>
+            </div>
+            {/* pricing-parallax.js lets the bubbles drift within the band as the page scrolls. */}
+            <img src="/pricing/lead-in-bubbles.webp" alt="" width="1200" height="804" class="relative mx-auto block h-auto w-full max-w-[600px] [transform:translateY(var(--drop,0%))] will-change-transform" loading="lazy" decoding="async" data-lead-in-bubbles />
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    {/* 3 Dec 2026: every section on white; no coloured band. */}
+    <section id="features" class="pt-14 pb-20 scroll-mt-20" aria-labelledby="features-heading">
+      <div class="container mx-auto px-4 max-w-6xl">
+        {/* 2 Dec 2026: the heading alone, with no lines under it. */}
+        <h2 id="features-heading" class="text-3xl md:text-4xl font-bold leading-tight">{COMPARE.heading}</h2>
+        <!--
+          On wider screens the plan names stay in view while the table scrolls
+          under the fixed site header (the th cells are sticky). On narrow
+          screens the table scrolls sideways and the feature names stay in view
+          on the left instead.
+        -->
+        <div class="relative mt-8 overflow-x-auto rounded-xl border border-gray-200 bg-white md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading" data-features-table>
+          <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-left">
+            <caption class="sr-only">Features on each plan</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="compare-head rounded-tl-xl p-4 font-semibold max-md:sticky max-md:left-0 max-md:z-10">Feature</th>
+                {COMPARE.columns.map((column, i) => (
+                  <th scope="col" class:list={['compare-head p-4 text-center font-semibold', i === COMPARE.columns.length - 1 && 'rounded-tr-xl']}>
+                    {column.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {COMPARE.groups.map((group, g) => (
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-gray-200 bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
+                    <span class="inline-block max-md:sticky max-md:left-4">
+                      {group.title}
+                      {group.note && <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-gray-500" data-group-note>{group.note}</span>}
+                    </span>
+                  </th>
+                </tr>
+                {group.rows.map((row, r) => (
+                  // 2 Dec 2026: like a dotted-underline hint. Each
+                  // feature name is underlined with dots, the cursor turns to a
+                  // question mark on it, and pointing at it or focusing it opens
+                  // its short tip above. A tap on the row on a touch screen
+                  // focuses the name, so the tip opens there too.
+                  <tr class="group/row cursor-default align-top transition-colors duration-150 hover:bg-gray-50 focus-within:bg-gray-50" data-feature-tip>
+                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white max-md:group-hover/row:bg-gray-50 max-md:group-focus-within/row:bg-gray-50">
+                      <span class="group/tip relative inline-block">
+                        <button
+                          type="button"
+                          class="cursor-help text-start underline decoration-gray-400 decoration-dotted decoration-[1.5px] underline-offset-[5px] transition-colors duration-150 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
+                          aria-describedby={`feature-detail-${g}-${r}`}
+                          data-feature-name
+                        >
+                          {row.feature}
+                        </button>
+                        {row.note && <span class="block text-sm text-gray-500" data-row-note>{row.note}</span>}
+                        <span
+                          role="tooltip"
+                          id={`feature-detail-${g}-${r}`}
+                          class="invisible absolute bottom-full start-0 z-30 w-max max-w-[16rem] pb-2 opacity-0 transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-data-[dismissed]/row:invisible group-data-[dismissed]/row:opacity-0"
+                        >
+                          <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
+                        </span>
+                      </span>
+                    </th>
+                    {row.cells.map((cell) => {
+                      // A cell may carry a short note under its mark or words
+                      // (2 Dec 2026).
+                      const value = typeof cell === 'object' ? cell.value : cell;
+                      const note = typeof cell === 'object' ? cell.note : undefined;
+                      return (
+                        <td class="border-t border-gray-100 p-4 text-center text-gray-700">
+                          {value === true ? (
+                            <>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6" aria-hidden="true" data-check>
+                                <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
+                                <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                              </svg>
+                              <span class="sr-only">Included</span>
+                            </>
+                          ) : value === false ? (
+                            <>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-gray-500" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                                <path d="m9 9 6 6M15 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                              </svg>
+                              <span class="sr-only">Not included</span>
+                            </>
+                          ) : (
+                            <span class="text-sm">{value}</span>
+                          )}
+                          {note && <span class="mt-1 block text-xs text-gray-500" data-cell-note>{note}</span>}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions" class="py-20 scroll-mt-20">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-3xl">
+          <h2 class="text-3xl md:text-4xl font-bold leading-tight">FAQ</h2>
+          <div class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
+            {FAQ.map((item) => (
+              <details class="group py-5">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+                  {item.question}
+                  <span class="text-2xl leading-none text-[#b8402f] transition-transform duration-300 group-open:rotate-45" aria-hidden="true" data-faq-mark>+</span>
+                </summary>
+                <p class="mt-3 text-gray-700">
+                  {item.link?.inline && item.answer.includes(item.link.label) ? (
+                    <>{item.answer.slice(0, item.answer.indexOf(item.link.label))}<a href={item.link.href} class={linkClass}>{item.link.label}</a>{item.answer.slice(item.answer.indexOf(item.link.label) + item.link.label.length)}</>
+                  ) : (
+                    <>
+                      {item.answer}
+                      {item.link && (
+                        <>
+                          {' '}
+                          <a href={item.link.href} class={linkClass}>{item.link.label}</a>
+                        </>
+                      )}
+                    </>
+                  )}
+                </p>
+                {item.languages && (
+                  <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-700 sm:grid-cols-3" aria-label="Supported languages" data-faq-languages>
+                    {item.languages.map((language) => (
+                      <li lang={language.code}>
+                        <span lang="en">{language.english}</span>
+                        {language.native !== language.english && (
+                          <span class="text-gray-600" data-native-name> (<bdi dir={language.dir}>{language.native}</bdi>)</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script src="/scripts/pricing-tips.js" is:inline></script>
+  <script src="/scripts/pricing-billing.js" is:inline></script>
+  <script src="/scripts/pricing-patch.js" is:inline></script>
+  <script src="/scripts/pricing-parallax.js" is:inline></script>
+</Layout>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The plan names in the feature table. On wider screens they stay in view
+     below the fixed site header while the rows scroll under them. */
+  .compare-head {
+    background-color: rgb(249 250 251);
+    box-shadow: inset 0 -1px 0 rgb(229 231 235);
+  }
+
+  @media (min-width: 768px) {
+    .compare-head {
+      position: sticky;
+      top: 4rem;
+      z-index: 20;
+    }
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+// The Founding Member patch on the Pro card (30 Nov 2026): an
+// embroidered-style round patch with "FOUNDING MEMBER" wrapped twice around
+// the band and the offer in the middle. A placeholder until the final
+// artwork. Presentation attributes only, no style attributes, so it sits
+// inside the site's Content Security Policy.
+interface Props {
+  /** What a screen reader hears for the whole patch. */
+  label: string;
+  /** The words wrapped twice around the band. */
+  ring: string;
+  /** The lines in the middle, the first one large. */
+  centre: readonly string[];
+  class?: string;
+}
+const { label, ring, centre, class: className } = Astro.props;
+const [headline, ...lines] = centre;
+
+// The blue colourway, like the Pro card it sits on (2 Dec 2026;
+// it was soft coral from 30 Nov): a brand cyan stitched edge, a pale cyan
+// band with deep blue letters, a white centre. The deep blue reads at over
+// 4.5:1 on the pale band and on white.
+const EDGE = '#6cc5e0';
+const EDGE_LIGHT = '#90d7eb';
+const BAND = '#e8f6fd';
+const BAND_LINE = '#90d7eb';
+const RING = '#6cc5e0';
+const LETTERS = '#1f6f8b';
+const CENTRE = '#ffffff';
+const INK = '#1f6f8b';
+const SMALL_INK = '#4b5563';
+
+// The ring path runs clockwise from the left: the top half, then the bottom
+// half. One copy of the words sits on each half, a star between them.
+const RING_RADIUS = 68;
+const ringLength = (Math.PI * RING_RADIUS).toFixed(1);
+const left = 100 - RING_RADIUS;
+const right = 100 + RING_RADIUS;
+---
+
+<svg viewBox="0 0 200 200" class={className} role="img" aria-label={label} data-founding-banner>
+  <defs>
+    <pattern id="patch-thread" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <line x1="0" y1="0" x2="0" y2="3" stroke="#000" stroke-opacity="0.08" stroke-width="1"></line>
+    </pattern>
+    <pattern id="patch-twill" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-opacity="0.05" stroke-width="1.5"></line>
+    </pattern>
+    <path id="patch-ring" d={`M ${left},100 A ${RING_RADIUS},${RING_RADIUS} 0 1 1 ${right},100 A ${RING_RADIUS},${RING_RADIUS} 0 1 1 ${left},100`} fill="none"></path>
+  </defs>
+
+  <circle cx="100" cy="100" r="98" fill={EDGE}></circle>
+  <circle cx="100" cy="100" r="95.5" fill="none" stroke={EDGE_LIGHT} stroke-width="5" stroke-dasharray="1 1.3"></circle>
+  <circle cx="100" cy="100" r="91" fill={BAND}></circle>
+  <circle cx="100" cy="100" r="91" fill="url(#patch-thread)"></circle>
+  <circle cx="100" cy="100" r="91" fill="none" stroke={BAND_LINE} stroke-width="1.2"></circle>
+
+  {/* The ring of words turns slowly and without end (30 Nov 2026),
+      never under reduced motion. It pauses while the pointer is on the
+      patch, and the patch itself is the pause control: clicking it sets
+      data-paused (2 Dec 2026). It turns only once that control's
+      script has run (data-ready). */}
+  <g fill={LETTERS} font-family="inherit" font-weight="900" font-size="16" class="origin-[100px_100px] motion-safe:group-data-[ready]/patch:animate-[spin_60s_linear_infinite] group-hover/patch:![animation-play-state:paused] group-data-[paused]/patch:![animation-play-state:paused]" data-patch-ring>
+    {['25%', '75%'].map((offset) => (
+      <text textLength={(Number(ringLength) * 0.78).toFixed(1)} lengthAdjust="spacing">
+        <textPath href="#patch-ring" startOffset={offset} text-anchor="middle">{ring}</textPath>
+      </text>
+    ))}
+    {['0%', '50%'].map((offset) => (
+      <text font-size="13"><textPath href="#patch-ring" startOffset={offset} text-anchor="middle">★</textPath></text>
+    ))}
+  </g>
+
+  <circle cx="100" cy="100" r="58" fill={RING}></circle>
+  <circle cx="100" cy="100" r="56" fill={CENTRE}></circle>
+  <circle cx="100" cy="100" r="56" fill="url(#patch-twill)"></circle>
+  <g fill={INK} font-family="inherit" font-weight="900" text-anchor="middle">
+    <text x="100" y="103" font-size="27">{headline}</text>
+    {lines.map((line, index) => (
+      <text x="100" y={121 + index * 13} font-size="11" letter-spacing="1.2" fill={SMALL_INK}>{line}</text>
+    ))}
+  </g>
+</svg>
