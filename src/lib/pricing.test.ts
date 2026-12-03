@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
@@ -44,7 +44,7 @@ const ANY_ADDRESS = /\b[a-z0-9._-]+@legesher\.(?:com|io)\b/gi;
 /** A cell's mark or words, without the note under it. */
 const valueOf = (cell: Cell) => (typeof cell === 'object' ? cell.value : cell);
 
-const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, INVITATION, COMPARE, PRICE_TERMS });
+const visitorText = JSON.stringify({ PLANS, FAQ, FOUNDING, BILLING, LEAD_IN, INVITATION, COMPARE, PRICE_TERMS });
 // The subtitle's idiom (3 Dec 2026), the one "translation" the page allows.
 const withoutIdiom = (text: string) => text.replace(/\blost in translation\b/, '');
 
@@ -654,13 +654,16 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const item of FAQ) expect(textOf(faq)).toContain(item.question);
   });
 
-  // 3 Dec 2026: the subtitle and the line under each plan name, as decided.
-  it('uses the decided subtitle and the line under each plan name', () => {
+  // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
+  it('uses the decided lead-in, subtitle and line under each plan name', () => {
+    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("Don't allow your next innovation to get lost in translation.");
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
-      "Don't allow your next innovation to get lost in translation. Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
+      "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
     const pro = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(pro)).toContain('Best for builders to create in their language');
+    expect(textOf(pro)).toContain('Best for builders to create in your language');
+    // 3 Dec 2026: every plan line speaks to the reader as "your".
+    for (const plan of PLANS) expect(plan.forWhom, plan.name).not.toMatch(/\btheir\b/i);
     expect(visitorText).not.toMatch(/fully locali[sz]ed/i);
     const community = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
     expect(textOf(community)).toContain('Perfect for a glimpse of technology in your language');
@@ -835,10 +838,20 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<span class="font-semibold text-\[#1f6f8b\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
+  // 3 Dec 2026: the header links Pricing; the footer does not.
+  it('links the pricing page from the header, not the footer', () => {
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+    expect(footer).not.toBe('');
+    expect(header).toMatch(/href="\/pricing"/);
+    expect(footer).not.toMatch(/href="\/pricing"|>\s*Pricing\s*</);
+  });
+
   // 2 Dec 2026: no "Pricing" label above the headline, and the
   // language roadmap is part of the subtitle, not a line of its own.
-  it('opens on the headline, with the subtitle the only line under it', () => {
-    expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe('');
+  // 3 Dec 2026: the lead-in is the one line above the headline.
+  it('opens on the lead-in and the headline, with the subtitle the only line under it', () => {
+    expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe(LEAD_IN);
     expect(main).not.toMatch(/data-language-roadmap/);
     const plans = main.lastIndexOf('<section', main.indexOf('id="plans"'));
     expect(textOf(main.slice(main.indexOf('</h1>'), plans))).toBe(INVITATION);

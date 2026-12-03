@@ -71,8 +71,8 @@ page or a source file is removed: three built-page guards run once per built pag
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  20 passed (20)` then `      Tests  521 passed (521)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  404 passed | 96 skipped (500)`
+- `npm test`: ` Test Files  20 passed (20)` then `      Tests  522 passed (522)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  404 passed | 97 skipped (501)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files

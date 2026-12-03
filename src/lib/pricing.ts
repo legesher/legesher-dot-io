@@ -162,7 +162,7 @@ export const PLANS: readonly Plan[] = [
     monthly: { amount: '$25', per: '/month' },
     // 3 Dec 2026: the decided words. Never "fully localized": library
     // names, strings and most error messages still stay as written.
-    forWhom: 'Best for builders to create in their language',
+    forWhom: 'Best for builders to create in your language',
     listHeading: 'Everything in Community, plus',
     // The app's billing page lists the same points, so the two agree; the
     // app follows this wording (30 Nov 2026; CORE-2985).
@@ -247,13 +247,18 @@ export const BILLING = {
 } as const;
 
 /**
- * The page's subtitle, under the headline, in the decided words (3 Dec 2026). It
- * replaces the 2 Dec subtitle, and the page has no "Pricing" label above the
- * headline. "Lost in translation" is the idiom, and the one place the page
- * says "translation": the product is described as localization.
+ * The line above the headline, in the decided words (3 Dec 2026). "Lost in
+ * translation" is the idiom, and the one place the page says "translation":
+ * the product is described as localization.
+ */
+export const LEAD_IN = "Don't allow your next innovation to get lost in translation.";
+
+/**
+ * The page's subtitle, under the headline, in the decided words (3 Dec 2026).
+ * It replaces the 2 Dec subtitle.
  */
 export const INVITATION =
-  "Don't allow your next innovation to get lost in translation. Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.";
+  "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.";
 
 // 2 Dec 2026: the custom work section ("Hire our team of experts")
 // is off the first version of the page; it needs more work. Its copy is in
