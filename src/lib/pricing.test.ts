@@ -660,7 +660,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
   it('uses the decided lead-in, subtitle and line under each plan name', () => {
-    expect(textOf(main.match(/<h1[^>]*data-lead-in[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
+    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
@@ -867,19 +867,19 @@ suite('the built /pricing page (needs npm run build)', () => {
   // staggered pieces that read in order as the one sentence.
   it('lays the lead-in over the speech bubbles as real text', () => {
     expect(LEAD_IN_PIECES.flat().join(' ')).toBe(LEAD_IN);
-    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/h1>\s*<\/div>/)?.[0] ?? '';
+    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/p>\s*<\/div>/)?.[0] ?? '';
     expect(art).toMatch(/\[container-type:inline-size\]/);
     const img = art.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
     expect(img).toMatch(/\bwidth="1400"[^>]*\bheight="912"/);
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
-    const p = art.match(/<h1\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
+    const p = art.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
     for (const cls of ['absolute', 'inset-0', 'font-noto-mono', 'font-bold', 'text-[length:6.28cqw]']) expect(p, cls).toContain(cls);
     // The text a screen reader gets: tags dropped, not turned into spaces, a
     // line break read as one space. The spaces between pieces are in the
     // markup, so a reformat cannot run "your" into "next".
-    const spoken = decode((art.match(/<h1\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
+    const spoken = decode((art.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
       .replace(/\s+/g, ' ')
       .trim();
     expect(spoken).toBe(LEAD_IN);
@@ -896,13 +896,18 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 2 Dec 2026: no "Pricing" label above the headline, and the
   // language roadmap is part of the subtitle, not a line of its own.
-  // 3 Dec 2026: the lead-in is the page's h1 and its only opening words; the
+  // 3 Dec 2026: the lead-in is the page's only visible opening words; the
   // plans follow, the price terms right under the cards, then the title, the
-  // subtitle and the link on to the feature table.
+  // subtitle and the link on to the feature table. The h1 names the page for
+  // screen readers (WCAG 2.4.6) and is not shown.
   it('opens on the lead-in, then the plans, the price terms, the title and the link on', () => {
     const plans = main.lastIndexOf('<section', main.indexOf('id="plans"'));
-    expect(main.match(/<h1\b/g)?.length).toBe(1);
-    expect(textOf(main.slice(0, plans))).toBe(LEAD_IN);
+    const h1s = main.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
+    expect(h1s.length).toBe(1);
+    expect(h1s[0]).toMatch(/^<h1\b[^>]*class="sr-only"/);
+    expect(textOf(h1s[0])).toBe('Legesher pricing');
+    expect(main.indexOf('<h1')).toBeLessThan(main.indexOf('data-lead-in'));
+    expect(textOf(main.slice(0, plans).replace(h1s[0], ''))).toBe(LEAD_IN);
     expect(main).not.toMatch(/data-language-roadmap/);
     const order = ['id="plans"', 'aria-labelledby="plan-team"', 'data-price-terms', 'id="start"', 'id="start-heading"', 'data-invitation', 'data-see-all-features', 'id="features"'].map((mark) => main.indexOf(mark));
     expect(order.every((at) => at > -1)).toBe(true);
