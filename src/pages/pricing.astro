@@ -232,12 +232,14 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               <p class="whitespace-nowrap font-noto-mono text-[1.4rem] font-bold leading-snug text-white sm:text-3xl lg:text-[2.25rem]" data-lead-in>
                 {LEAD_IN_LINES.map((line, i) => <>{i > 0 && ' '}<span class="block" data-lead-in-line>{line}</span></>)}
               </p>
-              {/* 3 Dec 2026: the way on to the feature table sits inside the band, under the line, in
-                  capitals and coral. Bold at 20px it is large text, so coral on charcoal (3.5:1) meets AA. */}
+              {/* 3 Dec 2026: the way on to the feature table sits inside the band, under the line, in the
+                  style of the feature table's category headings (small, semibold, capitals, wide tracking).
+                  The headings' dark coral cannot be read on charcoal, so the link takes the lighter brand
+                  coral, 4.6:1 on charcoal, which meets AA at this size. */}
               <p class="mt-8">
-                <a href="#features" class="inline-flex items-center gap-1.5 text-xl font-bold uppercase tracking-wide text-brand-coral underline decoration-brand-coral decoration-2 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-colors duration-300" data-see-all-features>
+                <a href="#features" class="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-brand-light-coral underline decoration-brand-light-coral decoration-2 underline-offset-4 hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-colors duration-300" data-see-all-features>
                   See All Features
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
                 </a>
               </p>
             </div>

@@ -873,11 +873,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\boverflow-hidden\b/);
     expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bpy-16\b/);
     // 3 Dec 2026: the link on to the feature table sits inside the band, under
-    // the line, in capitals and coral, bold and large enough for coral on charcoal.
+    // the line, styled like the table's category headings, in the lighter coral
+    // that reads on charcoal.
     const link = band.indexOf('data-see-all-features');
     expect(link).toBeGreaterThan(band.indexOf('data-lead-in'));
     expect(link).toBeLessThan(band.indexOf('<img'));
-    for (const cls of ['uppercase', 'text-brand-coral', 'font-bold', 'text-xl', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]]/g, '\\$&')}(\\s|")`));
+    const heading = main.match(/<th scope="rowgroup"[^>]*class="([^"]*)"/)?.[1] ?? '';
+    for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest']) expect(heading, cls).toMatch(new RegExp(`(^|\\s)${cls}(\\s|$)`));
+    for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest', 'text-brand-light-coral', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]]/g, '\\$&')}(\\s|")`));
     expect(band.slice(band.lastIndexOf('<a', link), band.indexOf('</a>', link))).toMatch(/<svg\b/);
     // A white focus ring, so keyboard focus shows on any band colour.
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
