@@ -12,7 +12,16 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_PIECES, PLANS, PRICE_TERMS } from '@/lib/pricing';
+
+// 3 Dec 2026: where each lead-in piece sits over the bubbles, as fractions of
+// the picture (the Canva design's page 4, cropped to the bubbles and the words).
+const LEAD_IN_PLACES = [
+  'left-[3.12%] top-[2.48%]',
+  'left-[38.08%] top-[31.05%]',
+  'left-[11.43%] top-[51.09%]',
+  'left-[48.75%] top-[67.31%]',
+];
 
 const linkClass =
   'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
@@ -69,8 +78,20 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
     <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-5xl space-y-6 text-center">
-          {/* 3 Dec 2026: the first sentence of the subtitle moves above the headline. */}
-          <p class="text-base md:text-lg font-semibold text-[#1f6f8b]" data-lead-in>{LEAD_IN}</p>
+          {/* 3 Dec 2026: the lead-in as designed in Canva (page 4): painted speech bubbles in the
+              brand colours, and the line over them in the mono face, in four staggered pieces. The
+              bubbles are one picture, silent to screen readers; the line is real text, read once and
+              in order. The type scales with the picture's width, so the layout holds at every size. */}
+          <div class="relative mx-auto w-full max-w-[680px] [container-type:inline-size]" data-lead-in-art>
+            <img src="/pricing/lead-in-bubbles.webp" alt="" width="1400" height="912" class="block h-auto w-full" decoding="async" />
+            <p class="absolute inset-0 m-0 text-left font-noto-mono font-bold leading-[1.1] text-[length:6.28cqw] text-[#0f172a]" data-lead-in>
+              {LEAD_IN_PIECES.map((lines, i) => (
+                <span class:list={['absolute whitespace-nowrap', LEAD_IN_PLACES[i]]} data-lead-in-piece>
+                  {lines.map((line, j) => (j === 0 ? line : <><br />{line}</>))}
+                </span>
+              ))}
+            </p>
+          </div>
           {/* 3 Dec 2026: the title on two lines, larger and heavier, the second line in the gradient.
               The gradient is clipped to the text box, so the second line keeps room for its descenders. */}
           <h1 class="text-[2.5rem] md:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.08] tracking-tight md:whitespace-nowrap">

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LINKS } from './links';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_PIECES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
@@ -656,7 +656,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
   it('uses the decided lead-in, subtitle and line under each plan name', () => {
-    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("Don't allow your next innovation to get lost in translation.");
+    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
@@ -855,6 +855,31 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(footer).not.toBe('');
     expect(header).toMatch(/href="\/pricing"/);
     expect(footer).not.toMatch(/href="\/pricing"|>\s*Pricing\s*</);
+  });
+
+  // 3 Dec 2026: the lead-in as designed in Canva (page 4). The bubbles are a
+  // silent picture; the line over them is real text in the mono face, in four
+  // staggered pieces that read in order as the one sentence.
+  it('lays the lead-in over the speech bubbles as real text', () => {
+    expect(LEAD_IN_PIECES.flat().join(' ')).toBe(LEAD_IN);
+    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/p>\s*<\/div>/)?.[0] ?? '';
+    expect(art).toMatch(/\[container-type:inline-size\]/);
+    const img = art.match(/<img\b[^>]*>/)?.[0] ?? '';
+    expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
+    expect(img).toMatch(/\balt=""/);
+    expect(img).toMatch(/\bwidth="1400"[^>]*\bheight="912"/);
+    expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
+    const p = art.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
+    for (const cls of ['absolute', 'inset-0', 'font-noto-mono', 'font-bold', 'text-[length:6.28cqw]']) expect(p, cls).toContain(cls);
+    const pieces = [...art.matchAll(/<span class="([^"]*)"[^>]*data-lead-in-piece[^>]*>([\s\S]*?)<\/span>/g)];
+    expect(pieces.map(([, , inner]) => textOf(inner))).toEqual(LEAD_IN_PIECES.map((lines) => lines.join(' ')));
+    expect(pieces.map(([, , inner]) => (inner.match(/<br\b/g) ?? []).length)).toEqual(LEAD_IN_PIECES.map((lines) => lines.length - 1));
+    expect(pieces.map(([classes]) => classes.match(/left-\[[\d.]+%\] top-\[[\d.]+%\]/)?.[0])).toEqual([
+      'left-[3.12%] top-[2.48%]',
+      'left-[38.08%] top-[31.05%]',
+      'left-[11.43%] top-[51.09%]',
+      'left-[48.75%] top-[67.31%]',
+    ]);
   });
 
   // 2 Dec 2026: no "Pricing" label above the headline, and the

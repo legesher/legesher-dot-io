@@ -42,7 +42,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   page's FAQ reads its language count and list from it, so regenerate it when a pack ships), and the
   co-located `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
-- `public/`: static images, `robots.txt`, `legal/` (the legal documents' PDFs, made by
+- `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
+  page's lead-in, exported from its design), `robots.txt`, `legal/` (the legal documents' PDFs, made by
   `npm run legal:pdf`), and `scripts/` (plain JS the components load, including
   `analytics.js`, the PostHog loader the layout renders only when the build carries
   `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
@@ -71,8 +72,8 @@ page or a source file is removed: three built-page guards run once per built pag
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  20 passed (20)` then `      Tests  522 passed (522)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  404 passed | 97 skipped (501)`
+- `npm test`: ` Test Files  20 passed (20)` then `      Tests  523 passed (523)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  404 passed | 98 skipped (502)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
