@@ -859,6 +859,19 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(footer).not.toMatch(/href="\/pricing"|>\s*Pricing\s*</);
   });
 
+  // 3 Dec 2026: the header's blue wash is stronger and runs on into the
+  // plans, meeting at the seam, down to the Pro card, which glows blue.
+  it('carries the header\'s blue wash down to a glowing Pro card', () => {
+    const hero = main.match(/<section\b[^>]*\bdata-hero\b[^>]*>/)?.[0] ?? '';
+    expect(hero).toContain('radial-gradient(ellipse_70%_90%_at_88%_25%,rgba(108,197,224,0.42)');
+    expect(hero).toContain('radial-gradient(ellipse_640px_300px_at_50%_100%,rgba(108,197,224,0.30)');
+    const plans = main.match(/<section\b[^>]*id="plans"[^>]*>/)?.[0] ?? '';
+    expect(plans).toContain('radial-gradient(ellipse_640px_460px_at_50%_0%,rgba(108,197,224,0.30)');
+    const pro = main.match(/<li\b[^>]*aria-labelledby="plan-individual"[^>]*>/)?.[0] ?? '';
+    expect(pro).toContain('shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]');
+    for (const id of ['free', 'team']) expect(main.match(new RegExp(`<li\\b[^>]*aria-labelledby="plan-${id}"[^>]*>`))?.[0], id).not.toMatch(/rgba\(108,197,224/);
+  });
+
   // 3 Dec 2026: the speech-bubble band as on the Canva design's page 5: the
   // line in the mono face on the left, in white, on charcoal; the bubbles a
   // silent picture beside it; the band fading into the white of the feature table.

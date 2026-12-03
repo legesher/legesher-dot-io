@@ -67,7 +67,9 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
 >
   <Header />
   <main>
-    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
+    {/* 3 Dec 2026: a stronger blue wash from the top right, and a glow at the bottom centre that
+        runs on into the plans section and down to the Pro card, which glows blue to draw the eye. */}
+    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_70%_90%_at_88%_25%,rgba(108,197,224,0.42),rgba(108,197,224,0)_70%),radial-gradient(ellipse_640px_300px_at_50%_100%,rgba(108,197,224,0.30),rgba(108,197,224,0))]" data-hero>
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-5xl space-y-6 text-center">
           {/* 3 Dec 2026: the title on two lines, larger and heavier, the second line in the gradient.
@@ -80,7 +82,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
       </div>
     </section>
 
-    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
+    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20 bg-[radial-gradient(ellipse_640px_460px_at_50%_0%,rgba(108,197,224,0.30),rgba(108,197,224,0))]" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
         {/* Invisible until pricing-billing.js runs, but holding its space, so
@@ -122,7 +124,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               class:list={[
                 'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
                 // 2 Dec 2026: Pro's outline and patch in the blue colourway.
-                plan.featured ? 'relative border-brand-cyan ring-1 ring-brand-cyan shadow-xl' : 'border-gray-200',
+                plan.featured ? 'relative border-brand-cyan ring-1 ring-brand-cyan shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]' : 'border-gray-200',
               ]}
               aria-labelledby={`plan-${plan.id}`}
             >
