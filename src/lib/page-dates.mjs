@@ -10,7 +10,7 @@
 export const LAST_UPDATED = {
   cookies: '2026-11-26',
   privacy: '2026-11-26',
-  terms: '2026-11-26',
+  terms: '2026-12-03',
   'usage-policy': '2026-11-26',
 };
 
