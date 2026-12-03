@@ -862,27 +862,30 @@ suite('the built /pricing page (needs npm run build)', () => {
   // 3 Dec 2026: the speech-bubble band as on the Canva design's page 5: the
   // line in the mono face on the left, in white, on charcoal; the bubbles a
   // silent picture beside it; the band fading into the white of the feature table.
-  it('sets the speech-bubble band beside its line, on charcoal, with the bubbles breaking out', () => {
+  it('sets the speech-bubble band beside its line, on charcoal, with the bubbles kept within it', () => {
     expect(LEAD_IN_LINES).toEqual(['Your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
     expect(LEAD_IN).toBe(LEAD_IN_LINES.join(' '));
     const band = main.slice(main.lastIndexOf('<section', main.indexOf('id="lead-in"')), main.indexOf('</section>', main.indexOf('id="lead-in"')));
     expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-\[#3d3d3d\]/);
-    // 3 Dec 2026: no fade. The bubbles hang over the band's lower edge, above
-    // it, and the section leaves room under the band for them.
+    // 3 Dec 2026: no fade. The bubbles drift within the band, which clips
+    // them, so they never reach the white below.
     expect(band).not.toMatch(/data-lead-in-fade|bg-gradient-to-b/);
-    expect(band.match(/^<section\b[^>]*>/)?.[0]).toMatch(/\bpb-28\b/);
-    // 3 Dec 2026: the link on to the feature table sits inside the band, under the line, in white.
+    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\boverflow-hidden\b/);
+    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bpy-16\b/);
+    // 3 Dec 2026: the link on to the feature table sits inside the band, under
+    // the line, in capitals and coral, bold and large enough for coral on charcoal.
     const link = band.indexOf('data-see-all-features');
     expect(link).toBeGreaterThan(band.indexOf('data-lead-in'));
     expect(link).toBeLessThan(band.indexOf('<img'));
-    expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\btext-white\b/);
+    for (const cls of ['uppercase', 'text-brand-coral', 'font-bold', 'text-xl', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]]/g, '\\$&')}(\\s|")`));
+    expect(band.slice(band.lastIndexOf('<a', link), band.indexOf('</a>', link))).toMatch(/<svg\b/);
     // A white focus ring, so keyboard focus shows on any band colour.
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
     const img = band.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
     expect(img).toMatch(/\bwidth="1200"[^>]*\bheight="804"/);
-    for (const cls of ['relative', 'z-10', '[transform:translateY(var(--drop,22%))]']) expect(img, cls).toContain(cls);
+    expect(img).toContain('[transform:translateY(var(--drop,0%))]');
     expect(img).toMatch(/\bdata-lead-in-bubbles\b/);
     expect(html).toContain('<script src="/scripts/pricing-parallax.js"');
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
@@ -1127,18 +1130,18 @@ describe('pricing-parallax.js', () => {
     return { bubbles, line, scrollTo };
   };
 
-  it('rests the bubbles over the band edge when the band is centred, and drifts them as it scrolls', () => {
+  it('rests the bubbles in place when the band is centred, and drifts them as it scrolls', () => {
     // Band middle at the viewport middle: top 200 + 300 = 500 of 1000.
     const { bubbles, line, scrollTo } = page({ top: 200 });
-    expect(bubbles.style.props.get('--drop')).toBe('22%');
+    expect(bubbles.style.props.get('--drop')).toBe('0%');
     expect(line.style.transform).toBe('translateY(0px)');
     // A screen lower: the bubbles sit lower and the line higher.
     scrollTo(1200);
-    expect(bubbles.style.props.get('--drop')).toBe('52%');
+    expect(bubbles.style.props.get('--drop')).toBe('14%');
     expect(line.style.transform).toBe('translateY(-24px)');
     // A screen higher: the other way, and never past one screen's worth.
     scrollTo(-3000);
-    expect(bubbles.style.props.get('--drop')).toBe('-8%');
+    expect(bubbles.style.props.get('--drop')).toBe('-14%');
     expect(line.style.transform).toBe('translateY(24px)');
   });
 
