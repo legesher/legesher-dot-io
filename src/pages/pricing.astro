@@ -75,32 +75,27 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
 >
   <Header />
   <main>
-    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
+    <section class="overflow-x-clip pt-32 pb-12 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-5xl space-y-6 text-center">
           {/* 3 Dec 2026: the lead-in as designed in Canva (page 4): painted speech bubbles in the
               brand colours, and the line over them in the mono face, in four staggered pieces. The
               bubbles are one picture, silent to screen readers; the line is real text, read once and
               in order. The type scales with the picture's width, so the layout holds at every size. */}
+          {/* 3 Dec 2026: the lead-in is the page's opening and its h1; the title moves under the plans. */}
           <div class="relative mx-auto w-full max-w-[680px] [container-type:inline-size]" data-lead-in-art>
             <img src="/pricing/lead-in-bubbles.webp" alt="" width="1400" height="912" class="block h-auto w-full" decoding="async" />
-            <p class="absolute inset-0 m-0 text-left font-noto-mono font-bold leading-[1.1] text-[length:6.28cqw] text-[#0f172a]" data-lead-in>
+            <h1 class="absolute inset-0 m-0 text-left font-noto-mono font-bold leading-[1.1] text-[length:6.28cqw] text-[#0f172a]" data-lead-in>
               {LEAD_IN_PIECES.map((lines, i) => (
                 <>{i > 0 && ' '}<span class:list={['absolute whitespace-nowrap', LEAD_IN_PLACES[i]]} data-lead-in-piece>{lines.map((line, j) => (j === 0 ? line : <><br />{line}</>))}</span></>
               ))}
-            </p>
+            </h1>
           </div>
-          {/* 3 Dec 2026: the title on two lines, larger and heavier, the second line in the gradient.
-              The gradient is clipped to the text box, so the second line keeps room for its descenders. */}
-          <h1 class="text-[2.5rem] md:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.08] tracking-tight md:whitespace-nowrap">
-            <span class="block" data-title-line>Start building</span> <span class="block text-gradient pb-[0.12em]" data-title-line>in your language</span>
-          </h1>
-          <p class="mx-auto max-w-3xl text-lg md:text-xl text-gray-700" data-invitation>{INVITATION}</p>
         </div>
       </div>
     </section>
 
-    <section id="plans" class="group/billing overflow-x-clip pb-20 scroll-mt-20" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
+    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
         {/* Invisible until pricing-billing.js runs, but holding its space, so
@@ -234,13 +229,29 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             </li>
           ))}
         </ul>
-        <p class="mt-10 text-center">
-          <a href="#features" class="inline-flex items-center gap-1 text-lg font-semibold text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-[#b8402f] transition-colors duration-300" data-see-all-features>
-            See All Features
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
-          </a>
-        </p>
-        <p class="mt-6 text-center text-sm text-gray-600">{PRICE_TERMS}</p>
+        {/* 3 Dec 2026: the price terms right under the cards. */}
+        <p class="mt-8 text-center text-sm text-gray-600" data-price-terms>{PRICE_TERMS}</p>
+      </div>
+    </section>
+
+    {/* 3 Dec 2026: the title, its subtitle and the way on to the feature table, in a section of
+        their own between the plans and the table. The title on two lines, larger and heavier, the
+        second line in the gradient; the gradient is clipped to the text box, so the second line
+        keeps room for its descenders. */}
+    <section id="start" class="overflow-x-clip pt-4 pb-20 scroll-mt-20" aria-labelledby="start-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-5xl space-y-6 text-center">
+          <h2 id="start-heading" class="text-[2.5rem] md:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.08] tracking-tight md:whitespace-nowrap">
+            <span class="block" data-title-line>Start building</span> <span class="block text-gradient pb-[0.12em]" data-title-line>in your language</span>
+          </h2>
+          <p class="mx-auto max-w-3xl text-lg md:text-xl text-gray-700" data-invitation>{INVITATION}</p>
+          <p class="pt-2">
+            <a href="#features" class="inline-flex items-center gap-1 text-lg font-semibold text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-[#b8402f] transition-colors duration-300" data-see-all-features>
+              See All Features
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
+            </a>
+          </p>
+        </div>
       </div>
     </section>
 

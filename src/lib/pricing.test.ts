@@ -467,7 +467,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   });
 
   // 30 Nov 2026: no founding section; one banner on the Pro card.
-  it('says the annual and monthly billing on the Pro card, and the 7,168 line as the subtitle', () => {
+  it('says the annual and monthly billing on the Pro card, and the subtitle under the title', () => {
     const individual = main.slice(main.search(/<li[^>]*aria-labelledby="plan-individual"/), main.search(/<li[^>]*aria-labelledby="plan-team"/));
     // Both billings are in the page; the switch shows one. Annual is shown first.
     const roll = [...individual.matchAll(/<span class="([^"]*)"[^>]*>(\$\d+)<\/span>/g)].map(([, cls, figure]) => ({ figure, hidden: /(?:^|\s)invisible(?:\s|$)/.test(cls) }));
@@ -481,13 +481,14 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(heard).toContain('per month');
     expect(heard).not.toContain('/');
     expect(text).not.toMatch(/\byearly\b/i);
-    // 30 Nov 2026: the line is the subtitle, right under the headline,
-    // in place of the old one, and not a band of its own above the plans.
+    // 30 Nov 2026: the line is the subtitle, right under the title.
+    // 3 Dec 2026: both sit under the plans, before the feature table.
     expect(main.match(/data-invitation/g)?.length).toBe(1);
     const invitation = main.indexOf('data-invitation');
-    expect(invitation).toBeGreaterThan(main.indexOf('</h1>'));
-    expect(invitation).toBeLessThan(main.indexOf('id="plans"'));
-    expect(textOf(main.slice(main.indexOf('</h1>'), main.indexOf('</p>', invitation)))).toBe(INVITATION);
+    const title = main.indexOf('id="start-heading"');
+    expect(invitation).toBeGreaterThan(title);
+    expect(invitation).toBeLessThan(main.indexOf('id="features"'));
+    expect(textOf(main.slice(main.indexOf('</h2>', title), main.indexOf('</p>', invitation)))).toBe(INVITATION);
     expect(text).not.toContain('Write and read code in the language you think in');
   });
 
@@ -526,9 +527,12 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect([...used].filter((name) => !sheets.includes(`.${escaped(name)}`))).toEqual([]);
   });
 
+  // 3 Dec 2026: the link closes the section under the plans, after the title
+  // and its subtitle, and leads on to the feature table.
   it('links from under the cards to the feature breakdown', () => {
     const at = main.indexOf('data-see-all-features');
     expect(at).toBeGreaterThan(main.search(/<li[^>]*aria-labelledby="plan-team"/));
+    expect(at).toBeGreaterThan(main.indexOf('data-invitation'));
     expect(at).toBeLessThan(main.indexOf('id="features"'));
     const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
     expect(tag).toMatch(/href="#features"/);
@@ -656,7 +660,7 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 3 Dec 2026: the lead-in, the subtitle and the line under each plan name, as decided.
   it('uses the decided lead-in, subtitle and line under each plan name', () => {
-    expect(textOf(main.match(/<p[^>]*data-lead-in[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
+    expect(textOf(main.match(/<h1[^>]*data-lead-in[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '')).toBe("“Don't allow your next innovation to get lost in translation.”");
     expect(textOf(main.match(/<p[^>]*data-invitation[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '')).toBe(
       "Whether you're a global enterprise, professional developer or just getting started, have your voice shape the digital future.",
     );
@@ -754,12 +758,13 @@ suite('the built /pricing page (needs npm run build)', () => {
   const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
   // 30 Nov 2026: the decided title. 3 Dec 2026: on two lines, "Start
   // building" then "in your language" in the gradient, each line unbroken from
-  // tablet width up.
-  it('heads the page with the decided title, on two lines', () => {
-    const h1 = main.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? '';
+  // tablet width up; and under the plans, heading a section of its own.
+  it('sets the decided title under the plans, on two lines', () => {
+    const h1 = main.match(/<h2\b[^>]*id="start-heading"[\s\S]*?<\/h2>/)?.[0] ?? '';
     expect(textOf(h1)).toBe('Start building in your language');
-    expect(h1).toMatch(/^<h1\b[^>]*\bmd:whitespace-nowrap\b/);
-    expect(h1).toMatch(/^<h1\b[^>]*\bfont-extrabold\b/);
+    expect(h1).toMatch(/^<h2\b[^>]*\bmd:whitespace-nowrap\b/);
+    expect(h1).toMatch(/^<h2\b[^>]*\bfont-extrabold\b/);
+    expect(main.indexOf('id="start-heading"')).toBeGreaterThan(main.indexOf('data-price-terms'));
     const lines = [...h1.matchAll(/<span class="([^"]*)"[^>]*data-title-line[^>]*>([\s\S]*?)<\/span>/g)];
     expect(lines.map(([, , words]) => textOf(words))).toEqual(['Start building', 'in your language']);
     expect(lines.map(([, classes]) => /\bblock\b/.test(classes))).toEqual([true, true]);
@@ -862,19 +867,19 @@ suite('the built /pricing page (needs npm run build)', () => {
   // staggered pieces that read in order as the one sentence.
   it('lays the lead-in over the speech bubbles as real text', () => {
     expect(LEAD_IN_PIECES.flat().join(' ')).toBe(LEAD_IN);
-    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/p>\s*<\/div>/)?.[0] ?? '';
+    const art = main.match(/<div\b[^>]*data-lead-in-art[^>]*>[\s\S]*?<\/h1>\s*<\/div>/)?.[0] ?? '';
     expect(art).toMatch(/\[container-type:inline-size\]/);
     const img = art.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
     expect(img).toMatch(/\bwidth="1400"[^>]*\bheight="912"/);
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
-    const p = art.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
+    const p = art.match(/<h1\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
     for (const cls of ['absolute', 'inset-0', 'font-noto-mono', 'font-bold', 'text-[length:6.28cqw]']) expect(p, cls).toContain(cls);
     // The text a screen reader gets: tags dropped, not turned into spaces, a
     // line break read as one space. The spaces between pieces are in the
     // markup, so a reformat cannot run "your" into "next".
-    const spoken = decode((art.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
+    const spoken = decode((art.match(/<h1\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
       .replace(/\s+/g, ' ')
       .trim();
     expect(spoken).toBe(LEAD_IN);
@@ -891,12 +896,23 @@ suite('the built /pricing page (needs npm run build)', () => {
 
   // 2 Dec 2026: no "Pricing" label above the headline, and the
   // language roadmap is part of the subtitle, not a line of its own.
-  // 3 Dec 2026: the lead-in is the one line above the headline.
-  it('opens on the lead-in and the headline, with the subtitle the only line under it', () => {
-    expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe(LEAD_IN);
-    expect(main).not.toMatch(/data-language-roadmap/);
+  // 3 Dec 2026: the lead-in is the page's h1 and its only opening words; the
+  // plans follow, the price terms right under the cards, then the title, the
+  // subtitle and the link on to the feature table.
+  it('opens on the lead-in, then the plans, the price terms, the title and the link on', () => {
     const plans = main.lastIndexOf('<section', main.indexOf('id="plans"'));
-    expect(textOf(main.slice(main.indexOf('</h1>'), plans))).toBe(INVITATION);
+    expect(main.match(/<h1\b/g)?.length).toBe(1);
+    expect(textOf(main.slice(0, plans))).toBe(LEAD_IN);
+    expect(main).not.toMatch(/data-language-roadmap/);
+    const order = ['id="plans"', 'aria-labelledby="plan-team"', 'data-price-terms', 'id="start"', 'id="start-heading"', 'data-invitation', 'data-see-all-features', 'id="features"'].map((mark) => main.indexOf(mark));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((x, y) => x - y));
+    // The price terms close the plans: nothing but the cards' end comes between.
+    const cardsEnd = main.lastIndexOf('</ul>', main.indexOf('data-price-terms'));
+    expect(textOf(main.slice(cardsEnd, main.indexOf('</p>', main.indexOf('data-price-terms'))))).toBe(PRICE_TERMS);
+    // The section under the plans holds the title, the subtitle and the link, nothing else.
+    const start = main.slice(main.indexOf('id="start"'), main.indexOf('</section>', main.indexOf('id="start"')));
+    expect(textOf(start.slice(start.indexOf('>') + 1))).toBe(`Start building in your language ${INVITATION} See All Features`);
   });
 
   // 2 Dec 2026: "billed annually" in small print under Team's Custom.
