@@ -876,6 +876,8 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(link).toBeGreaterThan(band.indexOf('data-lead-in'));
     expect(link).toBeLessThan(band.indexOf('data-lead-in-fade'));
     expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\btext-white\b/);
+    // A white focus ring, so keyboard focus shows on any band colour.
+    expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
     const img = band.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
