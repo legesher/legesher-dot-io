@@ -668,7 +668,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const community = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
     expect(textOf(community)).toContain('Perfect for a glimpse of technology in your language');
     const team = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    expect(textOf(team)).toContain('Perfect for local teams to drive global impact');
+    expect(textOf(team)).toContain('Perfect for teams to scale local solutions to make global impact');
   });
 
   // 30 Nov 2026: "Custom" looked too big beside the figures, so the

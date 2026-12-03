@@ -189,7 +189,7 @@ export const PLANS: readonly Plan[] = [
     // 2 Dec 2026: "billed annually" in small print under Custom.
     billed: 'billed annually',
     // 3 Dec 2026.
-    forWhom: 'Perfect for local teams to drive global impact',
+    forWhom: 'Perfect for teams to scale local solutions to make global impact',
     listHeading: 'Everything in Pro, plus',
     includes: [],
     adds: TEAM_ADDS,
