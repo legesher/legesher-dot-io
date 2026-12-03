@@ -871,7 +871,11 @@ suite('the built /pricing page (needs npm run build)', () => {
     const fade = band.match(/<div\b[^>]*data-lead-in-fade[^>]*>/)?.[0] ?? '';
     for (const cls of ['bg-gradient-to-b', 'from-[#3d3d3d]', 'to-white']) expect(fade, cls).toContain(cls);
     expect(band.indexOf('data-lead-in-band')).toBeLessThan(band.indexOf('data-lead-in-fade'));
-    expect(band.indexOf('data-lead-in-fade')).toBeLessThan(band.indexOf('data-see-all-features'));
+    // 3 Dec 2026: the link on to the feature table sits inside the band, under the line, in white.
+    const link = band.indexOf('data-see-all-features');
+    expect(link).toBeGreaterThan(band.indexOf('data-lead-in'));
+    expect(link).toBeLessThan(band.indexOf('data-lead-in-fade'));
+    expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\btext-white\b/);
     const img = band.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
