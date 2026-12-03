@@ -861,14 +861,29 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(footer).not.toMatch(/href="\/pricing"|>\s*Pricing\s*</);
   });
 
-  // 3 Dec 2026: the header's blue wash is stronger and runs on into the
-  // plans, meeting at the seam, down to the Pro card, which glows blue.
-  it('carries the header\'s blue wash down to a glowing Pro card', () => {
+  // 3 Dec 2026: one blue glow, centred just inside the plans section on the
+  // Pro card, drawn as two halves of the same ellipse (the header's half
+  // centred below its bottom edge by the same distance), so nothing meets at
+  // the seam. It rises at most 120px into the header, clear of the title's
+  // gradient line, which ends 144px above the header's bottom edge at 768px
+  // and 1440px. The Pro card glows blue.
+  it('lights the plans with one blue glow, clear of the title, down to a glowing Pro card', () => {
     const hero = main.match(/<section\b[^>]*\bdata-hero\b[^>]*>/)?.[0] ?? '';
-    expect(hero).toContain('radial-gradient(ellipse_70%_90%_at_88%_25%,rgba(108,197,224,0.42)');
-    expect(hero).toContain('radial-gradient(ellipse_640px_300px_at_50%_100%,rgba(108,197,224,0.30)');
     const plans = main.match(/<section\b[^>]*id="plans"[^>]*>/)?.[0] ?? '';
-    expect(plans).toContain('radial-gradient(ellipse_640px_460px_at_50%_0%,rgba(108,197,224,0.30)');
+    const heroGlow = hero.match(/bg-\[(radial-gradient\([^\s"]*\))\]/)?.[1] ?? '';
+    const plansGlow = plans.match(/bg-\[(radial-gradient\([^\s"]*\))\]/)?.[1] ?? '';
+    // One gradient each: no second glow in a corner to meet this one.
+    expect(heroGlow.match(/radial-gradient/g)).toHaveLength(1);
+    expect(plansGlow.match(/radial-gradient/g)).toHaveLength(1);
+    const h = heroGlow.match(/^radial-gradient\(ellipse_(\d+)px_(\d+)px_at_50%_calc\(100%_\+_(\d+)px\),(.*)\)$/);
+    const p = plansGlow.match(/^radial-gradient\(ellipse_(\d+)px_(\d+)px_at_50%_(\d+)px,(.*)\)$/);
+    expect(h, heroGlow).not.toBeNull();
+    expect(p, plansGlow).not.toBeNull();
+    // The same ellipse, the same centre, the same colours.
+    expect(h!.slice(1)).toEqual(p!.slice(1));
+    const [, , rise, below] = p!.map(Number);
+    expect(rise - below).toBeLessThanOrEqual(120);
+    expect(p![4]).toMatch(/^rgba\(108,197,224,0\.42\)/);
     const pro = main.match(/<li\b[^>]*aria-labelledby="plan-individual"[^>]*>/)?.[0] ?? '';
     expect(pro).toContain('shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]');
     for (const id of ['free', 'team']) expect(main.match(new RegExp(`<li\\b[^>]*aria-labelledby="plan-${id}"[^>]*>`))?.[0], id).not.toMatch(/rgba\(108,197,224/);
