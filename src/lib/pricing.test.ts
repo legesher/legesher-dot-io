@@ -402,23 +402,19 @@ const decode = (html: string) =>
  * repeats until nothing changes, as in html-text.ts, so removing one match
  * cannot join its neighbours into a new one.
  */
-const untilStable = (text: string, step: (text: string) => string) => {
+const textOf = (html: string) => {
+  let text = stripHtmlComments(html).replace(/<head[\s>][\s\S]*?<\/head>/i, '');
   let previous: string;
   do {
     previous = text;
-    text = step(text);
+    text = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   } while (text !== previous);
-  return text;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]*>/g, ' ');
+  } while (text !== previous);
+  return decode(text).replace(/\s+/g, ' ').trim();
 };
-const textOf = (html: string) =>
-  decode(
-    untilStable(
-      untilStable(stripHtmlComments(html).replace(/<head[\s>][\s\S]*?<\/head>/i, ''), (text) => text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')),
-      (text) => text.replace(/<[^>]*>/g, ' '),
-    ),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
 
 suite('the built /pricing page (needs npm run build)', () => {
   const html = builtPage ? readFileSync(builtPage, 'utf-8') : '';
