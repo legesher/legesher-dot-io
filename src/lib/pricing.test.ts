@@ -871,6 +871,13 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(existsSync(join(process.cwd(), 'public/pricing/lead-in-bubbles.webp'))).toBe(true);
     const p = art.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
     for (const cls of ['absolute', 'inset-0', 'font-noto-mono', 'font-bold', 'text-[length:6.28cqw]']) expect(p, cls).toContain(cls);
+    // The text a screen reader gets: tags dropped, not turned into spaces, a
+    // line break read as one space. The spaces between pieces are in the
+    // markup, so a reformat cannot run "your" into "next".
+    const spoken = decode((art.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<br\b[^>]*>/g, ' ').replace(/<[^>]+>/g, ''))
+      .replace(/\s+/g, ' ')
+      .trim();
+    expect(spoken).toBe(LEAD_IN);
     const pieces = [...art.matchAll(/<span class="([^"]*)"[^>]*data-lead-in-piece[^>]*>([\s\S]*?)<\/span>/g)];
     expect(pieces.map(([, , inner]) => textOf(inner))).toEqual(LEAD_IN_PIECES.map((lines) => lines.join(' ')));
     expect(pieces.map(([, , inner]) => (inner.match(/<br\b/g) ?? []).length)).toEqual(LEAD_IN_PIECES.map((lines) => lines.length - 1));

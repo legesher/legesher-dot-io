@@ -86,9 +86,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             <img src="/pricing/lead-in-bubbles.webp" alt="" width="1400" height="912" class="block h-auto w-full" decoding="async" />
             <p class="absolute inset-0 m-0 text-left font-noto-mono font-bold leading-[1.1] text-[length:6.28cqw] text-[#0f172a]" data-lead-in>
               {LEAD_IN_PIECES.map((lines, i) => (
-                <span class:list={['absolute whitespace-nowrap', LEAD_IN_PLACES[i]]} data-lead-in-piece>
-                  {lines.map((line, j) => (j === 0 ? line : <><br />{line}</>))}
-                </span>
+                <>{i > 0 && ' '}<span class:list={['absolute whitespace-nowrap', LEAD_IN_PLACES[i]]} data-lead-in-piece>{lines.map((line, j) => (j === 0 ? line : <><br />{line}</>))}</span></>
               ))}
             </p>
           </div>
