@@ -11,9 +11,12 @@ import type { ProductPage, Recording } from './types';
 // language server on Python 3.12, each pinned to a checked version.
 export const CLI_INSTALL = 'curl -LsSf https://raw.githubusercontent.com/legesher/legesher/main/install/install.sh | sh';
 
-// The docs guide a visitor follows next. There is no command-line guide in
-// the docs yet; Getting started is the docs' entry point until there is.
-export const CLI_DOCS = 'https://docs.legesher.io/getting-started/';
+// The docs have no command-line guide yet, so the page links the PyPI
+// project for other ways to install (pip and uv install the same package the
+// one-liner does) and the docs' home for reading on. When the command-line
+// guide exists, both point at it, and the install link can name Windows once
+// the Windows installer has been run.
+export const CLI_PYPI = 'https://pypi.org/project/legesher/';
 
 export const CLI: ProductPage = {
   slug: 'cli',
@@ -27,7 +30,7 @@ export const CLI: ProductPage = {
   install: {
     command: CLI_INSTALL,
     platforms: 'For macOS and Linux.',
-    other: { label: 'Windows and other ways to install', href: CLI_DOCS },
+    other: { label: 'Other ways to install, from PyPI', href: CLI_PYPI },
   },
   hero: { session: 'hero', window: 'greet.py' },
   cards: [
@@ -59,7 +62,7 @@ export const CLI: ProductPage = {
   handoff: {
     heading: 'Start in your language',
     text: 'The CLI is open source, free, and works without an account. Create an account when you want the Legesher Bridge API and the rest of your plan.',
-    learn: { label: 'Read the guide', href: CLI_DOCS },
+    learn: { label: 'Read the docs', href: LINKS.docs },
     start: { label: 'Create an account', href: LINKS.appSignup },
   },
   recording: recording as Recording,

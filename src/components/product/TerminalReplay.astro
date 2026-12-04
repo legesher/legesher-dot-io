@@ -1,9 +1,10 @@
 ---
 // A terminal window that types out a recorded session (CORE-3048). The whole
-// session is in the HTML, finished, so without the script, and under reduced
-// motion, the window shows the last screen and stands still.
-// public/scripts/terminal-replay.js clears it and types it out in a loop while
-// it is on screen, scrolling as a terminal does once the window is full; the button in the title bar pauses it (WCAG 2.2.2).
+// session is in the HTML, finished, and the window grows to hold all of it,
+// so without the script, and under reduced motion, every line shows and
+// nothing moves. public/scripts/terminal-replay.js marks the window as
+// playing, which fixes its height, then clears it and types it out in a loop
+// while it is on screen, scrolling as a terminal does once the window is full; the button in the title bar pauses it (WCAG 2.2.2).
 // The moving copy is hidden from screen readers, which read the session's
 // description and its full text instead. Every line is left to right, as a
 // terminal draws it: Arabic words inside a line still read right to left, and
@@ -37,7 +38,7 @@ const lines = (text: string) => text.split('\n');
       type="button"
       class="group/toggle hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
       aria-pressed="false"
-      aria-label="Pause the animation"
+      aria-label={`Pause the animation: ${window}`}
       data-replay-toggle
     >
       <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
@@ -46,8 +47,10 @@ const lines = (text: string) => text.split('\n');
   </div>
   <div
     class:list={[
-      'replay-screen overflow-hidden px-5 py-4 leading-relaxed data-[scrolled]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]',
-      size === 'hero' ? 'h-[22rem] text-[13px] md:h-[26rem] md:text-sm' : 'h-[21rem] text-xs',
+      'replay-screen flex-1 px-5 py-4 leading-relaxed data-[playing]:flex-none data-[playing]:overflow-hidden data-[scrolled]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]',
+      size === 'hero'
+        ? 'min-h-[22rem] text-[13px] data-[playing]:h-[22rem] md:min-h-[26rem] md:text-sm md:data-[playing]:h-[26rem]'
+        : 'min-h-[21rem] text-xs data-[playing]:h-[21rem]',
     ]}
     aria-hidden="true"
     data-replay-screen
@@ -67,7 +70,8 @@ const lines = (text: string) => text.split('\n');
 
 <style>
   /* Noto Sans Mono has no Arabic letters; the site's own Noto Sans Arabic draws
-     them, so they do not fall back to whatever the visitor's system has. */
+     them. The site serves no Devanagari font, so Hindi uses the visitor's
+     system font, as it does elsewhere on the site. */
   .replay-screen {
     font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
   }

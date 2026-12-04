@@ -7,16 +7,27 @@
     var source = document.getElementById(button.getAttribute('data-copy'));
     var status = button.parentElement.querySelector('[data-copy-status]');
     if (!source) return;
+    var timer = null;
+    var say = function (text) {
+      if (status) status.textContent = text;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        button.removeAttribute('data-copied');
+        if (status) status.textContent = '';
+      }, 2000);
+    };
     button.setAttribute('data-ready', '');
     button.addEventListener('click', function () {
-      navigator.clipboard.writeText(source.textContent.trim()).then(function () {
-        button.setAttribute('data-copied', '');
-        if (status) status.textContent = 'Copied';
-        setTimeout(function () {
+      navigator.clipboard.writeText(source.textContent.trim()).then(
+        function () {
+          button.setAttribute('data-copied', '');
+          say('Copied');
+        },
+        function () {
           button.removeAttribute('data-copied');
-          if (status) status.textContent = '';
-        }, 2000);
-      });
+          say('Could not copy. Select the command to copy it.');
+        },
+      );
     });
   });
 })();

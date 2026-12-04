@@ -32,8 +32,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
   `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
-  `LegalTable` (a legal document's table in its own sideways scroll box)
-  and `ui/`, the shadcn-style React primitives.
+  `LegalTable` (a legal document's table in its own sideways scroll box),
+  `product/` (the product page template, `ProductPage`, and `TerminalReplay`, a terminal window
+  that replays one recorded session) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
@@ -51,7 +52,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `analytics.js`, the PostHog loader the layout renders only when the build carries
   `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
   `pricing-tips.js` (the feature tips), `pricing-patch.js` (the patch's pause control) and
-  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion)).
+  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion)), and the
+  product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
+  pause button; still under reduced motion) and `copy-command.js` (the install command's copy button).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -76,8 +79,8 @@ page or a source file is removed: three built-page guards run once per built pag
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  21 passed (21)` then `      Tests  561 passed (561)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  18 passed | 3 skipped (21)` then `      Tests  427 passed | 110 skipped (537)`
+- `npm test`: ` Test Files  21 passed (21)` then `      Tests  562 passed (562)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  18 passed | 3 skipped (21)` then `      Tests  428 passed | 110 skipped (538)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -163,11 +166,13 @@ Facts behind those commands:
 
 - The terminals on `/products/cli` replay `src/lib/products/cli-sessions.json`, which
   `npm run record:cli` (`scripts/record-cli-sessions.mjs`) writes by installing the pinned CLI with uv
-  into a throwaway environment and running each command for real; it needs uv and the network. At a
-  CLI release, change `VERSION` in the script, then rerun it. Never edit the JSON by hand:
-  `src/lib/products.test.ts` fails when a command is not one the script runs or the version differs.
-  The script stops instead of recording a step whose exit status or output differs from what its card
-  claims.
+  into a throwaway environment and running each command for real; it needs uv and the network. The
+  sessions, their commands and the pinned `VERSION` are in `scripts/cli-sessions.spec.mjs`; at a CLI
+  release, change `VERSION` there, then rerun the recorder. Never edit the JSON by hand:
+  `src/lib/products.test.ts` fails when its sessions, labels, commands or exit statuses differ from
+  the spec, the version differs, or a throwaway path shows; edited output itself is caught only by
+  recording again. The recorder stops instead of recording a step whose exit status or output differs
+  from what its card claims, or that prints a throwaway path.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

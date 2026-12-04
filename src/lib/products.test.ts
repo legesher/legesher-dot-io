@@ -2,19 +2,27 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
 import { PRODUCTS } from './products';
 import type { ProductPage, Session } from './products/types';
 
 // The product pages (CORE-3048) replay terminal sessions recorded from the
 // published CLI by scripts/record-cli-sessions.mjs. These guards keep three
 // promises: every terminal shows a recorded session and only that; the
-// recording is the one the script makes for the version it names; and the
-// built page holds every session finished and readable, so a visitor with no
-// script, or who asks for reduced motion, sees and hears the whole run.
+// recording matches the sessions the recorder runs (its spec module), for the
+// version it pins, with no trace of the throwaway folder; and the built page
+// holds every session finished and readable, so a visitor with no script, or
+// who asks for reduced motion, sees and hears the whole run. The recorded
+// output itself can only be checked by recording again.
+
+// Each product page's recording spec, by slug. A new product page adds its
+// recorder's spec module here.
+const SPECS: Record<string, { VERSION: string; SESSIONS: Record<string, { label: string; steps: { command: string; exit: number }[] }> }> = {
+  cli: cliSpec,
+};
 
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
-const recorder = readFileSync(join(root, 'scripts', 'record-cli-sessions.mjs'), 'utf-8');
 
 const usedSessions = (product: ProductPage) => [product.hero.session, ...product.cards.map((card) => card.session)];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
@@ -47,13 +55,24 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
   });
 
   it('was recorded from the version the recorder pins, by the recorder', () => {
-    const pinned = recorder.match(/export const VERSION = '([^']+)'/)?.[1];
-    expect(pinned, 'the recorder names a version').toBeTruthy();
-    expect(recorded.cli).toBe(`legesher ${pinned}`);
+    const spec = SPECS[product.slug];
+    expect(spec, `product "${product.slug}" has a recording spec`).toBeTruthy();
+    expect(recorded.cli).toBe(`legesher ${spec.VERSION}`);
     expect(recorded.script).toBe('scripts/record-cli-sessions.mjs');
-    for (const session of Object.values(sessions)) {
+    expect(Object.keys(sessions), 'the same sessions as the spec, in order').toEqual(Object.keys(spec.SESSIONS));
+    for (const [id, expected] of Object.entries(spec.SESSIONS)) {
+      expect(sessions[id]?.label, `${id}: the spec's label`).toBe(expected.label);
+      expect(
+        sessions[id]?.steps.map((step) => [step.command, step.exit]),
+        `${id}: the spec's commands, in order, with their exit statuses`,
+      ).toEqual(expected.steps.map((step) => [step.command, step.exit]));
+    }
+  });
+
+  it('shows no trace of the throwaway folder it was recorded in', () => {
+    for (const [id, session] of Object.entries(sessions)) {
       for (const step of session.steps) {
-        expect(recorder, `"${step.command}" is a command the recorder runs`).toContain(`command: '${step.command}'`);
+        expect(step.output, `${id}: "${step.command}"`).not.toMatch(/legesher-record-|\/var\/folders\/|\/tmp\//);
       }
     }
   });
@@ -66,12 +85,15 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
 // Combining marks and right-to-left letters must reach the page exactly as the
 // CLI printed them. These are words the recording holds today; if a
 // re-recording drops them, the cards no longer show what their titles say.
-const SCRIPT_SAMPLES = [
-  { session: 'run', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
-  { session: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
-  { session: 'translate', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
-  { session: 'translate', text: 'फ़ॉर', what: 'Devanagari with nukta and candra o' },
-];
+// Keyed by product, so a renamed session fails here instead of dropping out.
+const SCRIPT_SAMPLES: Record<string, { session: string; text: string; what: string }[]> = {
+  cli: [
+    { session: 'run', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
+    { session: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
+    { session: 'translate', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
+    { session: 'translate', text: 'फ़ॉर', what: 'Devanagari with nukta and candra o' },
+  ],
+};
 
 const built = (product: ProductPage) => join(output, 'products', product.slug, 'index.html');
 const haveBuild = PRODUCTS.every((product) => existsSync(built(product)));
@@ -101,7 +123,8 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       const pre = decode(figure.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '');
       expect(pre, 'screen readers get the whole recorded session').toBe(transcript(session));
 
-      const lines = [...figure.matchAll(/<div\b([^>]*)\bdata-output\b[^>]*>([\s\S]*?)<\/div>/g)];
+      // The whole opening tag, so a class written after data-output is seen too.
+      const lines = [...figure.matchAll(/<div\b([^>]*\bdata-output\b[^>]*)>([\s\S]*?)<\/div>/g)];
       expect(lines.map((line) => decode(line[2])), 'the window shows every output line').toEqual(
         session.steps.flatMap((step) => step.output.split('\n')),
       );
@@ -113,10 +136,23 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?data-typed[^>]*>([\s\S]*?)<\/span>/g)];
       expect(commands.map((match) => decode(match[2])), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
 
-      expect(figure, 'each window has its pause button').toMatch(/<button\b[^>]*aria-label="Pause the animation"[^>]*data-replay-toggle/);
+      expect(figure, 'each window has its pause button').toMatch(/<button\b[^>]*aria-label="Pause the animation: [^"]+"[^>]*data-replay-toggle/);
+
+      // The moving copy is for the eye only; screen readers get the <pre>.
+      const screen = figure.match(/<div\b([^>]*\bdata-replay-screen\b[^>]*)>/)?.[1] ?? '';
+      expect(screen, 'the window has its screen').not.toBe('');
+      expect(screen, 'screen readers skip the moving copy').toContain('aria-hidden="true"');
+      // Before the script marks it as playing, the screen grows to hold the
+      // whole session: no fixed height and nothing cut off.
+      const classes = (screen.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+      expect(
+        classes.filter((name) => /^(?:[a-z0-9]+:)*(?:h-|max-h-|overflow-(?:hidden|clip|auto|scroll))/.test(name)),
+        'only the playing state limits the height',
+      ).toEqual([]);
     });
 
-    it.each(SCRIPT_SAMPLES.filter((sample) => product.recording.sessions[sample.session]))('keeps $what exactly ($text)', ({ session, text }) => {
+    it.each(SCRIPT_SAMPLES[product.slug] ?? [])('keeps $what exactly ($text)', ({ session, text }) => {
+      expect(product.recording.sessions[session], `session "${session}" is recorded`).toBeTruthy();
       expect(transcript(product.recording.sessions[session]), 'the recording holds it').toContain(text);
       expect(decode(html), 'the built page holds it unchanged').toContain(text);
     });

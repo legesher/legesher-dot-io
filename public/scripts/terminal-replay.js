@@ -2,8 +2,12 @@
 // (src/components/product/TerminalReplay.astro), in a loop, while the window
 // is on screen. The HTML already holds the finished session, so nothing here
 // is needed to read it: without this script, or when the visitor asks for
-// reduced motion, the window keeps its last screen and does not move. The
-// pause button in each title bar stops and restarts that window.
+// reduced motion, the window shows the whole session and does not move. When
+// motion is allowed the window is marked as playing, which fixes its height,
+// and is cleared at once, so a window below the fold does not flash its last
+// screen before it starts. The pause button in each title bar stops and
+// restarts that window, caret included; its name stays the same and
+// aria-pressed says whether it is paused.
 (function () {
   var panels = document.querySelectorAll('[data-replay]');
   if (!panels.length) return;
@@ -25,6 +29,7 @@
     var timer = null;
     var visible = false;
     var paused = false;
+    var caret = null;
 
     steps.forEach(function (step) {
       var command = step.querySelector('[data-command]');
@@ -74,8 +79,14 @@
       var action = actions[at];
       at = (at + 1) % actions.length;
       if (action.show) action.show.classList.remove('hidden');
-      if (action.caret) action.caret.classList.remove('invisible');
-      if (action.caretOff) action.caretOff.classList.add('invisible');
+      if (action.caret) {
+        caret = action.caret;
+        caret.classList.remove('invisible');
+      }
+      if (action.caretOff) {
+        caret = null;
+        action.caretOff.classList.add('invisible');
+      }
       if (action.el) action.el.textContent = action.text;
       follow();
       timer = setTimeout(run, action.wait);
@@ -85,23 +96,34 @@
       toggle.addEventListener('click', function () {
         paused = !paused;
         toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
-        toggle.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
-        run();
+        if (paused) {
+          stop();
+          panel.querySelectorAll('[data-caret]').forEach(function (caret) { caret.classList.add('invisible'); });
+        } else {
+          if (caret) caret.classList.remove('invisible');
+          run();
+        }
       });
     }
 
     function applyMotion() {
       // The button shows only while the window can move.
       if (toggle) toggle.toggleAttribute('data-ready', !reduce.matches);
+      screen.toggleAttribute('data-playing', !reduce.matches);
       if (reduce.matches) {
         stop();
         at = 0;
         finished();
       } else {
+        if (at === 0) {
+          clear();
+          follow();
+        }
         run();
       }
     }
     if (reduce.addEventListener) reduce.addEventListener('change', applyMotion);
+    else if (reduce.addListener) reduce.addListener(applyMotion);
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
