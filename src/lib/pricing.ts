@@ -11,9 +11,10 @@
 // - No discount besides the annual rate and the founding offer, and no
 //   discount code. The annual rate is $20 a month against $25 monthly
 //   (30 Nov 2026; in the Pricing SoT since 1 Dec). The founding
-//   offer and its $71.68 are public (27 Nov 2026); the standing
-//   discount after a language's hundred is not, and the code never is. The
-//   claim page in the account app is the only way to the offer.
+//   offer and its $71.68 are public (27 Nov 2026), and it is the only
+//   discount besides the annual rate (4 Dec 2026). No discount code is
+//   ever published. The claim page in the account app is the only way to
+//   the offer.
 // - No figure for Team or Enterprise: both are quoted through a
 //   conversation.
 // - No feature a Community or Pro customer cannot use today. Those
@@ -199,8 +200,9 @@ export const PLANS: readonly Plan[] = [
 ];
 
 /**
- * The Founding Member offer: a title and $71.68 off the first year of the
- * annual plan, for the first hundred paid annual customers in each language.
+ * The Founding Member offer: a title and $71.68 off the first year, for the
+ * first hundred paid customers on the annual Pro plan, whatever languages
+ * they speak or use (4 Dec 2026; until then, a hundred in each language).
  * The number comes from 7,168, a count of the world's living languages. The
  * claim page in the account app opens the checkout with the discount applied;
  * its code is never published. The page shows the offer as a banner on the
@@ -340,9 +342,9 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: 'What is a Founding Member?',
     answer:
-      // The seat counts in one language the account codes in, and only on the
-      // annual plan (Pricing SoT 2.13).
-      "We'd like to celebrate the first 100 people in each language to buy Legesher Pro annually. There are 7,168 living languages in the world, so we thought it fitting to give $71.68 off your first-year annual subscription. Claim your seat by choosing the language you code in on your Legesher account and taking the annual Pro plan.",
+      // 4 Dec 2026: one hundred seats in all, whatever languages the person
+      // speaks or uses, and only on the annual plan (Pricing SoT 2.13).
+      "We'd like to celebrate the first 100 people to buy Legesher Pro annually. There are 7,168 living languages in the world, so we thought it fitting to give $71.68 off your first-year annual subscription. Claim your seat by taking the annual Pro plan.",
   },
   {
     question: 'What happens if I cancel?',
