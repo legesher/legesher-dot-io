@@ -21,11 +21,12 @@ const PLAN_NAMES = ['Community', 'Pro', 'Team and Enterprise'];
 // pricing decision and changes here on purpose, never as a side effect.
 const ALLOWED_FIGURES = new Set(['$0', '$20', '$25', '$240', '$71.68', '$168.32']);
 
-// Words that must never reach this page. The founding offer is public, but the
-// standing annual discount after a language's first hundred seats is not
-// (7.168%, $222.80, or its 1,720 cents); discount codes never are. Legesher is the
-// seller, so the payment processor is not named. Nothing public mentions a
-// free map or reader.
+// Words that must never reach this page. The founding offer is public and is
+// the only discount besides the annual rate (4 Dec 2026). A standing annual
+// discount (7.168%, $222.80, or its 1,720 cents) is not offered and must not
+// appear, and no discount code is ever published. Legesher is the seller, so
+// the payment processor is not named. Nothing public mentions a free map or
+// reader.
 const FORBIDDEN: ReadonlyArray<readonly [string, RegExp]> = [
   ['the standing discount', /7\.168|222\.80|\b1,?720\b/],
   ['a discount code', /\b(?:discount|coupon|promo)\s+code\b/i],
@@ -132,8 +133,8 @@ describe('pricing.ts', () => {
     expect(PLANS.flatMap((plan) => plan.includes).join(' ')).not.toMatch(/\bhigher limits\b/i);
   });
 
-  // Pricing source of truth: the first 100 paid annual customers in each
-  // language get $71.68 off the first year, then pay the annual price.
+  // Pricing source of truth: the first 100 paid annual Pro customers get
+  // $71.68 off the first year, then pay the annual price.
   it('states the Founding Member offer as the source of truth sets it', () => {
     const cents = (figure: string) => Math.round(Number(figure.replace(/[$,]/g, '')) * 100);
     expect(FOUNDING.discount).toBe('$71.68');
@@ -151,12 +152,18 @@ describe('pricing.ts', () => {
     expect(FOUNDING.patch.centre[0]).toBe(FOUNDING.discount);
     expect(FOUNDING.patch.centre.join(' ').toLowerCase()).toBe(`${FOUNDING.discount} off your first year`);
     // The question carries who qualifies and the offer, as decided
-    // (2 Dec 2026): the first 100 in each language, on the Pro plan, with
-    // the discount on the first year of the annual subscription.
+    // (4 Dec 2026): the first 100 people on the annual Pro plan, whatever
+    // languages they speak or use, with the discount on the first year of
+    // the annual subscription. Language no longer decides who qualifies, so
+    // the answer names no language to choose.
     const answer = FAQ.find((item) => item.question === `What is a ${FOUNDING.title}?`)?.answer ?? '';
-    expect(answer).toContain(`first ${FOUNDING.seats} people in each language to buy Legesher Pro annually`);
-    expect(answer).toContain('the language you code in');
-    expect(answer).not.toMatch(/languages you know/);
+    expect(answer).toContain(`first ${FOUNDING.seats} people to buy Legesher Pro annually`);
+    expect(answer).toContain('Claim your seat by taking the annual Pro plan.');
+    expect(answer).not.toMatch(/\b(?:each|every|per)[\s-]+language\b/i);
+    expect(answer).not.toMatch(/language you code in|languages you know/i);
+    // Its one mention of a language is the count behind the figure.
+    expect(answer.match(/language/gi)).toEqual(['language']);
+    expect(answer).toContain('7,168 living languages');
     expect(answer).toContain(`${FOUNDING.discount} off your first-year annual subscription`);
     const individual = PLANS.find((plan) => plan.id === 'individual');
     expect(individual?.annual).toEqual({ amount: FOUNDING.listPrice, per: 'a year' });
