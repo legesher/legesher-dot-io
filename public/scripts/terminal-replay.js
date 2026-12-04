@@ -115,8 +115,10 @@
         at = 0;
         finished();
       } else {
+        // A paused window keeps the whole session on screen until play.
         if (at === 0) {
-          clear();
+          if (paused) finished();
+          else clear();
           follow();
         }
         run();

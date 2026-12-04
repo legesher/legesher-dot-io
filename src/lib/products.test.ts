@@ -146,7 +146,7 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       // whole session: no fixed height and nothing cut off.
       const classes = (screen.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
       expect(
-        classes.filter((name) => /^(?:[a-z0-9]+:)*(?:h-|max-h-|overflow-(?:hidden|clip|auto|scroll))/.test(name)),
+        classes.filter((name) => /^(?:[a-z0-9]+:)*(?:h-|max-h-|overflow(?:-[xy])?-(?:hidden|clip|auto|scroll))/.test(name)),
         'only the playing state limits the height',
       ).toEqual([]);
     });
