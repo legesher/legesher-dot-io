@@ -8,7 +8,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 ## Layout
 
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
-  `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
+  `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -39,8 +40,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
   on `/pricing`; `pricing.test.ts` holds the page to it), `pack-samples.json` (the education
   page's sample program in every Python pack, generated with `legesher translate`; the pricing
-  page's FAQ reads its language count and list from it, so regenerate it when a pack ships), and the
-  co-located `*.test.ts` suites.
+  page's FAQ reads its language count and list from it, so regenerate it when a pack ships),
+  `products/` (each product page's words, `types.ts` for their shape, `index.ts` listing every product
+  page, and `cli-sessions.json`, the terminal sessions `/products/cli` replays; `products.test.ts`
+  holds every product page to its recording), and the co-located `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
   page's lead-in, exported from its design), `robots.txt`, `legal/` (the legal documents' PDFs, made by
@@ -68,13 +71,13 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-03). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-04). They grow with new tests and shrink only when a
 page or a source file is removed: three built-page guards run once per built page, the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  20 passed (20)` then `      Tests  529 passed (529)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  408 passed | 100 skipped (508)`
+- `npm test`: ` Test Files  21 passed (21)` then `      Tests  561 passed (561)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  18 passed | 3 skipped (21)` then `      Tests  427 passed | 110 skipped (537)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -158,6 +161,13 @@ Facts behind those commands:
 
 ## Gotchas
 
+- The terminals on `/products/cli` replay `src/lib/products/cli-sessions.json`, which
+  `npm run record:cli` (`scripts/record-cli-sessions.mjs`) writes by installing the pinned CLI with uv
+  into a throwaway environment and running each command for real; it needs uv and the network. At a
+  CLI release, change `VERSION` in the script, then rerun it. Never edit the JSON by hand:
+  `src/lib/products.test.ts` fails when a command is not one the script runs or the version differs.
+  The script stops instead of recording a step whose exit status or output differs from what its card
+  claims.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

@@ -1,0 +1,91 @@
+{
+  "recorded": {
+    "cli": "legesher 0.28.3",
+    "python": "3.12.13",
+    "platform": "macOS",
+    "date": "2026-12-04",
+    "script": "scripts/record-cli-sessions.mjs"
+  },
+  "sessions": {
+    "hero": {
+      "label": "Translating greet.py into Arabic, printing the Arabic file, then running it",
+      "steps": [
+        {
+          "command": "legesher translate greet.py --to ar --output greet_ar.py",
+          "output": "✓ Translated greet.py → greet_ar.py",
+          "exit": 0
+        },
+        {
+          "command": "cat greet_ar.py",
+          "output": "تعريف greet(names):\n    لكل name في names:\n        إذا الطول(name) > 3:\n            طَبْع(\"Hello,\", name)\n        إلا:\n            طَبْع(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
+          "exit": 0
+        },
+        {
+          "command": "legesher run greet_ar.py --lang ar",
+          "output": "Hello, Amina\nLi\nHello, Ravi",
+          "exit": 0
+        }
+      ]
+    },
+    "run": {
+      "label": "Running a Python file written with Arabic keywords; it prints one result, then fails, and the error message is in Arabic",
+      "steps": [
+        {
+          "command": "cat average_ar.py",
+          "output": "تعريف average(scores):\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(average([90, 85, 77]))\nطَبْع(average([]))",
+          "exit": 0
+        },
+        {
+          "command": "legesher run average_ar.py --lang ar",
+          "output": "84.0\nالتتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/average_ar.py\"، السطر 5، في <module>\n    طَبْع(average([]))\n  الملف \"~/demo/average_ar.py\"، السطر 2، في average\n    إرجاع المجموع(scores) / الطول(scores)\nخطأالقسمةعلىالصفر: القسمة على صفر",
+          "exit": 1
+        }
+      ]
+    },
+    "translate": {
+      "label": "Translating greet.py into Hindi, then back into English, and checking the result is the same file",
+      "steps": [
+        {
+          "command": "legesher translate greet.py --to hi --output greet_hi.py",
+          "output": "✓ Translated greet.py → greet_hi.py",
+          "exit": 0
+        },
+        {
+          "command": "cat greet_hi.py",
+          "output": "परिभाषितकरना greet(names):\n    फ़ॉर name में names:\n        अगर लंबाई(name) > 3:\n            प्रिंटकरना(\"Hello,\", name)\n        अन्यथा:\n            प्रिंटकरना(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
+          "exit": 0
+        },
+        {
+          "command": "legesher translate greet_hi.py --from hi --to en --output back.py",
+          "output": "✓ Translated greet_hi.py → back.py",
+          "exit": 0
+        },
+        {
+          "command": "cmp greet.py back.py && echo \"same file\"",
+          "output": "same file",
+          "exit": 0
+        }
+      ]
+    },
+    "guard": {
+      "label": "legesher guard finding two hidden direction-control characters in access.py",
+      "steps": [
+        {
+          "command": "legesher guard access.py",
+          "output": "access.py:2:26: unicode: U+202E RIGHT-TO-LEFT OVERRIDE: Trojan Source bidi reordering control (CVE-2021-42574)\naccess.py:2:28: unicode: U+2066 LEFT-TO-RIGHT ISOLATE: Trojan Source bidi reordering control (CVE-2021-42574)\n\nlegesher guard: 2 finding(s) in 1 file(s).\nUnicode findings are characters that can make code read differently than it runs. Remove them; there is no override.",
+          "exit": 1
+        }
+      ]
+    },
+    "init": {
+      "label": "legesher init setting up a project for Spanish and Arabic, with git integration",
+      "steps": [
+        {
+          "command": "legesher init -l es -l ar --git --no-ai-context",
+          "output": "\n🌍 Welcome to Legesher!\n\nLet's set up your project for multilingual Python development.\n\n✓ Detected Python version: 3.12 (from pyproject.toml)\n\n✓ Using pre-selected languages: es, ar\n✓ Working language: es\n   Change it with: legesher config set language <code>\n\n✓ Git integration will be enabled\n\n○ AI context generation will be skipped\n\n────────────────────────────────────────────────────────────\n\n📦 Creating Legesher configuration...\n\n✓ Configured git filters\n✓ Updated .gitattributes\n✓ Installed the guard hook (pre-commit: legesher guard --staged)\n✓ Created .legesher/config.yml\n\n────────────────────────────────────────────────────────────\n\n✅ Legesher setup complete!\n\n📁 Created files:\n   • .legesher/config.yml\n   • .gitattributes (updated)\n   • .git/config (updated)\n\n🚀 Next steps:\n   1. Start coding in your language!\n   2. Create a new .py file and write Python code\n   3. Use these language keywords: es, ar\n   4. AI assistants will understand your multilingual code",
+          "exit": 0
+        }
+      ]
+    }
+  }
+}

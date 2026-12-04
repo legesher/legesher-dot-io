@@ -1,0 +1,87 @@
+---
+// A terminal window that types out a recorded session (CORE-3048). The whole
+// session is in the HTML, finished, so without the script, and under reduced
+// motion, the window shows the last screen and stands still.
+// public/scripts/terminal-replay.js clears it and types it out in a loop while
+// it is on screen, scrolling as a terminal does once the window is full; the button in the title bar pauses it (WCAG 2.2.2).
+// The moving copy is hidden from screen readers, which read the session's
+// description and its full text instead. Every line is left to right, as a
+// terminal draws it: Arabic words inside a line still read right to left, and
+// a path or a call keeps its order.
+import type { Session } from '@/lib/products/types';
+
+interface Props {
+  session: Session;
+  window: string;
+  /** Recorded from, said to screen readers: "legesher 0.28.3". */
+  recordedWith: string;
+  size?: 'hero' | 'card';
+}
+
+const { session, window, recordedWith, size = 'card' } = Astro.props;
+
+const transcript = session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
+const lines = (text: string) => text.split('\n');
+---
+
+<figure class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[0_24px_60px_-24px_rgba(24,39,75,0.35)]" data-replay>
+  <figcaption class="sr-only">{session.label}. Recorded from {recordedWith}.</figcaption>
+  <div class="flex items-center gap-3 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
+    <span class="flex shrink-0 gap-1.5" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+    </span>
+    <span class="flex-1 truncate text-center font-mono text-xs text-gray-500" aria-hidden="true">{window}</span>
+    <button
+      type="button"
+      class="group/toggle hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
+      aria-pressed="false"
+      aria-label="Pause the animation"
+      data-replay-toggle
+    >
+      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+      <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+    </button>
+  </div>
+  <div
+    class:list={[
+      'replay-screen overflow-hidden px-5 py-4 leading-relaxed data-[scrolled]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]',
+      size === 'hero' ? 'h-[22rem] text-[13px] md:h-[26rem] md:text-sm' : 'h-[21rem] text-xs',
+    ]}
+    aria-hidden="true"
+    data-replay-screen
+  >
+    {session.steps.map((step) => (
+      <div class="mb-2 last:mb-0" data-step>
+        {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
+        <div class="whitespace-pre-wrap break-words text-neutral-900" dir="ltr" data-command={step.command}><span class="select-none text-gray-400">$ </span><span class="font-medium" data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
+        {lines(step.output).map((line) => (
+          <div class="min-h-[1lh] whitespace-pre-wrap break-words text-gray-600" dir="ltr" data-output>{line}</div>
+        ))}
+      </div>
+    ))}
+  </div>
+  <pre class="sr-only">{transcript}</pre>
+</figure>
+
+<style>
+  /* Noto Sans Mono has no Arabic letters; the site's own Noto Sans Arabic draws
+     them, so they do not fall back to whatever the visitor's system has. */
+  .replay-screen {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
+  }
+  .replay-caret {
+    animation: replay-caret-blink 1s steps(1) infinite;
+  }
+  @keyframes replay-caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .replay-caret {
+      animation: none;
+    }
+  }
+</style>
