@@ -48,10 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   differ only by a `data-track` attribute on the two Docs links. `tsconfig.json` now includes the
   generated `.astro/types.d.ts`, so `astro check` can type `astro:env` imports.
 - **Do Not Track and Global Privacy Control turn analytics off.** When a browser sends either
-  signal, `public/scripts/privacy-signals.js` drops every Vercel Web Analytics and Speed Insights
-  event, and `public/scripts/analytics.js` returns before loading PostHog.
-  `src/lib/privacy-signals.test.ts` runs the script against each signal and checks the layout loads
-  it before both Vercel components.
+  signal, the page drops every Vercel Web Analytics and Speed Insights event, and
+  `public/scripts/analytics.js` returns before loading PostHog. The Vercel hooks are set by
+  `src/lib/privacy-signals.js`, which Astro builds into every page ahead of both components, so no
+  failed request can leave them unset. `src/lib/privacy-signals.test.ts` runs it against each
+  signal, and `src/lib/built-analytics-once.test.ts` checks every built page sets the hooks inline,
+  inside the Content Security Policy, before the components start.
 
 ### Changed
 
