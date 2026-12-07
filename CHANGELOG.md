@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Links to the contribution repository use its new address.** The pricing FAQ and the Legesher
+  for Education page link to `legesher/in-your-language`, renamed from `legesher/language-packs`.
+  The words on both pages are unchanged, and the old address redirects.
 - **The site builds and runs on Node 22 everywhere.** `engines` in `package.json` is now
   `>=22.23.4 <23`. The open-ended `>=22.23.4` made Vercel ignore its Node setting and build, and
   run `/api/subscribe`, on the newest Node (26), while local work and CI use the `.nvmrc` Node 22.
