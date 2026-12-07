@@ -24,6 +24,7 @@
     "test:watch": "vitest",
     "check": "astro check",
     "legal:pdf": "node scripts/legal-pdfs.mjs",
+    "record:cli": "node scripts/record-cli-sessions.mjs",
     "contributors:generate": "all-contributors generate"
   },
   "dependencies": {
