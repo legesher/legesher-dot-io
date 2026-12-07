@@ -99,9 +99,14 @@ export type CodeSegment = { syn: Syntax; text: string; word: boolean; marked: bo
  * with `only`; `numbered` says whether the numbers the plan steps give those
  * steps are the page's feature numbers (they differ while a step before them
  * is behind a switch). A page that is not released mounts nothing: its hero
- * shows the page's own file, in the language the page opens in.
+ * shows the page's own file, in the language the page opens in, or a picture
+ * of the page's own.
  */
-export type Hero = { kind: 'steps'; only: readonly string[]; numbered: boolean } | { kind: 'file'; language: PackLanguage; lines: readonly (readonly CodeSegment[])[]; caption: string };
+export type Hero =
+  | { kind: 'steps'; only: readonly string[]; numbered: boolean }
+  | { kind: 'file'; language: PackLanguage; lines: readonly (readonly CodeSegment[])[]; caption: string }
+  /** A picture of the page's own, passed to the template's `hero` slot. */
+  | { kind: 'view' };
 
 export type FeatureModel = {
   page: FeaturePage;
@@ -293,7 +298,9 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
         // The plan steps number a step by its place among the live steps; the page numbers a feature by its own number.
         numbered: buildPlanSteps(PLAN_STEP_FLAGS, { only }).steps.every((mounted) => mounted.feature === undefined || mounted.n === mounted.feature),
       }
-    : {
+    : page.notReleased!.hero.kind === 'view'
+      ? { kind: 'view' }
+      : {
         kind: 'file',
         language: shown,
         lines: findLines.map((line) =>

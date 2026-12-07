@@ -1,0 +1,17 @@
+---
+// legesher.io/features/organization-registry (CORE-3096). The words are in
+// src/lib/features/organization-registry.ts and the layout is the feature
+// page template. The feature is not released, so the page plays nothing: its
+// hero is one entry and the line it sets, built from the example file.
+import EntryBand from '@/components/feature/EntryBand.astro';
+import FeaturePage from '@/components/feature/FeaturePage.astro';
+import { buildDictionaryBand } from '@/lib/features/entry-band';
+import { ORGANIZATION_REGISTRY } from '@/lib/features/organization-registry';
+import { FILE_NAME } from '@/lib/plan-steps-file.mjs';
+
+const band = buildDictionaryBand(ORGANIZATION_REGISTRY, 'organization-registry');
+---
+
+<FeaturePage page={ORGANIZATION_REGISTRY}>
+  <EntryBand slot="hero" band={band} fileName={FILE_NAME} />
+</FeaturePage>

@@ -20,8 +20,9 @@
 // offers Contact Sales alone, names the plans it belongs to without a check
 // mark, and mounts no plan steps: they would play its step as if a customer
 // could use it, and carry a terminal. Its hero is the file itself, playing
-// nothing. A group whose page is not released carries the same mark on every
-// page that names it.
+// nothing, or a picture of the page's own passed to the `hero` slot
+// (CORE-3096). A group whose page is not released carries the same mark on
+// every page that names it.
 //
 // The hero's editor and step list are the plan steps component itself
 // (src/components/PlanSteps.astro), mounted with the page's steps. On a wide
@@ -141,9 +142,13 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
               {model.actions.map((action, i) => <ButtonLink href={action.href} class={i === 0 ? inkButton : lineButton} data-hero-action>{action.label}</ButtonLink>)}
             </div>
           </div>
-          {/* A live page plays its steps. A page that is not released plays nothing: its hero is the file itself. */}
+          {/* A live page plays its steps. A page that is not released plays nothing: its hero is a picture of its own, or the file itself. */}
           {hero.kind === 'steps' ? (
             <PlanSteps only={hero.only} />
+          ) : hero.kind === 'view' ? (
+            <div class="min-w-0" data-hero-view>
+              <slot name="hero" />
+            </div>
           ) : (
             <figure class="min-w-0" data-code-view="view" data-hero-file>
               <figcaption class="sr-only">{hero.caption}</figcaption>
@@ -233,9 +238,9 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
               }
               return other.category ? <button type="button" class={entry} data-feature={other.category} data-also>{body}</button> : <div class={entry} data-also>{body}</div>;
             })}
-            <p class="mx-3 mt-3 text-sm leading-[1.55] text-ink-subtle" data-kept>{page.find.kept}</p>
+            {page.find.kept && <p class="mx-3 mt-3 text-sm leading-[1.55] text-ink-subtle" data-kept>{page.find.kept}</p>}
             {/* Said once, beside the file: which of its words are an example written by hand. */}
-            {model.byHand && <p class="mx-3 mt-2 text-sm leading-[1.55] text-ink-subtle" data-by-hand>{model.byHand}</p>}
+            {model.byHand && <p class:list={['mx-3 text-sm leading-[1.55] text-ink-subtle', page.find.kept ? 'mt-2' : 'mt-3']} data-by-hand>{model.byHand}</p>}
           </div>
         </div>
       </div>

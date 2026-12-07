@@ -1,0 +1,101 @@
+---
+// One band of a hero that plays nothing (CORE-3096): an entry (a name as
+// written, and the word that stands for it in each language) beside the line
+// that uses it, as "You" and as "Your teammate" read it.
+//
+// Everything in it is built by src/lib/features/entry-band.ts from the
+// example file; this component only lays it out. It is a picture: nothing in
+// it can be clicked, nothing moves, and it has no script. The plan's colour
+// comes from the page (--fp-plan).
+import CodeBlock from './CodeBlock.astro';
+import { BAND_WORDS, type Band } from '@/lib/features/entry-band';
+
+interface Props {
+  band: Band;
+  fileName: string;
+}
+
+const { band, fileName } = Astro.props;
+const label = 'text-[13px] font-bold uppercase tracking-[0.06em] text-ink-subtle';
+const USERS = ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'];
+const ARROW = ['M5 12h14', 'm12 5 7 7-7 7'];
+---
+
+<figure class="rounded-2xl bg-surface-sunk p-4 sm:p-5" data-code-view="view" data-band={band.key}>
+  <figcaption class="sr-only">{band.caption}</figcaption>
+  <p class={`flex flex-wrap items-center gap-x-2.5 gap-y-1 ${label}`}>
+    <span class="eb-n" data-band-n>{band.feature.n}</span>
+    <span class="text-ink-strong">{band.label}</span>
+    {/* Beside the band's name where there is room, under it on a phone. */}
+    <span class="basis-full pl-[34px] font-medium normal-case tracking-normal sm:basis-auto sm:pl-0"><span class="hidden sm:inline" aria-hidden="true">· </span><span data-band-feature>{band.feature.title}</span></span>
+  </p>
+  <div class="mt-3 grid items-center gap-3 xl:grid-cols-[minmax(0,5fr)_auto_minmax(0,7fr)]">
+    <div class="flex flex-col gap-2 rounded-xl border border-hairline bg-surface p-5" data-band-entry>
+      <p class={label}>{band.entry.label}</p>
+      <p class="eb-mono text-xl font-medium leading-snug text-ink-strong" data-band-name>{band.entry.name}</p>
+      <div class="flex flex-col gap-3">
+        {band.entry.groups.map((group) => (
+          <dl class="flex flex-col gap-1.5" data-band-group={group.written}>
+            {group.written && (
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
+                <dt class="whitespace-nowrap text-ink-subtle">{group.heading}</dt>
+                <dd class="eb-mono text-ink-subtle">{group.written}</dd>
+              </div>
+            )}
+            {group.terms.map((term) => (
+              <div class="eb-wash flex items-center justify-between gap-3 rounded-md px-3.5 py-1.5 text-[15px]" data-band-term={term.language.code}>
+                <dt class="text-ink-subtle" lang={term.language.code}>{term.language.native}</dt>
+                <dd class="eb-mono font-medium text-ink-strong"><bdi lang={term.language.code}>{term.term}</bdi></dd>
+              </div>
+            ))}
+          </dl>
+        ))}
+      </div>
+      <p class="mt-1 text-sm leading-normal text-ink-subtle" data-band-note>{band.entry.note}</p>
+    </div>
+    <svg class="mx-auto hidden h-5 w-5 text-ink-muted xl:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ARROW.map((d) => <path d={d}></path>)}</svg>
+    <div class="flex min-w-0 flex-col gap-3">
+      {band.readers.map((reader) => (
+        <div class="overflow-hidden rounded-xl border border-band-edge bg-band" data-band-reader={reader.language.code}>
+          <div class="flex min-h-9 flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-band-bar px-3 py-1.5 text-band-code">
+            <span class="eb-mono rounded-t bg-band-chip px-2.5 py-1 text-xs">{fileName} · <bdi lang={reader.language.code}>{reader.language.native}</bdi> · line {reader.line}</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium" data-band-who>
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{USERS.map((d) => <path d={d}></path>)}<circle cx="9" cy="7" r="4"></circle></svg>
+              {reader.who}
+            </span>
+          </div>
+          <CodeBlock lines={[reader.segments]} language={reader.language.code} label={`${BAND_WORDS.line(fileName, reader.language.english, reader.line)}, ${reader.who}`} id={`${reader.language.code}:${reader.line}-${reader.line}`} class="px-4 py-3 text-xs sm:text-[13px] xl:text-xs" />
+        </div>
+      ))}
+    </div>
+  </div>
+</figure>
+
+<style>
+  /* An entry's words in a Noto face served from the site, for every script the example holds. */
+  .eb-mono {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
+  }
+  /* Each language's word in an entry, on a wash of the plan's colour. */
+  .eb-wash {
+    background-color: rgb(var(--fp-plan) / 0.22);
+  }
+  /* The feature's number. */
+  .eb-n {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    padding: 0 7px;
+    background-color: rgb(var(--fp-plan));
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    color: rgb(var(--on-brand));
+  }
+</style>
