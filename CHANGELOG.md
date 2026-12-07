@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The site builds and runs on Node 22 everywhere.** `engines` in `package.json` is now
+  `>=22.23.4 <23`. The open-ended `>=22.23.4` made Vercel ignore its Node setting and build, and
+  run `/api/subscribe`, on the newest Node (26), while local work and CI use the `.nvmrc` Node 22.
 - **Terms of Service, rewritten.** A contract with Legesher Global Tech Ltd, governed by DIFC law
   with disputes in the DIFC Courts. The Terms open with a welcome line and an introduction, then run
   in 13 numbered sections whose paragraphs open with a bold title: who we are, account creation and
