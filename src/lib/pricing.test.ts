@@ -521,10 +521,10 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(buttons).toEqual(BILLING.options.map((option) => ({ ...option, pressed: option.id === BILLING.initial })));
     expect(text).toContain(`${BILLING.save.lead} ${BILLING.save.rest}`);
     expect(html).toContain('<script src="/scripts/pricing-billing.js"');
-    // An unchosen label must still reach AA on the track: gray-600, not gray-500.
+    // An unchosen label must still reach AA on the track: ink-subtle (gray-600 in light), not ink-muted.
     const buttonClasses = [...main.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-billing-option=/g)].map(([, cls]) => cls);
     expect(buttonClasses).toHaveLength(BILLING.options.length);
-    for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)text-gray-600(?:\s|$)/);
+    for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)text-ink-subtle(?:\s|$)/);
     // Without the script the switch stays invisible, so the card names the monthly rate in a noscript line.
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
@@ -619,18 +619,18 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(main)).not.toMatch(/Hire our team of experts/i);
     expect(main).not.toMatch(/\bid="education"|For schools and course providers/);
     // The native names and the open marks use colours dark enough to read on
-    // white or pale blue: gray-600 and deep coral.
+    // white or pale blue: ink-subtle (gray-600 in light) and deep coral.
     const faq = main.slice(main.indexOf('id="questions"'));
-    expect(faq).not.toMatch(/\btext-gray-500\b|\btext-brand-coral\b/);
-    expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-native-name/g)].every(([, cls]) => /\btext-gray-600\b/.test(cls))).toBe(true);
-    expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-faq-mark/g)].map(([, cls]) => /text-\[#b8402f\]/.test(cls))).toEqual(FAQ.map(() => true));
+    expect(faq).not.toMatch(/\btext-ink-muted(?![\w-])|\btext-brand-coral(?![\w-])|\btext-tone-coral(?![\w-])/);
+    expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-native-name/g)].every(([, cls]) => /\btext-ink-subtle\b/.test(cls))).toBe(true);
+    expect([...faq.matchAll(/<span class="([^"]*)"[^>]*data-faq-mark/g)].map(([, cls]) => /\btext-tone-coral-deep\b/.test(cls))).toEqual(FAQ.map(() => true));
     // 3 Dec 2026: every section on white, the feature table and the FAQ
     // included; no coloured band.
     const sectionTag = (id: string) => main.match(new RegExp(`<section\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
     expect(sectionTag('features')).not.toMatch(/\bbg-/);
     expect(sectionTag('questions')).not.toMatch(/\bbg-/);
     expect(main).not.toMatch(/\bbg-brand-background-cyan\b/);
-    expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-white\b[^"]*"[^>]*data-features-table/);
+    expect(main).toMatch(/<div\b[^>]*class="[^"]*\bbg-surface\b[^"]*"[^>]*data-features-table/);
   });
 
   // 2 Dec 2026: the section is the FAQ, and opens with what
@@ -742,7 +742,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(community?.price).toEqual({ amount: '$0', per: '/month' });
     const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-free"/), main.search(/<li[^>]*aria-labelledby="plan-individual"/));
     expect(textOf(card)).toMatch(/\$0 \/month/);
-    expect(main).toMatch(/<p class="grid text-xs text-gray-500"[^>]*data-billing-terms/);
+    expect(main).toMatch(/<p class="grid text-xs text-ink-muted"[^>]*data-billing-terms/);
   });
 
   // 30 Nov 2026: the Community card has no small print under its price.
@@ -770,7 +770,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   // 30 Nov 2026: every card's list uses the same check mark,
   // Team's included. The cards and the feature table share one check: a soft
   // green disc with a dark green tick, never a solid bold green (30 Nov 2026).
-  const SOFT_CHECK = /<circle[^>]*class="fill-emerald-100"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-emerald-800"/;
+  const SOFT_CHECK = /<circle[^>]*class="fill-check-wash"[^>]*><\/circle>\s*<path d="m7 12\.5 3\.2 3\.2L17 9"[^>]*class="stroke-check-ink"/;
   // 30 Nov 2026: the decided title. 3 Dec 2026: on two lines, "Start
   // building" then "in your language" in the gradient, each line unbroken from
   // tablet width up.
@@ -828,7 +828,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   // 2 Dec 2026: Community's button is grey, Pro's the brand blue,
   // Team and Enterprise's black, and none scales on hover any more.
   it('colours each plan button by plan, with a gentle hover', () => {
-    const colours = { free: /\bbg-gray-200\b/, individual: /\bfrom-brand-cyan\b/, team: /\bbg-neutral-900\b/ };
+    const colours = { free: /\bbg-control\b/, individual: /\bfrom-brand-cyan\b/, team: /\bbg-inverse\b/ };
     for (const plan of PLANS) {
       const tag = main.match(new RegExp(`<a\\b[^>]*data-plan-cta="${plan.id}"[^>]*>`))?.[0] ?? '';
       expect(tag, plan.name).toMatch(colours[plan.id]);
@@ -866,7 +866,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(svg.length).toBeGreaterThan(0);
     expect(svg.toLowerCase()).not.toMatch(/#ec6756|#f58b78|#fdece9|#b8402f/);
     expect(svg.toLowerCase()).toContain('#6cc5e0');
-    expect(main).toMatch(/<span class="font-semibold text-\[#b8402f\]"[^>]*data-save[^>]*>Save 20%<\/span>/);
+    expect(main).toMatch(/<span class="font-semibold text-tone-coral-deep"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
   // 3 Dec 2026: the header links Pricing; the footer does not.
@@ -900,10 +900,10 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(h!.slice(1)).toEqual(p!.slice(1));
     const [, , rise, below] = p!.map(Number);
     expect(rise - below).toBeLessThanOrEqual(120);
-    expect(p![4]).toMatch(/^rgba\(108,197,224,0\.42\)/);
+    expect(p![4]).toMatch(/^rgb\(var\(--brand-cyan\)\/0\.42\)/);
     const pro = main.match(/<li\b[^>]*aria-labelledby="plan-individual"[^>]*>/)?.[0] ?? '';
-    expect(pro).toContain('shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]');
-    for (const id of ['free', 'team']) expect(main.match(new RegExp(`<li\\b[^>]*aria-labelledby="plan-${id}"[^>]*>`))?.[0], id).not.toMatch(/rgba\(108,197,224/);
+    expect(pro).toContain('shadow-[0_24px_70px_-12px_rgb(var(--brand-cyan)/0.65)]');
+    for (const id of ['free', 'team']) expect(main.match(new RegExp(`<li\\b[^>]*aria-labelledby="plan-${id}"[^>]*>`))?.[0], id).not.toMatch(/--brand-cyan/);
   });
 
   // 3 Dec 2026: the speech-bubble band as on the Canva design's page 5: the
@@ -913,7 +913,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(LEAD_IN_LINES).toEqual(['Your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
     expect(LEAD_IN).toBe(LEAD_IN_LINES.join(' '));
     const band = main.slice(main.lastIndexOf('<section', main.indexOf('id="lead-in"')), main.indexOf('</section>', main.indexOf('id="lead-in"')));
-    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-\[#3d3d3d\]/);
+    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-lead-band\b/);
     // 3 Dec 2026: no fade. The bubbles drift within the band, which clips
     // them, so they never reach the white below.
     expect(band).not.toMatch(/data-lead-in-fade|bg-gradient-to-b/);
@@ -930,7 +930,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     for (const cls of ['text-sm', 'font-semibold', 'uppercase', 'tracking-widest', 'text-brand-light-coral', 'underline']) expect(band.slice(band.lastIndexOf('<a', link), link), cls).toMatch(new RegExp(`(^|\\s|")${cls.replace(/[-[\]\\]/g, '\\$&')}(\\s|")`));
     expect(band.slice(band.lastIndexOf('<a', link), band.indexOf('</a>', link))).toMatch(/<svg\b/);
     // A white focus ring, so keyboard focus shows on any band colour.
-    expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-white\b/);
+    expect(band.slice(band.lastIndexOf('<a', link), link)).toMatch(/\bfocus-visible:outline-band-ink\b/);
     const img = band.match(/<img\b[^>]*>/)?.[0] ?? '';
     expect(img).toMatch(/src="\/pricing\/lead-in-bubbles\.webp"/);
     expect(img).toMatch(/\balt=""/);
@@ -942,7 +942,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     // The line comes first, so it reads before the picture and sits on its left.
     const p = band.match(/<p\b[^>]*data-lead-in[^>]*>/)?.[0] ?? '';
     expect(band.indexOf('data-lead-in')).toBeLessThan(band.indexOf('<img'));
-    for (const cls of ['font-noto-mono', 'font-bold', 'text-white', 'whitespace-nowrap']) expect(p, cls).toContain(cls);
+    for (const cls of ['font-noto-mono', 'font-bold', 'text-band-ink', 'whitespace-nowrap']) expect(p, cls).toContain(cls);
     // The text a screen reader gets: tags dropped, not turned into spaces. The
     // spaces between lines are in the markup, so a reformat cannot run them together.
     const spoken = decode(stripTags(band.match(/<p\b[^>]*data-lead-in[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))
@@ -981,7 +981,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.billed).toBe('billed annually');
     const card = main.slice(main.search(/<li[^>]*aria-labelledby="plan-team"/));
-    const line = card.match(/<p class="text-xs text-gray-500"[^>]*data-plan-billed[^>]*>([^<]*)<\/p>/);
+    const line = card.match(/<p class="text-xs text-ink-muted"[^>]*data-plan-billed[^>]*>([^<]*)<\/p>/);
     expect(line?.[1]).toBe('billed annually');
     expect(card.indexOf('data-plan-billed')).toBeGreaterThan(card.indexOf('>Custom<'));
     expect(PLANS.filter((plan) => plan.billed).map((plan) => plan.id)).toEqual(['team']);

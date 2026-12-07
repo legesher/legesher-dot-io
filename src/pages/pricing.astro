@@ -16,7 +16,7 @@ import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_LINES, PLANS, PRIC
 
 
 const linkClass =
-  'text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-[#b8402f] transition-colors duration-300';
+  'text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-tone-coral-deep transition-colors duration-300';
 
 // The plan buttons (2 Dec 2026): Community grey, Pro the brand blue,
 // Team and Enterprise black. On hover a button lifts two pixels and its
@@ -25,9 +25,9 @@ const linkClass =
 const planButton =
   'w-full !rounded-none font-semibold shadow-sm transition-[background-color,box-shadow,transform,filter] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm motion-reduce:transform-none motion-reduce:transition-colors';
 const planButtonColour = {
-  free: 'bg-gray-200 text-neutral-900 hover:bg-gray-300',
-  individual: 'bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-neutral-900 hover:brightness-95',
-  team: 'bg-neutral-900 text-white hover:bg-neutral-700',
+  free: 'bg-control text-ink-emphasis hover:bg-control-hover',
+  individual: 'bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-on-brand hover:brightness-95',
+  team: 'bg-inverse text-on-inverse hover:bg-inverse-hover',
 } as const;
 
 // "/month" reads well on screen, but a screen reader says "slash month", so
@@ -69,7 +69,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   <main>
     {/* 3 Dec 2026: a stronger blue wash from the top right, and a glow at the bottom centre that
         runs on into the plans section and down to the Pro card, which glows blue to draw the eye. */}
-    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_960px_300px_at_50%_calc(100%_+_180px),rgba(108,197,224,0.42),rgba(108,197,224,0.21)_50%,rgba(108,197,224,0))]" data-hero>
+    <section class="overflow-x-clip pt-32 pb-16 bg-[radial-gradient(ellipse_960px_300px_at_50%_calc(100%_+_180px),rgb(var(--brand-cyan)/0.42),rgb(var(--brand-cyan)/0.21)_50%,rgb(var(--brand-cyan)/0))]" data-hero>
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-5xl space-y-6 text-center">
           {/* 3 Dec 2026: the title on two lines, larger and heavier, the second line in the gradient.
@@ -77,12 +77,12 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
           <h1 class="text-[2.5rem] md:text-6xl lg:text-[4.5rem] font-extrabold leading-[1.08] tracking-tight md:whitespace-nowrap">
             <span class="block" data-title-line>Start building</span> <span class="block text-gradient pb-[0.12em]" data-title-line>in your language</span>
           </h1>
-          <p class="mx-auto max-w-3xl text-lg md:text-xl text-gray-700" data-invitation>{INVITATION}</p>
+          <p class="mx-auto max-w-3xl text-lg md:text-xl text-ink-soft" data-invitation>{INVITATION}</p>
         </div>
       </div>
     </section>
 
-    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20 bg-[radial-gradient(ellipse_960px_300px_at_50%_180px,rgba(108,197,224,0.42),rgba(108,197,224,0.21)_50%,rgba(108,197,224,0))]" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
+    <section id="plans" class="group/billing overflow-x-clip pb-16 scroll-mt-20 bg-[radial-gradient(ellipse_960px_300px_at_50%_180px,rgb(var(--brand-cyan)/0.42),rgb(var(--brand-cyan)/0.21)_50%,rgb(var(--brand-cyan)/0))]" aria-labelledby="plans-heading" data-billing={BILLING.initial} data-billing-root>
       <div class="container mx-auto px-4">
         <h2 id="plans-heading" class="sr-only">Plans</h2>
         {/* Invisible until pricing-billing.js runs, but holding its space, so
@@ -91,16 +91,16 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             do nothing, and the card names the monthly rate in a noscript line. */}
         <div class="invisible mb-10" data-billing-switch>
           <div class="flex flex-col items-center gap-2">
-            <div class="rounded-xl bg-gray-100 p-0.5" role="group" aria-label="Billing period">
+            <div class="rounded-xl bg-surface-muted p-0.5" role="group" aria-label="Billing period">
               <div class="relative grid grid-cols-2 gap-x-0.5">
                 <span
-                  class="absolute left-0 top-0 h-full w-[calc((100%-2px)/2)] rounded-[10px] bg-white shadow-[0_4px_4px_-2px_rgba(24,39,75,0.06),0_2px_4px_-2px_rgba(24,39,75,0.02),0_0_2px_0_#e0e0e0] transition-transform duration-500 ease-in-out motion-reduce:transition-none group-data-[billing=annual]/billing:translate-x-[calc(100%+2px)]"
+                  class="absolute left-0 top-0 h-full w-[calc((100%-2px)/2)] rounded-[10px] bg-surface-raised shadow-[0_4px_4px_-2px_rgb(var(--shade-navy)/0.06),0_2px_4px_-2px_rgb(var(--shade-navy)/0.02),0_0_2px_0_rgb(var(--knob-edge))] transition-transform duration-500 ease-in-out motion-reduce:transition-none group-data-[billing=annual]/billing:translate-x-[calc(100%+2px)]"
                   aria-hidden="true"
                 ></span>
                 {BILLING.options.map((option) => (
                   <button
                     type="button"
-                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-gray-600 transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-neutral-900 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
+                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-ink-subtle transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-ink-emphasis hover:text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
                     aria-pressed={option.id === BILLING.initial ? 'true' : 'false'}
                     data-billing-option={option.id}
                   >
@@ -109,7 +109,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                 ))}
               </div>
             </div>
-            <p class="text-sm text-gray-600"><span class="font-semibold text-[#b8402f]" data-save>{BILLING.save.lead}</span> {BILLING.save.rest}</p>
+            <p class="text-sm text-ink-subtle"><span class="font-semibold text-tone-coral-deep" data-save>{BILLING.save.lead}</span> {BILLING.save.rest}</p>
           </div>
         </div>
         {/* Each card is a column of the same seven rows (name, who it is for, price,
@@ -122,9 +122,9 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
           {PLANS.map((plan) => (
             <li
               class:list={[
-                'flex flex-col rounded-xl border bg-white p-6 md:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
+                'flex flex-col rounded-xl border bg-surface p-6 md:p-8 lg:row-span-7 lg:grid lg:grid-rows-subgrid lg:gap-y-0',
                 // 2 Dec 2026: Pro's outline and patch in the blue colourway.
-                plan.featured ? 'relative border-brand-cyan ring-1 ring-brand-cyan shadow-[0_24px_70px_-12px_rgba(108,197,224,0.65)]' : 'border-gray-200',
+                plan.featured ? 'relative border-brand-cyan ring-1 ring-brand-cyan shadow-[0_24px_70px_-12px_rgb(var(--brand-cyan)/0.65)]' : 'border-hairline',
               ]}
               aria-labelledby={`plan-${plan.id}`}
             >
@@ -136,7 +136,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
               {plan.featured && (
                 <button
                   type="button"
-                  class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 cursor-pointer rounded-full lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
+                  class="group/patch absolute -right-2 -top-10 z-10 h-28 w-28 cursor-pointer rounded-full lg:-right-10 lg:-top-12 lg:h-[136px] lg:w-[136px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep"
                   aria-pressed="false"
                   data-patch
                   data-patch-toggle
@@ -145,13 +145,13 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                     label={FOUNDING.banner}
                     ring={FOUNDING.patch.ring}
                     centre={FOUNDING.patch.centre}
-                    class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgba(0,0,0,0.25)]"
+                    class="h-full w-full rotate-[10deg] drop-shadow-[0_6px_10px_rgb(var(--shade)/0.25)]"
                   />
                   <span class="sr-only">{FOUNDING.pause}</span>
                 </button>
               )}
               <h3 id={`plan-${plan.id}`} class="text-2xl font-bold">{plan.name}</h3>
-              <p class:list={['mt-2 text-sm text-gray-600', plan.featured && 'pr-16']}>{plan.forWhom}</p>
+              <p class:list={['mt-2 text-sm text-ink-subtle', plan.featured && 'pr-16']}>{plan.forWhom}</p>
               <p class="mt-6 flex items-baseline gap-2">
                 {'amount' in plan.price ? (
                   <>
@@ -164,7 +164,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       <span class="text-5xl font-bold">{plan.price.amount}</span>
                     )}
                     {plan.price.per && (
-                      <span class="text-sm text-gray-500">
+                      <span class="text-sm text-ink-muted">
                         <span aria-hidden="true">{plan.price.per}</span><span class="sr-only">{spoken(plan.price.per)}</span>
                       </span>
                     )}
@@ -173,9 +173,9 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   <span class="text-4xl font-bold leading-[3rem]">{plan.price.label}</span>
                 )}
               </p>
-              <div class="mt-2 space-y-3 text-sm text-gray-900">
+              <div class="mt-2 space-y-3 text-sm text-ink-strong">
                 {plan.annual && (
-                  <p class="grid text-xs text-gray-500" data-billing-terms>
+                  <p class="grid text-xs text-ink-muted" data-billing-terms>
                     <span class={fade.annual}>{BILLING.terms.annual}</span>
                     {plan.monthly && <span class={fade.monthly}>{BILLING.terms.monthly}</span>}
                   </p>
@@ -185,7 +185,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                     <p data-billing-noscript>Or {plan.monthly.amount} a month when billed monthly.</p>
                   </noscript>
                 )}
-                {plan.billed && <p class="text-xs text-gray-500" data-plan-billed>{plan.billed}</p>}
+                {plan.billed && <p class="text-xs text-ink-muted" data-plan-billed>{plan.billed}</p>}
                 {plan.qualifier && <p>{plan.qualifier}</p>}
               </div>
               <div class="mt-6">
@@ -193,14 +193,14 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   {plan.cta.label}
                 </ButtonLink>
               </div>
-              <hr class="-mx-6 mt-8 border-gray-200 md:-mx-8" />
+              <hr class="-mx-6 mt-8 border-hairline md:-mx-8" />
               <ul class="mt-6 space-y-3" aria-label={`What ${plan.name} includes`}>
                 {plan.listHeading && <li class="font-semibold" data-list-heading>{plan.listHeading}</li>}
                 {[...plan.includes.map((item) => ({ item, team: false })), ...(plan.adds ?? []).map((item) => ({ item, team: true }))].map(({ item, team }) => (
                   <li class="flex gap-3" data-team-adds={team ? '' : undefined}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" data-check>
-                      <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
-                      <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                      <circle cx="12" cy="12" r="11" class="fill-check-wash"></circle>
+                      <path d={CHECK_PATH} fill="none" class="stroke-check-ink" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>
                       {plan.strong?.[item] && item.startsWith(plan.strong[item]) ? (
@@ -208,7 +208,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       ) : (
                         item
                       )}
-                      {plan.notes?.[item] && <span class="block text-sm text-gray-500" data-item-note>{plan.notes[item]}</span>}
+                      {plan.notes?.[item] && <span class="block text-sm text-ink-muted" data-item-note>{plan.notes[item]}</span>}
                     </span>
                   </li>
                 ))}
@@ -217,7 +217,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
           ))}
         </ul>
         {/* 3 Dec 2026: the price terms right under the cards. */}
-        <p class="mt-8 text-center text-sm text-gray-600" data-price-terms>{PRICE_TERMS}</p>
+        <p class="mt-8 text-center text-sm text-ink-subtle" data-price-terms>{PRICE_TERMS}</p>
       </div>
     </section>
 
@@ -225,13 +225,15 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
         line in the mono face on the left with the link on to the feature table under it, the
         bubbles on the right, on charcoal. The bubbles drift within the band as the page scrolls
         (parallax, off under reduced motion), and the band clips them, so they never reach the white.
+        In dark there is no band: the ground is the page's own, and the clip fades out over the
+        band's padding so no edge shows.
         The bubbles are one picture, silent to screen readers; the line is real text. */}
     <section id="lead-in" class="overflow-x-clip" data-lead-in-section>
-      <div class="relative overflow-hidden bg-[#3d3d3d] py-16" data-lead-in-band>
+      <div class="relative overflow-hidden bg-lead-band py-16 dark:[-webkit-mask-image:linear-gradient(to_bottom,transparent,rgb(var(--shade))_4rem,rgb(var(--shade))_calc(100%_-_4rem),transparent)] dark:[mask-image:linear-gradient(to_bottom,transparent,rgb(var(--shade))_4rem,rgb(var(--shade))_calc(100%_-_4rem),transparent)]" data-lead-in-band>
         <div class="container mx-auto max-w-6xl px-4">
           <div class="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14" data-lead-in-art>
             <div>
-              <p class="whitespace-nowrap font-noto-mono text-[1.4rem] font-bold leading-snug text-white sm:text-3xl lg:text-[2.25rem]" data-lead-in>
+              <p class="whitespace-nowrap font-noto-mono text-[1.4rem] font-bold leading-snug text-band-ink sm:text-3xl lg:text-[2.25rem]" data-lead-in>
                 {LEAD_IN_LINES.map((line, i) => <>{i > 0 && ' '}<span class="block" data-lead-in-line>{line}</span></>)}
               </p>
               {/* 3 Dec 2026: the way on to the feature table sits inside the band, under the line, in the
@@ -239,7 +241,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   The headings' dark coral cannot be read on charcoal, so the link takes the lighter brand
                   coral, 4.6:1 on charcoal, which meets AA at this size. */}
               <p class="mt-8">
-                <a href="#features" class="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-brand-light-coral underline decoration-brand-light-coral decoration-2 underline-offset-4 hover:text-white hover:decoration-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white transition-colors duration-300" data-see-all-features>
+                <a href="#features" class="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-brand-light-coral underline decoration-brand-light-coral decoration-2 underline-offset-4 hover:text-band-ink hover:decoration-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-band-ink transition-colors duration-300" data-see-all-features>
                   See All Features
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
                 </a>
@@ -265,7 +267,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
           screens the table scrolls sideways and the feature names stay in view
           on the left instead.
         -->
-        <div class="relative mt-8 overflow-x-auto rounded-xl border border-gray-200 bg-white md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading" data-features-table>
+        <div class="relative mt-8 overflow-x-auto rounded-xl border border-hairline bg-surface md:overflow-visible" tabindex="0" role="region" aria-labelledby="features-heading" data-features-table>
           <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-left">
             <caption class="sr-only">Features on each plan</caption>
             <thead>
@@ -281,10 +283,10 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             {COMPARE.groups.map((group, g) => (
               <tbody>
                 <tr>
-                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-gray-200 bg-white px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">
+                  <th scope="rowgroup" colspan={COMPARE.columns.length + 1} class="border-t border-hairline bg-surface px-4 pt-6 pb-2 text-sm font-semibold uppercase tracking-widest text-tone-coral-deep">
                     <span class="inline-block max-md:sticky max-md:left-4">
                       {group.title}
-                      {group.note && <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-gray-500" data-group-note>{group.note}</span>}
+                      {group.note && <span class="mt-1 block text-xs font-normal normal-case tracking-normal text-ink-muted" data-group-note>{group.note}</span>}
                     </span>
                   </th>
                 </tr>
@@ -294,24 +296,24 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   // question mark on it, and pointing at it or focusing it opens
                   // its short tip above. A tap on the row on a touch screen
                   // focuses the name, so the tip opens there too.
-                  <tr class="group/row cursor-default align-top transition-colors duration-150 hover:bg-gray-50 focus-within:bg-gray-50" data-feature-tip>
-                    <th scope="row" class="border-t border-gray-100 p-4 font-normal text-gray-900 max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-white max-md:group-hover/row:bg-gray-50 max-md:group-focus-within/row:bg-gray-50">
+                  <tr class="group/row cursor-default align-top transition-colors duration-150 hover:bg-surface-sunk focus-within:bg-surface-sunk" data-feature-tip>
+                    <th scope="row" class="border-t border-hairline-soft p-4 font-normal text-ink-strong max-md:sticky max-md:left-0 max-md:z-10 max-md:bg-surface max-md:group-hover/row:bg-surface-sunk max-md:group-focus-within/row:bg-surface-sunk">
                       <span class="group/tip relative inline-block">
                         <button
                           type="button"
-                          class="cursor-help text-start underline decoration-gray-400 decoration-dotted decoration-[1.5px] underline-offset-[5px] transition-colors duration-150 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]"
+                          class="cursor-help text-start underline decoration-underline decoration-dotted decoration-[1.5px] underline-offset-[5px] transition-colors duration-150 hover:decoration-ink-soft focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep"
                           aria-describedby={`feature-detail-${g}-${r}`}
                           data-feature-name
                         >
                           {row.feature}
                         </button>
-                        {row.note && <span class="block text-sm text-gray-500" data-row-note>{row.note}</span>}
+                        {row.note && <span class="block text-sm text-ink-muted" data-row-note>{row.note}</span>}
                         <span
                           role="tooltip"
                           id={`feature-detail-${g}-${r}`}
                           class="invisible absolute bottom-full start-0 z-30 w-max max-w-[16rem] pb-2 opacity-0 transition-opacity duration-150 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-data-[dismissed]/row:invisible group-data-[dismissed]/row:opacity-0"
                         >
-                          <span class="block rounded-lg bg-gray-900 px-3 py-2 text-sm leading-snug text-white shadow-lg">{row.detail}</span>
+                          <span class="block rounded-lg bg-tooltip px-3 py-2 text-sm leading-snug text-on-inverse shadow-lg">{row.detail}</span>
                         </span>
                       </span>
                     </th>
@@ -322,18 +324,18 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                       const note = typeof cell === 'object' ? cell.note : undefined;
                       const noteHref = typeof cell === 'object' ? cell.noteHref : undefined;
                       return (
-                        <td class="border-t border-gray-100 p-4 text-center text-gray-700">
+                        <td class="border-t border-hairline-soft p-4 text-center text-ink-soft">
                           {value === true ? (
                             <>
                               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6" aria-hidden="true" data-check>
-                                <circle cx="12" cy="12" r="11" class="fill-emerald-100"></circle>
-                                <path d={CHECK_PATH} fill="none" class="stroke-emerald-800" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <circle cx="12" cy="12" r="11" class="fill-check-wash"></circle>
+                                <path d={CHECK_PATH} fill="none" class="stroke-check-ink" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                               </svg>
                               <span class="sr-only">Included</span>
                             </>
                           ) : value === false ? (
                             <>
-                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-gray-500" aria-hidden="true">
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="mx-auto h-6 w-6 text-ink-muted" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
                                 <path d="m9 9 6 6M15 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
                               </svg>
@@ -343,9 +345,9 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                             <span class="text-sm">{value}</span>
                           )}
                           {note && (noteHref ? (
-                            <a href={noteHref} class="mt-1 block text-xs text-gray-500 underline decoration-gray-400 underline-offset-2 transition-colors duration-150 hover:text-gray-900 hover:decoration-gray-700 focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f6f8b]" data-cell-note>{note}</a>
+                            <a href={noteHref} class="mt-1 block text-xs text-ink-muted underline decoration-underline underline-offset-2 transition-colors duration-150 hover:text-ink-strong hover:decoration-ink-soft focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep" data-cell-note>{note}</a>
                           ) : (
-                            <span class="mt-1 block text-xs text-gray-500" data-cell-note>{note}</span>
+                            <span class="mt-1 block text-xs text-ink-muted" data-cell-note>{note}</span>
                           ))}
                         </td>
                       );
@@ -363,14 +365,14 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl">
           <h2 class="text-3xl md:text-4xl font-bold leading-tight">FAQ</h2>
-          <div class="mt-8 divide-y divide-gray-200 border-y border-gray-200">
+          <div class="mt-8 divide-y divide-hairline border-y border-hairline">
             {FAQ.map((item) => (
               <details class="group py-5">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
                   {item.question}
-                  <span class="text-2xl leading-none text-[#b8402f] transition-transform duration-300 group-open:rotate-45" aria-hidden="true" data-faq-mark>+</span>
+                  <span class="text-2xl leading-none text-tone-coral-deep transition-transform duration-300 group-open:rotate-45" aria-hidden="true" data-faq-mark>+</span>
                 </summary>
-                <p class="mt-3 text-gray-700">
+                <p class="mt-3 text-ink-soft">
                   {item.link?.inline && item.answer.includes(item.link.label) ? (
                     <>{item.answer.slice(0, item.answer.indexOf(item.link.label))}<a href={item.link.href} class={linkClass}>{item.link.label}</a>{item.answer.slice(item.answer.indexOf(item.link.label) + item.link.label.length)}</>
                   ) : (
@@ -386,12 +388,12 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                   )}
                 </p>
                 {item.languages && (
-                  <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-700 sm:grid-cols-3" aria-label="Supported languages" data-faq-languages>
+                  <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-sm text-ink-soft sm:grid-cols-3" aria-label="Supported languages" data-faq-languages>
                     {item.languages.map((language) => (
                       <li lang={language.code}>
                         <span lang="en">{language.english}</span>
                         {language.native !== language.english && (
-                          <span class="text-gray-600" data-native-name> (<bdi dir={language.dir}>{language.native}</bdi>)</span>
+                          <span class="text-ink-subtle" data-native-name> (<bdi dir={language.dir}>{language.native}</bdi>)</span>
                         )}
                       </li>
                     ))}
@@ -419,8 +421,8 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
   /* The plan names in the feature table. On wider screens they stay in view
      below the fixed site header while the rows scroll under them. */
   .compare-head {
-    background-color: rgb(249 250 251);
-    box-shadow: inset 0 -1px 0 rgb(229 231 235);
+    background-color: rgb(var(--surface-sunk));
+    box-shadow: inset 0 -1px 0 rgb(var(--hairline));
   }
 
   @media (min-width: 768px) {

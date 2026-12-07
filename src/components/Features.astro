@@ -25,7 +25,7 @@ const features = [
 ];
 ---
 
-<section id="features" class="py-24 bg-white">
+<section id="features" class="py-24 bg-background">
   <div class="container mx-auto px-4">
     <div class="text-center max-w-3xl mx-auto mb-16">
       <h2 class="text-3xl md:text-4xl font-bold mb-4">Bridging Language Barriers</h2>
@@ -36,9 +36,9 @@ const features = [
     
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
       {features.map((feature) => (
-        <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50">
+        <Card className="group border-card-edge bg-transparent dark:bg-card hover:shadow-lg transition-all duration-300 hover:scale-[1.02]">
           <CardHeader>
-            <div class="w-12 h-12 rounded-lg bg-brand-background-coral/80 flex items-center justify-center mb-4 text-2xl group-hover:bg-brand-background-coral transition-colors duration-300">
+            <div class="w-12 h-12 rounded-lg bg-wash-coral/80 flex items-center justify-center mb-4 text-2xl group-hover:bg-wash-coral transition-colors duration-300">
               {feature.icon}
             </div>
             <CardTitle>{feature.title}</CardTitle>

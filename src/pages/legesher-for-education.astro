@@ -12,6 +12,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import ButtonLink from '../components/ButtonLink.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
 
@@ -326,8 +327,11 @@ const tour = {
 };
 
 
+// The partner logos' ground in dark only (see the partner cards below).
+const LOGO_CHIP = 'dark:rounded-lg dark:bg-brand-light-gray dark:px-2 dark:py-1';
+
 const linkClass =
-  'text-brand-coral hover:text-brand-cyan underline underline-offset-4 font-semibold transition-colors duration-300';
+  'text-tone-coral hover:text-tone-cyan underline underline-offset-4 font-semibold transition-colors duration-300';
 ---
 
 <Layout
@@ -338,11 +342,11 @@ const linkClass =
   <main>
     <!-- A soft corner glow instead of the homepage's hero-gradient, which sits
          behind the headline at phone width and washes out the gradient text. -->
-    <section class="overflow-x-clip pt-32 pb-20 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
+    <section class="overflow-x-clip pt-32 pb-20 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgb(var(--brand-cyan)/0.28),rgb(var(--brand-cyan)/0)_70%)]">
       <div class="container mx-auto px-4">
         <div class="flex flex-col md:flex-row items-center justify-between gap-12">
           <div class="md:w-1/2 space-y-6">
-            <p class="text-sm font-semibold uppercase tracking-widest text-brand-coral">Legesher for Education</p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-tone-coral">Legesher for Education</p>
             <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
               <span class="text-gradient">Learn to code</span> in the language you <span class="whitespace-nowrap">think<span class="bulb" aria-hidden="true">💡</span> in</span>
             </h1>
@@ -365,19 +369,19 @@ const linkClass =
               <!-- Every language's window sits in the same grid cell, so the
                    figure keeps the height of the tallest and nothing jumps as
                    they cross-fade. The page script below steps through them. -->
-              <figure class="relative grid rounded-xl overflow-hidden border border-gray-800 bg-[#1e1e1e] shadow-xl" data-rotator>
+              <figure class="relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator>
                 {rotation.map((s, i) => (
-                  <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-[#1e1e1e] ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                    <div class="flex items-center gap-3 px-4 py-3 bg-[#252526]">
+                  <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
+                    <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
                       <div class="flex gap-2" aria-hidden="true">
-                        <span class="w-3 h-3 rounded-full bg-red-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-band-dot-close"></span>
                         <span class="w-3 h-3 rounded-full bg-brand-yellow"></span>
-                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                        <span class="w-3 h-3 rounded-full bg-band-dot-open"></span>
                       </div>
-                      <span class="px-3 py-1 rounded font-mono text-xs text-gray-300 bg-white/5 border border-gray-700" lang={s.code}>{s.file}</span>
-                      <span class="ml-auto px-2 py-1 rounded-md font-mono text-xs text-gray-300 bg-[#2d2d2d]" lang={s.code}>{s.name}</span>
+                      <span class="px-3 py-1 rounded font-mono text-xs text-band-label bg-band-ink/5 border border-band-edge-soft" lang={s.code}>{s.file}</span>
+                      <span class="ml-auto px-2 py-1 rounded-md font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
                     </div>
-                    <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-gray-200" lang={s.code} dir={s.dir}><code>{s.ident} = <span class="text-brand-light-cyan">{s.fn.input}</span>(<span class="text-brand-light-coral">{s.ask}</span>)
+                    <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code>{s.ident} = <span class="text-brand-light-cyan">{s.fn.input}</span>(<span class="text-brand-light-coral">{s.ask}</span>)
 
 <span class="text-brand-coral font-bold">{s.kw.if}</span> {s.ident}:
     <span class="text-brand-light-cyan">{s.fn.print}</span>(<span class="text-brand-light-coral">{s.hello}</span>)
@@ -397,9 +401,9 @@ const linkClass =
     <!-- The problem statement, after the pitch deck's Ctrl key slide: the
          deck's key photo in front of a faint keyboard, framed by the two
          numbers. The keyboard tile is generated to match the deck's photo. -->
-    <section id="problem" class="relative overflow-hidden py-24 md:py-32 bg-[#111] text-white scroll-mt-20">
+    <section id="problem" class="relative overflow-hidden py-24 md:py-32 bg-band-deep text-band-ink scroll-mt-20">
       <div class="keyboard-backdrop absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(17,17,17,0.2),rgba(17,17,17,0.85)_75%)]" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--band-deep)/0.2),rgb(var(--band-deep)/0.85)_75%)]" aria-hidden="true"></div>
 
       <div class="relative container mx-auto px-4">
         <h2 class="text-center text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
@@ -420,10 +424,10 @@ const linkClass =
             Ideas worth building don't just come in English. Legesher lets learners develop their ideas through the perspective of their own language, so educators can meet students where they are in fluency and proficiency.
           </p>
         </div>
-        <ul class="mx-auto mt-16 grid max-w-4xl md:grid-cols-2 gap-12 md:gap-0 md:divide-x md:divide-gray-200">
+        <ul class="mx-auto mt-16 grid max-w-4xl md:grid-cols-2 gap-12 md:gap-0 md:divide-x md:divide-hairline">
           {problems.map((p) => (
             <li class="text-center md:px-12">
-              <div class="mx-auto w-14 h-14 rounded-full bg-brand-background-coral flex items-center justify-center text-2xl" aria-hidden="true">{p.icon}</div>
+              <div class="mx-auto w-14 h-14 rounded-full bg-wash-coral flex items-center justify-center text-2xl" aria-hidden="true">{p.icon}</div>
               <h3 class="mt-5 text-xl font-semibold">{p.title}</h3>
               <p class="mt-2 text-lg text-muted-foreground">{p.text}</p>
             </li>
@@ -432,16 +436,16 @@ const linkClass =
       </div>
     </section>
 
-    <section id="solution" class="py-24 bg-brand-background-cyan scroll-mt-20">
+    <section id="solution" class="py-24 bg-wash-cyan scroll-mt-20">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl text-center">
           <h2 class="text-4xl md:text-5xl font-bold leading-tight text-balance">Your curriculum, in their language</h2>
           <p class="mt-4 text-xl text-muted-foreground">We localize the courses you already teach.</p>
         </div>
-        <ul class="mx-auto mt-16 grid max-w-5xl md:grid-cols-3 gap-12 md:gap-0 md:divide-x md:divide-[#c9e6f3]">
+        <ul class="mx-auto mt-16 grid max-w-5xl md:grid-cols-3 gap-12 md:gap-0 md:divide-x md:divide-wash-cyan-line">
           {solution.map((p) => (
             <li class="text-center md:px-10">
-              <div class="mx-auto w-14 h-14 rounded-full bg-white flex items-center justify-center text-2xl" aria-hidden="true">{p.icon}</div>
+              <div class="mx-auto w-14 h-14 rounded-full bg-surface flex items-center justify-center text-2xl" aria-hidden="true">{p.icon}</div>
               <h3 class="mt-5 text-xl font-semibold">{p.title}</h3>
               <p class="mt-2 text-lg text-muted-foreground">{p.text}</p>
             </li>
@@ -454,14 +458,14 @@ const linkClass =
       <div class="container mx-auto px-4">
         <div class="mb-12 grid lg:grid-cols-2 gap-10 items-center">
         <div class="space-y-4">
-          <p class="font-mono text-sm font-semibold uppercase tracking-widest text-brand-coral">Ongoing projects</p>
+          <p class="font-mono text-sm font-semibold uppercase tracking-widest text-tone-coral">Ongoing projects</p>
           <h2 class="text-3xl md:text-4xl font-bold leading-tight">What our partners are building</h2>
           <p class="text-lg text-muted-foreground">
             Our partners build education from different sides. Code Division delivers courses to learners, and CodeSchool in a Box builds the tools and the method they learn with. Legesher is the localization layer under both, so every course and every tool can reach learners in the language they think in.
           </p>
         </div>
         <figure class="m-0">
-          <video class="w-full aspect-video rounded-xl border border-black bg-black" controls playsinline preload="metadata" src={tour.src} poster={tour.poster}>
+          <video class="w-full aspect-video rounded-xl border border-frame bg-shade" controls playsinline preload="metadata" src={tour.src} poster={tour.poster}>
             Your browser can't play this video. <a href={tour.src}>Download it instead</a>.
           </video>
           <figcaption class="mt-3">
@@ -475,15 +479,17 @@ const linkClass =
              so the cards line up. Every card fills every row. -->
         <div class="grid lg:grid-cols-2 gap-8">
           {partners.map((p) => (
-            <article class="flex flex-col gap-6 lg:grid lg:grid-rows-subgrid lg:row-span-5 rounded-xl border border-black bg-white p-6 md:p-8">
+            <article class="flex flex-col gap-6 lg:grid lg:grid-rows-subgrid lg:row-span-5 rounded-xl border border-frame bg-surface p-6 md:p-8">
+              {/* In dark the logos sit on a light chip: some are dark artwork
+                  drawn for a white ground. Light is unchanged. */}
               <div class="flex items-center gap-x-3 sm:gap-x-5 min-h-14">
-                <a href={p.href} target="_blank" rel="noopener noreferrer">
+                <a href={p.href} target="_blank" rel="noopener noreferrer" class={LOGO_CHIP}>
                   <img src={p.logo.src} alt={`${p.name} logo`} width={p.logo.width} height={p.logo.height} class={`${p.logo.class} w-auto`} loading="lazy" decoding="async" />
                 </a>
                 {p.with.map((w) => (
                   <>
                     <span class="text-xl sm:text-2xl text-muted-foreground" aria-hidden="true">×</span>
-                    <a href={w.href} target="_blank" rel="noopener noreferrer">
+                    <a href={w.href} target="_blank" rel="noopener noreferrer" class={LOGO_CHIP}>
                       <img src={w.src} alt={`${w.name} logo`} width={w.width} height={w.height} class={`${w.class} w-auto`} loading="lazy" decoding="async" />
                     </a>
                   </>
@@ -491,7 +497,7 @@ const linkClass =
               </div>
 
               <div>
-                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-coral">{p.role}</p>
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-tone-coral">{p.role}</p>
                 <h3 class="mt-2 text-2xl font-bold">{p.title}</h3>
                 <p class="mt-2 text-base text-muted-foreground">{p.about}</p>
               </div>
@@ -500,7 +506,7 @@ const linkClass =
                 <p class="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">Languages served</p>
                 <ul class="mt-2 flex flex-wrap gap-2">
                   {p.languages.map((l) => (
-                    <li class="rounded-full border border-gray-300 bg-brand-light-gray px-3 py-1 text-sm">
+                    <li class="rounded-full border border-hairline-strong bg-chip px-3 py-1 text-sm">
                       <span class="font-semibold" lang={l.code}>{l.name}</span>
                       <span class="text-muted-foreground"> · {l.english}</span>
                     </li>
@@ -508,8 +514,8 @@ const linkClass =
                 </ul>
               </div>
 
-              <div class="rounded-lg border border-[#d7ecf7] bg-brand-background-cyan p-5">
-                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-coral">{p.highlight.label}</p>
+              <div class="rounded-lg border border-wash-cyan-edge bg-wash-cyan p-5">
+                <p class="font-mono text-xs font-semibold uppercase tracking-widest text-tone-coral">{p.highlight.label}</p>
                 <p class="mt-2 text-lg font-semibold">{p.highlight.title}</p>
                 <p class="mt-1 text-base text-muted-foreground">{p.highlight.text}</p>
               </div>
@@ -518,7 +524,7 @@ const linkClass =
                 <ul class="flex flex-wrap gap-2">
                   {p.notable.map((n) => (
                     <li>
-                      <a href={n.href} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl sm:rounded-full border border-brand-coral bg-brand-background-coral/40 px-3 py-1 text-sm hover:bg-brand-background-coral">
+                      <a href={n.href} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl sm:rounded-full border border-brand-coral bg-wash-coral/40 px-3 py-1 text-sm hover:bg-wash-coral">
                         <span aria-hidden="true">{n.icon}</span>
                         <span><span class="font-semibold">{n.label}</span><span class="text-muted-foreground"> · {n.meta}</span> →</span>
                       </a>
@@ -530,7 +536,7 @@ const linkClass =
             </article>
           ))}
         </div>
-        <div class="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-xl border border-black bg-brand-background-coral/30 p-6 md:p-8">
+        <div class="mt-12 flex flex-col md:flex-row md:items-center justify-between gap-6 rounded-xl border border-frame bg-wash-coral/30 p-6 md:p-8">
           <div class="max-w-2xl">
             <p class="text-2xl font-bold">Want to learn in your language?</p>
             <p class="mt-2 text-lg text-muted-foreground">
@@ -544,18 +550,18 @@ const linkClass =
       </div>
     </section>
 
-    <section id="pathway" class="py-24 bg-[#272727] text-white scroll-mt-20">
+    <section id="pathway" class="py-24 bg-band-panel text-band-ink scroll-mt-20">
       <div class="container mx-auto px-4">
         <div class="max-w-3xl mb-12">
-          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-white">From learning to <span class="text-gradient">building the digital future</span></h2>
-          <p class="text-lg text-[#d9dde0]">The pathway doesn't end when the course does. Learners keep their language from their first program to their first job in tech.</p>
+          <h2 class="text-3xl md:text-4xl font-bold mb-4 text-band-ink">From learning to <span class="text-gradient">building the digital future</span></h2>
+          <p class="text-lg text-band-ink-soft">The pathway doesn't end when the course does. Learners keep their language from their first program to their first job in tech.</p>
         </div>
         <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {pathway.map((s) => (
-            <li class={s.lead ? 'md:col-span-2 border-t-4 border-brand-coral pt-6 px-6 pb-6 rounded-b-xl bg-white/5' : 'border-t-4 border-brand-light-cyan pt-6'}>
+            <li class={s.lead ? 'md:col-span-2 border-t-4 border-brand-coral pt-6 px-6 pb-6 rounded-b-xl bg-band-ink/5' : 'border-t-4 border-brand-light-cyan pt-6'}>
               <p class="font-mono text-sm font-bold text-brand-light-coral">{s.step}</p>
               <h3 class="mt-2 mb-3 text-xl font-semibold">{s.title}</h3>
-              <p class={s.lead ? 'text-white' : 'text-[#d9dde0]'}>{s.text}</p>
+              <p class={s.lead ? 'text-band-ink' : 'text-band-ink-soft'}>{s.text}</p>
             </li>
           ))}
         </ol>
@@ -569,7 +575,7 @@ const linkClass =
       <div class="container mx-auto px-4">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
           <div class="space-y-6">
-            <p class="font-mono text-sm font-semibold uppercase tracking-widest text-brand-coral">Open source</p>
+            <p class="font-mono text-sm font-semibold uppercase tracking-widest text-tone-coral">Open source</p>
             <h2 class="text-3xl md:text-5xl font-bold leading-tight">
               <span class="text-gradient">{packSamples.length} languages</span> and counting
             </h2>
@@ -577,15 +583,15 @@ const linkClass =
               Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
             </p>
           </div>
-          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-gray-800 bg-[#1e1e1e] shadow-xl" data-rotator data-interval="2200">
+          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator data-interval="2200">
             {packSamples.map((s, i) => (
-              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-[#1e1e1e] ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                <div class="flex items-center gap-3 px-4 py-3 bg-[#252526]">
-                  <span class="font-semibold text-white" lang={s.code}>{s.name}</span>
-                  <span class="text-sm text-gray-400">{s.english}</span>
-                  <span class="ml-auto font-mono text-xs text-gray-500">{i + 1} / {packSamples.length}</span>
+              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
+                <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
+                  <span class="font-semibold text-band-ink" lang={s.code}>{s.name}</span>
+                  <span class="text-sm text-band-muted">{s.english}</span>
+                  <span class="ml-auto font-mono text-xs text-band-dim">{i + 1} / {packSamples.length}</span>
                 </div>
-                <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-gray-200" lang={s.code} dir={s.dir}><code><span class="text-brand-coral font-bold">{s.words.for}</span> n <span class="text-brand-coral font-bold">{s.words.in}</span> <span class="text-brand-light-cyan">{s.words.range}</span>(1, 4):
+                <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code><span class="text-brand-coral font-bold">{s.words.for}</span> n <span class="text-brand-coral font-bold">{s.words.in}</span> <span class="text-brand-light-cyan">{s.words.range}</span>(1, 4):
     <span class="text-brand-coral font-bold">{s.words.if}</span> n % 2 == 0:
         <span class="text-brand-light-cyan">{s.words.print}</span>(n, <span class="text-brand-light-coral">{s.words.true}</span>)
     <span class="text-brand-coral font-bold">{s.words.else}</span>:
@@ -602,7 +608,7 @@ const linkClass =
             <li>
               <button
                 type="button"
-                class="language-pill rounded-full border border-gray-200 bg-brand-light-gray px-3 py-1 text-sm transition-colors hover:border-brand-coral"
+                class="language-pill rounded-full border border-hairline bg-chip px-3 py-1 text-sm transition-colors hover:border-brand-coral"
                 lang={s.code}
                 title={s.english}
                 aria-controls="pack-rotator"
@@ -627,22 +633,22 @@ const linkClass =
       </div>
     </section>
 
-    <section id="contact" class="py-24 bg-[#272727] text-white border-t-4 border-brand-coral scroll-mt-20">
+    <section id="contact" class="py-24 bg-band-panel text-band-ink border-t-4 border-brand-coral scroll-mt-20">
       <div class="container mx-auto px-4 grid lg:grid-cols-5 gap-12 items-center">
         <div class="lg:col-span-3 space-y-6">
-          <h2 class="text-3xl md:text-5xl font-bold text-white">Localize your curriculum</h2>
-          <p class="text-lg text-[#d9dde0]">
+          <h2 class="text-3xl md:text-5xl font-bold text-band-ink">Localize your curriculum</h2>
+          <p class="text-lg text-band-ink-soft">
             Education providers, schools and organizations: tell us about your learners, your courses and the languages your learners speak. We'll show you how your curriculum can run in their language.
           </p>
-          <ButtonLink href={CURRICULUM_EMAIL} variant="default" size="lg" class="primary-button">
+          <ButtonLink href={CURRICULUM_EMAIL} variant="default" size="lg" class="primary-button text-band-ink">
             Contact us
           </ButtonLink>
         </div>
-        <div class="lg:col-span-2 rounded-xl border border-white/15 bg-white/5 p-6 md:p-8">
+        <div class="lg:col-span-2 rounded-xl border border-band-ink/15 bg-band-ink/5 p-6 md:p-8">
           <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-yellow">One-pager</p>
           <p class="mt-3 text-2xl font-bold">Legesher for Education, on one page</p>
-          <p class="mt-2 text-[#d9dde0]">The partners, the pathway and how localization works, ready to share with your team.</p>
-          <ButtonLink href={ONE_PAGER_REQUEST} variant="default" size="lg" class="yellow-button !text-neutral-900 mt-6">
+          <p class="mt-2 text-band-ink-soft">The partners, the pathway and how localization works, ready to share with your team.</p>
+          <ButtonLink href={ONE_PAGER_REQUEST} variant="default" size="lg" class="yellow-button !text-on-brand mt-6">
             Get the one-pager
           </ButtonLink>
         </div>
@@ -651,18 +657,21 @@ const linkClass =
 
   </main>
   <!-- A simple footer for this landing page, in place of the site footer. -->
-  <footer class="border-t border-gray-200 py-8">
-    <div class="container mx-auto px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-muted-foreground">
+  <footer class="border-t border-hairline py-8">
+    <div class="container mx-auto px-4 flex flex-col items-center text-center sm:flex-row sm:text-left justify-between gap-4 text-sm text-muted-foreground">
       <a href="/" class="flex items-center gap-2 font-semibold text-foreground">
         <img src="/Peggy-Headshot.svg" alt="" width="32" height="32" class="h-8 w-8" />
         Legesher
       </a>
-      <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
-        <a href={LINKS.email} class="hover:text-brand-coral">hello@legesher.com</a>
-        <a href="/privacy" class="hover:text-brand-coral">Privacy</a>
-        <a href="/terms" class="hover:text-brand-coral">Terms</a>
+      <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2" aria-label="Footer">
+        <a href={LINKS.email} class="hover:text-tone-coral">hello@legesher.com</a>
+        <a href="/privacy" class="hover:text-tone-coral">Privacy</a>
+        <a href="/terms" class="hover:text-tone-coral">Terms</a>
       </nav>
-      <p>© {new Date().getFullYear()} Legesher</p>
+      <div class="flex items-center gap-4">
+        <p>© {new Date().getFullYear()} Legesher</p>
+        <ThemeSwitch />
+      </div>
     </div>
   </footer>
 </Layout>
@@ -691,22 +700,22 @@ const linkClass =
     bottom: 0.75rem;
     z-index: 1;
     padding: 0.25rem 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgb(var(--band-ink) / 0.2);
     border-radius: 9999px;
-    background: rgba(0, 0, 0, 0.4);
-    color: #d1d5db;
+    background: rgb(var(--shade) / 0.4);
+    color: rgb(var(--band-label));
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.75rem;
   }
   .language-pill[aria-pressed='true'] {
-    border-color: #ec6756;
-    background: #ec6756;
-    color: #fff;
+    border-color: rgb(var(--brand-coral));
+    background: rgb(var(--brand-coral));
+    color: rgb(var(--on-coral));
   }
   .rotator-toggle:hover,
   .rotator-toggle:focus-visible {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.5);
+    color: rgb(var(--band-ink));
+    border-color: rgb(var(--band-ink) / 0.5);
   }
 
   /* The light bulb above "think". */
@@ -718,8 +727,8 @@ const linkClass =
     animation: bulb-glow 3s ease-in-out infinite;
   }
   @keyframes bulb-glow {
-    0%, 100% { filter: drop-shadow(0 0 0 rgba(246, 241, 111, 0)); }
-    50% { filter: drop-shadow(0 0 0.3em rgba(246, 241, 111, 0.9)); }
+    0%, 100% { filter: drop-shadow(0 0 0 rgb(var(--brand-yellow) / 0)); }
+    50% { filter: drop-shadow(0 0 0.3em rgb(var(--brand-yellow) / 0.9)); }
   }
 
   /* Problem statement: a keyboard drawn after the deck's keyboard photo, as
@@ -734,7 +743,7 @@ const linkClass =
   .ctrl-key {
     width: min(20rem, 64vw);
     height: auto;
-    filter: drop-shadow(0 0 28px rgba(236, 103, 86, 0.55)) drop-shadow(0 0 80px rgba(236, 103, 86, 0.3));
+    filter: drop-shadow(0 0 28px rgb(var(--brand-coral) / 0.55)) drop-shadow(0 0 80px rgb(var(--brand-coral) / 0.3));
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,87 @@
+---
+// The interface theme control in the site footers: System (follow the
+// device, the default), Light or Dark. A small icon button shows the mode in
+// use and opens a menu of the three, each with its icon and a check on the
+// chosen one. The site is static, so the control needs a script: it is
+// rendered hidden and public/scripts/theme-switch.js shows it and runs the
+// menu (keyboard included), so a visitor without scripts never sees a control
+// that does nothing (the device setting still applies). The choice is kept in
+// this browser only; public/scripts/theme.js applies it before the page paints.
+// The button is 24px square, with negative margins so the footer row keeps its
+// height; the menu opens upward from the button's right edge, which keeps it on
+// screen whether the button sits centred (phones) or at the row's end.
+// src/lib/theme.test.ts checks the names, the states and the hidden start.
+const CHOICES = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+] as const;
+
+// Line icons (lucide's monitor, sun and moon), drawn in the text colour.
+const ICONS: Record<(typeof CHOICES)[number]['id'], string> = {
+  system: '<rect width="20" height="14" x="2" y="3" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path>',
+  light:
+    '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>',
+  dark: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>',
+};
+---
+
+<div class="theme-switch relative" data-theme-switch hidden>
+  <button
+    type="button"
+    class="theme-trigger -my-1 flex h-6 w-6 items-center justify-center rounded-md border border-transparent text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls="theme-menu"
+    aria-label="Theme: System"
+    data-theme-trigger
+  >
+    {CHOICES.map((choice) => (
+      <span data-theme-icon={choice.id} hidden={choice.id !== 'system'}>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true" set:html={ICONS[choice.id]}></svg>
+      </span>
+    ))}
+  </button>
+  <div
+    id="theme-menu"
+    role="menu"
+    aria-label="Theme"
+    class="theme-menu absolute bottom-full right-0 z-50 mb-2 w-36 rounded-lg border border-hairline bg-surface p-1 text-left shadow-lg"
+    data-theme-menu
+    hidden
+  >
+    {CHOICES.map((choice) => (
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked={choice.id === 'system' ? 'true' : 'false'}
+        tabindex="-1"
+        class="theme-item group/item flex w-full items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-sm text-ink hover:bg-surface-muted focus:bg-surface-muted focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        data-theme-choice={choice.id}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true" set:html={ICONS[choice.id]}></svg>
+        <span class="flex-1">{choice.label}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invisible h-4 w-4 shrink-0 group-aria-checked/item:visible" aria-hidden="true" data-theme-check><path d="M20 6 9 17l-5-5"></path></svg>
+      </button>
+    ))}
+  </div>
+</div>
+<script src="/scripts/theme-switch.js" is:inline></script>
+
+<style>
+  /* Forced colours (Windows contrast themes): the trigger and the menu keep
+     an edge in the text colour, and the chosen item takes the system
+     highlight as well as its check. */
+  @media (forced-colors: active) {
+    .theme-trigger,
+    .theme-menu {
+      border-color: CanvasText;
+    }
+    .theme-item[aria-checked='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
