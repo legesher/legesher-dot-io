@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import { stripTags } from './html-text';
 import { COMPARE, PLANS, type Cell } from './pricing';
 import { CONTROLS, DESCRIPTION, LANGUAGES, NOT_LIVE, PLAN_GROUPS, PLAN_STEP_FLAGS, STEPS, buildPlanSteps, isSaid, isToken, rowOf, type FlagId, type Flags, type PlanStepsModel } from './plan-steps';
 import { FILE_NAME, LINES, fileText } from './plan-steps-file.mjs';
@@ -592,6 +593,20 @@ describe('plan-steps.js', () => {
 });
 
 /**
+ * Removes every match, repeating until nothing changes, as html-text.ts does,
+ * so removing one match cannot join its neighbours into a new one. The input
+ * is this site's own build output.
+ */
+const dropAll = (html: string, pattern: RegExp) => {
+  let previous: string;
+  do {
+    previous = html;
+    html = html.replace(pattern, '');
+  } while (html !== previous);
+  return html;
+};
+
+/**
  * Every Hindi or Spanish word, step title and label that one switch alone
  * brings to the steps as shipped. A switch that changes nothing by itself
  * (the traceback's function name, which shows only inside the error steps)
@@ -656,12 +671,8 @@ suite('the plan steps on the built /pricing page (needs npm run build)', () => {
   // step: the English form of every word, with the file's own spaces.
   it('shows the file as the CLI ran it, space for space', () => {
     const lines = [...section.matchAll(/<span\b[^>]*data-line[^>]*>([\s\S]*?)<\/span><\/div>/g)].map(([, inner]) =>
-      decode(
-        inner
-          .replace(/<span\b[^>]*class="[^"]*ps-q[^"]*"[^>]*>[^<]*<\/span>/g, '')
-          .replace(/<span\b[^>]*data-v="(?:hi|reg|es)"[^>]*>[^<]*<\/span>/g, '')
-          .replace(/<[^>]*>/g, ''),
-      ),
+      // The forms a browser hides before any step are taken out whole, then the tags.
+      decode(stripTags(dropAll(dropAll(inner, /<span\b[^>]*class="[^"]*ps-q[^"]*"[^>]*>[^<]*<\/span>/g), /<span\b[^>]*data-v="(?:hi|reg|es)"[^>]*>[^<]*<\/span>/g))),
     );
     expect(`${lines.join('\n')}\n`).toBe(recorded.runs.english.file);
     expect(section).toContain(`>${FILE_NAME}<`);
