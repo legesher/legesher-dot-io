@@ -10,7 +10,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
   `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`),
-  `features/reserved-words.astro` and `features/enhanced-mode.astro` (the feature pages: each a
+  `features/reserved-words.astro`, `features/enhanced-mode.astro` and
+  `features/organization-registry.astro` (the feature pages: each a
   thin page that hands one entry of `src/lib/features` to the feature page template; there is no
   `/features` overview yet), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
@@ -43,7 +44,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   or an account to create on a live page, Contact Sales alone on one that is not released), and the
   other feature groups; it lays out what `src/lib/features/model.ts` builds and holds no words of
   its own), `feature/CodeBlock` (a block of code that plays nothing: the lines of the example file
-  as one language reads them, for a hero that is not the plan steps)
+  as one language reads them, for a hero that is not the plan steps) and `feature/EntryBand` (one
+  entry and the line that uses it as two teammates read it: the picture in the hero of the
+  Organization registry page, passed to the template's `hero` slot)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -58,7 +61,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   that file; see Gotchas), `features/` (the feature pages: `types.ts` is the shape a page fills in;
   `index.ts` holds `FEATURE_CATALOG`, every feature group by the plan steps it covers, and
   `FEATURE_PAGES`, the registry of pages that exist, so a group's name is a link only when its page is
-  registered; `reserved-words.ts` and `enhanced-mode.ts` are each one page's own sentences: its
+  registered; `reserved-words.ts`, `enhanced-mode.ts` and `organization-registry.ts` are each one page's own
+  sentences (`entry-band.ts` builds the picture in a hero that plays nothing): its
   `availability` (`live` or `not-released`) and the words of each state it can be drawn in (`live`,
   `notReleased`); `model.ts` builds everything the
   template renders, reading plans, feature numbers and feature names from `plan-steps.ts` and
@@ -104,8 +108,8 @@ guards once per document in `src/content/legal`, the feature-page guards once pe
 `FEATURE_PAGES` (and several of them once per language of the page), and the runtime-secret guard
 once per source file under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  1174 passed | 2 expected fail (1176)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  925 passed | 1 expected fail | 187 skipped (1113)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  1326 passed | 2 expected fail (1328)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  1035 passed | 1 expected fail | 222 skipped (1258)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -247,7 +251,8 @@ Facts behind those commands:
   draws a page that holds both states' words in each state from the model: as live, the plan steps it
   would mount (their numbers and the file they open on), its two actions, its call to action and the
   links of its live words, read against the built site; as not released, everything that state would
-  say (head, hero, sections, cards, captions), and no sentence of the other state. On the built page of one
+  say (head, hero, sections, cards, captions), and no sentence of the other state.
+  `organization-registry.ts` is `not-released` and has only `notReleased` words. On the built page of one
   that is not released the guards read the whole document: every word in it, in sight or not, the
   head (title, description, the social tags), and each `aria-label`, `title`, `alt` and
   `placeholder`. It holds no plan steps mount, no prompt and no command; no "Try It"; no claim; no

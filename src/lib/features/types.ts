@@ -81,18 +81,19 @@ export interface FeaturePage {
   live?: StateWords & { hero: { kind: 'steps'; opening?: string }; actions: readonly [Link, Link]; cta: CallToAction };
   /**
    * The page while its features are not released: its words, a hero that
-   * plays nothing (the page's own file view, in the language it opens in),
-   * and how to ask for the features. Contact Sales is then the only action on
+   * plays nothing ('file' is the page's own file view, in the language it
+   * opens in; 'view' is a picture of the page's own, passed to the template's
+   * `hero` slot), and how to ask for the features. Contact Sales is then the only action on
    * the page; `contact` holds the subject of the mail and the words of the
    * last section. No word of the other state is shown.
    */
-  notReleased?: StateWords & { hero: { kind: 'file' }; contact: { subject: string; heading: string; text: string } };
+  notReleased?: StateWords & { hero: { kind: 'file' } | { kind: 'view' }; contact: { subject: string; heading: string; text: string } };
   /** The languages of the page, by code. The first is the language the file is written in. */
   languages: readonly string[];
   /** The language the views open in: the one the plan steps play. */
   shown: string;
-  /** The hover view: a run of lines of the file (counted from 1), and what the plan leaves as written. */
-  find: { heading: string; lead: string; lines: readonly [number, number]; kept: string };
+  /** The hover view: a run of lines of the file (counted from 1). `kept` says what the plan leaves as written. */
+  find: { heading: string; lead: string; lines: readonly [number, number]; kept?: string };
   /** The before and after: a run of lines of the file. */
   compare?: { heading: string; lead: string; lines: readonly [number, number] };
   /**

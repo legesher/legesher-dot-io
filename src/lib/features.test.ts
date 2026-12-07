@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FEATURE_CATALOG, FEATURE_PAGES, OVERVIEW, WORDS, contactSales } from './features';
 import { NATIVE_DIGITS, PACK_CATEGORIES, RECORDED_LANGUAGES, VERSION, localizeCommand, localizedFile, packWords, runCommand, typedDigits } from './features/example-recording.mjs';
+import { BAND_WORDS, buildDictionaryBand, type Band } from './features/entry-band';
 import { HAND_WRITTEN, HAND_WRITTEN_LANGUAGES, RECORDING, SOURCE_LANGUAGE, buildExample, isExampleToken, printedFile, shownWord } from './features/example';
 import { PLAN_ORDER, RECORDED, buildFeaturePage, entryOf, hrefOf, notReleasedOf, isViewToken, numbersOf, planOf, plansIncluding, rowsOf, type FeatureModel, type Pane, type ViewSegment } from './features/model';
 import type { FeaturePage } from './features/types';
@@ -637,7 +638,7 @@ describe.each(pages)('feature page %s', (_slug, page) => {
   it('points only at its own sections, the built site and the links in src/lib/links.ts', () => {
     const template = readFileSync(join(root, 'src', 'components', 'feature', 'FeaturePage.astro'), 'utf-8');
     const links = strings(page).filter(([path]) => path.endsWith('.href'));
-    expect(links.length).toBeGreaterThan(2);
+    expect(links.length).toBeGreaterThan(0);
     for (const [path, href] of links) {
       // A section of the page: the built-page guard checks the section is there.
       if (href.startsWith('#')) expect(template, `${path}: ${href}`).toMatch(new RegExp(`id="${href.slice(1)}"|'${href.slice(1)}'`));
@@ -719,7 +720,9 @@ describe.each(pages)('feature page %s', (_slug, page) => {
 
     it('drawn as not released, plays nothing in its hero: the file itself, in the language it opens in', () => {
       const hero = notReleased.hero;
-      expect(hero.kind).toBe('file');
+      expect(hero.kind).toBe(asked.hero.kind);
+      expect(hero.kind).not.toBe('steps');
+      // A picture of the page's own is held to the example file by the guards of that picture.
       if (hero.kind !== 'file') return;
       expect(hero.language.code).toBe(page.shown);
       expect(hero.lines.map((line) => line.map((segment) => segment.text).join(''))).toEqual(excerpt(expected.viewed(page.shown), page.find.lines));
@@ -1306,6 +1309,95 @@ describe('every component of the feature pages', () => {
   });
 });
 
+// A hero that plays nothing shows a band: one entry, and the line that uses it as two teammates
+// read it (CORE-3096). It is held to the same single source as every other view, the example file.
+const lineText = (segments: readonly { text: string }[]) => segments.map((segment) => segment.text).join('');
+/** What a band must show, from the example file: its readers' lines, its marks and its terms. */
+function expectBand(band: Band, page: FeaturePage, line: number, marked: (token: { en: string; cats: string[] }) => boolean) {
+  const expected = expectedOf(page);
+  const [reader, teammate] = [page.shown, page.languages.slice(1).find((code) => code !== page.shown)!];
+  expect(band.readers.map((entry) => [entry.language.code, entry.who, entry.line])).toEqual([
+    [reader, BAND_WORDS.you, line],
+    [teammate, BAND_WORDS.teammate, line],
+  ]);
+  expect(band.readers[0].language.native).toBe(LANGUAGES.example);
+  const tokens = fileTokens([line, line]);
+  for (const entry of band.readers) {
+    const code = entry.language.code;
+    expect(lineText(entry.segments), code).toBe(excerpt(expected.viewed(code), [line, line], true)[0]);
+    expect(entry.segments.filter((segment) => segment.marked).map((segment) => segment.text), code).toEqual(tokens.filter(marked).map((token) => expected.wordOf(token, code)));
+    expect(entry.segments.filter((segment) => segment.word).map((segment) => segment.text), code).toEqual(tokens.map((token) => [token.en, expected.wordOf(token, code)]).filter(([written, word]) => written !== word).map(([, word]) => word));
+  }
+  expect(band.caption).toContain(`line ${line} of ${FILE_NAME}`);
+}
+
+describe('the entry band', () => {
+  const words = BAND_WORDS.dictionary;
+  // The pages whose hero is a picture and whose views show the registry's terms can show the band for a name.
+  const pages = FEATURE_PAGES.filter((page) => page.notReleased?.hero.kind === 'view' && expectedOf(page).on.includes('rg'));
+
+  it('has a page to stand on', () => {
+    expect(pages.length).toBeGreaterThan(0);
+  });
+
+  it.each(pages.map((page) => [page.slug, page] as const))('%s: a name of your own code, the term that stands for it, and its line as two teammates read it', (_slug, page) => {
+    const entry = entryOf(page.slug);
+    const featureId = entry.steps[entry.steps.length - 1];
+    const band = buildDictionaryBand(page, featureId);
+    const expected = expectedOf(page);
+    const token = fileTokens([words.line, words.line]).find((candidate) => candidate.en === words.name)!;
+    expect(token, `${words.name} is on line ${words.line}`).toBeDefined();
+    expect(token.cats).toContain('rg');
+    expectBand(band, page, words.line, (candidate) => candidate.en === words.name);
+    expect(band.feature).toEqual({ n: stepOf(featureId).feature, title: stepOf(featureId).row });
+    expect(band.entry.name).toBe(token.en);
+    expect(band.entry.groups).toHaveLength(1);
+    expect(band.entry.groups[0].terms.map((term) => [term.language.code, term.term])).toEqual(page.languages.slice(1).map((code) => [code, expected.wordOf(token, code)]));
+    // The note says the organization registry sets the term: in Hindi the term is the registry's, in Devanagari, not the model's word.
+    expect(band.entry.note).toMatch(/organization registry sets the term/);
+    expect(band.entry.groups[0].terms.find((term) => term.language.code === 'hi')!.term).toBe(token.reg);
+    expect(token.reg).toMatch(DEVANAGARI);
+    expect(token.reg).not.toBe(token.hi);
+  });
+
+  it('refuses a page whose views do not show the registry\'s terms, and a step that is not the page\'s', () => {
+    const without = FEATURE_PAGES.find((page) => !expectedOf(page).on.includes('rg') && page.languages.length > 2);
+    if (without) expect(() => buildDictionaryBand(without, entryOf(without.slug).steps[0])).toThrow(/does not show the organization registry's terms/);
+    expect(() => buildDictionaryBand(pages[0], 'keywords')).toThrow(/is not a step of/);
+  });
+
+  const builtBands = pages.map((page) => [page.slug, page, [`features/${page.slug}/index.html`, `features/${page.slug}.html`].map((path) => join(output, path)).find(existsSync)] as const);
+  (builtBands.every(([, , path]) => path) || process.env.CI ? describe : describe.skip)('on the built pages (needs npm run build)', () => {
+    it.each(builtBands)('%s: draws the band as built, with its number, its feature, its readers and its terms', (_slug, page, path) => {
+      const html = path ? stripHtmlComments(readFileSync(path, 'utf-8')) : '';
+      const entry = entryOf(page.slug);
+      const band = buildDictionaryBand(page, entry.steps[entry.steps.length - 1]);
+      const figure = html.match(/<figure\b[^>]*data-band="dictionary"[^>]*>([\s\S]*?)<\/figure>/)?.[1] ?? '';
+      const read = (pattern: RegExp) => [...figure.matchAll(pattern)].map(([, value]) => value.replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim());
+      expect(read(/<span class="eb-n"[^>]*>([^<]*)<\/span>/g)).toEqual([String(band.feature.n)]);
+      expect(read(/<span\b[^>]*data-band-feature[^>]*>([^<]*)<\/span>/g)).toEqual([band.feature.title]);
+      expect(read(/<p\b[^>]*data-band-name[^>]*>([^<]*)<\/p>/g)).toEqual([band.entry.name]);
+      expect(read(/<p\b[^>]*data-band-note[^>]*>([^<]*)<\/p>/g)).toEqual([band.entry.note]);
+      expect([...figure.matchAll(/<div\b[^>]*data-band-term="([a-z]+)"[^>]*>[\s\S]*?<bdi\b[^>]*>([^<]*)<\/bdi>/g)].map(([, code, term]) => `${code}:${term}`)).toEqual(band.entry.groups.flatMap((group) => group.terms.map((term) => `${term.language.code}:${term.term}`)));
+      expect([...figure.matchAll(/<span\b[^>]*data-band-who[^>]*>([\s\S]*?)<\/span>/g)].map(([, who]) => stripTags(who).trim())).toEqual(band.readers.map((reader) => reader.who));
+      const blocks = codeBlocks(figure);
+      expect(blocks.map((block) => [block.code, block.lines[0], block.text[0], block.marked.join(' ')])).toEqual(band.readers.map((reader) => [reader.language.code, reader.line, lineText(reader.segments), reader.segments.filter((segment) => segment.marked).map((segment) => segment.text).join(' ')]));
+      expect(stripTags(figure.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '')).toBe(band.caption);
+    });
+  });
+
+  // The words of a band describe an example on a page that is not released.
+  const bandWords = Object.entries(JSON.parse(JSON.stringify(BAND_WORDS, (_key, value) => (typeof value === 'function' ? (value as (...parts: unknown[]) => string)('x', 'y', 1, ['a', 'b']) : value))) as Record<string, unknown>).flatMap(([key, value]) => strings(value, key));
+  it.each(bandWords.filter(([, value]) => !/^\d+$/.test(value)))('%s follows the copy rules, and claims nothing a customer can do', (_path, value) => {
+    expect(value.trim()).not.toBe('');
+    expect(value, 'no em dash or en dash').not.toMatch(/[\u2014\u2013]/);
+    expect(value, 'no exclamation mark').not.toContain('!');
+    expect(value, 'localization, never translation').not.toMatch(/translat/i);
+    expect(value).not.toMatch(NOT_RELEASED_CLAIMS);
+    expect(value).not.toMatch(/\btry it\b/i);
+  });
+});
+
 // The script, run against a stand-in page: the language it shows, the option
 // it presses, and the feature a tap holds.
 describe('feature-page.js', () => {
@@ -1375,9 +1467,13 @@ describe('feature-page.js', () => {
       expect(held()).toEqual(dom.features.map(() => 'false'));
       dom.features[0].click();
       expect(held()).toEqual(dom.features.map((_, i) => (i === 0 ? 'true' : 'false')));
-      dom.features[dom.features.length - 1].click();
-      expect(held()).toEqual(dom.features.map((_, i) => (i === dom.features.length - 1 ? 'true' : 'false')));
-      dom.features[dom.features.length - 1].click();
+      // A page with one feature has no other to tap: the second tap is on the same one.
+      const last = dom.features.length - 1;
+      if (last > 0) {
+        dom.features[last].click();
+        expect(held()).toEqual(dom.features.map((_, i) => (i === last ? 'true' : 'false')));
+      }
+      dom.features[last].click();
       expect(held()).toEqual(dom.features.map(() => 'false'));
     });
 
@@ -1390,10 +1486,13 @@ describe('feature-page.js', () => {
       dom.features[0].click();
       dom.features[0].fire(type);
       expect(dom.held()).toEqual(first);
-      dom.features[dom.features.length - 1].fire(type);
-      expect(dom.held()).toEqual(none);
+      // Another feature of the page, where it has one.
+      if (dom.features.length > 1) {
+        dom.features[dom.features.length - 1].fire(type);
+        expect(dom.held()).toEqual(none);
+        dom.features[0].click();
+      }
       // A link in the list marks its words too, so it lets go of a held feature the same way.
-      dom.features[0].click();
       expect(dom.held()).toEqual(first);
       dom.link.fire(type);
       expect(dom.held()).toEqual(none);
@@ -1595,6 +1694,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
     it('has a plan steps mount exactly when it is live', () => {
       expect(mounted).toBe(model.released);
       expect(mounted).toBe(model.hero.kind === 'steps');
+      expect(/<div\b[^>]*data-hero-view/.test(own)).toBe(model.hero.kind === 'view');
       expect(/<figure\b[^>]*data-hero-file/.test(own)).toBe(model.hero.kind === 'file');
       if (!mounted) expect(html).not.toMatch(/data-plan-steps|plan-steps\.js|ps-terminal/);
     });
@@ -1688,7 +1788,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
       // The plan's other groups: a link only where the page exists.
       const also = [...breakdown.matchAll(/<(a|button|div)\b([^>]*)data-also[^>]*>([\s\S]*?)<\/\1>/g)].map(([, tag, attributes, inner]) => ({ tag, href: attributes.match(/href="([^"]*)"/)?.[1], name: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')) }));
       expect(also).toEqual(model.also.map((other) => ({ tag: other.href ? 'a' : other.category ? 'button' : 'div', href: other.href, name: other.name })));
-      expect(decode(stripTags(own.match(/<p\b[^>]*data-kept[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))).toBe(page.find.kept);
+      expect(decode(stripTags(own.match(/<p\b[^>]*data-kept[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))).toBe(page.find.kept ?? '');
       // Words written by hand are named as such once, beside the file, and nowhere on a page that shows none.
       const byHand = [...own.matchAll(/<p\b[^>]*data-by-hand[^>]*>([\s\S]*?)<\/p>/g)].map(([, inner]) => decode(stripTags(inner)));
       expect(byHand).toEqual(model.byHand ? [model.byHand] : []);
@@ -1696,8 +1796,8 @@ builtSuite('each built feature page (needs npm run build)', () => {
     });
 
     if (model.hero.kind !== 'steps') {
-      // A hero that plays nothing: the page's own file. Every line of code in it is the example
-      // file's own, as the page's views read it; nothing in it can be clicked; and it loads no script.
+      // A hero that plays nothing: a picture. Every line of code in it is the example file's own,
+      // as the page's views read it; nothing in it can be clicked; and it loads no script.
       it('shows in its hero only lines of the example file, in a picture with nothing to click', () => {
         const hero = own.slice(0, own.indexOf('</section>'));
         const blocks = codeBlocks(hero);
@@ -1719,7 +1819,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
           expect(blocks.map((block) => [block.code, [...block.lines], block.text, block.marked])).toEqual([[language.code, [...page.find.lines], lines.map(text), lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)]]);
         }
         // The only things to click in the hero are its actions.
-        const at = hero.search(/<figure\b[^>]*data-hero-file/);
+        const at = hero.search(/<(?:div\b[^>]*data-hero-view|figure\b[^>]*data-hero-file)/);
         expect(at, 'the hero holds its picture').toBeGreaterThan(-1);
         expect(hero.slice(at).match(/<(?:button|a|input|select)\b/g) ?? []).toEqual([]);
         expect(hero).not.toMatch(/<script\b/);
@@ -1813,8 +1913,8 @@ builtSuite('each built feature page (needs npm run build)', () => {
     }
 
     it('gives every code view a caption, hides none from a screen reader, and reads each left to right', () => {
-      // The template's own views, in order: the page's own file in the hero of a page that is not released, then the file view.
-      expect(figures.map((figure) => figure.kind)).toEqual([...(model.hero.kind === 'file' ? ['view'] : []), 'find', ...(model.compare ? ['before', ...model.compare.after.map(() => 'after')] : []), ...(model.terminal ? ['terminal'] : [])]);
+      // The template's own views, in order. A picture of the page's own ("view") is checked like the others below.
+      expect(figures.map((figure) => figure.kind).filter((kind) => kind !== 'view')).toEqual(['find', ...(model.compare ? ['before', ...model.compare.after.map(() => 'after')] : []), ...(model.terminal ? ['terminal'] : [])]);
       for (const figure of figures) {
         expect(decode(stripTags(figure.inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '')).trim().length, figure.kind).toBeGreaterThan(5);
         expect(figure.inner, figure.kind).not.toContain('aria-hidden="true" data-code');

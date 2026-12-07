@@ -9,6 +9,7 @@
 import { LINKS } from '../links';
 import { COMPARE, PLANS } from '../pricing';
 import { ENHANCED_MODE } from './enhanced-mode';
+import { ORGANIZATION_REGISTRY } from './organization-registry';
 import { RESERVED_WORDS } from './reserved-words';
 import type { FeatureEntry, FeaturePage, Link } from './types';
 
@@ -43,7 +44,7 @@ export const FEATURE_CATALOG: readonly FeatureEntry[] = [
 ];
 
 /** Every feature page that exists, by address under /features/. */
-export const FEATURE_PAGES: readonly FeaturePage[] = [RESERVED_WORDS, ENHANCED_MODE];
+export const FEATURE_PAGES: readonly FeaturePage[] = [RESERVED_WORDS, ENHANCED_MODE, ORGANIZATION_REGISTRY];
 
 /**
  * The one action of a page that is not released: a mail to sales whose subject
