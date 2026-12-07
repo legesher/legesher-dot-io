@@ -8,7 +8,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 ## Layout
 
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
-  `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
+  `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -33,8 +34,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
-  `LegalTable` (a legal document's table in its own sideways scroll box)
-  and `ui/`, the shadcn-style React primitives.
+  `LegalTable` (a legal document's table in its own sideways scroll box),
+  `product/` (the product page template, `ProductPage`, and `TerminalReplay`, a terminal window
+  that replays one recorded session) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
@@ -45,7 +47,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   `plan-steps.ts` (every step of the plan steps, its plan, its row of the feature table, its timing,
   and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
-  that file; see Gotchas), and the co-located `*.test.ts` suites.
+  that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
+  `index.ts` listing every product page, and `cli-sessions.json`, the terminal sessions `/products/cli`
+  replays; `products.test.ts` holds every product page to its recording), and the co-located
+  `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
   page's lead-in, exported from its design), `robots.txt`, `legal/` (the legal documents' PDFs, made by
@@ -54,7 +59,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
   `pricing-tips.js` (the feature tips), `pricing-patch.js` (the patch's pause control),
   `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
-  `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)).
+  `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)), and the
+  product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
+  pause button; still under reduced motion) and `copy-command.js` (the install command's copy button).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -195,6 +202,15 @@ Facts behind those commands:
 
 ## Gotchas
 
+- The terminals on `/products/cli` replay `src/lib/products/cli-sessions.json`, which
+  `npm run record:cli` (`scripts/record-cli-sessions.mjs`) writes by installing the pinned CLI with uv
+  into a throwaway environment and running each command for real; it needs uv and the network. The
+  sessions, their commands and the pinned `VERSION` are in `scripts/cli-sessions.spec.mjs`; at a CLI
+  release, change `VERSION` there, then rerun the recorder. Never edit the JSON by hand:
+  `src/lib/products.test.ts` fails when its sessions, labels, commands or exit statuses differ from
+  the spec, the version differs, or a throwaway path shows; edited output itself is caught only by
+  recording again. The recorder stops instead of recording a step whose exit status or output differs
+  from what its card claims, or that prints a throwaway path.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

@@ -1,0 +1,102 @@
+---
+// The product page template (CORE-3048): a hero with the install command and
+// a recorded terminal on the right, a grid of cards that each replay one
+// thing the product does, and a hand-off to the docs guide and the account.
+// Each product fills in a ProductPage (src/lib/products/); this file only lays
+// it out. It has no inline style attributes or handlers, so it sits inside
+// the site's Content Security Policy; its two scripts are external files.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+import TerminalReplay from './TerminalReplay.astro';
+import type { ProductPage } from '@/lib/products/types';
+
+interface Props {
+  product: ProductPage;
+}
+
+const { product } = Astro.props;
+const { recording } = product;
+const recordedWith = recording.recorded.cli;
+const commandId = `install-${product.slug}`;
+
+const linkClass =
+  'font-semibold text-neutral-900 underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-[#b8402f] transition-colors duration-300';
+---
+
+<Layout title={product.meta.title} description={product.meta.description}>
+  <Header />
+  <main>
+    <section class="overflow-x-clip pt-28 pb-16 md:pt-32 md:pb-24" aria-labelledby="product-heading">
+      <div class="container mx-auto px-4">
+        <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] lg:gap-14">
+          <div class="min-w-0">
+            <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-[#b8402f]">{product.name}</p>
+            <h1 id="product-heading" class="text-4xl font-bold leading-tight tracking-tight text-neutral-900 md:text-5xl lg:text-[2.75rem] xl:text-5xl">
+              <span class="block">{product.headline[0]}</span>
+              <span class="block text-gray-500">{product.headline[1]}</span>
+            </h1>
+            <div class="mt-8 flex items-center gap-2 rounded-lg bg-gray-100 py-2 pl-4 pr-2">
+              <code id={commandId} class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-neutral-900" tabindex="0">{product.install.command}</code>
+              <button
+                type="button"
+                class="group/copy hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral transition-colors duration-200 data-[ready]:inline-flex"
+                aria-label="Copy the install command"
+                data-copy={commandId}
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4 group-data-[copied]/copy:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                <svg viewBox="0 0 24 24" class="hidden h-4 w-4 group-data-[copied]/copy:block" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+              </button>
+              <span class="sr-only" role="status" data-copy-status></span>
+            </div>
+            <p class="mt-3 text-sm text-gray-600">
+              {product.install.platforms} <a href={product.install.other.href} class={linkClass}>{product.install.other.label}</a>
+            </p>
+          </div>
+          <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgba(108,197,224,0.45),rgba(232,246,253,0.6)_45%,rgba(250,189,179,0.35))] p-4 sm:p-8 md:p-12">
+            <TerminalReplay session={recording.sessions[product.hero.session]} window={product.hero.window} recordedWith={recordedWith} size="hero" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-28" aria-labelledby="product-cards-heading">
+      <div class="container mx-auto px-4">
+        <h2 id="product-cards-heading" class="sr-only">What the {product.name} does</h2>
+        <ul class="grid gap-6 md:grid-cols-2">
+          {product.cards.map((card) => (
+            <li class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white/70 p-6 md:p-8">
+              <h3 class="text-xl font-semibold text-neutral-900">{card.title}</h3>
+              <p class="mt-2 mb-6 text-base text-gray-600">{card.text}</p>
+              {/* The window fills the rest of the card, so cards in a row end level. */}
+              <div class="flex flex-1 flex-col rounded-lg bg-gray-100 p-3 sm:p-5 [&>figure]:flex-1">
+                <TerminalReplay session={recording.sessions[card.session]} window={card.window} recordedWith={recordedWith} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 text-sm text-gray-500">
+          Every terminal on this page replays a real run of {recording.recorded.cli} on Python {recording.recorded.python}. Only the
+          working folder's path is shortened, to ~/demo.
+        </p>
+      </div>
+    </section>
+
+    <section class="pb-24" aria-labelledby="product-handoff-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white px-6 py-10 text-center md:px-12">
+          <h2 id="product-handoff-heading" class="text-2xl font-bold text-neutral-900 md:text-3xl">{product.handoff.heading}</h2>
+          <p class="mx-auto mt-3 max-w-xl text-base text-gray-600">{product.handoff.text}</p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href={product.handoff.learn.href} size="lg" class="w-full !rounded-none bg-neutral-900 font-semibold text-white hover:bg-neutral-700 sm:w-auto">{product.handoff.learn.label}</ButtonLink>
+            <ButtonLink href={product.handoff.start.href} size="lg" class="w-full !rounded-none bg-gradient-to-r from-brand-cyan to-brand-light-cyan font-semibold text-neutral-900 hover:brightness-95 sm:w-auto">{product.handoff.start.label}</ButtonLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script src="/scripts/terminal-replay.js" is:inline></script>
+  <script src="/scripts/copy-command.js" is:inline></script>
+</Layout>
