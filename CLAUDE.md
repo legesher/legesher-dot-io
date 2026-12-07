@@ -10,8 +10,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
   `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`),
-  `features/reserved-words.astro`, `features/enhanced-mode.astro` and
-  `features/organization-registry.astro` (the feature pages: each a
+  `features/reserved-words.astro`, `features/enhanced-mode.astro`,
+  `features/organization-registry.astro` and `features/legesher-map.astro` (the feature pages: each a
   thin page that hands one entry of `src/lib/features` to the feature page template; there is no
   `/features` overview yet), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
@@ -46,7 +46,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   its own), `feature/CodeBlock` (a block of code that plays nothing: the lines of the example file
   as one language reads them, for a hero that is not the plan steps) and `feature/EntryBand` (one
   entry and the line that uses it as two teammates read it: the picture in the hero of the
-  Organization registry page, passed to the template's `hero` slot)
+  Organization registry page, passed to the template's `hero` slot), `feature/MapEntries` and
+  `feature/MapPackages` (the two pictures of the Legesher Map page: two bands for the `hero` slot,
+  and the packages you import as a section for the `sections` slot)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -61,8 +63,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   that file; see Gotchas), `features/` (the feature pages: `types.ts` is the shape a page fills in;
   `index.ts` holds `FEATURE_CATALOG`, every feature group by the plan steps it covers, and
   `FEATURE_PAGES`, the registry of pages that exist, so a group's name is a link only when its page is
-  registered; `reserved-words.ts`, `enhanced-mode.ts` and `organization-registry.ts` are each one page's own
-  sentences (`entry-band.ts` builds the picture in a hero that plays nothing): its
+  registered; `reserved-words.ts`, `enhanced-mode.ts`, `organization-registry.ts` and `legesher-map.ts` are each
+  one page's own sentences (`entry-band.ts` builds the band in a hero that plays nothing, and
+  `legesher-map-views.ts` the Legesher Map page's two pictures on the same source): its
   `availability` (`live` or `not-released`) and the words of each state it can be drawn in (`live`,
   `notReleased`); `model.ts` builds everything the
   template renders, reading plans, feature numbers and feature names from `plan-steps.ts` and
@@ -108,8 +111,8 @@ guards once per document in `src/content/legal`, the feature-page guards once pe
 `FEATURE_PAGES` (and several of them once per language of the page), and the runtime-secret guard
 once per source file under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  1326 passed | 2 expected fail (1328)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  1035 passed | 1 expected fail | 222 skipped (1258)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  1540 passed | 2 expected fail (1542)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  1200 passed | 1 expected fail | 264 skipped (1465)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -241,7 +244,8 @@ Facts behind those commands:
   and a page flipped to a state it has no words for stops the build. A `live` page must be about
   steps that are not behind a switch; it mounts the plan steps. A page that is `not-released`
   mounts none (the model refuses: the plan steps would play its step as if a customer could use it,
-  and carry a terminal): its hero is the page's own file, playing nothing. It shows "Not released
+  and carry a terminal): its hero is the page's own file, playing nothing, or a picture of the
+  page's own. It shows "Not released
   yet." beside its plan and again where it ends, offers Contact Sales alone (a mail to the address
   the pricing page's Team button uses, with a subject that names the feature), links to the app's
   sign-up nowhere, and names the plans it belongs to without a check mark. `enhanced-mode.ts` holds
@@ -259,7 +263,20 @@ Facts behind those commands:
   check mark anywhere in its content; no link to the app's sign-up; and no button but Contact
   Sales, with every other link going to the comparison table or another feature page. A group
   whose page is not released carries "Not released yet." on its card and in the list beside the
-  file on every page that names it; a group with no page yet is a live feature and carries none. No word a
+  file on every page that names it; a group with no page yet is a live feature and carries none.
+  A page whose features are not single words of the file has no file view (`find` is left out): the
+  Legesher Map page passes the template two pictures of its own, one to the `hero` slot and one to
+  the `sections` slot, and says under the first that the example was written by hand. The band for
+  your own code is the Organization registry page's, built by the same function; each code block
+  of the pictures is held to the example file line for line, from the model and again from the
+  built page; nothing in them can be clicked; and a point about what the map will do starts with
+  a dot and is said in the future tense, never with a check mark. No word that says a part of the
+  map costs nothing (free, complimentary, gratis, zero or no cost, no charge, costs nothing, on
+  every plan) is in the map's catalog entry or in the words of its page and pictures; on the built
+  Legesher Map page none is in the whole document, head and attributes included; and on every
+  other feature page none is in the map's card or list entry, nor within 160 characters of any
+  place the document, its head or an attribute says "map" (a page about a feature of every plan
+  may say so of its own feature). That list is a floor too. No word a
   not-released page says may be one of a list of claims (available, now, today, included, ships
   with, comes with, ready, launch, get started, sign up, install), a command line or "Try It". That
   list is a floor, not proof: it catches the words it names, and a sentence can claim the same in

@@ -1,0 +1,19 @@
+---
+// The first picture of the Legesher Map page (CORE-3097), shown in its hero:
+// two bands, each one entry and the same line of the example as two teammates
+// read it. One band for your own code (the shared code dictionary), one for
+// the packages you depend on (package vocabulary).
+//
+// Everything here is built by src/lib/features/legesher-map-views.ts from the
+// example file, and drawn by the band the Organization registry page shows
+// (EntryBand.astro). It is a picture of a feature that is not released:
+// nothing in it can be clicked, nothing moves, and it has no script.
+import EntryBand from './EntryBand.astro';
+import { buildMapViews } from '@/lib/features/legesher-map-views';
+
+const views = buildMapViews();
+---
+
+<div class="flex flex-col gap-5" data-map-entries>
+  {views.bands.map((band) => <EntryBand band={band} fileName={views.fileName} />)}
+</div>

@@ -92,8 +92,13 @@ export interface FeaturePage {
   languages: readonly string[];
   /** The language the views open in: the one the plan steps play. */
   shown: string;
-  /** The hover view: a run of lines of the file (counted from 1). `kept` says what the plan leaves as written. */
-  find: { heading: string; lead: string; lines: readonly [number, number]; kept?: string };
+  /**
+   * The hover view: a run of lines of the file (counted from 1). `kept` says
+   * what the plan leaves as written. A page whose features are not single
+   * words of the file has no hover view: it draws sections of its own through
+   * the template's `sections` slot, and its hero is a picture (CORE-3097).
+   */
+  find?: { heading: string; lead: string; lines: readonly [number, number]; kept?: string };
   /** The before and after: a run of lines of the file. */
   compare?: { heading: string; lead: string; lines: readonly [number, number] };
   /**

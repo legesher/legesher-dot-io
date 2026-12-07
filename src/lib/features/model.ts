@@ -6,7 +6,7 @@
 import { COMPARE, type Cell, type PackLanguage } from '../pricing';
 import { PLAN_GROUPS, PLAN_STEP_FLAGS, STEPS, buildPlanSteps, type Category, type PlanKey, type StepDef, type Syntax } from '../plan-steps';
 import { PACK_CATEGORIES } from './example-recording.mjs';
-import { HAND_WRITTEN, RECORDING, SOURCE_LANGUAGE, buildExample, isExampleToken, shownWord, type ExampleSegment } from './example';
+import { HAND_WRITTEN, HAND_WRITTEN_LANGUAGES, RECORDING, SOURCE_LANGUAGE, buildExample, isExampleToken, shownWord, type ExampleSegment } from './example';
 import { FEATURE_CATALOG, FEATURE_PAGES, WORDS, contactSales } from './index';
 import type { CallToAction, FeatureEntry, FeaturePage, Link } from './types';
 
@@ -126,7 +126,8 @@ export type FeatureModel = {
   shown: PackLanguage;
   /** The categories the page's views show localized: what the plans up to the page's localize today, and the page's own. */
   on: readonly Category[];
-  features: readonly { n: number; id: string; title: string; category: Category; terms: readonly { written: string; words: readonly ViewWord[] }[] }[];
+  /** A feature's category is the words of the file it localizes. One that is not a kind of word (a file opened in another language) has none. */
+  features: readonly { n: number; id: string; title: string; category?: Category; terms: readonly { written: string; words: readonly ViewWord[] }[] }[];
   /** The plan's other feature groups. One with words in the view lights them; one with a page links to it; one whose page is not released says so. */
   also: readonly { numbers: string; name: string; text: string; category?: Category; href?: string; notReleased: boolean }[];
   find: {
@@ -191,8 +192,9 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
   if (!state) throw new Error(`feature pages: "${page.slug}" is ${released ? 'live and has no `live` words' : 'not released and has no `notReleased` words'}`);
   // A page that is not released plays nothing: the plan steps would show its step as if a customer could use it.
   if (!released && (state.hero as { kind: string }).kind === 'steps') throw new Error(`feature pages: "${page.slug}" is not released and cannot mount the plan steps`);
+  // The hover view marks the words of each feature, so each of its features must be a kind of word.
   const uncategorized = steps.filter((entry) => !entry.category);
-  if (uncategorized.length) throw new Error(`feature pages: no words in the file for ${uncategorized.map((entry) => entry.id).join(', ')}`);
+  if (page.find && uncategorized.length) throw new Error(`feature pages: no words in the file for ${uncategorized.map((entry) => entry.id).join(', ')}`);
 
   const rows = rowsOf(entry);
   const groups = [...new Set(rows.map(({ group }) => group))];
@@ -202,7 +204,7 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
   const shown = example.languages.find((language) => language.code === page.shown);
   if (!shown) throw new Error(`feature pages: "${page.shown}" is not one of the languages of "${page.slug}"`);
 
-  const own = steps.map((entry) => entry.category!);
+  const own = steps.map((entry) => entry.category).filter((category): category is Category => category !== undefined);
   // What the page's views show localized: what the plans up to this one localize today, and the page's own words.
   const upTo = PLAN_ORDER.slice(0, PLAN_ORDER.indexOf(plan) + 1);
   const today = STEPS.filter((entry) => entry.plan && upTo.includes(entry.plan) && live(entry) && entry.category).map((entry) => entry.category!);
@@ -243,7 +245,7 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
     }
   }
 
-  const findLines = run(example.lines, page.find.lines).map((line) => line.map(viewed));
+  const findLines = page.find ? run(example.lines, page.find.lines).map((line) => line.map(viewed)) : [];
   const tokens = findLines.flat().filter(isViewToken);
 
   // The before and after of a page about pack words shows what `legesher translate` prints, numbers as typed.
@@ -263,8 +265,11 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
     ),
   });
 
-  // A page that shows words written by hand says so, once, in the sentence for its state.
+  // A page that shows words written by hand says so, once, in the sentence for its state, and
+  // lists no language the example has no such words in: none is made up.
   const showsHandWritten = on.some((category) => HAND_WRITTEN.includes(category));
+  const wordless = showsHandWritten ? page.languages.slice(1).filter((code) => !HAND_WRITTEN_LANGUAGES.includes(code)) : [];
+  if (wordless.length) throw new Error(`feature pages: the example of "${page.slug}" has no word in "${wordless.join('", "')}" for the names, comments and docstrings it shows`);
   const byHand = showsHandWritten ? state.byHand : undefined;
   if (showsHandWritten && !byHand) throw new Error(`feature pages: "${page.slug}" shows example words written by hand and does not say so (${released ? 'live' : 'notReleased'}.byHand)`);
 
@@ -289,7 +294,9 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
   const cta = released ? page.live!.cta : undefined;
   const typedDigits = tokens.some((token) => token.category === 'dg' && token.words.some((word) => word.text !== token.words[0].text));
 
-  // The hero. Live: the plan steps, with the page's steps. Not released: the page's own file, playing nothing.
+  // The hero. Live: the plan steps, with the page's steps. Not released: the page's own file, playing nothing,
+  // or a picture of the page's own. A page with no file view has no file to show there.
+  if (!released && page.notReleased!.hero.kind === 'file' && !page.find) throw new Error(`feature pages: "${page.slug}" has no file view for its hero to show`);
   const only = released ? [...(page.live!.hero.opening ? [page.live!.hero.opening] : []), ...entry.steps] : [];
   const hero: Hero = released
     ? {
@@ -339,9 +346,9 @@ export function buildFeaturePage(page: FeaturePage): FeatureModel {
       id: entry.id,
       // The feature's name is its row of the feature table, word for word.
       title: rows[at].row.feature,
-      category: entry.category!,
+      category: entry.category,
       // The feature's words in the lines on show, each once, in the order they appear.
-      terms: [...new Map(tokens.filter((token) => token.category === entry.category).map((token) => [token.words[0].text, token])).values()].map((token) => ({
+      terms: [...new Map(tokens.filter((token) => entry.category !== undefined && token.category === entry.category).map((token) => [token.words[0].text, token])).values()].map((token) => ({
         written: token.words[0].text,
         words: token.words.slice(1),
       })),

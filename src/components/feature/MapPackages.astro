@@ -1,0 +1,137 @@
+---
+// The second picture of the Legesher Map page (CORE-3097), a section of its
+// own: the example file as written and in the reader's language, with the
+// names from the package marked; what hovering one will show; the package's
+// vocabulary as a table; and three points about how it will work.
+//
+// Everything here is built by src/lib/features/legesher-map-views.ts from the
+// example file; this component only lays it out. It is a picture of a feature
+// that is not released: nothing in it can be clicked, nothing moves, it has no
+// script, and nothing in it is drawn as done (a point is a dot, never a check
+// mark). The plan's colour comes from the page (--fp-plan, --fp-tint).
+import CodeBlock from './CodeBlock.astro';
+import { MAP_WORDS } from '@/lib/features/legesher-map';
+import { buildMapViews } from '@/lib/features/legesher-map-views';
+
+const views = buildMapViews();
+const { packages, vocabulary, fileName, model } = views;
+const words = MAP_WORDS.packages;
+
+const card = 'rounded-xl border border-hairline bg-surface';
+
+const panes = [
+  { kind: 'before', ...packages.before, caption: words.before(fileName, packages.before.language.english) },
+  { kind: 'after', ...packages.after, caption: words.after(fileName, packages.after.language.english) },
+] as const;
+const columns = [words.written, ...vocabulary.rows[0].terms.map((term) => term.language.native)];
+---
+
+<section class="py-16 md:py-20" aria-labelledby="map-packages-heading" data-map-packages>
+  <div class="container mx-auto px-4">
+    <div class="flex flex-col items-center gap-3.5 text-center">
+      <h2 id="map-packages-heading" class="font-display text-3xl font-bold leading-tight tracking-tight md:text-[2.5rem]">{words.heading}</h2>
+      <p class="mx-auto max-w-3xl text-lg text-ink-subtle" data-map-lead>{words.lead(vocabulary.packageName)}</p>
+    </div>
+
+    <div class="mt-9 grid items-start gap-6 lg:grid-cols-2">
+      {panes.map((pane) => (
+        <figure class="min-w-0" data-code-view="view" data-map-pane={pane.language.code}>
+          <figcaption class="sr-only">{pane.caption}</figcaption>
+          <div class="overflow-hidden rounded-xl border border-band-edge bg-band">
+            <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
+              <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block" aria-hidden="true"></span>
+              <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block" aria-hidden="true"></span>
+              <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block" aria-hidden="true"></span>
+              <span class="mp-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code sm:ml-2.5">{fileName} · <bdi lang={pane.language.code}>{pane.language.native}</bdi></span>
+              {pane.kind === 'after' && <span class="ml-auto text-xs font-semibold text-band-muted">{model.plan.name}</span>}
+            </div>
+            {/* A name from the package: tinted in the file as written, solid where it is localized. */}
+            <CodeBlock lines={pane.lines} language={pane.language.code} label={`${fileName}, ${pane.language.english}`} marks={pane.kind === 'before' ? 'tint' : 'solid'} id={`${pane.language.code}:1-${pane.lines.length}`} class="px-4 pb-5 pt-4 text-[13px]" />
+            {pane.kind === 'after' && (
+              <div class="border-t border-band-edge-soft bg-band-chip px-4 py-3 text-[13px] leading-normal text-band-code" data-map-hover>
+                <p class="text-[11px] font-bold uppercase tracking-[0.06em] text-band-muted">{words.hover(packages.hover.line)}</p>
+                <p class="mt-1"><bdi class="mp-mono text-band-ink" lang={pane.language.code}>{packages.hover.localized}</bdi> {words.is} <span class="mp-mono text-brand-yellow">{packages.hover.original}</span></p>
+                <p class="text-band-muted">{words.hoverNote}</p>
+              </div>
+            )}
+          </div>
+        </figure>
+      ))}
+    </div>
+
+    <div class={`mt-6 flex flex-col gap-4 p-5 md:p-6 ${card}`} data-map-vocabulary>
+      <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="mp-n">{vocabulary.feature.n}</span>
+        <strong class="text-lg font-semibold">{vocabulary.feature.title}</strong>
+        <span class="text-sm text-ink-subtle">{words.tableNote}</span>
+      </p>
+      <div class="mp-scroll overflow-x-auto" tabindex="0" role="region" aria-label={words.tableCaption(vocabulary.packageName)}>
+        <table class="w-full min-w-[36rem] border-separate border-spacing-0 text-left text-sm">
+          <caption class="sr-only">{words.tableCaption(vocabulary.packageName)}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="border-b border-hairline px-3 py-2 text-xs font-bold uppercase tracking-[0.06em] text-ink-subtle">{MAP_WORDS.vocabulary.inPackage}</th>
+              {columns.map((column, i) => <th scope="col" class="border-b border-hairline px-3 py-2 text-xs font-bold uppercase tracking-[0.06em] text-ink-subtle" lang={i > 0 ? vocabulary.rows[0].terms[i - 1].language.code : undefined}>{column}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {vocabulary.rows.map((row) => (
+              <tr data-map-row={row.written}>
+                <th scope="row" class="mp-mono border-b border-hairline-soft px-3 py-2.5 font-normal text-ink-subtle">{row.inPackage}</th>
+                <td class="mp-mono border-b border-hairline-soft px-3 py-2.5 text-ink-strong">{row.written}</td>
+                {row.terms.map((term) => <td class="mp-mono border-b border-hairline-soft px-3 py-2.5 font-medium text-ink-strong" data-map-term={term.language.code}><bdi lang={term.language.code}>{term.term}</bdi></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {/* Three points about how it will work. Each starts with a dot: a check mark would read as done. */}
+    <ul class="mt-6 grid gap-6 md:grid-cols-3" data-map-points>
+      {words.points.map((point) => (
+        <li class="flex gap-3" data-map-point>
+          <span class="mp-dot" aria-hidden="true"></span>
+          <p class="text-[15px] leading-relaxed"><strong class="block font-semibold">{point.title}</strong><span class="text-ink-subtle">{point.text(vocabulary.module)}</span></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Names and code in a Noto face served from the site, for every script the example holds. */
+  .mp-mono {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
+  }
+  /* The feature's number. */
+  .mp-n {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    padding: 0 7px;
+    background-color: rgb(var(--fp-plan));
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(var(--on-brand));
+  }
+  /* The dot before a point, in the plan's colour. */
+  .mp-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 9px;
+    border-radius: 9999px;
+    background-color: rgb(var(--fp-plan));
+  }
+  .mp-scroll:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: -2px;
+  }
+</style>
