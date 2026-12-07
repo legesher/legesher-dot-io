@@ -5,10 +5,13 @@
 // public/scripts/plan-steps.js moves between the frames.
 //
 // The page is whole without the script: the file in English, and the steps
-// as a list (its buttons stay switched off, since they would do nothing). With the script the steps play in a loop while the editor is on
-// screen; a visitor can pause, step back and forward, or pick a step from the
-// list (WCAG 2.2.2). Under reduced motion nothing plays, and the list and the
-// two step buttons still work.
+// as a list (its buttons stay switched off, since they would do nothing).
+// With the script the steps play in a loop while the editor is on screen. The
+// one control is a pause in the editor's title bar (WCAG 2.2.2); the list is
+// the way to move, and picking a step holds it there. The step being shown
+// fills a thin line in its plan's colour as it plays (8 Dec 2026: no player
+// controls). Under reduced motion nothing plays, there is no pause and no
+// line, and the list still works.
 //
 // Only the words being shown are marked, in the plan's colour: Community
 // coral, Pro blue, Team and Enterprise yellow. The mark clears when the next
@@ -80,12 +83,10 @@ const TONE = { head: 'text-band-ink', frame: '', source: 'text-band-muted', mess
 
 const POINTER = 'M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z';
 const CHECK = 'M20 6 9 17l-5-5';
-const control =
-  'inline-flex h-8 w-8 items-center justify-center rounded-full border border-hairline-strong text-ink-soft transition-colors duration-150 hover:bg-surface-muted hover:text-ink-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep';
 ---
 
 <div
-  class="ps-root grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]"
+  class="ps-root grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start"
   data-plan-steps
   data-frames={JSON.stringify(model.frames)}
   data-on={first.on}
@@ -97,45 +98,45 @@ const control =
   data-err={first.err ? '' : undefined}
   data-hover={first.hover ? '' : undefined}
 >
-  {/* The controls, and on a narrow screen the step being shown. Invisible but holding
-      their space until the script runs, since they would do nothing without it. */}
-  <div class="invisible flex min-w-0 scroll-mt-24 items-center justify-between gap-4 data-[ready]:visible lg:col-start-2 lg:row-start-1 lg:px-3" data-steps-bar>
-    <p class="flex min-w-0 items-center gap-3 lg:hidden" aria-hidden="true">
-      <span class="ps-num ps-num-cur" data-steps-caption-n data-step-plan={model.steps[first.step].plan}>{model.steps[first.step].n}</span>
-      <span class="truncate font-semibold text-ink-strong" data-steps-caption-title>{model.steps[first.step].title}</span>
-    </p>
-    <div class="flex shrink-0 items-center gap-2" role="group" aria-label="Animation controls">
-      <button type="button" class={control} aria-label={CONTROLS.previous} data-steps-previous>
-        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true"><path fill="currentColor" d="M3 3h2v10H3zM13 3v10L6 8z"></path></svg>
-      </button>
-      {/* Pressed means paused. Under reduced motion nothing plays, so there is nothing to pause. */}
-      <button type="button" class={`group/toggle ${control} motion-reduce:hidden`} aria-label={CONTROLS.pause} aria-pressed="false" data-steps-toggle>
-        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
-        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
-      </button>
-      <button type="button" class={control} aria-label={CONTROLS.next} data-steps-next>
-        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10h-2zM3 3v10l7-5z"></path></svg>
-      </button>
-    </div>
-  </div>
+  {/* On a narrow screen the list sits under the editor, so the step being shown is named
+      above it. Invisible but holding its space until the script runs. */}
+  <p class="invisible flex min-w-0 scroll-mt-24 items-center gap-3 data-[ready]:visible lg:hidden" aria-hidden="true" data-steps-caption>
+    <span class="ps-num ps-num-cur" data-steps-caption-n data-step-plan={model.steps[first.step].plan}>{model.steps[first.step].n}</span>
+    <span class="truncate font-semibold text-ink-strong" data-steps-caption-title>{model.steps[first.step].title}</span>
+  </p>
 
   {/* Beside the list the editor stays in view while the list scrolls past it. */}
-  <figure class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start" data-steps-editor>
+  <figure class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1 lg:self-start" data-steps-editor>
     <figcaption class="sr-only">{DESCRIPTION}</figcaption>
-    <div class="overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl" aria-hidden="true">
+    <div class="overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl">
       <div class="relative flex h-[42px] items-center gap-2 bg-band-bar px-3">
-        <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
-        <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
-        <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
-        <span class="shrink-0 rounded-t bg-band-chip px-2.5 py-1 font-noto-mono text-xs text-band-code sm:ml-2.5">{model.fileName}</span>
-        <span class="ml-1.5 min-w-0 truncate text-xs font-semibold text-band-muted" data-steps-label>{first.label}</span>
-        <span class="ps-pill ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-band-edge-soft py-1 pl-2.5 pr-2 text-xs font-medium text-band-code">
-          <svg class="h-[13px] w-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          <span data-steps-lang>{first.lang}</span>
-          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-        </span>
+        {/* The editor's look is silent to screen readers; the pause beside it is not. */}
+        <div class="flex min-w-0 flex-1 items-center gap-2" aria-hidden="true" data-steps-chrome>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
+          <span class="shrink-0 rounded-t bg-band-chip px-2.5 py-1 font-noto-mono text-xs text-band-code sm:ml-2.5">{model.fileName}</span>
+          <span class="ml-1.5 min-w-0 truncate text-xs font-semibold text-band-muted" data-steps-label>{first.label}</span>
+          <span class="ps-pill ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-band-edge-soft py-1 pl-2.5 pr-2 text-xs font-medium text-band-code">
+            <svg class="h-[13px] w-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <span data-steps-lang>{first.lang}</span>
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+          </span>
+        </div>
+        {/* The one control. Pressed means paused. Shown only once the script runs, and never
+            under reduced motion, where nothing plays. */}
+        <button
+          type="button"
+          class="ps-toggle group/toggle h-6 w-6 shrink-0 items-center justify-center rounded text-band-muted hover:bg-band-chip hover:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral"
+          aria-label={CONTROLS.pause}
+          aria-pressed="false"
+          data-steps-toggle
+        >
+          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+          <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+        </button>
         {model.menu && (
-          <div class="ps-menu absolute right-3 top-[38px] z-[2] w-[190px] rounded-lg border border-band-edge-soft bg-band-bar p-1.5 text-sm text-band-code shadow-xl">
+          <div class="ps-menu absolute right-11 top-[38px] z-[2] w-[190px] rounded-lg border border-band-edge-soft bg-band-bar p-1.5 text-sm text-band-code shadow-xl" aria-hidden="true">
             {model.menu.languages.map((language) => (
               <div class:list={['flex items-center justify-between rounded-[5px] px-2.5 py-[7px]', language === model.menu.pick && 'ps-pick']}>
                 <span>{language}</span>
@@ -151,7 +152,7 @@ const control =
         )}
       </div>
       {/* Each line is one unbroken run of spans: its spaces are the file's own (white-space: pre). */}
-      <div class="ps-code overflow-x-auto px-4 pb-5 pt-4 font-noto-mono text-xs text-band-code sm:px-6 sm:text-sm xl:text-[15px]" data-steps-file>
+      <div class="ps-code overflow-x-auto px-4 pb-5 pt-4 font-noto-mono text-xs text-band-code sm:px-6 sm:text-sm xl:text-[15px]" aria-hidden="true" data-steps-file>
         {fileLines.map((line) => (
           <div class="ps-line"><span class="ps-src" data-line>{line.map((part) => <span class:list={[part.mistake && 'ps-bad']}>{part.mistake && <span class="ps-q">"</span>}<span class={part.cls || undefined} data-c={part.c} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}{part.card && model.hoverCard && <><span class="ps-card"><span class="ps-card-label">{model.hoverCard.label}</span><span class="mt-1 block"><span class="text-band-ink">{model.hoverCard.localized}</span> is <span class="text-brand-yellow">{model.hoverCard.original}</span></span><span class="block font-sans text-band-muted">{model.hoverCard.note}</span></span><span class="ps-pointer"><svg class="h-4 w-4" viewBox="0 0 24 24" stroke-width="1.5" stroke-linejoin="round"><path d={POINTER}></path></svg></span></>}</span>{part.mistake && <span class="ps-q">"</span>}</span>)}</span></div>
         ))}
@@ -203,7 +204,7 @@ const control =
     </div>
   </figure>
 
-  <ol class="flex min-w-0 flex-col gap-0.5 lg:col-start-2 lg:row-start-2" data-steps-list>
+  <ol class="flex min-w-0 flex-col gap-0.5 lg:col-start-2 lg:row-start-1" data-steps-list>
     {model.groups.map((group) => (
       <li class:list={[!group.plan && model.groups.indexOf(group) > 0 && 'mt-3']}>
         {group.plan && (
@@ -229,9 +230,11 @@ const control =
                 aria-current={step.index === first.step ? 'step' : undefined}
               >
                 <span class="ps-num" aria-hidden="true">{step.n}</span>
-                <span class="flex min-w-0 flex-col gap-px">
+                <span class="flex min-w-0 flex-1 flex-col gap-px">
                   <strong class="text-base font-semibold" data-step-title>{step.title}</strong>
                   <span class="text-sm" data-step-desc>{step.desc}</span>
+                  {/* Fills in the plan's colour while the step plays. */}
+                  <span class="ps-progress" aria-hidden="true"><span class="ps-fill"></span></span>
                 </span>
               </button>
             </li>
@@ -536,11 +539,69 @@ const control =
     background-color: rgb(var(--brand-yellow));
   }
 
+  /* The pause, in the editor's title bar: only once the script runs. */
+  .ps-toggle {
+    display: none;
+  }
+  .ps-toggle[data-ready] {
+    display: inline-flex;
+  }
+
+  /* The line under the step being shown fills over the step's own time, from
+     the point the script gives it (--ps-from), and stops when the steps do. */
+  .ps-progress {
+    display: block;
+    height: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: rgb(var(--hairline));
+    visibility: hidden;
+  }
+  [data-ready] .ps-step[data-state='cur'] .ps-progress {
+    visibility: visible;
+  }
+  .ps-fill {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background-color: rgb(var(--inverse));
+  }
+  .ps-step[data-step-plan='community'] .ps-fill {
+    background-color: rgb(var(--brand-light-coral));
+  }
+  .ps-step[data-step-plan='pro'] .ps-fill {
+    background-color: rgb(var(--brand-cyan));
+  }
+  .ps-step[data-step-plan='team'] .ps-fill {
+    background-color: rgb(var(--brand-yellow));
+  }
+  [data-ready] .ps-step[data-state='cur'] .ps-fill {
+    animation: ps-fill var(--ps-dur, 1s) linear var(--ps-from, 0s) both;
+  }
+  [data-held] .ps-fill {
+    animation-play-state: paused;
+  }
+  @keyframes ps-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ps-t,
     .ps-step,
     .ps-pill {
       transition: none;
+    }
+    /* Nothing plays, so there is nothing to pause and no line to fill. */
+    .ps-toggle[data-ready],
+    .ps-progress {
+      display: none;
     }
   }
 </style>

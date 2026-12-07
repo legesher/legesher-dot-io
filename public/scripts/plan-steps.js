@@ -4,11 +4,16 @@
 // next. A frame is a set of attributes on the root, and the page's own CSS
 // shows the words, the terminal output and the marks that go with them.
 //
-// It plays in a loop while the editor is on screen. A visitor can pause it,
-// step back and forward, or pick a step from the list (WCAG 2.2.2); picking a
-// step pauses it. For a visitor who asks for reduced motion no timer is ever
-// started: the steps are a list to pick from. Without this script the page
-// shows the file in English and the list of steps, which stay switched off.
+// It plays in a loop while the editor is on screen. The one control is the
+// pause in the editor's title bar (WCAG 2.2.2); a visitor moves between steps
+// by picking one from the list, which holds it there. The step being shown
+// fills a line over its own time: the script gives the CSS that time
+// (--ps-dur) and how far in the step already is (--ps-from), and data-held
+// stops the line whenever the steps stop. A pause keeps the time left in the
+// frame, so the line and the steps stay together. For a visitor who asks for
+// reduced motion no timer is ever started: the steps are a list to pick from.
+// Without this script the page shows the file in English and the list of
+// steps, which stay switched off.
 (function () {
   var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Below this width the list sits under the editor, so a picked step is brought back into view.
@@ -36,10 +41,8 @@
     if (!Array.isArray(frames) || !frames.length || !frames.every(playable)) return;
 
     var buttons = Array.prototype.slice.call(root.querySelectorAll('[data-step-button]'));
-    var bar = root.querySelector('[data-steps-bar]');
+    var caption = root.querySelector('[data-steps-caption]');
     var toggle = root.querySelector('[data-steps-toggle]');
-    var previous = root.querySelector('[data-steps-previous]');
-    var next = root.querySelector('[data-steps-next]');
     var lang = root.querySelector('[data-steps-lang]');
     var label = root.querySelector('[data-steps-label]');
     var captionNumber = root.querySelector('[data-steps-caption-n]');
@@ -49,12 +52,46 @@
     var at = 0;
     var timer = null;
     var paused = false;
+    // The time left in the frame on screen, and when the clock last started on it.
+    var remaining = 0;
+    var startedAt = 0;
     // Where the browser cannot say what is on screen, the steps play wherever they are.
     var inView = !('IntersectionObserver' in window);
 
-    function show(index) {
+    // How long a step plays, and how far into it a frame starts.
+    function timing(index) {
+      var step = frames[index].step;
+      var total = 0;
+      var before = 0;
+      frames.forEach(function (frame, i) {
+        if (frame.step !== step) return;
+        total += frame.wait;
+        if (i < index) before += frame.wait;
+      });
+      return { total: total, before: before };
+    }
+
+    // Starts the line under a step from the point this frame begins.
+    function line(index, restart) {
+      var time = timing(index);
+      if (root.style && root.style.setProperty) {
+        root.style.setProperty('--ps-dur', time.total + 'ms');
+        root.style.setProperty('--ps-from', -time.before + 'ms');
+      }
+      var button = buttons[frames[index].step];
+      // A step that is already current starts its line again only when asked to.
+      if (restart && button && button.getAttribute('data-state') === 'cur') {
+        button.setAttribute('data-state', '');
+        void button.offsetWidth;
+      }
+    }
+
+    function show(index, restart) {
+      var entering = frames[index].step !== frames[at].step || index === 0 || frames[index - 1].step !== frames[index].step;
       at = index;
+      remaining = frames[at].wait;
       var frame = frames[at];
+      if (entering || restart) line(at, true);
       root.setAttribute('data-on', frame.on);
       root.setAttribute('data-cur', frame.cur);
       root.setAttribute('data-mark', frame.plan);
@@ -80,43 +117,49 @@
       }
     }
 
-    function stop() {
+    // Stops the clock, keeping the time left in the frame on screen.
+    function hold() {
       if (timer === null) return;
       window.clearTimeout(timer);
       timer = null;
+      remaining = Math.max(0, remaining - (Date.now() - startedAt));
     }
 
-    // Waits out the frame on screen, then shows the next. Never under reduced motion.
-    function play() {
-      stop();
-      if (paused || !inView || motion.matches) return;
+    // Waits out what is left of the frame on screen, then shows the next. Never under reduced motion.
+    function run() {
+      hold();
+      var going = !paused && inView && !motion.matches;
+      flag(root, 'data-held', !going);
+      if (!going) return;
+      startedAt = Date.now();
       timer = window.setTimeout(function () {
         timer = null;
-        show((at + 1) % frames.length);
-        play();
-      }, frames[at].wait);
+        show((at + 1) % frames.length, false);
+        run();
+      }, remaining);
     }
 
     function pause(value) {
       paused = value;
       if (toggle) toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      play();
+      run();
     }
 
-    // A picked step shows as it ends, with its words localized.
+    // A picked step shows as it ends, with its words localized, and holds there.
     function pick(step) {
       var last = -1;
       frames.forEach(function (frame, i) {
         if (frame.step === step) last = i;
       });
       if (last < 0) return;
-      show(last);
+      hold();
+      show(last, true);
       pause(true);
     }
 
     // Under the editor, a picked step would change a file the visitor cannot see, so the
-    // controls and the editor come back to the top of the screen.
-    var top = bar || editor;
+    // step's name and the editor come back to the top of the screen.
+    var top = caption || editor;
     buttons.forEach(function (button, i) {
       button.addEventListener('click', function () {
         pick(i);
@@ -127,36 +170,28 @@
       // The steps answer a click from here on.
       button.removeAttribute('disabled');
     });
-    if (previous) {
-      previous.addEventListener('click', function () {
-        pick((frames[at].step + buttons.length - 1) % buttons.length);
-      });
-    }
-    if (next) {
-      next.addEventListener('click', function () {
-        pick((frames[at].step + 1) % buttons.length);
-      });
-    }
     if (toggle) {
       toggle.addEventListener('click', function () {
         pause(!paused);
       });
     }
-    if (motion.addEventListener) motion.addEventListener('change', play);
+    if (motion.addEventListener) motion.addEventListener('change', run);
 
     if ('IntersectionObserver' in window) {
       new window.IntersectionObserver(
         function (entries) {
           inView = entries[entries.length - 1].isIntersecting;
-          play();
+          run();
         },
         { threshold: 0.2 },
       ).observe(editor || root);
     }
 
-    show(0);
+    flag(root, 'data-held', true);
+    show(0, true);
     root.setAttribute('data-ready', '');
-    if (bar) bar.setAttribute('data-ready', '');
-    play();
+    if (caption) caption.setAttribute('data-ready', '');
+    if (toggle) toggle.setAttribute('data-ready', '');
+    run();
   });
 })();

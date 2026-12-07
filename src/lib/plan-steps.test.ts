@@ -360,6 +360,21 @@ describe('PlanSteps.astro', () => {
     // One rule inside the query names every class that moves, and turns its transition off.
     const rule = reduced.match(/\{\s*([^{}]*)\{\s*transition: none;\s*\}/)?.[1] ?? '';
     for (const name of new Set(transitions)) expect(rule, name).toContain(`.${name}`);
+    // Nothing plays there, so the pause and the line under the step are not shown.
+    const hidden = reduced.match(/([^{}]*)\{\s*display: none;\s*\}/)?.[1] ?? '';
+    expect(hidden).toContain('.ps-toggle[data-ready]');
+    expect(hidden).toContain('.ps-progress');
+  });
+
+  // 8 Dec 2026: no player controls. One pause, in the editor's title bar; the list is the way to move.
+  it('has one control, the pause in the editor, and a line that stops when the steps stop', () => {
+    const template = source.slice(source.indexOf('---', 3), source.indexOf('<style>'));
+    expect(template.match(/<button\b/g)?.length).toBe(2);
+    expect(template).not.toMatch(/data-steps-(?:previous|next|bar)\b/);
+    const titleBar = template.slice(template.indexOf('data-steps-chrome'), template.indexOf('data-steps-file'));
+    expect(titleBar).toContain('data-steps-toggle');
+    expect(source).toMatch(/\[data-ready\] \.ps-step\[data-state='cur'\] \.ps-fill \{\s*animation: ps-fill var\(--ps-dur[^)]*\) linear var\(--ps-from[^)]*\) both;/);
+    expect(source).toMatch(/\[data-held\] \.ps-fill \{\s*animation-play-state: paused;/);
   });
 
   // The switches are one constant, pinned above. The component takes no
@@ -387,6 +402,8 @@ describe('plan-steps.js', () => {
     const listeners: Record<string, (() => void)[]> = {};
     return {
       textContent: '',
+      offsetWidth: 0,
+      style: { props: new Map<string, string>(), setProperty(name: string, value: string) { this.props.set(name, value); } },
       scrolled: [] as unknown[],
       hasAttribute: (name: string) => attrs.has(name),
       getAttribute: (name: string) => attrs.get(name) ?? null,
@@ -409,10 +426,8 @@ describe('plan-steps.js', () => {
       motion.listeners.forEach((fn) => fn());
     };
     const parts: Record<string, ReturnType<typeof element>> = {
-      '[data-steps-bar]': element(),
+      '[data-steps-caption]': element(),
       '[data-steps-toggle]': element({ 'aria-pressed': 'false' }),
-      '[data-steps-previous]': element(),
-      '[data-steps-next]': element(),
       '[data-steps-lang]': element(),
       '[data-steps-label]': element(),
       '[data-steps-caption-n]': element(),
@@ -444,7 +459,10 @@ describe('plan-steps.js', () => {
         observe() {}
       };
     }
-    const run = () => runInNewContext(source, { window, document: { querySelectorAll: (selector: string) => (selector === '[data-plan-steps]' ? [rootElement] : []) } });
+    // A clock the test moves by hand.
+    const clock = { now: 1_000_000 };
+    const run = () =>
+      runInNewContext(source, { window, Date: { now: () => clock.now }, document: { querySelectorAll: (selector: string) => (selector === '[data-plan-steps]' ? [rootElement] : []) } });
     run();
     return {
       root: rootElement,
@@ -453,6 +471,7 @@ describe('plan-steps.js', () => {
       timers,
       run,
       setReduce,
+      clock,
       started: () => started,
       scrollTo: (isIntersecting: boolean) => seen?.([{ isIntersecting }]),
       /** Lets the waiting timer fire, as the clock would. */
@@ -465,17 +484,17 @@ describe('plan-steps.js', () => {
     const { root: rootElement, buttons, parts, started, scrollTo, state } = page({ reduce: true });
     scrollTo(true);
     expect(started()).toBe(0);
-    // The controls are ready and the list works: a picked step shows as it ends.
-    expect(parts['[data-steps-bar]'].hasAttribute('data-ready')).toBe(true);
+    // The list works: a picked step shows as it ends.
+    expect(parts['[data-steps-caption]'].hasAttribute('data-ready')).toBe(true);
     const pickAt = model.steps.findIndex((step) => step.id === 'identifier-names');
     buttons[pickAt].click();
     expect(state()).toEqual({ on: 'kw bi ex ip dg nm', cur: 'nm', current: pickAt });
     expect(rootElement.getAttribute('data-mark')).toBe('pro');
-    parts['[data-steps-next]'].click();
+    buttons[pickAt + 1].click();
     expect(state().current).toBe(pickAt + 1);
-    parts['[data-steps-previous]'].click();
-    parts['[data-steps-previous]'].click();
+    buttons[pickAt - 1].click();
     expect(state().current).toBe(pickAt - 1);
+    expect(rootElement.hasAttribute('data-held')).toBe(true);
     // Nor does the play button start one, pressed any number of times, on screen or off.
     for (let press = 0; press < 3; press += 1) parts['[data-steps-toggle]'].click();
     scrollTo(false);
@@ -562,18 +581,59 @@ describe('plan-steps.js', () => {
     expect(timers.map((timer) => timer.ms)).toEqual([model.frames.filter((frame) => frame.step === 3).pop()!.wait]);
   });
 
-  it('brings the controls and the editor back to the top when a step is picked from under them', () => {
+  it('keeps the time left in the frame across a pause, so the line and the steps stay together', () => {
+    const { parts, timers, scrollTo, clock, root: rootElement } = page();
+    const toggle = parts['[data-steps-toggle]'];
+    scrollTo(true);
+    expect(rootElement.hasAttribute('data-held')).toBe(false);
+    clock.now += 700;
+    toggle.click();
+    expect(rootElement.hasAttribute('data-held')).toBe(true);
+    clock.now += 5000;
+    toggle.click();
+    expect(rootElement.hasAttribute('data-held')).toBe(false);
+    expect(timers.map((timer) => timer.ms)).toEqual([model.frames[0].wait - 700]);
+    // Off screen holds the line too.
+    scrollTo(false);
+    expect(rootElement.hasAttribute('data-held')).toBe(true);
+  });
+
+  // The line under each step: the step's own time, started from how far in the frame is.
+  it("gives the line each step's time, and where in the step it starts", () => {
+    const { root: rootElement, buttons, tick, scrollTo } = page();
+    const timeOf = (step: number) => model.frames.filter((frame) => frame.step === step).reduce((sum, frame) => sum + frame.wait, 0);
+    scrollTo(true);
+    let last = -1;
+    for (let i = 0; i < model.frames.length; i += 1) {
+      const frame = model.frames[i];
+      if (frame.step !== last) {
+        // A step's first frame starts its line at the beginning.
+        expect(rootElement.style.props.get('--ps-dur'), `frame ${i}`).toBe(`${timeOf(frame.step)}ms`);
+        expect(rootElement.style.props.get('--ps-from'), `frame ${i}`).toBe('0ms');
+        last = frame.step;
+      }
+      tick();
+    }
+    // A picked step shows its last frame, so its line starts where that frame begins.
+    const step = model.frames.find((frame) => model.frames.filter((other) => other.step === frame.step).length > 1)!.step;
+    const frames = model.frames.filter((frame) => frame.step === step);
+    buttons[step].click();
+    expect(rootElement.style.props.get('--ps-dur')).toBe(`${timeOf(step)}ms`);
+    expect(rootElement.style.props.get('--ps-from')).toBe(`${-(timeOf(step) - frames[frames.length - 1].wait)}ms`);
+  });
+
+  it("brings the step's name and the editor back to the top when a step is picked from under them", () => {
     const narrow = page({ stacked: true });
     narrow.buttons[2].click();
-    // The bar sits above the editor, so the controls stay on screen with it.
-    expect(narrow.parts['[data-steps-bar]'].scrolled).toEqual([{ block: 'start', behavior: 'smooth' }]);
+    // The name of the step sits above the editor, so both come back into view.
+    expect(narrow.parts['[data-steps-caption]'].scrolled).toEqual([{ block: 'start', behavior: 'smooth' }]);
     expect(narrow.parts['[data-steps-editor]'].scrolled).toEqual([]);
     const still = page({ stacked: true, reduce: true });
     still.buttons[2].click();
-    expect(still.parts['[data-steps-bar]'].scrolled).toEqual([{ block: 'start', behavior: 'auto' }]);
+    expect(still.parts['[data-steps-caption]'].scrolled).toEqual([{ block: 'start', behavior: 'auto' }]);
     const wide = page();
     wide.buttons[2].click();
-    expect(wide.parts['[data-steps-bar]'].scrolled).toEqual([]);
+    expect(wide.parts['[data-steps-caption]'].scrolled).toEqual([]);
   });
 
   it('plays where the browser cannot say what is on screen, runs once, and leaves a page without frames alone', () => {
@@ -686,19 +746,27 @@ suite('the plan steps on the built /pricing page (needs npm run build)', () => {
     // The moving editor and terminal are silent; the description stands in for them.
     const figure = section.slice(section.indexOf('<figure'), section.indexOf('</figure>'));
     expect(decode(figure.match(/<figcaption\b[^>]*class="sr-only"[^>]*>([^<]*)<\/figcaption>/)?.[1] ?? '')).toBe(DESCRIPTION);
-    const blocks = [...figure.matchAll(/<div\b[^>]*class="[^"]*(?:bg-band |ps-terminal)[^"]*"[^>]*>/g)].map(([tag]) => tag);
-    expect(blocks.length).toBe(2);
-    expect(blocks.filter((tag) => !/aria-hidden="true"/.test(tag))).toEqual([]);
-    expect(figure).toContain('data-steps-file');
-    // The controls: hidden until they work, named, and no pause button where nothing plays.
-    const bar = section.match(/<div\b[^>]*data-steps-bar[^>]*>/)?.[0] ?? '';
-    expect(bar).toMatch(/class="invisible [^"]*data-\[ready\]:visible/);
-    const control = (name: string) => section.match(new RegExp(`<button\\b[^>]*data-steps-${name}[^>]*>`))?.[0] ?? '';
-    expect(control('previous')).toContain(`aria-label="${CONTROLS.previous}"`);
-    expect(control('next')).toContain(`aria-label="${CONTROLS.next}"`);
-    expect(control('toggle')).toContain(`aria-label="${CONTROLS.pause}"`);
-    expect(control('toggle')).toContain('aria-pressed="false"');
-    expect(control('toggle')).toMatch(/class="[^"]*motion-reduce:hidden/);
+    const silent = ['data-steps-chrome', 'data-steps-file'].map((mark) => figure.match(new RegExp(`<div\\b[^>]*${mark}[^>]*>`))?.[0] ?? '');
+    silent.push(figure.match(/<div\b[^>]*class="[^"]*ps-terminal[^"]*"[^>]*>/)?.[0] ?? '');
+    if (model.menu) silent.push(figure.match(/<div\b[^>]*class="[^"]*ps-menu[^"]*"[^>]*>/)?.[0] ?? '');
+    expect(silent.filter((tag) => !/aria-hidden="true"/.test(tag))).toEqual([]);
+    // The one control, in the editor's title bar and outside everything silent: named, pressed when paused.
+    const controls = [...figure.matchAll(/<button\b[^>]*>/g)].map(([tag]) => tag);
+    expect(controls.length).toBe(1);
+    expect(controls[0]).toContain('data-steps-toggle');
+    expect(controls[0]).toContain(`aria-label="${CONTROLS.pause}"`);
+    expect(controls[0]).toContain('aria-pressed="false"');
+    expect(controls[0]).toMatch(/class="ps-toggle\b/);
+    // Between the silent title bar's opening tag and the pause, the title bar has closed.
+    const between = figure.slice(figure.indexOf('data-steps-chrome'), figure.indexOf('data-steps-toggle'));
+    expect(between.match(/<\/div>/g)?.length ?? 0, 'the pause sits after the silent title bar closes').toBe((between.match(/<div\b/g)?.length ?? 0) + 1);
+    expect(section).not.toMatch(/data-steps-(?:previous|next|bar)\b/);
+    // On a narrow screen the step's name sits above the editor, silent and hidden until the script runs.
+    const caption = section.match(/<p\b[^>]*data-steps-caption[^>]*>/)?.[0] ?? '';
+    expect(caption).toMatch(/class="invisible [^"]*data-\[ready\]:visible[^"]*lg:hidden/);
+    expect(caption).toContain('aria-hidden="true"');
+    // Each step carries its line, silent.
+    expect([...section.matchAll(/<span\b[^>]*class="ps-progress"[^>]*aria-hidden="true"/g)].length).toBe(model.steps.length);
   });
 
   it.each(FLAG_IDS.filter((id) => !PLAN_STEP_FLAGS[id] && wordsOf(id).size > 0))('%s is off: the page holds none of its words', (id) => {

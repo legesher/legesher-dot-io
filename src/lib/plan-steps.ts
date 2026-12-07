@@ -254,14 +254,16 @@ export type PlanStepsModel = {
 
 /** The section's heading and lead on /pricing. */
 export const INTRO = {
-  heading: 'One Python file, localized plan by plan',
-  lead: 'Start from the Python file you have today, then watch what Community, Pro and Team each localize. Each plan includes everything in the plan before it.',
+  // 8 Dec 2026: the heading and lead in the decided words.
+  heading: 'See the feature in action',
+  lead: 'See how Legesher transforms the same Python file into your language and how each plan enhances the experience of building in your language.',
 } as const;
 
 /** What a screen reader hears in place of the moving editor. */
 export const DESCRIPTION = `An animation of ${FILE_NAME} in a code editor. Each step in the list localizes one more part of the file into Hindi.`;
 
-export const CONTROLS = { pause: 'Pause the animation', previous: 'Previous step', next: 'Next step' } as const;
+/** The one control (8 Dec 2026): a pause in the editor's title bar. The list of steps is the way to move between them. */
+export const CONTROLS = { pause: 'Pause the animation' } as const;
 
 const OUTPUT = '118.0';
 

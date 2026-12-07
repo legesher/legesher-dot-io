@@ -187,7 +187,8 @@ Facts behind those commands:
   every switch of `PLAN_STEP_FLAGS` off, proves that a step behind a switch that is off reaches
   neither the model nor any built page that mounts the steps, holds the words of the example file to
   `plan-steps.recorded.json`, and runs `public/scripts/plan-steps.js` against a stand-in page to
-  prove no timer starts under reduced motion, whatever is clicked and whenever the setting changes.
+  prove no timer starts under reduced motion, whatever is clicked and whenever the setting changes,
+  and that a pause keeps the time left so the line under the step being shown stays with the steps.
   The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
   live reaches a page. A switch goes on when its feature works for a customer on production: change
   `PLAN_STEP_FLAGS` and the pin in the test together.
