@@ -338,7 +338,8 @@ export function buildPlanSteps(flags: Flags = PLAN_STEP_FLAGS, options: { only?:
     return { index, id: step.id, n: index, feature: step.feature, plan: step.plan, title, desc };
   });
 
-  // One feature's page: keep its steps and their frames, renumbered from the first kept.
+  // One feature's page: keep its steps and their frames. A step keeps its number in the
+  // whole list; its place among the kept steps is counted from the first kept.
   const asked = options.only ? [...new Set(options.only)] : undefined;
   const kept = asked ? all.filter((step) => asked.includes(step.id)) : all;
   if (asked) {
