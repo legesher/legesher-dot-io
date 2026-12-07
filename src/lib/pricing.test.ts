@@ -657,7 +657,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     // The answers link inline: the supported-languages doc page and the
     // public language packs repository; "Let us know" goes to hello@.
     expect(faq).toMatch(/<a href="https:\/\/docs\.legesher\.io\/reference\/supported-languages\/"[^>]*>Supported languages<\/a>/);
-    expect(faq).toMatch(/our\s+<a href="https:\/\/github\.com\/legesher\/language-packs"[^>]*>Legesher Language Packs<\/a>/);
+    expect(faq).toMatch(/our\s+<a href="https:\/\/github\.com\/legesher\/in-your-language"[^>]*>Legesher Language Packs<\/a>/);
     expect(FAQ[0].link?.href).toBe(LINKS.email);
     // An inline link sits flush against the words after it, with no stray space.
     expect(faq).not.toMatch(/<\/a>\s+[.,]/);

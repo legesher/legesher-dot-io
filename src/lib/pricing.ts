@@ -293,7 +293,7 @@ export const PACK_LANGUAGES: readonly PackLanguage[] = packSamples.samples
 export const SUPPORTED_LANGUAGES_DOC = `${LINKS.docs}reference/supported-languages/`;
 
 /** The public repository where the Legesher Language Packs are reviewed and grown. */
-export const LANGUAGE_PACKS_REPO = 'https://github.com/legesher/language-packs';
+export const IN_YOUR_LANGUAGE_REPO = 'https://github.com/legesher/in-your-language';
 
 export type FaqItem = {
   question: string;
@@ -330,7 +330,7 @@ export const FAQ: readonly FaqItem[] = [
     question: "Legesher doesn't support my language yet. What do I do?",
     answer:
       'You can help others wanting to create in your language by offering words for your language in our Legesher Language Packs. Be sure to select that language in your own Legesher account. Inviting your friends, family and community to join Legesher also helps us know which languages to support.',
-    link: { label: 'Legesher Language Packs', href: LANGUAGE_PACKS_REPO, inline: true },
+    link: { label: 'Legesher Language Packs', href: IN_YOUR_LANGUAGE_REPO, inline: true },
   },
   {
     question: 'Do I need a paid plan for a private repository?',
