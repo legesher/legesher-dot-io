@@ -31,6 +31,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
   `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
+  `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
+  step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
@@ -39,16 +41,20 @@ data. Page and layout changes are visual work and are reviewed as such.
   stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
   on `/pricing`; `pricing.test.ts` holds the page to it), `pack-samples.json` (the education
   page's sample program in every Python pack, generated with `legesher translate`; the pricing
-  page's FAQ reads its language count and list from it, so regenerate it when a pack ships), and the
-  co-located `*.test.ts` suites.
+  page's FAQ reads its language count and list from it, so regenerate it when a pack ships),
+  `plan-steps.ts` (every step of the plan steps, its plan, its row of the feature table, its timing,
+  and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
+  (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
+  that file; see Gotchas), and the co-located `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
   page's lead-in, exported from its design), `robots.txt`, `legal/` (the legal documents' PDFs, made by
   `npm run legal:pdf`), and `scripts/` (plain JS the components load, including
   `analytics.js`, the PostHog loader the layout renders only when the build carries
   `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
-  `pricing-tips.js` (the feature tips), `pricing-patch.js` (the patch's pause control) and
-  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion)).
+  `pricing-tips.js` (the feature tips), `pricing-patch.js` (the patch's pause control),
+  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
+  `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -74,8 +80,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  23 passed (23)` then `      Tests  653 passed | 1 expected fail (654)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  19 passed | 4 skipped (23)` then `      Tests  498 passed | 1 expected fail | 106 skipped (605)`
+- `npm test`: ` Test Files  24 passed (24)` then `      Tests  745 passed | 1 expected fail (746)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  20 passed | 4 skipped (24)` then `      Tests  581 passed | 1 expected fail | 115 skipped (697)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -167,6 +173,16 @@ Facts behind those commands:
   `webAnalytics` option adds a second loader in `<head>` with no hook, which sends a page view
   under Do Not Track or Global Privacy Control. Keep `adapter: vercel()` free of analytics options.
 
+- The plan steps on `/pricing` show live features only. `src/lib/plan-steps.test.ts` holds each step
+  to its row of the feature table (the same name, and the first plan column that includes it), pins
+  every switch of `PLAN_STEP_FLAGS` off, proves that a step behind a switch that is off reaches
+  neither the model nor any built page that mounts the steps, holds the words of the example file to
+  `plan-steps.recorded.json`, and runs `public/scripts/plan-steps.js` against a stand-in page to
+  prove no timer starts under reduced motion, whatever is clicked and whenever the setting changes.
+  The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
+  live reaches a page. A switch goes on when its feature works for a customer on production: change
+  `PLAN_STEP_FLAGS` and the pin in the test together.
+
 ## Gotchas
 
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
@@ -207,6 +223,11 @@ Facts behind those commands:
   `npm run legal:pdf -- --all`. The script points every site link at `https://www.legesher.io`
   before printing, since it prints from a local server; the same test fails on any PDF link that is
   not `https://` or `mailto:`.
+- `src/lib/plan-steps.recorded.json` is generated: `npm run record:plan-steps`
+  (`scripts/record-plan-steps.mjs`) installs the published Legesher CLI with `uv`, runs it on the
+  example file of the plan steps, and writes what it printed. Raise `VERSION` in the script and run
+  it again at each CLI release; never edit the file by hand. A word of the example that the CLI
+  writes differently then fails `plan-steps.test.ts` until `plan-steps-file.mjs` follows.
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

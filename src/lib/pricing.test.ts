@@ -307,17 +307,24 @@ describe('pricing.ts', () => {
     // The categories the shipped packs carry; no dunder names or f-string
     // prefix until they are built (reviewer, 2 Dec 2026).
     // 2 Dec 2026: no note under the error messages checks.
+    // 7 Dec 2026: keywords, built-in functions and exception names are a row
+    // each, in the order the plan steps show them.
     expect(groups['Programming language localization']).toEqual(
-      ['Reserved words', 'Error messages', 'Native digits', 'Implicit parameters (self and cls)'].map((feature) => [feature, [true, true, true]]),
+      ['Keywords', 'Built-in functions', 'Exception names', 'Implicit parameters (self and cls)', 'Native digits', 'Error messages'].map((feature) => [feature, [true, true, true]]),
     );
+    // 7 Dec 2026: the organization registry sits with localization, and
+    // package vocabulary is a Team row, listed ahead of its release.
     expect(groups['Enhanced localization']).toEqual([
       ['Identifier names', [false, true, true]],
       ['Comments', [false, true, true]],
       ['Docstrings', [false, true, true]],
       ['Bring Your Own Model', ['Public repositories', true, true]],
+      ['Organization registry configuration', [false, false, true]],
+      ['Package vocabulary', [false, false, true]],
       ['Shared code dictionary', [false, false, true]],
       ['Map sync checks', [false, false, true]],
     ]);
+    expect(rowsByName['Package vocabulary'].note).toBe('Legesher Map');
     // 2 Dec 2026: the map by what a team gets, with its name and how
     // it stays current as the notes.
     expect(rowsByName['Shared code dictionary'].note).toBe('Legesher Map');
@@ -329,7 +336,6 @@ describe('pricing.ts', () => {
       'Usage overview',
       'Self-serve billing',
       'Centralized billing and user management',
-      'Organization registry configuration',
     ]);
     expect(groups['Support']).toEqual(['Priority support', 'Custom terms', 'Uptime SLA', 'Personalized onboarding'].map((feature) => [feature, [false, false, true]]));
     // Single sign-on and its kin are roadmap until a buyer asks (Pricing SoT
@@ -965,7 +971,8 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(textOf(main.slice(0, main.indexOf('<h1')))).toBe('');
     expect(textOf(main.slice(main.indexOf('</h1>'), plans))).toBe(INVITATION);
     expect(main).not.toMatch(/data-language-roadmap/);
-    const order = ['<h1', 'data-invitation', 'id="plans"', 'aria-labelledby="plan-team"', 'data-price-terms', 'id="lead-in"', 'data-lead-in-art', 'data-see-all-features', 'id="features"'].map((mark) => main.indexOf(mark));
+    // 7 Dec 2026: the plan steps sit between the plans and the lead-in.
+    const order = ['<h1', 'data-invitation', 'id="plans"', 'aria-labelledby="plan-team"', 'data-price-terms', 'id="plan-steps"', 'id="lead-in"', 'data-lead-in-art', 'data-see-all-features', 'id="features"'].map((mark) => main.indexOf(mark));
     expect(order.every((at) => at > -1)).toBe(true);
     expect(order).toEqual([...order].sort((x, y) => x - y));
     // The price terms close the plans: nothing but the cards' end comes between.
@@ -1043,7 +1050,7 @@ suite('the built /pricing page (needs npm run build)', () => {
   it('shows category and feature notes under their names', () => {
     const table = main.slice(main.indexOf('<table'), main.indexOf('</table>'));
     expect([...table.matchAll(/data-group-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Via available Legesher Language Packs']);
-    expect([...table.matchAll(/data-row-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Git filter and pre-commit hook', 'Legesher Map', 'CI workflows/agents']);
+    expect([...table.matchAll(/data-row-note[^>]*>([^<]*)</g)].map(([, note]) => note)).toEqual(['Git filter and pre-commit hook', 'Legesher Map', 'Legesher Map', 'CI workflows/agents']);
     expect(textOf(table)).toContain('Programming language localization Via available Legesher Language Packs');
   });
 

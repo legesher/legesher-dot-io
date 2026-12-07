@@ -24,6 +24,7 @@
     "test:watch": "vitest",
     "check": "astro check",
     "legal:pdf": "node scripts/legal-pdfs.mjs",
+    "record:plan-steps": "node scripts/record-plan-steps.mjs",
     "contributors:generate": "all-contributors generate"
   },
   "dependencies": {

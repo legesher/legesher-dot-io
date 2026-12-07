@@ -452,22 +452,26 @@ export const COMPARE: {
     },
     {
       // 2 Dec 2026: everything specific to the programming language
-      // is its own core feature, by category. Reserved words are the
-      // keywords, built-in functions and exception names; error messages are
-      // the packs' messages section (Spanish and Arabic so far); native
-      // digits; and self and cls, the packs' implicit parameters. Dunder
-      // names and the f-string prefix are not built yet (reviewer).
+      // is its own core feature, by category. Error messages are the packs'
+      // messages section (Spanish and Arabic so far); native digits; and
+      // self and cls, the packs' implicit parameters. Dunder names and the
+      // f-string prefix are not built yet (reviewer).
       // 2 Dec 2026: the packs as the category's note.
+      // 7 Dec 2026: keywords, built-in functions and exception names are a
+      // row each (they were one row, "Reserved words"), and the rows run in
+      // the order the plan steps show them (src/lib/plan-steps.ts).
       title: 'Programming language localization',
       note: 'Via available Legesher Language Packs',
       rows: [
-        { feature: 'Reserved words', detail: 'Keywords, built-in functions and exception names.', cells: [true, true, true] },
+        { feature: 'Keywords', detail: "Python's own words, such as if, def and return.", cells: [true, true, true] },
+        { feature: 'Built-in functions', detail: 'Functions such as print, sum and round.', cells: [true, true, true] },
+        { feature: 'Exception names', detail: 'Error types such as ValueError and TypeError.', cells: [true, true, true] },
+        { feature: 'Implicit parameters (self and cls)', detail: 'The first parameter of a method.', cells: [true, true, true] },
+        { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
         // Only the Spanish and Arabic packs carry error messages so far
         // (CORE-2630); the tip says "in packs that carry them".
         // 2 Dec 2026: no note under the checks.
         { feature: 'Error messages', detail: 'Error messages in your language, in packs that carry them.', cells: [true, true, true] },
-        { feature: 'Native digits', detail: "Type numbers in your script's digits, where it has them.", cells: [true, true, true] },
-        { feature: 'Implicit parameters (self and cls)', detail: 'The first parameter of a method.', cells: [true, true, true] },
       ],
     },
     {
@@ -480,6 +484,13 @@ export const COMPARE: {
         { feature: 'Docstrings', detail: "Localized in enhanced mode, by Legesher's model.", cells: [false, true, true] },
         // 2 Dec 2026: "Bring Your Own Model".
         { feature: 'Bring Your Own Model', detail: "Localize names and comments with your own provider's key.", cells: ['Public repositories', true, true] },
+        // 7 Dec 2026: the organization registry is listed with localization
+        // (it was under "User management"), in the order of the plan steps.
+        { feature: 'Organization registry configuration', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
+        // 7 Dec 2026: package vocabulary is a Team and Enterprise feature for
+        // now, listed ahead of its release. Team is sold through a
+        // conversation; the plan steps keep its step off until it ships.
+        { feature: 'Package vocabulary', note: 'Legesher Map', detail: 'Names of functions and arguments from public packages.', cells: [false, false, true] },
         // 2 Dec 2026: the map belongs with enhanced localization, named
         // for what a team gets (option 3): a shared code dictionary, and the
         // checks in CI that keep it in step with the code.
@@ -489,7 +500,7 @@ export const COMPARE: {
     },
     {
       // 2 Dec 2026: "User management" in place of "Account and
-      // security", with the registry and central billing. SSO, SAML and SCIM
+      // security", with central billing. SSO, SAML and SCIM
       // are not listed: they are roadmap until a buyer asks (Pricing SoT 2.3).
       title: 'User management',
       rows: [
@@ -502,7 +513,6 @@ export const COMPARE: {
         { feature: 'Usage overview', detail: "This month's usage in your Legesher account.", cells: [true, true, true] },
         { feature: 'Self-serve billing', detail: 'Manage your plan, card and invoices yourself.', cells: [false, true, true] },
         { feature: 'Centralized billing and user management', detail: "One bill and one place to manage your team's seats.", cells: [false, false, true] },
-        { feature: 'Organization registry configuration', detail: "Your organization's own terms, private to your team.", cells: [false, false, true] },
       ],
     },
     {
