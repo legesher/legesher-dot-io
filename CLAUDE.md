@@ -80,8 +80,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  23 passed (23)` then `      Tests  657 passed | 1 expected fail (658)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  19 passed | 4 skipped (23)` then `      Tests  502 passed | 1 expected fail | 106 skipped (609)`
+- `npm test`: ` Test Files  24 passed (24)` then `      Tests  752 passed | 1 expected fail (753)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  20 passed | 4 skipped (24)` then `      Tests  588 passed | 1 expected fail | 115 skipped (704)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
