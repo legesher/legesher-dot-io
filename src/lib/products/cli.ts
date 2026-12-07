@@ -33,30 +33,32 @@ export const CLI: ProductPage = {
     other: { label: 'Other ways to install, from PyPI', href: CLI_PYPI },
   },
   hero: { session: 'hero', window: 'greet.py' },
-  cards: [
+  stepsHeading: 'Set it up, write in your language, run it, share it.',
+  steps: [
     {
-      title: 'Run code written in your language',
-      text: 'Run your file as you wrote it. When it fails, the error comes back in your language too.',
+      title: 'Set up your project',
+      text: '`legesher init` picks your languages and sets up git. From then on, every commit is checked for hidden characters that make code read differently than it runs.',
+      session: 'setup',
+      window: 'my-project',
+    },
+    {
+      title: 'Write in your language',
+      text: 'Write Python with the keywords and built-ins of your language. This file is written in Arabic.',
+      session: 'write',
+      window: 'average_ar.py',
+      kind: 'file',
+    },
+    {
+      title: 'Run it',
+      text: '`legesher run` runs your file as you wrote it. When it fails, the error comes back in your language too.',
       session: 'run',
       window: 'average_ar.py',
     },
     {
-      title: 'Translate a file, and back again',
-      text: 'Keywords and built-ins change language. Your names, comments and strings stay as you wrote them, so the round trip gives back the same file.',
+      title: 'Share it in any language',
+      text: 'Translate a file for someone who reads another language, and back again. Keywords and built-ins change; your names, comments and strings stay as you wrote them, so the round trip gives back the same file.',
       session: 'translate',
       window: 'greet.py',
-    },
-    {
-      title: 'Catch hidden characters',
-      text: 'Find characters that make code read differently than it runs, before they reach your repository.',
-      session: 'guard',
-      window: 'access.py',
-    },
-    {
-      title: 'Set up a project in one command',
-      text: 'legesher init picks your languages, sets up git, and checks every commit with legesher guard.',
-      session: 'init',
-      window: 'my-project',
     },
   ],
   handoff: {

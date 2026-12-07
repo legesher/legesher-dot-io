@@ -1,14 +1,24 @@
 ---
-// A terminal window that types out a recorded session (CORE-3048). The whole
+// A window that shows one recorded session (CORE-3048), in one of two kinds.
+//
+// A terminal ('terminal', the default) types the session out. The whole
 // session is in the HTML, finished, and the window grows to hold all of it,
 // so without the script, and under reduced motion, every line shows and
 // nothing moves. public/scripts/terminal-replay.js marks the window as
 // playing, which fixes its height, then clears it and types it out in a loop
-// while it is on screen, scrolling as a terminal does once the window is full; the button in the title bar pauses it (WCAG 2.2.2).
-// The moving copy is hidden from screen readers, which read the session's
-// description and its full text instead. Every line is left to right, as a
-// terminal draws it: Arabic words inside a line still read right to left, and
-// a path or a call keeps its order.
+// while it is on screen, scrolling as a terminal does once the window is full;
+// the button in the title bar pauses it (WCAG 2.2.2). The moving copy is
+// hidden from screen readers, which read the session's description and its
+// full text instead.
+//
+// A file ('file') shows the output of the session's one step, a file's
+// contents, as a code window that does not move; screen readers read it as
+// it is.
+//
+// Every line is left to right, as a terminal or an editor draws code: Arabic
+// words inside a line still read right to left, and a path or a call keeps its
+// order. Colours are the site's theme tokens, so the windows follow Light and
+// Dark.
 import type { Session } from '@/lib/products/types';
 
 interface Props {
@@ -16,56 +26,72 @@ interface Props {
   window: string;
   /** Recorded from, said to screen readers: "legesher 0.28.3". */
   recordedWith: string;
-  size?: 'hero' | 'card';
+  size?: 'hero' | 'step';
+  kind?: 'terminal' | 'file';
 }
 
-const { session, window, recordedWith, size = 'card' } = Astro.props;
+const { session, window, recordedWith, size = 'step', kind = 'terminal' } = Astro.props;
 
 const transcript = session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 const lines = (text: string) => text.split('\n');
+const textSize = size === 'hero' ? 'text-[13px] md:text-sm' : 'text-xs sm:text-[13px]';
 ---
 
-<figure class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[0_24px_60px_-24px_rgba(24,39,75,0.35)]" data-replay>
+<figure
+  class="flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface-raised shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
+  data-window={kind}
+  data-replay={kind === 'terminal' ? '' : undefined}
+>
   <figcaption class="sr-only">{session.label}. Recorded from {recordedWith}.</figcaption>
-  <div class="flex items-center gap-3 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
+  <div class="flex items-center gap-3 border-b border-hairline bg-surface-sunk px-4 py-2.5">
     <span class="flex shrink-0 gap-1.5" aria-hidden="true">
-      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
-      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
-      <span class="h-3 w-3 rounded-full bg-gray-300"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
     </span>
-    <span class="flex-1 truncate text-center font-mono text-xs text-gray-500" aria-hidden="true">{window}</span>
-    <button
-      type="button"
-      class="group/toggle hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
-      aria-pressed="false"
-      aria-label={`Pause the animation: ${window}`}
-      data-replay-toggle
-    >
-      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
-      <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
-    </button>
+    <span class="flex-1 truncate text-center font-mono text-xs text-ink-muted" aria-hidden="true">{window}</span>
+    {kind === 'terminal' && (
+      <button
+        type="button"
+        class="group/toggle hidden h-6 w-6 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-control hover:text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
+        aria-pressed="false"
+        aria-label={`Pause the animation: ${window}`}
+        data-replay-toggle
+      >
+        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
+    )}
+    {kind === 'file' && <span class="h-6 w-6 shrink-0" aria-hidden="true"></span>}
   </div>
-  <div
-    class:list={[
-      'replay-screen flex-1 px-5 py-4 leading-relaxed data-[playing]:flex-none data-[playing]:overflow-hidden data-[scrolled]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]',
-      size === 'hero'
-        ? 'min-h-[22rem] text-[13px] data-[playing]:h-[22rem] md:min-h-[26rem] md:text-sm md:data-[playing]:h-[26rem]'
-        : 'min-h-[21rem] text-xs data-[playing]:h-[21rem]',
-    ]}
-    aria-hidden="true"
-    data-replay-screen
-  >
-    {session.steps.map((step) => (
-      <div class="mb-2 last:mb-0" data-step>
-        {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
-        <div class="whitespace-pre-wrap break-words text-neutral-900" dir="ltr" data-command={step.command}><span class="select-none text-gray-400">$ </span><span class="font-medium" data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
-        {lines(step.output).map((line) => (
-          <div class="min-h-[1lh] whitespace-pre-wrap break-words text-gray-600" dir="ltr" data-output>{line}</div>
+  {kind === 'file' ? (
+    <pre class:list={['replay-screen flex-1 whitespace-pre-wrap break-words px-5 py-4 leading-relaxed text-ink-body', textSize]} dir="ltr" data-file-body>{session.steps[0].output}</pre>
+  ) : (
+    <>
+      <div
+        class:list={[
+          'replay-screen flex-1 px-5 py-4 leading-relaxed data-[playing]:flex-none data-[playing]:overflow-hidden data-[scrolled]:[mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]',
+          textSize,
+          size === 'hero'
+            ? 'min-h-[22rem] data-[playing]:h-[22rem] md:min-h-[26rem] md:data-[playing]:h-[26rem]'
+            : 'min-h-[18rem] data-[playing]:h-[18rem]',
+        ]}
+        aria-hidden="true"
+        data-replay-screen
+      >
+        {session.steps.map((step) => (
+          <div class="mb-2 last:mb-0" data-step>
+            {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
+            <div class="whitespace-pre-wrap break-words text-ink-emphasis" dir="ltr" data-command={step.command}><span class="select-none text-ink-faint">$ </span><span class="font-medium" data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
+            {lines(step.output).map((line) => (
+              <div class="min-h-[1lh] whitespace-pre-wrap break-words text-ink-subtle" dir="ltr" data-output>{line}</div>
+            ))}
+          </div>
         ))}
       </div>
-    ))}
-  </div>
-  <pre class="sr-only">{transcript}</pre>
+      <pre class="sr-only">{transcript}</pre>
+    </>
+  )}
 </figure>
 
 <style>
