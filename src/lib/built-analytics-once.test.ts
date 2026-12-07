@@ -86,6 +86,7 @@ function served(address: string, from: string, seen: Set<string>): string {
 
 interface Script {
   at: number;
+  end: number;
   src: string | undefined;
   attributes: string;
   code: string;
@@ -102,7 +103,7 @@ function scriptsOf(html: string, page: string): Script[] {
     const code = [attributes, body, src ? served(src, pageDir, seen) : '', imported(body, pageDir, seen)].join('\n');
     const where = bodyOpen > -1 && m.index > bodyOpen ? '<body>' : '<head>';
     const label = `in ${where}: ${element.replace(/\s+/g, ' ').slice(0, 140)}`;
-    return { at: m.index, src, attributes, code, label };
+    return { at: m.index, end: m.index + element.length, src, attributes, code, label };
   });
   // A hydrated island names its code in attributes of <astro-island>, not in
   // a <script>: the component, its renderer and any before-hydration script.
@@ -114,7 +115,7 @@ function scriptsOf(html: string, page: string): Script[] {
       (url) => served(url[1], pageDir, seen),
     ).join('\n');
     const label = `island: ${element.replace(/\s+/g, ' ').slice(0, 140)}`;
-    return { at: m.index, src: undefined, attributes, code, label };
+    return { at: m.index, end: m.index + element.length, src: undefined, attributes, code, label };
   });
   return [...scripts, ...islands];
 }
@@ -143,7 +144,7 @@ suite('every built page loads each Vercel analytics product once, through its co
       // The hosted build hands each component a client config that holds the
       // deployment's own address for the product's script. A script that names
       // that address anywhere but in the config is a loader too.
-      const address = component.code.match(new RegExp(`"${config}":\\{"scriptSrc":"([^"]+)"`))?.[1];
+      const address = component.code.match(new RegExp(`"${config}":\\{[^{}]*?"scriptSrc":"([^"]+)"`))?.[1];
       const names = (s: Script) =>
         address !== undefined && s.code.replace(/"scriptSrc":"[^"]*"/g, '').includes(address);
       const loaders = scripts.filter((s) => loads.test(s.code) || names(s));
@@ -154,8 +155,11 @@ suite('every built page loads each Vercel analytics product once, through its co
       expect(loaders.includes(component), `the <${element}> component loads ${product}`).toBe(true);
       expect(component.code, `the component reads window.${hook}`).toContain(hook);
 
-      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, '');
-      expect(markup.match(new RegExp(`<${element}[\\s>]`, 'gi')) ?? [], `<${element}> appears once`).toHaveLength(1);
+      // The element as markup, not its name inside a script's text.
+      const elements = Array.from(html.matchAll(new RegExp(`<${element}[\\s>]`, 'gi'))).filter(
+        (m) => !scripts.some((s) => m.index >= s.at && m.index < s.end),
+      );
+      expect(elements, `<${element}> appears once`).toHaveLength(1);
 
       // The hook is read when the component starts, so the script that sets
       // it has to have run by then: earlier in the page, and not async.
