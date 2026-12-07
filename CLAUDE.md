@@ -10,8 +10,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
   `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`),
-  `features/reserved-words.astro` (a feature page: a thin page that hands one entry of
-  `src/lib/features` to the feature page template; there is no `/features` overview yet), and
+  `features/reserved-words.astro` and `features/enhanced-mode.astro` (the feature pages: each a
+  thin page that hands one entry of `src/lib/features` to the feature page template; there is no
+  `/features` overview yet), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
   `cookies.mdx`), the
@@ -38,8 +39,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   `LegalTable` (a legal document's table in its own sideways scroll box),
   `feature/FeaturePage` (the feature page template: a hero that mounts `PlanSteps` with the page's
   steps, the file with each feature's words marked in every language of the page, the same lines
-  before and after, the plans that include the features, a command to try, and the other feature
-  groups; it lays out what `src/lib/features/model.ts` builds and holds no words of its own)
+  before and after, the plans that include the features, the way the page ends (a command to try
+  or an account to create on a live page, Contact Sales alone on one that is not released), and the
+  other feature groups; it lays out what `src/lib/features/model.ts` builds and holds no words of
+  its own), `feature/CodeBlock` (a block of code that plays nothing: the lines of the example file
+  as one language reads them, for a hero that is not the plan steps)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -54,10 +58,14 @@ data. Page and layout changes are visual work and are reviewed as such.
   that file; see Gotchas), `features/` (the feature pages: `types.ts` is the shape a page fills in;
   `index.ts` holds `FEATURE_CATALOG`, every feature group by the plan steps it covers, and
   `FEATURE_PAGES`, the registry of pages that exist, so a group's name is a link only when its page is
-  registered; `reserved-words.ts` is the first page's own sentences; `model.ts` builds everything the
+  registered; `reserved-words.ts` and `enhanced-mode.ts` are each one page's own sentences: its
+  `availability` (`live` or `not-released`) and the words of each state it can be drawn in (`live`,
+  `notReleased`); `model.ts` builds everything the
   template renders, reading plans, feature numbers and feature names from `plan-steps.ts` and
   `COMPARE`; `example.ts` and `example-recording.mjs` read the plan steps' example file in each
-  recorded language out of `example.recorded.json`, what the published CLI printed; see Gotchas), and
+  language: what the packs localize out of `example.recorded.json`, what the published CLI printed,
+  and the words of your own code (names, comments, docstrings) out of `plan-steps-file.mjs`, where
+  they were written by hand in Hindi and Spanish; see Gotchas), and
   the co-located `*.test.ts` suites (`features.test.ts` covers the whole of `features/`).
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
@@ -89,15 +97,15 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-07). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-08). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the feature-page guards once per page in
 `FEATURE_PAGES` (and several of them once per language of the page), and the runtime-secret guard
 once per source file under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  964 passed | 2 expected fail (966)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  759 passed | 1 expected fail | 150 skipped (910)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  1174 passed | 2 expected fail (1176)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  925 passed | 1 expected fail | 187 skipped (1113)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -216,15 +224,56 @@ Facts behind those commands:
   each in an element that never shows there. `features.test.ts` carries that as an `it.fails`
   ledger; it comes out when `buildPlanSteps` leaves out what `only` leaves out. Native digits show
   only for a language whose recording ran the file with them typed, and the hover view's caption
-  says they are typed, not localized. The registry and `src/pages/features/` must list the same
+  says they are typed, not localized. A page that shows your own code (names, comments, docstrings)
+  has no recording for those words: they are read from `plan-steps-file.mjs`, token for token, never
+  typed again, and the test holds each view to that file's own `fileText` for the categories the
+  page shows. Such a page lists only the languages that file holds them in (English, Hindi,
+  Spanish; a page asked for another throws rather than make a word up) and says once, beside the
+  file, that they were written by hand (`byHand`). A page is about what its plan adds: its own
+  words are marked, the words of an earlier plan read localized with no mark. Each plan's tint on a
+  code window is held to 4.5:1 against every syntax colour the template uses, worked out from the
+  tokens in `globals.css`. A page has an `availability`, and is drawn from the words of its state alone: `live` and
+  `notReleased` each hold their own title, description, lead, plans sentence and by-hand sentence,
+  and a page flipped to a state it has no words for stops the build. A `live` page must be about
+  steps that are not behind a switch; it mounts the plan steps. A page that is `not-released`
+  mounts none (the model refuses: the plan steps would play its step as if a customer could use it,
+  and carry a terminal): its hero is the page's own file, playing nothing. It shows "Not released
+  yet." beside its plan and again where it ends, offers Contact Sales alone (a mail to the address
+  the pricing page's Team button uses, with a subject that names the feature), links to the app's
+  sign-up nowhere, and names the plans it belongs to without a check mark. `enhanced-mode.ts` holds
+  the words of both states and ships as `not-released`, since enhanced mode is not yet available to
+  customers; one word draws it `live`, and the test pins the state such a page ships in, so the word
+  and the pin change together. The state a page does not ship in is never built, so the test
+  draws a page that holds both states' words in each state from the model: as live, the plan steps it
+  would mount (their numbers and the file they open on), its two actions, its call to action and the
+  links of its live words, read against the built site; as not released, everything that state would
+  say (head, hero, sections, cards, captions), and no sentence of the other state. On the built page of one
+  that is not released the guards read the whole document: every word in it, in sight or not, the
+  head (title, description, the social tags), and each `aria-label`, `title`, `alt` and
+  `placeholder`. It holds no plan steps mount, no prompt and no command; no "Try It"; no claim; no
+  check mark anywhere in its content; no link to the app's sign-up; and no button but Contact
+  Sales, with every other link going to the comparison table or another feature page. A group
+  whose page is not released carries "Not released yet." on its card and in the list beside the
+  file on every page that names it; a group with no page yet is a live feature and carries none. No word a
+  not-released page says may be one of a list of claims (available, now, today, included, ships
+  with, comes with, ready, launch, get started, sign up, install), a command line or "Try It". That
+  list is a floor, not proof: it catches the words it names, and a sentence can claim the same in
+  other words, so a person still reads a not-released page before it ships. The Enhanced mode page
+  shows English and Hindi only: the example file's one Spanish word for `tax_rate` is the
+  organization's own term, and the model refuses a page that would show a registry term as a word
+  of its own features. No letter outside ASCII is typed in `src/lib/features/`, the feature
+  components or the feature pages (the digits table in `example-recording.mjs` apart): a word in
+  another script arrives from the recording or the example file only. The by-hand sentence must be
+  in plain sight: no hiding class or attribute on it or on anything that encloses it. The registry and `src/pages/features/` must list the same
   pages, and a link in a page's `<main>` must reach a section of the page, a built page (and an id
   on it) or an address in `LINKS`. On the built page, with no script, only the opening language is
   not `hidden` and the switch is out of sight; every right-to-left word in code sits in its own
-  `<bdi>`; every code view has a caption. `public/scripts/feature-page.js` runs against a stand-in
+  `<bdi>`; every code view has a caption, the page's own file in the hero of a page that is not
+  released included. `public/scripts/feature-page.js` runs against a stand-in
   page. In the template's stylesheet every `:hover` sits inside `@media (hover: hover)`: on a touch
   screen `:hover` stays on the last thing tapped, so a `:hover` outside it would keep a feature
   marked after a second tap let go of it; and a selector that needs `:has()` is never listed with
-  one that does not, so a browser without `:has()` keeps the other colours. The template mounts `PlanSteps` with `only` and places its three parts in the hero's own
+  one that does not, so a browser without `:has()` keeps the other colours. The stylesheet and policy rules here hold for every file in `src/components/feature/`. The template mounts `PlanSteps` with `only` and places its three parts in the hero's own
   grid by the component's `data-steps-*` names (and hides its plan heading, which the hero already
   shows); the test fails if the component stops carrying one of those names.
 
@@ -285,6 +334,16 @@ Facts behind those commands:
   `features.test.ts` fails while the two constants differ, while the two recorded files name
   different CLI versions, or while they word Hindi or Spanish differently. Never edit the file by hand. A
   feature page that shows a new language adds it to `RECORDED_LANGUAGES` first.
+- The plan steps number a step by its place among the steps that are live (0, 1, 2 and so on), and
+  a feature page numbers a feature by `feature` in `plan-steps.ts` (1 to 12). The two agree up to
+  the first step behind a switch (Error messages, 6); after it the plan steps read one lower
+  (Identifier names is their step 6 and feature 7). So that a page never gives one feature two
+  numbers, the model works out whether they agree, and where they do not the template takes the
+  digits out of the hero's badges (`.fp-hero-unnumbered`, by the component's `.ps-num` class): a
+  badge is then a dot that shows the step's state. The component already hides its badges from
+  screen readers (`aria-hidden`), so a screen reader hears no step number on any page, and still
+  hears the page's own feature numbers beside the file. Numbering by feature belongs to the
+  component (CORE-3100).
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

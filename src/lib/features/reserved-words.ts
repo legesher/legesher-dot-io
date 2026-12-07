@@ -8,20 +8,38 @@ import type { FeaturePage } from './types';
 
 export const RESERVED_WORDS: FeaturePage = {
   slug: 'reserved-words',
-  meta: {
-    title: 'Reserved words | Legesher',
-    description:
-      "Python's keywords, built-in functions and exception names, in your language. See one Python file in English, Hindi, Spanish, Arabic and Amharic, as the Legesher Language Packs localize it on every plan.",
-  },
   // The owner's words, 7 Dec 2026: the headline names Python. The breadcrumb still names the feature.
   // Two lines on every screen, broken at the comma.
   headline: ['Python,', 'in your language'],
-  lead: "Python's keywords, built-in functions and exception names, in your language. Write them, read them and run them.",
-  actions: [
-    { label: 'Try It', href: '#try' },
-    { label: 'See Plans', href: '#plans' },
-  ],
-  opening: 'english',
+  availability: 'live',
+  live: {
+    meta: {
+      title: 'Reserved words | Legesher',
+      description:
+        "Python's keywords, built-in functions and exception names, in your language. See one Python file in English, Hindi, Spanish, Arabic and Amharic, as the Legesher Language Packs localize it on every plan.",
+    },
+    lead: "Python's keywords, built-in functions and exception names, in your language. Write them, read them and run them.",
+    plansText: 'Reserved words come with the Legesher Language Packs. They start on Community and stay with you on every plan.',
+    hero: { kind: 'steps', opening: 'english' },
+    actions: [
+      { label: 'Try It', href: '#try' },
+      { label: 'See Plans', href: '#plans' },
+    ],
+    cta: {
+      kind: 'command',
+      heading: 'Try it',
+      terminal: {
+        title: 'In your terminal',
+        language: 'hi',
+        link: { label: 'Get the Legesher CLI', href: LINKS.cli },
+      },
+      browser: {
+        title: 'In your browser',
+        text: 'Write Python in your language in the playground. There is nothing to install.',
+        link: { label: 'Open The Playground', href: LINKS.playground },
+      },
+    },
+  },
   languages: ['en', 'hi', 'es', 'ar', 'am'],
   shown: 'hi',
   find: {
@@ -39,22 +57,7 @@ export const RESERVED_WORDS: FeaturePage = {
   },
   plans: {
     heading: 'On every plan',
-    text: 'Reserved words come with the Legesher Language Packs. They start on Community and stay with you on every plan.',
     includedIn: ['community', 'pro', 'team'],
     link: { label: 'Compare plans', href: '/pricing#features' },
-  },
-  cta: {
-    kind: 'command',
-    heading: 'Try it',
-    terminal: {
-      title: 'In your terminal',
-      language: 'hi',
-      link: { label: 'Get the Legesher CLI', href: LINKS.cli },
-    },
-    browser: {
-      title: 'In your browser',
-      text: 'Write Python in your language in the playground. There is nothing to install.',
-      link: { label: 'Open The Playground', href: LINKS.playground },
-    },
   },
 };

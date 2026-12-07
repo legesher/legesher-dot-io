@@ -6,9 +6,11 @@
 // FEATURE_PAGES: nothing on the site points at a page that does not exist.
 // A new feature page adds its content file to FEATURE_PAGES, and the guards in
 // src/lib/features.test.ts then check it like the others.
-import { COMPARE } from '../pricing';
+import { LINKS } from '../links';
+import { COMPARE, PLANS } from '../pricing';
+import { ENHANCED_MODE } from './enhanced-mode';
 import { RESERVED_WORDS } from './reserved-words';
-import type { FeatureEntry, FeaturePage } from './types';
+import type { FeatureEntry, FeaturePage, Link } from './types';
 
 /** A row's short description in the feature table, so a card says what the table says. */
 const detail = (feature: string) => {
@@ -41,7 +43,18 @@ export const FEATURE_CATALOG: readonly FeatureEntry[] = [
 ];
 
 /** Every feature page that exists, by address under /features/. */
-export const FEATURE_PAGES: readonly FeaturePage[] = [RESERVED_WORDS];
+export const FEATURE_PAGES: readonly FeaturePage[] = [RESERVED_WORDS, ENHANCED_MODE];
+
+/**
+ * The one action of a page that is not released: a mail to sales whose subject
+ * names the feature. The label is the pricing page's own, and the address is
+ * built as that page builds its Team button (its helper is not exported), so
+ * the two read alike; features.test.ts holds them together.
+ */
+export const contactSales = (subject: string): Link => ({
+  label: PLANS.find((plan) => plan.id === 'team')!.cta.label,
+  href: `${LINKS.email}?subject=${encodeURIComponent(subject)}`,
+});
 
 /**
  * The overview of every feature. It does not exist yet, so it has no address:
@@ -60,14 +73,22 @@ export const WORDS = {
   after: (language: string) => `After, in ${language}`,
   included: 'Included',
   notIncluded: 'Not included',
+  /** The mark of a feature that is not released, beside the plan in the hero and again in the last section. */
+  notReleased: 'Not released yet.',
+  /** A plan a feature belongs to, said without a check mark: nothing here reads as "you can use this". */
+  partOf: (plan: string) => `Part of ${plan}`,
   more: 'More in your language',
   /**
    * What a screen reader hears before the file of the hover view. Native
    * digits are typed by the file's author, never written by a plan, so the
-   * caption says so where a language of the page shows them.
+   * caption says so where a language of the page shows them. On a page that
+   * is not released, the plan does not localize anything yet: the file is an
+   * example of what it will.
    */
-  findCaption: (file: string, plan: string, typedDigits: boolean) =>
-    `${file}, with the words ${plan} localizes marked.${typedDigits ? " Its numbers are typed in the script's own digits, where the script has them." : ''} The list after it names the words each feature localizes.`,
+  findCaption: (file: string, plan: string, typedDigits: boolean, released: boolean) =>
+    `${file}, ${released ? `with the words ${plan} localizes marked` : `an example with the words ${plan} will localize marked`}.${typedDigits ? " Its numbers are typed in the script's own digits, where the script has them." : ''} The list after it names the words each feature ${released ? 'localizes' : 'will localize'}.`,
+  /** What a screen reader hears before the file in the hero of a page that is not released. */
+  fileCaption: (file: string, language: string, plan: string) => `${file} in ${language}, an example with the words ${plan} will localize marked.`,
   /** What a screen reader hears before the terminal. */
   terminalCaption: (command: string, file: string, language: string) => `The command ${command}, and what it prints: ${file} in ${language}.`,
 } as const;

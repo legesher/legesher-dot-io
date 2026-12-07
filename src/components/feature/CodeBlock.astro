@@ -1,0 +1,70 @@
+---
+// A block of code that plays nothing (CORE-3095): the lines of the example
+// file as one language reads them, for the views of a feature page that are
+// pictures and not the hover view. Each localized word is its own <bdi>, so a
+// right-to-left word keeps its place; the block reads left to right, scrolls
+// sideways inside itself, and can be reached and scrolled from the keyboard.
+// The plan's colour comes from the page (--fp-plan, --fp-tint).
+import type { CodeSegment } from '@/lib/features/model';
+
+interface Props {
+  lines: readonly (readonly CodeSegment[])[];
+  /** The language the lines are in, by code. */
+  language: string;
+  /** What a screen reader hears for the block. */
+  label: string;
+  /** How a marked word is drawn: solid in the plan's colour, or tinted with its syntax colour kept. */
+  marks?: 'solid' | 'tint';
+  /** Which lines of which language the block holds ("hi:10-10"), for the guards that read the built page. */
+  id: string;
+  class?: string;
+}
+
+const { lines, language, label, marks = 'solid', id, class: extra } = Astro.props;
+
+// Tailwind finds classes by reading this file, so each is written out whole.
+const SYNTAX = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-band-muted',
+  op: 'text-syntax-op',
+  plain: '',
+} as const;
+---
+
+{/* Each line is one unbroken run of spans: its spaces are the file's own (white-space: pre). */}
+<div class:list={['cb-mono cb-scroll overflow-x-auto text-band-code', extra]} dir="ltr" tabindex="0" role="group" aria-label={label} data-code data-view-code={id}>
+  {lines.map((line) => (
+    <div class="cb-line" data-line>{line.map((segment) => segment.marked ? <bdi class:list={marks === 'tint' ? ['cb-tint', SYNTAX[segment.syn]] : ['cb-mark']} lang={language} data-marked>{segment.text}</bdi> : segment.word ? <bdi class={SYNTAX[segment.syn] || undefined} lang={language}>{segment.text}</bdi> : <span class={SYNTAX[segment.syn] || undefined}>{segment.text}</span>)}</div>
+  ))}
+</div>
+
+<style>
+  /* Code in a Noto face served from the site, for every script the example holds. */
+  .cb-mono {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
+  }
+  .cb-line {
+    min-height: 1.75rem;
+    line-height: 1.75rem;
+    white-space: pre;
+  }
+  /* A word the view is about: tinted with its syntax colour kept, or solid in the plan's colour. */
+  .cb-tint,
+  .cb-mark {
+    border-radius: 4px;
+    padding: 1px 3px;
+    background-color: rgb(var(--fp-plan) / var(--fp-tint));
+  }
+  .cb-mark {
+    background-color: rgb(var(--fp-plan));
+    color: rgb(var(--on-brand));
+  }
+  .cb-scroll:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: -2px;
+  }
+</style>

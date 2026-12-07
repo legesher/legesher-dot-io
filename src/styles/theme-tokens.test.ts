@@ -182,8 +182,9 @@ describe('no template names a raw colour', () => {
     }
     const missing = [...used].filter(
       // --ps-mark is the plan steps' own: the colour of the plan being shown, set from the brand tokens.
-      // --fp-plan is the feature pages' own: the colour of a plan, set from the same brand tokens.
-      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && name !== '--ps-mark' && name !== '--fp-plan',
+      // --fp-plan is the feature pages' own: the colour of a plan, set from the same brand tokens,
+      // and --fp-tint how strong that colour's tint is on a code window (a number, not a colour).
+      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && name !== '--ps-mark' && name !== '--fp-plan' && name !== '--fp-tint',
     );
     expect(missing).toEqual([]);
   });
