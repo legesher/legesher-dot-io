@@ -185,11 +185,11 @@ export const STEPS: readonly StepDef[] = [
   },
   {
     id: 'run',
-    title: 'Run it',
+    // 8 Dec 2026: "Fix it and run" on every version, as the canvas has it.
+    title: 'Fix it and run',
     desc: 'The same output as the English file',
     waits: [4500],
     when: [
-      { flag: 'hindiErrorMessages', title: 'Fix it and run' },
       { flag: 'sharedCodeDictionary', desc: 'The same output in every language' },
     ],
     source: { kind: 'recorded', run: 'hindi' },

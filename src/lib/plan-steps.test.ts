@@ -121,7 +121,7 @@ describe('steps that are not live', () => {
     hindiErrorMessages: {
       steps: ['error-messages'],
       // The words of the Hindi traceback, and the title that goes with the mistake.
-      words: ['ट्रेसबैक', 'त्रुटिप्रकार', 'पंक्ति', 'Fix it and run', 'errcmd', '"mistake"'],
+      words: ['ट्रेसबैक', 'त्रुटिप्रकार', 'पंक्ति', 'errcmd', '"mistake"'],
     },
     tracebackFollowsNames: { steps: [], words: [] },
     packageVocabulary: {
