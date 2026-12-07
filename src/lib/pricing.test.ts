@@ -913,7 +913,7 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(LEAD_IN_LINES).toEqual(['Your next innovation', 'shouldn\u2019t get', 'lost in translation.']);
     expect(LEAD_IN).toBe(LEAD_IN_LINES.join(' '));
     const band = main.slice(main.lastIndexOf('<section', main.indexOf('id="lead-in"')), main.indexOf('</section>', main.indexOf('id="lead-in"')));
-    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-band-lead\b/);
+    expect(band.match(/<div\b[^>]*data-lead-in-band[^>]*>/)?.[0]).toMatch(/\bbg-lead-band\b/);
     // 3 Dec 2026: no fade. The bubbles drift within the band, which clips
     // them, so they never reach the white below.
     expect(band).not.toMatch(/data-lead-in-fade|bg-gradient-to-b/);

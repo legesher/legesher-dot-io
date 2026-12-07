@@ -225,9 +225,11 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
         line in the mono face on the left with the link on to the feature table under it, the
         bubbles on the right, on charcoal. The bubbles drift within the band as the page scrolls
         (parallax, off under reduced motion), and the band clips them, so they never reach the white.
+        In dark there is no band: the ground is the page's own, and the clip fades out over the
+        band's padding so no edge shows.
         The bubbles are one picture, silent to screen readers; the line is real text. */}
     <section id="lead-in" class="overflow-x-clip" data-lead-in-section>
-      <div class="relative overflow-hidden bg-band-lead py-16" data-lead-in-band>
+      <div class="relative overflow-hidden bg-lead-band py-16 dark:[-webkit-mask-image:linear-gradient(to_bottom,transparent,rgb(var(--shade))_4rem,rgb(var(--shade))_calc(100%_-_4rem),transparent)] dark:[mask-image:linear-gradient(to_bottom,transparent,rgb(var(--shade))_4rem,rgb(var(--shade))_calc(100%_-_4rem),transparent)]" data-lead-in-band>
         <div class="container mx-auto max-w-6xl px-4">
           <div class="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14" data-lead-in-art>
             <div>

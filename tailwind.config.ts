@@ -104,6 +104,7 @@ export default {
         mark: { danger: tok('mark-danger'), success: tok('mark-success') },
         'on-action': tok('on-action'),
         'on-brand': tok('on-brand'),
+        'lead-band': tok('lead-band'),
         'on-coral': tok('on-coral'),
         shade: tok('shade'),
 
@@ -128,7 +129,6 @@ export default {
           'edge-soft': tok('band-edge-soft'),
           deep: tok('band-deep'),
           panel: tok('band-panel'),
-          lead: tok('band-lead'),
           ink: tok('band-ink'),
           'ink-soft': tok('band-ink-soft'),
           code: tok('band-code'),

@@ -55,7 +55,6 @@
   --band-edge-soft: 55 65 81;
   --band-deep: 17 17 17;
   --band-panel: 39 39 39;
-  --band-lead: 61 61 61;
   --band-ink: 255 255 255;
   --band-ink-soft: 217 221 224;
   --band-code: 229 231 235;
@@ -137,6 +136,9 @@
   --on-action: 2 8 23;
   --on-brand: 23 23 23;
   --knob-edge: 224 224 224;
+  /* The pricing page's speech-bubble band: charcoal in light; in dark it is
+     the page itself, with no band. */
+  --lead-band: 61 61 61;
 }
 
 /* Dark: the same names, flipped. Applied when the device asks for it, unless
@@ -195,6 +197,7 @@
     --on-action: 20 20 20;
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
+    --lead-band: 20 20 20;
   }
 }
 
@@ -250,6 +253,7 @@
     --on-action: 20 20 20;
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
+    --lead-band: 20 20 20;
   }
 }
 

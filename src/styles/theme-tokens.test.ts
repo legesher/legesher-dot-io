@@ -75,6 +75,16 @@ describe('globals.css: the dark tokens', () => {
     expect(names(light).filter((name) => !darkNames.has(name))).toEqual([]);
   });
 
+  // The pricing page's speech-bubble band is charcoal in light and, in dark,
+  // the page itself: no band.
+  it('makes the pricing lead band the page background in dark, and keeps it charcoal in light', () => {
+    const value = (declarations: string[], name: string) =>
+      declarations.find((d) => d.startsWith(`${name}:`))?.split(':')[1].trim();
+    expect(value(deviceDark, '--lead-band')).toBeDefined();
+    expect(value(deviceDark, '--lead-band')).toBe(value(deviceDark, '--bg'));
+    expect(value(light, '--lead-band')).toBe('61 61 61');
+  });
+
   it('never redefines the brand, band or syntax colours', () => {
     const constant = names(fixed).filter((name) => name.startsWith('--'));
     expect(constant.length).toBeGreaterThan(10);
