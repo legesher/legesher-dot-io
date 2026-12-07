@@ -210,7 +210,7 @@ Facts behind those commands:
   `src/lib/products.test.ts` fails when its sessions, labels, commands or exit statuses differ from
   the spec, the version differs, or a throwaway path shows; edited output itself is caught only by
   recording again. The recorder stops instead of recording a step whose exit status or output differs
-  from what its card claims, or that prints a throwaway path.
+  from what its step claims, or that prints a throwaway path.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

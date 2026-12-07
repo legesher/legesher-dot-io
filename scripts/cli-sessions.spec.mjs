@@ -35,7 +35,7 @@ const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n'
 // run before it starts (not shown), then the steps the page types out. Each
 // step names the exit status it must end with and a piece of text its output
 // must contain; the script stops instead of recording a run that does not
-// show what the card says it shows.
+// show what its step says it shows.
 export const SESSIONS = {
   hero: {
     label: 'Translating greet.py into Arabic, printing the Arabic file, then running it',
