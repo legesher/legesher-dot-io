@@ -181,7 +181,8 @@ describe('no template names a raw colour', () => {
       for (const match of text.matchAll(/tok\('([a-z][\w-]*)'\)/g)) used.add(`--${match[1]}`);
     }
     const missing = [...used].filter(
-      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name',
+      // --ps-mark is the plan steps' own: the colour of the plan being shown, set from the brand tokens.
+      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && name !== '--ps-mark',
     );
     expect(missing).toEqual([]);
   });

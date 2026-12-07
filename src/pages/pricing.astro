@@ -1,7 +1,8 @@
 ---
 // Pricing (CORE-2098): the plans, with the founding offer as a banner on
 // Pro, the open source every plan is built on, the features of each
-// plan, and the FAQ.
+// plan, and the FAQ. Between the plans and the lead-in, the plan steps
+// (CORE-3083) walk one Python file through what each plan localizes.
 // Every price, plan name and plan promise comes from src/lib/pricing.ts; this
 // file only lays them out. The questions are native <details> elements, so
 // they need no script; the feature-row tips load one external script, and the
@@ -12,7 +13,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
+import PlanSteps from '../components/PlanSteps.astro';
 import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_LINES, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { INTRO as PLAN_STEPS_INTRO } from '@/lib/plan-steps';
 
 
 const linkClass =
@@ -218,6 +221,21 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
         </ul>
         {/* 3 Dec 2026: the price terms right under the cards. */}
         <p class="mt-8 text-center text-sm text-ink-subtle" data-price-terms>{PRICE_TERMS}</p>
+      </div>
+    </section>
+
+    {/* 7 Dec 2026: the plan steps, between the plans and the speech-bubble band: one Python file
+        in a code editor, localized step by step, with the steps listed by plan beside it. It shows
+        live features only; src/lib/plan-steps.ts holds the steps and the switches for the rest. */}
+    <section id="plan-steps" class="py-16 scroll-mt-20 md:py-20" aria-labelledby="plan-steps-heading">
+      <div class="container mx-auto max-w-6xl px-4">
+        <div class="mx-auto max-w-3xl text-center">
+          <h2 id="plan-steps-heading" class="text-3xl font-bold leading-tight md:text-4xl">{PLAN_STEPS_INTRO.heading}</h2>
+          <p class="mt-4 text-lg text-ink-soft" data-plan-steps-lead>{PLAN_STEPS_INTRO.lead}</p>
+        </div>
+        <div class="mt-10">
+          <PlanSteps />
+        </div>
       </div>
     </section>
 

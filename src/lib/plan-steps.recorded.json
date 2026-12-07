@@ -1,0 +1,57 @@
+{
+  "recorded": {
+    "cli": "legesher 0.28.3",
+    "python": "3.12.13",
+    "platform": "macOS",
+    "date": "2026-12-07",
+    "script": "scripts/record-plan-steps.mjs",
+    "standIn": "huggingface_hub is a two-line stand-in module beside the file, so no run needs the network.",
+    "paths": "The working folder is shown as ~/demo."
+  },
+  "runs": {
+    "english": {
+      "file": "from huggingface_hub import snapshot_download\n\nclass Invoice:\n    def total(self, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        if tax_rate < 0:\n            raise ValueError\n        # add tax to the base amount\n        base = sum(prices)\n        return round(base * (1 + tax_rate), 2)\n\n    @classmethod\n    def new(cls):\n        return cls()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nprint(Invoice.new().total([40, 60], 0.18))\n",
+      "command": "python invoice.py",
+      "output": "118.0",
+      "exit": 0
+    },
+    "localizeHindi": {
+      "file": "from huggingface_hub import snapshot_download\n\nclass Invoice:\n    def total(self, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        if tax_rate < 0:\n            raise ValueError\n        # add tax to the base amount\n        base = sum(prices)\n        return round(base * (1 + tax_rate), 2)\n\n    @classmethod\n    def new(cls):\n        return cls()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nprint(Invoice.new().total([40, 60], 0.18))\n",
+      "command": "legesher translate invoice.py --to hi --output invoice_hi.py",
+      "output": "✓ Translated invoice.py → invoice_hi.py",
+      "exit": 0,
+      "written": "से huggingface_hub इंपोर्ट snapshot_download\n\nक्लास Invoice:\n    परिभाषितकरना total(स्वयं, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        अगर tax_rate < 0:\n            उठाना ग़लतमान\n        # add tax to the base amount\n        base = जोड़ना(prices)\n        वापसी गोलाकार(base * (1 + tax_rate), 2)\n\n    @क्लासविथमेथड\n    परिभाषितकरना new(स्वयंवर्ग):\n        वापसी स्वयंवर्ग()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nप्रिंटकरना(Invoice.new().total([40, 60], 0.18))\n"
+    },
+    "localizeSpanish": {
+      "file": "from huggingface_hub import snapshot_download\n\nclass Invoice:\n    def total(self, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        if tax_rate < 0:\n            raise ValueError\n        # add tax to the base amount\n        base = sum(prices)\n        return round(base * (1 + tax_rate), 2)\n\n    @classmethod\n    def new(cls):\n        return cls()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nprint(Invoice.new().total([40, 60], 0.18))\n",
+      "command": "legesher translate invoice.py --to es --output invoice_es.py",
+      "output": "✓ Translated invoice.py → invoice_es.py",
+      "exit": 0,
+      "written": "desde huggingface_hub importar snapshot_download\n\nclase Invoice:\n    definir total(mismo, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        si tax_rate < 0:\n            levantar errordevalor\n        # add tax to the base amount\n        base = sumar(prices)\n        devolver redondear(base * (1 + tax_rate), 2)\n\n    @métododeclase\n    definir new(misma_clase):\n        devolver misma_clase()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nimprimir(Invoice.new().total([40, 60], 0.18))\n"
+    },
+    "hindi": {
+      "file": "से huggingface_hub इंपोर्ट snapshot_download\n\nक्लास बिल:\n    परिभाषितकरना कुल(स्वयं, कीमतें, जीएसटी_दर):\n        \"\"\"कर सहित कुल राशि लौटाता है।\"\"\"\n        अगर जीएसटी_दर < ०:\n            उठाना ग़लतमान\n        # मूल राशि में कर जोड़ें\n        मूल = जोड़ना(कीमतें)\n        वापसी गोलाकार(मूल * (१ + जीएसटी_दर), २)\n\n    @क्लासविथमेथड\n    परिभाषितकरना नया(स्वयंवर्ग):\n        वापसी स्वयंवर्ग()\n\nदरें = snapshot_download(repo_id=\"acme/rates\")\nप्रिंटकरना(बिल.नया().कुल([४०, ६०], ०.१८))\n",
+      "command": "legesher run invoice.py --lang hi",
+      "output": "118.0",
+      "exit": 0
+    },
+    "hindiMistake": {
+      "file": "से huggingface_hub इंपोर्ट snapshot_download\n\nक्लास बिल:\n    परिभाषितकरना कुल(स्वयं, कीमतें, जीएसटी_दर):\n        \"\"\"कर सहित कुल राशि लौटाता है।\"\"\"\n        अगर जीएसटी_दर < ०:\n            उठाना ग़लतमान\n        # मूल राशि में कर जोड़ें\n        मूल = जोड़ना(कीमतें)\n        वापसी गोलाकार(मूल * (१ + जीएसटी_दर), २)\n\n    @क्लासविथमेथड\n    परिभाषितकरना नया(स्वयंवर्ग):\n        वापसी स्वयंवर्ग()\n\nदरें = snapshot_download(repo_id=\"acme/rates\")\nप्रिंटकरना(बिल.नया().कुल([४०, \"६०\"], ०.१८))\n",
+      "command": "legesher run invoice.py --lang hi",
+      "output": "Traceback (most recent call last):\n  File \"~/demo/invoice.py\", line 17, in <module>\n    प्रिंटकरना(बिल.नया().कुल([४०, \"६०\"], ०.१८))\n  File \"~/demo/invoice.py\", line 9, in कुल\n    मूल = जोड़ना(कीमतें)\nत्रुटिप्रकार: unsupported operand type(s) for +: 'int' and 'str'",
+      "exit": 1
+    },
+    "spanish": {
+      "file": "desde huggingface_hub importar snapshot_download\n\nclase Invoice:\n    definir total(mismo, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        si tax_rate < 0:\n            levantar errordevalor\n        # add tax to the base amount\n        base = sumar(prices)\n        devolver redondear(base * (1 + tax_rate), 2)\n\n    @métododeclase\n    definir new(misma_clase):\n        devolver misma_clase()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nimprimir(Invoice.new().total([40, 60], 0.18))\n",
+      "command": "legesher run invoice.py --lang es",
+      "output": "118.0",
+      "exit": 0
+    },
+    "spanishMistake": {
+      "file": "desde huggingface_hub importar snapshot_download\n\nclase Invoice:\n    definir total(mismo, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        si tax_rate < 0:\n            levantar errordevalor\n        # add tax to the base amount\n        base = sumar(prices)\n        devolver redondear(base * (1 + tax_rate), 2)\n\n    @métododeclase\n    definir new(misma_clase):\n        devolver misma_clase()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nimprimir(Invoice.new().total([40, \"60\"], 0.18))\n",
+      "command": "legesher run invoice.py --lang es",
+      "output": "Rastreo (llamada más reciente al final):\n  Archivo \"~/demo/invoice.py\", línea 17, en <module>\n    imprimir(Invoice.new().total([40, \"60\"], 0.18))\n  Archivo \"~/demo/invoice.py\", línea 9, en total\n    base = sumar(prices)\nerrordetipo: tipo(s) de operando no soportado(s) para +: 'int' y 'str'",
+      "exit": 1
+    }
+  }
+}
