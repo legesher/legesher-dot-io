@@ -19,6 +19,13 @@ import { PUBLIC_POSTHOG_KEY } from 'astro:env/client';
 // public/scripts/privacy-signals.js comes before both Vercel components: it
 // sets the beforeSend hooks they read when they start, so Do Not Track and
 // Global Privacy Control stop their events too (src/lib/privacy-signals.test.ts).
+//
+// public/scripts/theme.js is the first script in <head>, before the stylesheet
+// Astro appends: it reads the visitor's Light or Dark choice (kept in this
+// browser only) and sets data-theme on <html> before anything paints, so a
+// pinned theme never flashes the other one. It blocks on purpose and is tiny.
+// With scripts off, the device setting still applies through the
+// prefers-color-scheme block in globals.css (src/lib/theme.test.ts).
 
 interface Props {
   title: string;
@@ -50,6 +57,8 @@ const socialImageURL = new URL(image, site).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="/scripts/theme.js" is:inline></script>
     <link rel="icon" type="image/svg+xml" href="/Peggy-Headshot.svg" />
     <link rel="icon" type="image/png" href="/Peggy-Headshot@4x.png" />
     <meta name="generator" content={Astro.generator} />
@@ -92,19 +101,9 @@ const socialImageURL = new URL(image, site).toString();
 </html>
 
 <style is:global>
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-  }
-
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
     margin: 0;
     min-height: 100vh;
     scroll-behavior: smooth;

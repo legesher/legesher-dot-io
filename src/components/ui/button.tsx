@@ -8,12 +8,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // The site's buttons bring their own ground (primary-button,
+        // secondary-button, yellow-button in globals.css, or a plan colour);
+        // this sets the text on it.
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "text-primary-foreground shadow",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+        // The edge takes the text colour, and the ground clears on hover, as
+        // the outline button always has here.
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-current bg-background shadow-sm hover:bg-transparent hover:text-inherit",
         secondary:
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",

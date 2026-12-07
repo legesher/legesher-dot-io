@@ -1,14 +1,15 @@
 ---
 import { LINKS } from '@/lib/links';
+import ThemeSwitch from './ThemeSwitch.astro';
 
 const currentYear = new Date().getFullYear();
 ---
 
 <footer class="relative">
   <img src="/Space-Wide.svg" alt="Space background" class="w-full block absolute inset-0 -z-10" />
-  <div class="absolute inset-0 bg-gradient-to-b from-white to-transparent -z-10"></div>
+  <div class="absolute inset-0 bg-gradient-to-b from-bg to-transparent dark:to-bg -z-10"></div>
   <div class="container mx-auto px-4 relative">
-    <div class="border-t border-brand-gray mb-8"></div>
+    <div class="border-t border-rule mb-8"></div>
     <div class="flex flex-col md:flex-row items-center justify-between">
       <div class="flex items-center space-x-2 mb-4 md:mb-0">
         <img src="/Peggy-Headshot.svg" alt="Legesher Logo" class="h-8 w-8">
@@ -45,13 +46,14 @@ const currentYear = new Date().getFullYear();
           <span class="sr-only">Instagram</span>
         </a>
       </div>
-      <div class="text-sm text-brand-gray flex flex-col md:items-end gap-1">
+      <div class="text-sm text-ink-faint flex flex-col md:items-end gap-1">
         <div class="flex items-center gap-4">
-          <a href="/privacy" class="hover:text-brand-cyan transition-colors duration-300">Privacy Policy</a>
-          <a href="/terms" class="hover:text-brand-cyan transition-colors duration-300">Terms of Service</a>
-          <a href="/usage-policy" class="hover:text-brand-cyan transition-colors duration-300">Usage Policy</a>
-          <a href="/cookies" class="hover:text-brand-cyan transition-colors duration-300">Cookie Policy</a>
+          <a href="/privacy" class="hover:text-tone-cyan transition-colors duration-300">Privacy Policy</a>
+          <a href="/terms" class="hover:text-tone-cyan transition-colors duration-300">Terms of Service</a>
+          <a href="/usage-policy" class="hover:text-tone-cyan transition-colors duration-300">Usage Policy</a>
+          <a href="/cookies" class="hover:text-tone-cyan transition-colors duration-300">Cookie Policy</a>
         </div>
+        <ThemeSwitch />
         <div>© {currentYear} Legesher. All rights reserved.</div>
       </div>
     </div>

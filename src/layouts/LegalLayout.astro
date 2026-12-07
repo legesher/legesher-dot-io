@@ -50,22 +50,22 @@ const sections = headings
 
 // One brand tint per audience, so a document for one audience reads apart at a glance.
 const AUDIENCE_TINT: Record<string, string> = {
-  'All users': 'bg-brand-background-cyan',
-  Individual: 'bg-brand-light-yellow',
-  Business: 'bg-brand-background-coral',
+  'All users': 'bg-wash-cyan',
+  Individual: 'bg-wash-yellow',
+  Business: 'bg-wash-coral',
 };
 // The icon on the type tag: a balance for terms, a page for a policy.
 const TYPE_ICON = { Terms: Scale, Policy: FileText } as const;
 const TypeIcon = TYPE_ICON[type];
-const TAG = 'inline-flex items-center rounded px-2 py-0.5 text-xs font-medium text-gray-900';
-const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t border-gray-200 py-3';
+const TAG = 'inline-flex items-center rounded px-2 py-0.5 text-xs font-medium text-ink-strong';
+const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t border-hairline py-3';
 ---
 
 <Layout title={pageTitle} description={description}>
   <Header />
-  <main class="pt-16 pb-20 bg-white print:p-0">
+  <main class="pt-16 pb-20 bg-background print:p-0">
     <section data-legal-hero class="container mx-auto px-4 flex flex-col items-center text-center pt-24 pb-16 md:pt-32 md:pb-24 print:items-start print:text-left print:p-0 print:pb-6">
-      <h1 class="font-display text-4xl md:text-6xl font-bold tracking-tight text-gray-900">{title}</h1>
+      <h1 class="font-display text-4xl md:text-6xl font-bold tracking-tight text-ink-strong">{title}</h1>
       <ButtonLink href={pdfHref(entry.id)} download size="lg" class="secondary-button mt-8 gap-2 print:hidden">
         Download PDF
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
@@ -74,40 +74,40 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
 
     <div class="container mx-auto px-4 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-16 xl:grid-cols-[13rem_minmax(0,1fr)_17rem] 2xl:gap-x-24 print:block print:max-w-none print:p-0">
       <aside aria-label="Document details" class="mb-8 lg:col-start-2 lg:row-start-1 lg:mx-auto lg:w-full lg:max-w-[44rem] xl:mx-0 xl:mb-0 xl:max-w-none xl:col-start-3 xl:sticky xl:top-28 xl:self-start print:mb-6 print:max-w-none">
-        <dl class="text-sm border-b border-gray-200">
+        <dl class="text-sm border-b border-hairline">
           <div class={ROW}>
-            <dt class="text-gray-500">Effective</dt>
-            <dd class="text-gray-900">{date}</dd>
+            <dt class="text-ink-muted">Effective</dt>
+            <dd class="text-ink-strong">{date}</dd>
           </div>
           <div class={ROW}>
-            <dt class="text-gray-500">Type</dt>
+            <dt class="text-ink-muted">Type</dt>
             <dd data-type>
-              <span class={`${TAG} gap-1.5 bg-gray-100`}>
-                <TypeIcon className="h-3.5 w-3.5 text-gray-600" aria-hidden="true" data-icon={type.toLowerCase()} />
+              <span class={`${TAG} gap-1.5 bg-surface-muted`}>
+                <TypeIcon className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" data-icon={type.toLowerCase()} />
                 {type}
               </span>
             </dd>
           </div>
           <div class={ROW}>
-            <dt class="text-gray-500">Audience</dt>
+            <dt class="text-ink-muted">Audience</dt>
             <dd data-audience>
               <span class={`${TAG} ${AUDIENCE_TINT[audience]}`}>{audience}</span>
             </dd>
           </div>
           <div class={ROW}>
-            <dt class="text-gray-500">Language</dt>
-            <dd class="text-gray-900">English</dd>
+            <dt class="text-ink-muted">Language</dt>
+            <dd class="text-ink-strong">English</dd>
           </div>
         </dl>
       </aside>
 
-      <details class="lg:hidden mb-8 border-y border-gray-200 print:hidden">
-        <summary class="cursor-pointer py-3 text-sm font-medium text-gray-900">On this page</summary>
+      <details class="lg:hidden mb-8 border-y border-hairline print:hidden">
+        <summary class="cursor-pointer py-3 text-sm font-medium text-ink-strong">On this page</summary>
         <ol class="pb-3 text-sm">
           {sections.map((section) => (
             <li>
-              <a href={`#${section.slug}`} class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-1.5 text-gray-800 hover:text-brand-cyan transition-colors duration-300">
-                <span class="font-mono text-xs text-gray-500 pt-0.5">{section.number}</span>
+              <a href={`#${section.slug}`} class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-1.5 text-ink-body hover:text-tone-cyan transition-colors duration-300">
+                <span class="font-mono text-xs text-ink-muted pt-0.5">{section.number}</span>
                 <span>{section.text}</span>
               </a>
             </li>
@@ -116,11 +116,11 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
       </details>
 
       <nav aria-label="Sections" class="hidden lg:block lg:col-start-1 lg:row-start-1 lg:row-span-2 xl:row-span-1 lg:sticky lg:top-28 lg:self-start lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto print:hidden">
-        <ol class="text-sm border-b border-gray-200">
+        <ol class="text-sm border-b border-hairline">
           {sections.map((section) => (
-            <li class="border-t border-gray-200">
-              <a href={`#${section.slug}`} class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-3 text-gray-800 hover:text-brand-cyan transition-colors duration-300">
-                <span class="font-mono text-xs text-gray-500 pt-0.5">{section.number}</span>
+            <li class="border-t border-hairline">
+              <a href={`#${section.slug}`} class="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-3 text-ink-body hover:text-tone-cyan transition-colors duration-300">
+                <span class="font-mono text-xs text-ink-muted pt-0.5">{section.number}</span>
                 <span>{section.text}</span>
               </a>
             </li>
@@ -128,7 +128,7 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
         </ol>
       </nav>
 
-      <article class="legal-document min-w-0 lg:mx-auto lg:w-full lg:max-w-[44rem] lg:col-start-2 lg:row-start-2 xl:row-start-1 prose max-w-none text-gray-800 prose-headings:text-gray-900 prose-headings:font-semibold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-8 prose-h3:mb-2 prose-p:my-3 prose-p:leading-normal prose-li:my-1 prose-li:leading-normal prose-ul:my-3 prose-ol:my-3 prose-a:text-brand-cyan hover:prose-a:text-brand-coral prose-table:text-sm prose-table:my-4">
+      <article class="legal-document min-w-0 lg:mx-auto lg:w-full lg:max-w-[44rem] lg:col-start-2 lg:row-start-2 xl:row-start-1 prose max-w-none text-ink-body prose-headings:text-ink-strong prose-headings:font-semibold prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4 prose-h3:text-lg prose-h3:mt-8 prose-h3:mb-2 prose-p:my-3 prose-p:leading-normal prose-li:my-1 prose-li:leading-normal prose-ul:my-3 prose-ol:my-3 prose-a:text-tone-cyan hover:prose-a:text-tone-coral prose-table:text-sm prose-table:my-4">
         <slot />
       </article>
     </div>
@@ -146,18 +146,38 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
   .legal-document > :global(:first-child) {
     margin-top: 0;
   }
+  /* The typography plugin's own colours, on the tokens, so the document
+     follows the theme; in light these are the plugin's grays as before */
+  .legal-document {
+    --tw-prose-body: rgb(var(--ink-soft));
+    --tw-prose-headings: rgb(var(--ink-strong));
+    --tw-prose-lead: rgb(var(--ink-subtle));
+    --tw-prose-links: rgb(var(--ink-strong));
+    --tw-prose-bold: rgb(var(--ink-strong));
+    --tw-prose-counters: rgb(var(--ink-muted));
+    --tw-prose-bullets: rgb(var(--hairline-strong));
+    --tw-prose-hr: rgb(var(--hairline));
+    --tw-prose-quotes: rgb(var(--ink-strong));
+    --tw-prose-quote-borders: rgb(var(--hairline));
+    --tw-prose-captions: rgb(var(--ink-muted));
+    --tw-prose-kbd: rgb(var(--ink-strong));
+    --tw-prose-code: rgb(var(--ink-strong));
+    --tw-prose-th-borders: rgb(var(--hairline-strong));
+    --tw-prose-td-borders: rgb(var(--hairline));
+  }
   /* Legal tables sit on the brand's light blue (background-cyan), with a
-     deeper header row, white lines between rows and padding on every side */
+     deeper header row, lines in the page colour between rows and padding on
+     every side */
   .legal-document :global([data-legal-table]) {
     margin: 1rem 0;
     border-radius: 0.5rem;
   }
   .legal-document :global([data-legal-table] table) {
     margin: 0;
-    background-color: #e8f6fd;
+    background-color: rgb(var(--wash-cyan));
   }
   .legal-document :global([data-legal-table] thead) {
-    background-color: #d3eef9;
+    background-color: rgb(var(--wash-cyan-strong));
     border-bottom: 0;
   }
   .legal-document :global([data-legal-table] th),
@@ -165,7 +185,7 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
     padding: 0.625rem 0.75rem;
   }
   .legal-document :global([data-legal-table] tbody tr) {
-    border-bottom-color: #ffffff;
+    border-bottom-color: rgb(var(--bg));
   }
   /* Code names (the cookie names) show without the backticks the
      typography plugin draws around inline code */

@@ -12,91 +12,251 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: theme('colors.brand.light-gray');
-    --foreground: theme('colors.brand.gray');
+/* The site's colours, as tokens (CORE-3065). Templates name these through the
+   Tailwind theme (tailwind.config.ts maps each to rgb(var(--name) / <alpha-value>),
+   so opacity modifiers still work) and never a hex or a Tailwind palette colour;
+   src/styles/theme-tokens.test.ts holds them to that.
 
-    --card: theme('colors.brand.light-gray');
-    --card-foreground: theme('colors.brand.gray');
+   The values are RGB channels. Light is what the site has always shown, value
+   for value, so nothing changes for a visitor who never picks Dark. Dark
+   follows the account app's dark tokens,
+   so the brand is one system: the same grounds, ink and hairlines, the brand
+   light cyan for links and the brand light coral for coral text.
 
-    --popover: theme('colors.brand.light-gray');
-    --popover-foreground: theme('colors.brand.gray');
+   Three kinds of token:
+   1. Themed tokens: what a colour is for. Light below, dark in the two blocks
+      after it.
+   2. Brand colours: the palette itself, the same in both themes.
+   3. Band colours: the code windows and the charcoal bands are dark in both
+      themes on purpose, like the app's --band, so they are never redefined. */
 
-    --primary: theme('colors.brand.cyan');
-    --primary-foreground: theme('colors.brand.light-cyan');
+:root {
+  /* ------------------------------------------------ brand (both themes) */
+  --brand-cyan: 108 197 224;
+  --brand-light-cyan: 144 215 235;
+  --brand-background-cyan: 232 246 253;
+  --brand-coral: 236 103 86;
+  --brand-light-coral: 245 139 120;
+  --brand-background-coral: 250 189 179;
+  --brand-gray: 177 177 177;
+  --brand-light-gray: 246 246 246;
+  --brand-yellow: 246 241 111;
+  --brand-light-yellow: 246 241 159;
+  --on-coral: 255 255 255;
+  --field-focus: 247 220 111;
+  --shade: 0 0 0;
+  --shade-navy: 24 39 75;
 
-    --secondary: theme('colors.brand.coral');
-    --secondary-foreground: theme('colors.brand.light-coral');
+  /* ----------------------------------- bands and code (both themes) */
+  --band: 30 30 30;
+  --band-bar: 37 37 38;
+  --band-chip: 45 45 45;
+  --band-edge: 31 41 55;
+  --band-edge-soft: 55 65 81;
+  --band-deep: 17 17 17;
+  --band-panel: 39 39 39;
+  --band-lead: 61 61 61;
+  --band-ink: 255 255 255;
+  --band-ink-soft: 217 221 224;
+  --band-code: 229 231 235;
+  --band-label: 209 213 219;
+  --band-muted: 156 163 175;
+  --band-dim: 107 114 128;
+  --band-dot-close: 248 113 113;
+  --band-dot-open: 52 211 153;
+  --syntax-keyword: 192 132 252;
+  --syntax-fn: 96 165 250;
+  --syntax-punct: 248 113 113;
+  --syntax-param: 252 165 165;
+  --syntax-string: 74 222 128;
+  --syntax-op: 45 212 191;
+  --syntax-brace: 251 146 60;
+  --syntax-var: 253 224 71;
 
-    --muted: theme('colors.brand.light-gray');
-    --muted-foreground: theme('colors.brand.gray');
+  --radius: 0.5rem;
+}
 
-    --accent: theme('colors.brand.yellow');
-    --accent-foreground: theme('colors.brand.light-yellow');
+/* Light: the default, and what the site has always shown. */
+:root {
+  color-scheme: light;
+  /* grounds */
+  --bg: 255 255 255;
+  --surface: 255 255 255;
+  --surface-raised: 255 255 255;
+  --surface-sunk: 249 250 251;
+  --surface-muted: 243 244 246;
+  --chip: 246 246 246;
+  --control: 229 231 235;
+  --control-hover: 209 213 219;
+  --inverse: 23 23 23;
+  --inverse-hover: 64 64 64;
+  --on-inverse: 255 255 255;
+  --tooltip: 17 24 39;
+  /* ink, strongest first. --muted-ink is the scaffold's muted text, which
+     has always rendered at full ink here; dark gives it the app's softer step. */
+  --ink: 2 8 23;
+  --ink-strong: 17 24 39;
+  --ink-emphasis: 23 23 23;
+  --ink-body: 31 41 55;
+  --ink-soft: 55 65 81;
+  --ink-subtle: 75 85 99;
+  --ink-muted: 107 114 128;
+  --ink-faint: 177 177 177;
+  --muted-ink: 2 8 23;
+  --outline-ink: 0 0 0;
+  /* lines. --card-edge is the feature cards' edge, which takes the text
+     colour in light. */
+  --hairline: 229 231 235;
+  --hairline-soft: 243 244 246;
+  --hairline-strong: 209 213 219;
+  --rule: 177 177 177;
+  --card-edge: 2 8 23;
+  --frame: 0 0 0;
+  --underline: 156 163 175;
+  --field-edge: 229 231 235;
+  /* brand hues as text, and focus */
+  --tone-coral: 236 103 86;
+  --tone-coral-deep: 184 64 47;
+  --tone-cyan: 108 197 224;
+  --focus: 11 115 150;
+  --focus-deep: 31 111 139;
+  /* washes */
+  --wash-cyan: 232 246 253;
+  --wash-cyan-strong: 211 238 249;
+  --wash-cyan-edge: 215 236 247;
+  --wash-cyan-line: 201 230 243;
+  --wash-coral: 250 189 179;
+  --wash-yellow: 246 241 159;
+  --check-wash: 209 250 229;
+  --check-ink: 6 95 70;
+  /* status */
+  --status-danger: 220 38 38;
+  --mark-danger: 239 68 68;
+  --mark-success: 16 185 129;
+  /* text on the brand buttons */
+  --on-action: 2 8 23;
+  --on-brand: 23 23 23;
+  --knob-edge: 224 224 224;
+}
 
-    --destructive: theme('colors.brand.coral');
-    --destructive-foreground: theme('colors.brand.light-coral');
-
-    --border: theme('colors.brand.light-gray');
-    --input: theme('colors.brand.light-gray');
-    --ring: theme('colors.brand.cyan');
-
-    --radius: 0.5rem;
-
-    --sidebar-background: theme('colors.brand.light-gray');
-    --sidebar-foreground: theme('colors.brand.gray');
-    --sidebar-primary: theme('colors.brand.cyan');
-    --sidebar-primary-foreground: theme('colors.brand.light-gray');
-    --sidebar-accent: theme('colors.brand.coral');
-    --sidebar-accent-foreground: theme('colors.brand.gray');
-    --sidebar-border: theme('colors.brand.light-gray');
-    --sidebar-ring: theme('colors.brand.cyan');
+/* Dark: the same names, flipped. Applied when the device asks for it, unless
+   the visitor pinned Light; or when the visitor pinned Dark (public/scripts/theme.js
+   sets data-theme on <html>). The two blocks are the same declarations by
+   contract (src/styles/theme-tokens.test.ts). Print always uses light. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: 20 20 20;
+    --surface: 30 30 30;
+    --surface-raised: 58 58 58;
+    --surface-sunk: 24 24 24;
+    --surface-muted: 38 38 38;
+    --chip: 38 38 38;
+    --control: 46 46 46;
+    --control-hover: 74 74 74;
+    --inverse: 246 246 246;
+    --inverse-hover: 208 208 208;
+    --on-inverse: 20 20 20;
+    --tooltip: 246 246 246;
+    --ink: 246 246 246;
+    --ink-strong: 246 246 246;
+    --ink-emphasis: 246 246 246;
+    --ink-body: 229 229 229;
+    --ink-soft: 208 208 208;
+    --ink-subtle: 190 190 190;
+    --ink-muted: 163 163 163;
+    --ink-faint: 163 163 163;
+    --muted-ink: 208 208 208;
+    --outline-ink: 246 246 246;
+    --hairline: 46 46 46;
+    --hairline-soft: 38 38 38;
+    --hairline-strong: 74 74 74;
+    --rule: 74 74 74;
+    --card-edge: 74 74 74;
+    --frame: 74 74 74;
+    --underline: 115 115 115;
+    --field-edge: 115 115 115;
+    --tone-coral: 245 139 120;
+    --tone-coral-deep: 245 139 120;
+    --tone-cyan: 144 215 235;
+    --focus: 108 197 224;
+    --focus-deep: 108 197 224;
+    --wash-cyan: 19 38 45;
+    --wash-cyan-strong: 28 57 67;
+    --wash-cyan-edge: 47 101 119;
+    --wash-cyan-line: 47 101 119;
+    --wash-coral: 74 38 33;
+    --wash-yellow: 42 40 18;
+    --check-wash: 6 78 59;
+    --check-ink: 167 243 208;
+    --status-danger: 245 139 120;
+    --mark-danger: 245 139 120;
+    --mark-success: 52 211 153;
+    --on-action: 20 20 20;
+    --on-brand: 20 20 20;
+    --knob-edge: 0 0 0;
   }
+}
 
-  .dark {
-    --background: theme('colors.brand.gray');
-    --foreground: theme('colors.brand.light-gray');
-
-    --card: theme('colors.brand.gray');
-    --card-foreground: theme('colors.brand.light-gray');
-
-    --popover: theme('colors.brand.gray');
-    --popover-foreground: theme('colors.brand.light-gray');
-
-    --primary: theme('colors.brand.cyan');
-    --primary-foreground: theme('colors.brand.gray');
-
-    --secondary: theme('colors.brand.cyan');
-    --secondary-foreground: theme('colors.brand.gray');
-
-    --muted: theme('colors.brand.gray');
-    --muted-foreground: theme('colors.brand.light-gray');
-
-    --accent: theme('colors.brand.coral');
-    --accent-foreground: theme('colors.brand.light-gray');
-
-    --destructive: theme('colors.brand.coral');
-    --destructive-foreground: theme('colors.brand.light-gray');
-
-    --border: theme('colors.brand.gray');
-    --input: theme('colors.brand.gray');
-    --ring: theme('colors.brand.cyan');
-    
-    --sidebar-background: theme('colors.brand.gray');
-    --sidebar-foreground: theme('colors.brand.light-gray');
-    --sidebar-primary: theme('colors.brand.cyan');
-    --sidebar-primary-foreground: theme('colors.brand.light-gray');
-    --sidebar-accent: theme('colors.brand.coral');
-    --sidebar-accent-foreground: theme('colors.brand.light-gray');
-    --sidebar-border: theme('colors.brand.gray');
-    --sidebar-ring: theme('colors.brand.cyan');
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: 20 20 20;
+    --surface: 30 30 30;
+    --surface-raised: 58 58 58;
+    --surface-sunk: 24 24 24;
+    --surface-muted: 38 38 38;
+    --chip: 38 38 38;
+    --control: 46 46 46;
+    --control-hover: 74 74 74;
+    --inverse: 246 246 246;
+    --inverse-hover: 208 208 208;
+    --on-inverse: 20 20 20;
+    --tooltip: 246 246 246;
+    --ink: 246 246 246;
+    --ink-strong: 246 246 246;
+    --ink-emphasis: 246 246 246;
+    --ink-body: 229 229 229;
+    --ink-soft: 208 208 208;
+    --ink-subtle: 190 190 190;
+    --ink-muted: 163 163 163;
+    --ink-faint: 163 163 163;
+    --muted-ink: 208 208 208;
+    --outline-ink: 246 246 246;
+    --hairline: 46 46 46;
+    --hairline-soft: 38 38 38;
+    --hairline-strong: 74 74 74;
+    --rule: 74 74 74;
+    --card-edge: 74 74 74;
+    --frame: 74 74 74;
+    --underline: 115 115 115;
+    --field-edge: 115 115 115;
+    --tone-coral: 245 139 120;
+    --tone-coral-deep: 245 139 120;
+    --tone-cyan: 144 215 235;
+    --focus: 108 197 224;
+    --focus-deep: 108 197 224;
+    --wash-cyan: 19 38 45;
+    --wash-cyan-strong: 28 57 67;
+    --wash-cyan-edge: 47 101 119;
+    --wash-cyan-line: 47 101 119;
+    --wash-coral: 74 38 33;
+    --wash-yellow: 42 40 18;
+    --check-wash: 6 78 59;
+    --check-ink: 167 243 208;
+    --status-danger: 245 139 120;
+    --mark-danger: 245 139 120;
+    --mark-success: 52 211 153;
+    --on-action: 20 20 20;
+    --on-brand: 20 20 20;
+    --knob-edge: 0 0 0;
   }
 }
 
 @layer base {
+  /* A border with no colour class takes the text colour, as it always has here. */
   * {
-    @apply border-border;
+    border-color: currentColor;
   }
   body {
     @apply bg-background text-foreground;
@@ -140,20 +300,20 @@ pre, code {
   background: 
     radial-gradient(
       circle at right,
-      theme('colors.brand.cyan', 0.15) 0%,
-      theme('colors.brand.cyan', 0.1) 10%,
-      theme('colors.brand.cyan', 0.05) 30%,
+      rgb(var(--brand-cyan)) 0%,
+      rgb(var(--brand-cyan)) 10%,
+      rgb(var(--brand-cyan)) 30%,
       transparent 70%
     ),
-    white;
+    rgb(var(--bg));
 }
 
 .feature-gradient {
-  background: linear-gradient(135deg, theme('colors.brand.coral') 0%, theme('colors.brand.light-coral') 70%, theme('colors.brand.background-coral') 100%);
+  background: linear-gradient(135deg, rgb(var(--brand-coral)) 0%, rgb(var(--brand-light-coral)) 70%, rgb(var(--brand-background-coral)) 100%);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, theme('colors.brand.cyan'), theme('colors.brand.light-cyan'), theme('colors.brand.light-coral'), theme('colors.brand.coral'));
+  background: linear-gradient(135deg, rgb(var(--brand-cyan)), rgb(var(--brand-light-cyan)), rgb(var(--brand-light-coral)), rgb(var(--brand-coral)));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -162,7 +322,7 @@ pre, code {
 /* Button styles */
 @layer components {
   .primary-button {
-    @apply bg-gradient-to-r from-brand-coral to-brand-light-coral text-white transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
+    @apply bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
     transform-origin: center;
     will-change: transform;
   }
@@ -175,12 +335,12 @@ pre, code {
 
   .nav-link.top:hover {
     @apply transform scale-105;
-    text-shadow: 0 0 2px theme('colors.brand.light-gray');
+    text-shadow: 0 0 2px rgb(var(--brand-light-gray));
   }
 
   .nav-link.scrolled:hover {
     @apply transform scale-105;
-    text-shadow: 0 0 2px theme('colors.brand.cyan');
+    text-shadow: 0 0 2px rgb(var(--brand-cyan));
   }
 
   .primary-button:hover {
@@ -194,7 +354,7 @@ pre, code {
   }
 
   .secondary-button {
-    @apply bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-white transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
+    @apply bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
     transform-origin: center;
     will-change: transform;
   }
@@ -210,7 +370,7 @@ pre, code {
   }
 
   .yellow-button {
-    @apply bg-gradient-to-r from-brand-yellow to-brand-light-yellow text-black transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
+    @apply bg-gradient-to-r from-brand-yellow to-brand-light-yellow text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
     transform-origin: center;
     will-change: transform;
   }
@@ -226,24 +386,24 @@ pre, code {
   }
 
   .outline-button {
-    @apply border-2 border-black text-black bg-transparent transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
+    @apply border-2 border-outline-ink text-outline-ink bg-transparent transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
     transform-origin: center;
     will-change: transform;
   }
 
   .outline-button:hover {
-    @apply bg-black/5;
+    @apply bg-outline-ink/5;
     transform: scale(1.05);
   }
 
   .outline-button:active {
-    @apply bg-black/10;
+    @apply bg-outline-ink/10;
     transform: scale(0.95);
   }
 
   /* Footer Social Links */
   .footer-social-link {
-    @apply inline-flex items-center text-brand-coral hover:text-brand-cyan transition-all duration-300;
+    @apply inline-flex items-center text-tone-coral hover:text-tone-cyan transition-all duration-300;
   }
 
   /* Code Editor Styles */
@@ -261,11 +421,11 @@ pre, code {
   }
 
   .code-editor-container {
-    @apply relative bg-[#1E1E1E] rounded-xl shadow-xl border border-gray-800;
+    @apply relative bg-band rounded-xl shadow-xl border border-band-edge;
   }
 
   .code-editor-header {
-    @apply flex items-center justify-between px-4 py-2 bg-[#252526] rounded-t-xl border-b border-gray-800;
+    @apply flex items-center justify-between px-4 py-2 bg-band-bar rounded-t-xl border-b border-band-edge;
   }
 
   .code-editor-window-controls {
@@ -277,11 +437,11 @@ pre, code {
   }
 
   .code-editor-file-tab {
-    @apply px-3 py-1 bg-[#1E1E1E] rounded-t-md border border-gray-800 border-b-0 -mb-2;
+    @apply px-3 py-1 bg-band rounded-t-md border border-band-edge border-b-0 -mb-2;
   }
 
   .code-editor-language-indicator {
-    @apply px-2 py-1 bg-[#2D2D2D] rounded-md;
+    @apply px-2 py-1 bg-band-chip rounded-md;
   }
 
   .code-editor-content {
@@ -304,7 +464,7 @@ pre, code {
 
 /* Newsletter Styles */
 .newsletter-section {
-  background: linear-gradient(to bottom, hsl(var(--background)), hsl(var(--background)/0.8));
+  background: linear-gradient(to bottom, rgb(var(--bg)), rgb(var(--bg) / 0.8));
 }
 
 @keyframes newsletter-float {
@@ -334,5 +494,13 @@ pre, code {
 }
 
 .newsletter-input {
-  @apply flex-1 px-4 py-2 rounded-lg border-2 border-gray-200 bg-white shadow-[0_2px_4px_rgba(0,0,0,0.05)] hover:border-brand-yellow focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/20 focus:outline-none transition-all duration-200;
+  @apply flex-1 px-4 py-2 rounded-lg border-2 border-field-edge bg-surface shadow-[0_2px_4px_rgb(var(--shade)/0.05)] hover:border-brand-yellow focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/20 focus:outline-none transition-all duration-200;
+}
+
+/* The site header (Header.astro, public/scripts/header.js) names bg-white for
+   its scrolled bar and its phone menu. Until the header moves onto the tokens,
+   both follow the page ground here; in light this is the same white. */
+#main-header.bg-white,
+#mobile-menu.bg-white {
+  background-color: rgb(var(--bg));
 }

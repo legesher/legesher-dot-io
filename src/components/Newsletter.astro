@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 ---
 
-<section class="py-24 bg-gray-50 newsletter-section" id="newsletter">
+<section class="py-24 newsletter-section" id="newsletter">
   <div class="container mx-auto px-4">
     <div class="max-w-2xl mx-auto text-center">
       <div class="relative">
@@ -23,8 +23,8 @@ import { Button } from "@/components/ui/button";
       <form id="newsletter-form" class="flex flex-col gap-4 max-w-md mx-auto text-left">
         <div class="flex flex-col sm:flex-row gap-4">
           <div class="flex-1">
-            <label for="firstName" class="block text-sm font-medium text-gray-700 mb-2">
-              First Name <span class="text-red-500">*</span>
+            <label for="firstName" class="block text-sm font-medium text-ink-soft mb-2">
+              First Name <span class="text-mark-danger">*</span>
             </label>
             <input
               id="firstName"
@@ -38,8 +38,8 @@ import { Button } from "@/components/ui/button";
             />
           </div>
           <div class="flex-1">
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-              Email Address <span class="text-red-500">*</span>
+            <label for="email" class="block text-sm font-medium text-ink-soft mb-2">
+              Email Address <span class="text-mark-danger">*</span>
             </label>
             <input
               id="email"
@@ -94,23 +94,16 @@ import { Button } from "@/components/ui/button";
   /* Input validation states */
   .newsletter-input:focus {
     outline: none;
-    border-color: #F7DC6F; /* brand-yellow */
-    ring: 2px;
-    ring-color: rgba(247, 220, 111, 0.2);
+    border-color: rgb(var(--field-focus));
   }
 
   /* Show validation states only after user interaction */
   .newsletter-input:invalid:not(:placeholder-shown) {
-    border-color: #EF4444; /* red-500 */
+    border-color: rgb(var(--mark-danger));
   }
 
   .newsletter-input:valid:not(:placeholder-shown) {
-    border-color: #10B981; /* green-500 */
-  }
-
-  /* Required field asterisk */
-  .text-red-500 {
-    color: #EF4444;
+    border-color: rgb(var(--mark-success));
   }
 </style>
 

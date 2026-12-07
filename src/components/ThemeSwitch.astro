@@ -1,0 +1,50 @@
+---
+// The interface theme switch in the site footer (CORE-3065): Light, Dark or
+// System (follow the device, the default). Three buttons in a labelled group,
+// with aria-pressed on the one in use. The site is static, so the buttons need
+// a script: the group is rendered hidden and public/scripts/theme-switch.js
+// shows it, so a visitor without scripts never sees a control that does
+// nothing (the device setting still applies). The choice is kept in this
+// browser only; public/scripts/theme.js applies it before the page paints.
+// src/lib/theme.test.ts checks the names, the states and the hidden start.
+const CHOICES = [
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'system', label: 'System' },
+] as const;
+---
+
+<div role="group" aria-labelledby="theme-switch-label" data-theme-switch hidden>
+  <div class="flex items-center gap-2">
+    <span id="theme-switch-label" class="text-xs text-ink-subtle">Theme</span>
+    <div class="flex items-center gap-1">
+      {CHOICES.map((choice) => (
+        <button
+          type="button"
+          class="theme-choice rounded-md border border-transparent px-2 py-0.5 text-xs font-medium text-ink-subtle transition-colors duration-200 hover:text-ink aria-pressed:border-ink-subtle aria-pressed:bg-surface-muted aria-pressed:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          aria-pressed={choice.id === 'system' ? 'true' : 'false'}
+          data-theme-choice={choice.id}
+        >
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+<script src="/scripts/theme-switch.js" is:inline></script>
+
+<style>
+  /* Forced colours (Windows contrast themes): every choice keeps an edge in
+     the text colour, and the one in use takes the system highlight. */
+  @media (forced-colors: active) {
+    .theme-choice {
+      border-color: CanvasText;
+    }
+    .theme-choice[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+  }
+</style>
