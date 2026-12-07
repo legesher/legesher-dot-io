@@ -12,6 +12,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import ButtonLink from '../components/ButtonLink.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
 
@@ -326,6 +327,9 @@ const tour = {
 };
 
 
+// The partner logos' ground in dark only (see the partner cards below).
+const LOGO_CHIP = 'dark:rounded-lg dark:bg-brand-light-gray dark:px-2 dark:py-1';
+
 const linkClass =
   'text-tone-coral hover:text-tone-cyan underline underline-offset-4 font-semibold transition-colors duration-300';
 ---
@@ -476,14 +480,16 @@ const linkClass =
         <div class="grid lg:grid-cols-2 gap-8">
           {partners.map((p) => (
             <article class="flex flex-col gap-6 lg:grid lg:grid-rows-subgrid lg:row-span-5 rounded-xl border border-frame bg-surface p-6 md:p-8">
+              {/* In dark the logos sit on a light chip: some are dark artwork
+                  drawn for a white ground. Light is unchanged. */}
               <div class="flex items-center gap-x-3 sm:gap-x-5 min-h-14">
-                <a href={p.href} target="_blank" rel="noopener noreferrer">
+                <a href={p.href} target="_blank" rel="noopener noreferrer" class={LOGO_CHIP}>
                   <img src={p.logo.src} alt={`${p.name} logo`} width={p.logo.width} height={p.logo.height} class={`${p.logo.class} w-auto`} loading="lazy" decoding="async" />
                 </a>
                 {p.with.map((w) => (
                   <>
                     <span class="text-xl sm:text-2xl text-muted-foreground" aria-hidden="true">×</span>
-                    <a href={w.href} target="_blank" rel="noopener noreferrer">
+                    <a href={w.href} target="_blank" rel="noopener noreferrer" class={LOGO_CHIP}>
                       <img src={w.src} alt={`${w.name} logo`} width={w.width} height={w.height} class={`${w.class} w-auto`} loading="lazy" decoding="async" />
                     </a>
                   </>
@@ -662,6 +668,7 @@ const linkClass =
         <a href="/privacy" class="hover:text-tone-coral">Privacy</a>
         <a href="/terms" class="hover:text-tone-coral">Terms</a>
       </nav>
+      <ThemeSwitch />
       <p>© {new Date().getFullYear()} Legesher</p>
     </div>
   </footer>

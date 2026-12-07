@@ -12,7 +12,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* The site's colours, as tokens (CORE-3065). Templates name these through the
+/* The site's colours, as tokens. Templates name these through the
    Tailwind theme (tailwind.config.ts maps each to rgb(var(--name) / <alpha-value>),
    so opacity modifiers still work) and never a hex or a Tailwind palette colour;
    src/styles/theme-tokens.test.ts holds them to that.

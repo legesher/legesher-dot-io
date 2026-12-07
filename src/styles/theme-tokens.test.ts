@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The interface theme (CORE-3065). Every colour on the site is a token in
+// The interface theme. Every colour on the site is a token in
 // globals.css; Light is what the site has always shown, and Dark flips the
 // same names. These guards keep it one system:
 // - the two dark blocks (device dark, and a pinned Dark) say the same thing;
@@ -138,7 +138,7 @@ const ARTWORK = new Set(['src/components/FoundingPatch.astro']);
 // themed from globals.css (#main-header.bg-white) until it moves onto the
 // tokens, and then this entry fails and comes out.
 const LEDGER: Record<string, string> = {
-  'src/components/Header.astro': 'CORE-3065: the header still names bg-white; globals.css themes it',
+  'src/components/Header.astro': 'CORE-3067: the header still names bg-white; globals.css themes it',
 };
 
 describe('no template names a raw colour', () => {

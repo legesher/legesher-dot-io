@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments } from './html-text';
 
-// The interface theme (CORE-3065): Light, Dark or System, chosen in the site
+// The interface theme: Light, Dark or System, chosen in the site
 // footer and kept in this browser only. public/scripts/theme.js decides what a
 // stored value means and puts it on <html> before the page paints;
 // public/scripts/theme-switch.js wires the footer's buttons to it. This runs
@@ -306,21 +306,49 @@ describe('ThemeSwitch.astro has its accessible names', () => {
     expect(footer).toContain("import ThemeSwitch from './ThemeSwitch.astro';");
     expect(footer).toContain('<ThemeSwitch />');
   });
+
+  it('has its own ground, so it reads over the footer picture at any width', () => {
+    expect(markup).toMatch(/<div class="[^"]*\bbg-surface\b[^"]*\bpx-2\b[^"]*">\s*<span id="theme-switch-label"/);
+  });
 });
 
-built('the built footer carries the switch (needs npm run build)', () => {
-  const withFooter = pages.filter((file) => readFileSync(join(output, file), 'utf-8').includes('data-theme-switch'));
+built('every built page with a footer carries the switch (needs npm run build)', () => {
+  // Every page with a <footer>, the site footer or a page's own, offers the
+  // switch, so a footer added without it fails here by name.
+  const withFooter = pages.filter((file) => /<footer[\s>]/i.test(readFileSync(join(output, file), 'utf-8')));
 
-  it('is on the pages with the site footer', () => {
+  it('finds the pages with a footer', () => {
     expect(withFooter.length).toBeGreaterThan(0);
+    expect(withFooter).toContain('legesher-for-education/index.html');
   });
 
   it.each(withFooter)('%s', (file) => {
     const html = readFileSync(join(output, file), 'utf-8');
+    const footer = html.slice(html.search(/<footer[\s>]/i), html.search(/<\/footer>/i));
+    expect(footer, 'the switch sits inside the footer').toMatch(/data-theme-switch/);
     expect(html).toMatch(/<div role="group" aria-labelledby="theme-switch-label" data-theme-switch hidden[\s>]/);
     expect(html).toMatch(/id="theme-switch-label"[^>]*>Theme<\/span>/);
     for (const label of ['Light', 'Dark', 'System']) {
       expect(html).toMatch(new RegExp(`<button[^>]*aria-pressed="(true|false)"[^>]*data-theme-choice="${label.toLowerCase()}"[^>]*>\\s*${label}\\s*</button>`));
     }
+  });
+});
+
+// Some partner logos are dark artwork drawn for a white ground, so in dark
+// they sit on a light chip. The chip is dark-only, so light is unchanged.
+describe('the education page keeps the partner logos readable in dark', () => {
+  const page = read('src', 'pages', 'legesher-for-education.astro');
+  const chip = /const LOGO_CHIP = '([^']*)';/.exec(page)?.[1] ?? '';
+
+  it('gives the chip a light ground, in dark only', () => {
+    const classes = chip.split(/\s+/).filter(Boolean);
+    expect(classes).toContain('dark:bg-brand-light-gray');
+    expect(classes.filter((cls) => !cls.startsWith('dark:'))).toEqual([]);
+  });
+
+  it('puts every partner logo link on it', () => {
+    const logoLinks = Array.from(page.matchAll(/<a href=\{(\w+)\.href\}[^>]*>\s*<img src=\{\1\.(?:logo\.)?src\}/g), (m) => m[0]);
+    expect(logoLinks).toHaveLength(2);
+    for (const link of logoLinks) expect(link).toContain('class={LOGO_CHIP}');
   });
 });

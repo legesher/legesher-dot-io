@@ -35,7 +35,7 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         'noto-mono': ['Noto Sans Mono Variable', 'monospace'],
       },
-      // Every colour is a token from src/styles/globals.css (CORE-3065), so
+      // Every colour is a token from src/styles/globals.css, so
       // the templates follow the theme. The shadcn names stay for the ui/
       // primitives; primary is the ink because the scaffold's primary has
       // always rendered at the text colour on this site.

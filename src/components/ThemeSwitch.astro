@@ -1,11 +1,14 @@
 ---
-// The interface theme switch in the site footer (CORE-3065): Light, Dark or
+// The interface theme switch in the site footers: Light, Dark or
 // System (follow the device, the default). Three buttons in a labelled group,
 // with aria-pressed on the one in use. The site is static, so the buttons need
 // a script: the group is rendered hidden and public/scripts/theme-switch.js
 // shows it, so a visitor without scripts never sees a control that does
 // nothing (the device setting still applies). The choice is kept in this
 // browser only; public/scripts/theme.js applies it before the page paints.
+// The group sits on its own ground (the surface token, padded and rounded):
+// below md the site footer's column falls over the dark part of the space
+// picture, so the words must not depend on what is behind them.
 // src/lib/theme.test.ts checks the names, the states and the hidden start.
 const CHOICES = [
   { id: 'light', label: 'Light' },
@@ -15,7 +18,7 @@ const CHOICES = [
 ---
 
 <div role="group" aria-labelledby="theme-switch-label" data-theme-switch hidden>
-  <div class="flex items-center gap-2">
+  <div class="inline-flex items-center gap-2 rounded-lg bg-surface px-2 py-1">
     <span id="theme-switch-label" class="text-xs text-ink-subtle">Theme</span>
     <div class="flex items-center gap-1">
       {CHOICES.map((choice) => (
