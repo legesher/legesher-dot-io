@@ -164,10 +164,11 @@ Facts behind those commands:
   page (no `src`, no import), allowed by its hash in `script-src`, before the component and not
   async, and, run as built, dropping every event under each signal. A separate file would fail open
   when its request fails, and an `is:inline` script with a body is not hashed by Astro, so the
-  browser refuses it and the hooks stay unset. Astro inlines the layout's bundled `<script>` only
-  while it has no attributes, imports nothing another script shares, and stays under Vite's
-  `assetsInlineLimit` (4096 bytes by default); otherwise it becomes a separate `/_astro/*.js` file
-  and this guard fails. A script counts
+  browser refuses it and the hooks stay unset. Astro bundles the layout's `<script>` only while it
+  carries no attribute but `type="module"` (any other leaves the raw import in the page, unhashed),
+  and inlines the bundle only while it imports nothing another script shares and stays under Vite's
+  `assetsInlineLimit` (4096 bytes by default); otherwise it becomes a separate `/_astro/*.js` file.
+  Either way this guard fails. A script counts
   with the served file it names and the modules that file imports; a hydrated island counts through
   the files its `<astro-island>` names; and a script that names the script address in the hosted
   build's client config counts as a loader. The layout guards read source,
