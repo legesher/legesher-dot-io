@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { stripHtmlComments } from '../lib/html-text';
+
 // The interface theme. Every colour on the site is a token in
 // globals.css; Light is what the site has always shown, and Dark flips the
 // same names. These guards keep it one system:
@@ -127,9 +129,7 @@ const COLOUR_FUNCTION = /(?<![a-zA-Z])(?:rgba?|hsla?)\((?!\s*var\()/g;
 const THEME_COLOUR = /theme\(\s*['"]colors\./g;
 
 function strip(text: string): string {
-  return stripCssComments(text)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/(^|\s)\/\/.*$/gm, '$1');
+  return stripHtmlComments(stripCssComments(text)).replace(/(^|\s)\/\/.*$/gm, '$1');
 }
 
 function rawColours(file: string): string[] {
