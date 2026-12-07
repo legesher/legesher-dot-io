@@ -16,9 +16,12 @@ import { PUBLIC_POSTHOG_KEY } from 'astro:env/client';
 // the two agree on every built page (CORE-1948). The key is a public project
 // token by design, so inlining it here is intended.
 //
-// public/scripts/privacy-signals.js comes before both Vercel components: it
-// sets the beforeSend hooks they read when they start, so Do Not Track and
-// Global Privacy Control stop their events too (src/lib/privacy-signals.test.ts).
+// The script before both Vercel components sets the beforeSend hooks they read
+// when they start (src/lib/privacy-signals.js), so Do Not Track and Global
+// Privacy Control stop their events too. It is a bundled <script>, not a file
+// loaded by address: Astro writes it into the page and hashes it into the
+// policy, so no failed request can leave the hooks unset while the components
+// still start (src/lib/privacy-signals.test.ts, built-analytics-once.test.ts).
 //
 // public/scripts/theme.js is the first script in <head>, before the stylesheet
 // Astro appends: it reads the visitor's Light or Dark choice (kept in this
@@ -91,7 +94,10 @@ const socialImageURL = new URL(image, site).toString();
   </head>
   <body class="min-h-screen bg-background antialiased relative">
     <slot />
-    <script src="/scripts/privacy-signals.js" is:inline></script>
+    <script>
+      import { setPrivacySignalHooks } from '@/lib/privacy-signals.js';
+      setPrivacySignalHooks(window);
+    </script>
     <SpeedInsights />
     <Analytics />
     {PUBLIC_POSTHOG_KEY && (

@@ -68,14 +68,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-07). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-08). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  23 passed (23)` then `      Tests  653 passed | 1 expected fail (654)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  19 passed | 4 skipped (23)` then `      Tests  498 passed | 1 expected fail | 106 skipped (605)`
+- `npm test`: ` Test Files  23 passed (23)` then `      Tests  657 passed | 1 expected fail (658)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  19 passed | 4 skipped (23)` then `      Tests  502 passed | 1 expected fail | 106 skipped (609)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -152,14 +152,19 @@ Facts behind those commands:
   any request, and that a capture reaches PostHog as a capture with no address; and it runs
   `public/scripts/newsletter.js` against a stand-in form to prove the subscriber's address and name
   never reach analytics.
-  `src/lib/privacy-signals.test.ts` runs `public/scripts/privacy-signals.js` against each Do Not Track
-  and Global Privacy Control signal and checks that `Layout.astro` renders it before the two Vercel
-  components, whose `beforeSend` hooks it sets. Exercise the keyed branch locally with
+  `src/lib/privacy-signals.test.ts` runs `src/lib/privacy-signals.js` against each Do Not Track
+  and Global Privacy Control signal and checks that `Layout.astro` calls it from a bundled `<script>`
+  (no `src`, no `is:inline`) before the two Vercel components, whose `beforeSend` hooks it sets. The
+  signal cases live in `src/lib/privacy-signal-cases.ts`, shared with the built-page guard. Exercise the keyed branch locally with
   `PUBLIC_POSTHOG_KEY=phc_SENTINEL npm run build && npm test`; CI builds without a key.
 - `src/lib/built-analytics-once.test.ts` reads every built page and, for Vercel Web Analytics and
   Speed Insights each, asserts that exactly one script loads the product, that it is the Astro
   component (it defines the custom element and reads the `beforeSend` hook), that the element
-  appears once, and that `privacy-signals.js` comes before it and is not async. A script counts
+  appears once, and that one script sets the hook in a way no failed request can stop: inline in the
+  page (no `src`, no import), allowed by its hash in `script-src`, before the component and not
+  async, and, run as built, dropping every event under each signal. A separate file would fail open
+  when its request fails, and an `is:inline` script with a body is not hashed by Astro, so the
+  browser refuses it and the hooks stay unset. A script counts
   with the served file it names and the modules that file imports; a hydrated island counts through
   the files its `<astro-island>` names; and a script that names the script address in the hosted
   build's client config counts as a loader. The layout guards read source,
