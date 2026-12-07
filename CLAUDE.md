@@ -61,7 +61,7 @@ data. Page and layout changes are visual work and are reviewed as such.
 ## Validate locally
 
 ```sh
-nvm use                    # .nvmrc pins Node 22; package.json needs 22.23.4 or later
+nvm use                    # .nvmrc pins Node 22; package.json accepts 22.23.4 up to, not including, 23
 npm ci --ignore-scripts    # exactly what the lockfile pins, no lifecycle scripts
 npm test                   # vitest
 npm run check              # astro check
@@ -165,6 +165,14 @@ Facts behind those commands:
   name Google Fonts; `src/lib/self-hosted-fonts.test.ts` checks every source file and the build.
 - `npm ci` must run under the `.nvmrc` Node (22). Since #203 `prettier` is declared in
   `package.json`, so the lockfile resolves under the npm 10 that Node 22 bundles.
+- One Node major everywhere: `.nvmrc`, CI (which reads `.nvmrc`), the `engines` range in
+  `package.json` (`>=22.23.4 <23`) and Vercel's Node version setting are all 22. An open-ended
+  range makes Vercel ignore its setting and build on the newest Node. `.npmrc` sets
+  `engine-strict=true`, so `npm ci` under another major fails. Moving to a new major means changing
+  all four together.
+- Dependabot writes the lockfile with a newer npm than Node 22 bundles, which adds `libc` fields to
+  some platform packages. npm 10 drops them when it rewrites the lockfile; that churn is harmless,
+  but keep it out of unrelated changes.
 - `.astro/` is both tracked and listed in `.gitignore`. A build can regenerate files there (today
   it adds an untracked `content.d.ts` and `env.d.ts`, and since `astro.config.mjs` declares an
   `env.schema` it also adds an `env.d.ts` reference line to the tracked `types.d.ts`, so that file
