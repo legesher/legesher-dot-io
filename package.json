@@ -68,9 +68,9 @@
     "all-contributors-cli": "^6.26.1",
     "autoprefixer": "^10.7.1",
     "esbuild": "0.28.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "postcss": "^8.5.34",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "typescript": "^5.9.3",
     "vitest": "5.1.2"
   },
