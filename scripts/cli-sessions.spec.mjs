@@ -46,14 +46,26 @@ export const SESSIONS = {
       { command: 'legesher run greet_ar.py --lang ar', exit: 0, includes: 'Hello, Amina' },
     ],
   },
-  run: {
-    label: 'Running a Python file written with Arabic keywords; it prints one result, then fails, and the error message is in Arabic',
+  setup: {
+    label: 'legesher init setting up a project for Spanish and Arabic with git, then a commit of a file with two hidden direction-control characters, refused by legesher guard',
+    files: { 'pyproject.toml': PYPROJECT, 'access.py': ACCESS },
+    setup: ['git init -q'],
+    steps: [
+      { command: 'legesher init -l es -l ar --git --no-ai-context', exit: 0, includes: 'Installed the guard hook' },
+      { command: 'git add access.py && git commit -m "Add an access check"', exit: 1, includes: 'U+202E RIGHT-TO-LEFT OVERRIDE' },
+    ],
+  },
+  write: {
+    label: 'A Python file written with Arabic keywords and built-ins',
     files: { 'average.py': AVERAGE },
     setup: ['legesher translate average.py --to ar --output average_ar.py'],
-    steps: [
-      { command: 'cat average_ar.py', exit: 0 },
-      { command: 'legesher run average_ar.py --lang ar', exit: 1, includes: 'القسمة على صفر' },
-    ],
+    steps: [{ command: 'cat average_ar.py', exit: 0, includes: 'تعريف average' }],
+  },
+  run: {
+    label: 'Running the Arabic file: it prints one result, then fails, and the error message is in Arabic',
+    files: { 'average.py': AVERAGE },
+    setup: ['legesher translate average.py --to ar --output average_ar.py'],
+    steps: [{ command: 'legesher run average_ar.py --lang ar', exit: 1, includes: 'القسمة على صفر' }],
   },
   translate: {
     label: 'Translating greet.py into Hindi, then back into English, and checking the result is the same file',
@@ -64,16 +76,5 @@ export const SESSIONS = {
       { command: 'legesher translate greet_hi.py --from hi --to en --output back.py', exit: 0 },
       { command: 'cmp greet.py back.py && echo "same file"', exit: 0, includes: 'same file' },
     ],
-  },
-  guard: {
-    label: 'legesher guard finding two hidden direction-control characters in access.py',
-    files: { 'access.py': ACCESS },
-    steps: [{ command: 'legesher guard access.py', exit: 1, includes: 'U+202E RIGHT-TO-LEFT OVERRIDE' }],
-  },
-  init: {
-    label: 'legesher init setting up a project for Spanish and Arabic, with git integration',
-    files: { 'pyproject.toml': PYPROJECT },
-    setup: ['git init -q'],
-    steps: [{ command: 'legesher init -l es -l ar --git --no-ai-context', exit: 0, includes: 'Installed the guard hook' }],
   },
 };

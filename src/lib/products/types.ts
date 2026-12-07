@@ -26,13 +26,21 @@ export interface Link {
   href: string;
 }
 
-export interface ProductCard {
+/** One numbered step of getting started, read top to bottom. */
+export interface ProductStep {
   title: string;
+  /** One or two sentences; text between backticks is set as code. */
   text: string;
   /** A key of the recording's sessions. */
   session: string;
-  /** The terminal window's title. */
+  /** The window's title. */
   window: string;
+  /**
+   * 'terminal' (the default) types the session's commands and output out;
+   * 'file' shows the output of its one step, a file's contents, as a code
+   * window that does not move.
+   */
+  kind?: 'terminal' | 'file';
 }
 
 export interface ProductPage {
@@ -49,7 +57,9 @@ export interface ProductPage {
     other: Link;
   };
   hero: { session: string; window: string };
-  cards: ProductCard[];
+  /** The heading above the steps. */
+  stepsHeading: string;
+  steps: ProductStep[];
   handoff: { heading: string; text: string; learn: Link; start: Link };
   recording: Recording;
 }

@@ -24,7 +24,9 @@ const SPECS: Record<string, { VERSION: string; SESSIONS: Record<string, { label:
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
 
-const usedSessions = (product: ProductPage) => [product.hero.session, ...product.cards.map((card) => card.session)];
+const usedSessions = (product: ProductPage) => [product.hero.session, ...product.steps.map((step) => step.session)];
+// The kind of window each used session is shown in, in page order.
+const usedKinds = (product: ProductPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 
 const decode = (text: string) =>
@@ -84,11 +86,11 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
 
 // Combining marks and right-to-left letters must reach the page exactly as the
 // CLI printed them. These are words the recording holds today; if a
-// re-recording drops them, the cards no longer show what their titles say.
+// re-recording drops them, the steps no longer show what their titles say.
 // Keyed by product, so a renamed session fails here instead of dropping out.
 const SCRIPT_SAMPLES: Record<string, { session: string; text: string; what: string }[]> = {
   cli: [
-    { session: 'run', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
+    { session: 'write', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
     { session: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
     { session: 'translate', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
     { session: 'translate', text: 'फ़ॉर', what: 'Devanagari with nukta and candra o' },
@@ -104,21 +106,45 @@ builtSuite('each built product page holds its sessions finished and readable (ne
     // Read only when the page was built: a skipped suite still collects. In CI
     // a missing page reads as empty, and the first check below fails by name.
     const html = existsSync(built(product)) ? readFileSync(built(product), 'utf-8') : '';
-    const figures = [...html.matchAll(/<figure\b[^>]*data-replay[^>]*>([\s\S]*?)<\/figure>/g)].map((match) => match[1]);
+    const figures = [...html.matchAll(/<figure\b([^>]*\bdata-window="([a-z]+)"[^>]*)>([\s\S]*?)<\/figure>/g)].map((match) => ({
+      kind: match[2],
+      body: match[3],
+    }));
+    const kinds = usedKinds(product);
     // A session the page names but the recording lacks fails above, by name;
     // here it stands in empty so the rest of the checks still run.
     const shown = usedSessions(product).map((id) => product.recording.sessions[id] ?? { label: `missing session ${id}`, steps: [] });
 
-    it('renders one terminal per session, in order', () => {
-      expect(figures.length).toBe(shown.length);
+    it('renders one window per session, in order, each of its kind', () => {
+      expect(figures.map((figure) => figure.kind)).toEqual(kinds);
+    });
+
+    it('lists the steps in order, each numbered for screen readers', () => {
+      const rows = [...html.matchAll(/<li\b[^>]*data-step-row[^>]*>([\s\S]*?)<\/li>/g)].map((match) => decode(match[1]));
+      expect(rows.length, 'one row per step').toBe(product.steps.length);
+      product.steps.forEach((step, index) => {
+        expect(rows[index], `step ${index + 1}`).toContain(`Step ${index + 1}: </span>${step.title}`);
+      });
+      expect(html, 'the steps are an ordered list').toMatch(/<ol\b[^>]*>\s*<li\b[^>]*data-step-row/);
     });
 
     it.each(shown.map((session, index) => [session.label, index] as const))('%s', (_, index) => {
-      const figure = figures[index];
+      const figure = figures[index]?.body ?? '';
       const session = shown[index];
 
       const caption = decode(figure.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '');
       expect(caption, 'the caption describes the session').toContain(session.label);
+
+      if (kinds[index] === 'file') {
+        // A file window shows its session's one step, the file, as it is.
+        expect(session.steps.length, 'a file window shows one step').toBe(1);
+        const body = figure.match(/<pre\b([^>]*\bdata-file-body\b[^>]*)>([\s\S]*?)<\/pre>/);
+        expect(decode(body?.[2] ?? ''), 'the window shows the whole file').toBe(session.steps[0].output);
+        expect(body?.[1] ?? '', 'the file reads left to right, as an editor draws code').toContain('dir="ltr"');
+        expect(body?.[1] ?? '', 'screen readers read the file').not.toContain('aria-hidden');
+        expect(figure, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
+        return;
+      }
 
       const pre = decode(figure.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '');
       expect(pre, 'screen readers get the whole recorded session').toBe(transcript(session));

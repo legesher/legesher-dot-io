@@ -35,8 +35,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `product/` (the product page template, `ProductPage`, and `TerminalReplay`, a terminal window
-  that replays one recorded session) and `ui/`, the shadcn-style React primitives.
+  `product/` (the product page template, `ProductPage`, and `TerminalReplay`, a window that shows one
+  recorded session, typed out as a terminal or still as a file) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
