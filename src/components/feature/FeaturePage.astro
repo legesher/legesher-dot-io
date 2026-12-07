@@ -24,6 +24,10 @@
 // (CORE-3096). A group whose page is not released carries the same mark on
 // every page that names it.
 //
+// A page whose features are not single words of the file has no hover view
+// (CORE-3097): it draws sections of its own through the `sections` slot, and
+// says under its hero picture that the example was written by hand.
+//
 // The hero's editor and step list are the plan steps component itself
 // (src/components/PlanSteps.astro), mounted with the page's steps. On a wide
 // screen this page places its three parts (the controls, the editor, the list)
@@ -98,6 +102,9 @@ const paneGroups = model.compare
     ]
   : [];
 const { hero } = model;
+const { find } = page;
+// A page that draws sections of its own (the `sections` slot) ends them with their own gap.
+const ownSections = Astro.slots.has('sections');
 
 const heading = 'font-display text-3xl font-bold leading-tight tracking-tight md:text-[2.5rem]';
 const lead = 'mx-auto max-w-3xl text-lg text-ink-subtle';
@@ -148,6 +155,8 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
           ) : hero.kind === 'view' ? (
             <div class="min-w-0" data-hero-view>
               <slot name="hero" />
+              {/* With no file view to say it beside, the sentence about words written by hand stands under the picture. */}
+              {!page.find && model.byHand && <p class="mt-4 text-sm leading-[1.55] text-ink-subtle" data-by-hand>{model.byHand}</p>}
             </div>
           ) : (
             <figure class="min-w-0" data-code-view="view" data-hero-file>
@@ -160,7 +169,7 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
                   <span class={`${tab} sm:ml-2.5`}>{model.fileName} · <bdi lang={hero.language.code}>{hero.language.native}</bdi></span>
                   <span class="ml-auto text-xs font-semibold text-band-muted">{model.plan.name}</span>
                 </div>
-                <CodeBlock lines={hero.lines} language={hero.language.code} label={`${model.fileName}, ${hero.language.english}`} id={`${hero.language.code}:${page.find.lines[0]}-${page.find.lines[1]}`} class="px-4 pb-5 pt-4 text-[13px] sm:px-[22px] sm:text-sm" />
+                <CodeBlock lines={hero.lines} language={hero.language.code} label={`${model.fileName}, ${hero.language.english}`} id={`${hero.language.code}:${page.find!.lines[0]}-${page.find!.lines[1]}`} class="px-4 pb-5 pt-4 text-[13px] sm:px-[22px] sm:text-sm" />
               </div>
             </figure>
           )}
@@ -168,11 +177,12 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
       </div>
     </section>
 
+    {find && (
     <section class="bg-surface-sunk py-16 md:py-[4.5rem]" aria-labelledby="feature-find-heading" data-feature-find data-lang={model.shown.code}>
       <div class="container mx-auto px-4">
         <div class="flex flex-col items-center gap-3.5 text-center">
-          <h2 id="feature-find-heading" class={heading}>{page.find.heading}</h2>
-          <p class={lead}>{page.find.lead}</p>
+          <h2 id="feature-find-heading" class={heading}>{find.heading}</h2>
+          <p class={lead}>{find.lead}</p>
           {/* Out of sight, but holding its space, until feature-page.js runs: without it the buttons would do nothing. */}
           <div class="invisible mt-2 flex flex-wrap justify-center pl-px pt-px data-[ready]:visible" role="group" aria-label={WORDS.switchLabel} data-lang-switch>
             {model.languages.map((language) => (
@@ -238,13 +248,14 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
               }
               return other.category ? <button type="button" class={entry} data-feature={other.category} data-also>{body}</button> : <div class={entry} data-also>{body}</div>;
             })}
-            {page.find.kept && <p class="mx-3 mt-3 text-sm leading-[1.55] text-ink-subtle" data-kept>{page.find.kept}</p>}
+            {find.kept && <p class="mx-3 mt-3 text-sm leading-[1.55] text-ink-subtle" data-kept>{find.kept}</p>}
             {/* Said once, beside the file: which of its words are an example written by hand. */}
-            {model.byHand && <p class:list={['mx-3 text-sm leading-[1.55] text-ink-subtle', page.find.kept ? 'mt-2' : 'mt-3']} data-by-hand>{model.byHand}</p>}
+            {model.byHand && <p class:list={['mx-3 text-sm leading-[1.55] text-ink-subtle', find.kept ? 'mt-2' : 'mt-3']} data-by-hand>{model.byHand}</p>}
           </div>
         </div>
       </div>
     </section>
+    )}
 
     {model.compare && (
       <section class="py-16 md:py-20" aria-labelledby="feature-compare-heading" data-feature-compare>
@@ -277,7 +288,11 @@ const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 
       </section>
     )}
 
-    <section id="plans" class:list={['scroll-mt-24 pb-16 md:pb-20', !model.compare && 'pt-16 md:pt-20']} aria-labelledby="feature-plans-heading" data-feature-plans>
+    {/* Sections of the page's own, for what the template's views cannot show. */}
+    <slot name="sections" />
+
+    {/* The section before this one leaves the gap above it, unless that section is the file view on its tinted ground. */}
+    <section id="plans" class:list={['scroll-mt-24 pb-16 md:pb-20', !model.compare && !ownSections && 'pt-16 md:pt-20']} aria-labelledby="feature-plans-heading" data-feature-plans>
       <div class="container mx-auto px-4">
         <div class="grid items-center gap-10 rounded-2xl bg-surface-sunk p-6 sm:p-8 md:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
           <div class="flex flex-col items-start gap-4">

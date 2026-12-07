@@ -7,13 +7,15 @@ import { FEATURE_CATALOG, FEATURE_PAGES, OVERVIEW, WORDS, contactSales } from '.
 import { NATIVE_DIGITS, PACK_CATEGORIES, RECORDED_LANGUAGES, VERSION, localizeCommand, localizedFile, packWords, runCommand, typedDigits } from './features/example-recording.mjs';
 import { BAND_WORDS, buildDictionaryBand, type Band } from './features/entry-band';
 import { HAND_WRITTEN, HAND_WRITTEN_LANGUAGES, RECORDING, SOURCE_LANGUAGE, buildExample, isExampleToken, printedFile, shownWord } from './features/example';
+import { LEGESHER_MAP, MAP_WORDS } from './features/legesher-map';
+import { buildMapViews } from './features/legesher-map-views';
 import { PLAN_ORDER, RECORDED, buildFeaturePage, entryOf, hrefOf, notReleasedOf, isViewToken, numbersOf, planOf, plansIncluding, rowsOf, type FeatureModel, type Pane, type ViewSegment } from './features/model';
 import type { FeaturePage } from './features/types';
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
 import { COMPARE, PACK_LANGUAGES, PLANS } from './pricing';
 import { LANGUAGES, PLAN_GROUPS, PLAN_STEP_FLAGS, STEPS, buildPlanSteps, type Category } from './plan-steps';
-import { FILE_NAME, LINES, fileText, tokenText } from './plan-steps-file.mjs';
+import { FILE_NAME, LINES, PACKAGE, fileText, tokenText } from './plan-steps-file.mjs';
 import planStepsRecording from './plan-steps.recorded.json';
 
 // Guards for the feature pages (CORE-3092). A feature page says which plan
@@ -150,15 +152,16 @@ function shownWhenNotReleased(model: FeatureModel): [string, string][] {
     ['lead', model.lead],
     ...model.actions.map((action, at): [string, string] => [`actions.${at}`, action.label]),
     ['hero.caption', model.hero.kind === 'file' ? model.hero.caption : undefined],
-    ['find.heading', page.find.heading],
-    ['find.lead', page.find.lead],
-    ['find.caption', model.find.caption],
-    ['find.kept', page.find.kept],
-    ['switch', WORDS.switchLabel],
-    ['on this page', WORDS.onThisPage],
+    // The file view and the list beside it, on a page that has them.
+    ['find.heading', page.find?.heading],
+    ['find.lead', page.find?.lead],
+    ['find.caption', page.find ? model.find.caption : undefined],
+    ['find.kept', page.find?.kept],
+    ['switch', page.find ? WORDS.switchLabel : undefined],
+    ['on this page', page.find ? WORDS.onThisPage : undefined],
     ...model.features.map((feature): [string, string] => [`feature ${feature.n}`, feature.title]),
-    ['also in', model.also.length ? WORDS.alsoIn(model.plan.name) : undefined],
-    ...model.also.flatMap((other): [string, string][] => [[`also ${other.name}`, `${other.name} ${other.text}`]]),
+    ['also in', page.find && model.also.length ? WORDS.alsoIn(model.plan.name) : undefined],
+    ...(page.find ? model.also : []).flatMap((other): [string, string][] => [[`also ${other.name}`, `${other.name} ${other.text}`]]),
     ['byHand', model.byHand],
     ['compare.heading', page.compare?.heading],
     ['compare.lead', page.compare?.lead],
@@ -275,7 +278,8 @@ describe('what the model refuses', () => {
     for (const page of FEATURE_PAGES) {
       const other = page.availability === 'live' ? 'not-released' : 'live';
       const has = other === 'live' ? page.live : page.notReleased;
-      if (!has) expect(() => buildFeaturePage({ ...page, availability: other }), `${page.slug} as ${other}`).toThrow(/has no `(?:live|notReleased)` words/);
+      // A page about a step behind a switch is refused as live before its words are looked for.
+      if (!has) expect(() => buildFeaturePage({ ...page, availability: other }), `${page.slug} as ${other}`).toThrow(/has no `(?:live|notReleased)` words|is live but about a step that is not/);
     }
   });
 
@@ -339,6 +343,22 @@ describe('what the model refuses', () => {
     expect(() => shownWord(name, 'ar', ['nm'])).toThrow(/has no word in "ar"/);
   });
 
+  // A page with no file view has pictures of its own, and no file for a hero to show.
+  it('a page with no file view whose hero is the file, and a file view for a feature that is not a kind of word', () => {
+    const pictured = FEATURE_PAGES.filter((page) => !page.find);
+    expect(pictured.length, 'a page with no file view').toBeGreaterThan(0);
+    for (const page of pictured) {
+      expect(page.notReleased?.hero.kind, page.slug).toBe('view');
+      expect(() => buildFeaturePage({ ...page, notReleased: { ...page.notReleased!, hero: { kind: 'file' } } }), page.slug).toThrow(/has no file view for its hero to show/);
+      const model = buildFeaturePage(page);
+      expect(model.find.lines).toEqual([]);
+      expect(model.features.flatMap((feature) => feature.terms)).toEqual([]);
+      // A feature that is not a kind of word (a file opened in another language) cannot be marked in a file view.
+      const wordless = entryOf(page.slug).steps.map(stepOf).filter((step) => !step.category);
+      if (wordless.length) expect(() => buildFeaturePage({ ...page, find: FEATURE_PAGES.find((other) => other.find)!.find }), page.slug).toThrow(/no words in the file for/);
+    }
+  });
+
   it('a row to quote that is not in the feature table, or that gives no plan a part of the feature', () => {
     expect(() => buildFeaturePage({ ...live, plans: { ...live.plans, alsoRow: 'No such row' } })).toThrow(/no row named "No such row"/);
     expect(() => buildFeaturePage({ ...live, plans: { ...live.plans, alsoRow: rowsOf(entryOf(live.slug))[0].row.feature } })).toThrow(/gives no plan below/);
@@ -397,6 +417,8 @@ describe.each(pages)('feature page %s', (_slug, page) => {
   /** The step a live page's hero opens on before the page's own, where it has one, and the ids it mounts. */
   const opening = page.live?.hero.opening;
   const only = model.hero.kind === 'steps' ? model.hero.only : [];
+  /** The file view, on a page that has one. A page with pictures of its own is held to the example file by the guards of those pictures. */
+  const fileView = page.find;
 
   it('names its features as the plan steps and the feature table do, with their numbers', () => {
     expect(model.features.map((feature) => feature.id)).toEqual(entry.steps);
@@ -460,12 +482,14 @@ describe.each(pages)('feature page %s', (_slug, page) => {
     expect(page.languages).toContain(page.shown);
   });
 
-  // The hover view, language by language, is a run of lines of a file the CLI
-  // printed, or ran with native digits typed. Nothing else is in it.
-  it.each(page.languages.map((code) => [code]))('finds its words in %s exactly as its source holds the file', (code) => {
-    expect(model.find.lines.map((line) => viewLine(line, code))).toEqual(excerpt(expected.viewed(code), page.find.lines));
-    expect([...model.on].sort()).toEqual([...expected.on].sort());
-  });
+  if (fileView) {
+    // The hover view, language by language, is a run of lines of a file the CLI
+    // printed, or ran with native digits typed. Nothing else is in it.
+    it.each(page.languages.map((code) => [code]))('finds its words in %s exactly as its source holds the file', (code) => {
+      expect(model.find.lines.map((line) => viewLine(line, code))).toEqual(excerpt(expected.viewed(code), fileView.lines));
+      expect([...model.on].sort()).toEqual([...expected.on].sort());
+    });
+  }
 
   // A word of your own code exists in the example in two languages only. A page that shows such
   // words lists no other language, says once that they were written by hand, and never shows one
@@ -479,8 +503,10 @@ describe.each(pages)('feature page %s', (_slug, page) => {
     expect(page.languages.slice(1).filter((code) => !HAND_WRITTEN_LANGUAGES.includes(code))).toEqual([]);
     expect(model.byHand).toBe((model.released ? page.live : page.notReleased)!.byHand);
     expect(model.byHand).toMatch(/written by hand/);
+    // A page with pictures of its own is held to the example file by the guards of those pictures.
+    if (!fileView) return;
     // Each word of the lines on show that is not the recording's is the example file's own, token for token.
-    const tokens = fileTokens(page.find.lines).filter((token) => token.cats.some((category) => HAND_WRITTEN.includes(category) && expected.on.includes(category)));
+    const tokens = fileTokens(fileView.lines).filter((token) => token.cats.some((category) => HAND_WRITTEN.includes(category) && expected.on.includes(category)));
     expect(tokens.length).toBeGreaterThan(0);
     const viewTokens = model.find.lines.flat().filter(isViewToken).filter((token) => HAND_WRITTEN.includes(token.category));
     expect(viewTokens.map((token) => token.words.map((word) => word.text))).toEqual(tokens.map((token) => page.languages.map((code) => expected.wordOf(token, code))));
@@ -531,67 +557,73 @@ describe.each(pages)('feature page %s', (_slug, page) => {
     });
   }
 
-  // The page is about what its plan adds. Its own words are marked in every language; another
-  // feature of the same plan only where the language changes its word; and what the plans before
-  // it localize reads localized with no mark at all.
-  it('marks the words of its own features, another feature of its plan only where the language changes the word, and no word of an earlier plan', () => {
-    const tokens = model.find.lines.flat().filter(isViewToken);
-    const own = new Set(model.features.map((feature) => feature.category));
-    const planOfCategory = (category: Category) => STEPS.find((step) => step.category === category)!.plan;
-    expect(tokens.filter((token) => token.own).length).toBeGreaterThan(0);
-    for (const token of tokens) {
-      expect(token.own, token.words[0].text).toBe(own.has(token.category));
-      for (const word of token.words) {
-        const changed = word.text !== token.words[0].text;
-        const samePlan = planOfCategory(token.category) === model.plan.key;
-        expect(word.marked, `${token.words[0].text} in ${word.code}`).toBe(token.own || (samePlan && changed));
-      }
-    }
-    // Native digits: marked on a page of their own plan where the recording ran the file with them typed, and nowhere else.
-    const digits = tokens.filter((token) => token.category === 'dg');
-    for (const token of digits) {
-      for (const word of token.words) expect(word.marked, `${token.words[0].text} in ${word.code}`).toBe(planOfCategory('dg') === model.plan.key && word.code in NATIVE_DIGITS);
-    }
-    // An earlier plan's words are on show, localized, and unmarked.
-    const earlier = tokens.filter((token) => PLAN_ORDER.indexOf(planOfCategory(token.category)!) < PLAN_ORDER.indexOf(model.plan.key));
-    expect(earlier.length > 0).toBe(model.plan.key !== PLAN_ORDER[0]);
-    for (const token of earlier) expect(token.words.filter((word) => word.marked), token.words[0].text).toEqual([]);
-    if (earlier.length) expect(earlier.some((token) => token.words.some((word) => word.text !== token.words[0].text))).toBe(true);
-  });
-
-  // Native digits are typed by the author. The caption a screen reader hears says so wherever a
-  // language of the page shows them, and never says a plan localizes them.
-  it('tells a screen reader that native digits are typed, where the file shows them', () => {
-    const digits = model.find.lines.flat().filter(isViewToken).filter((token) => token.category === 'dg');
-    const typed = digits.length > 0 && page.languages.some((code) => code in NATIVE_DIGITS);
-    expect(model.find.typedDigits).toBe(typed);
-    const caption = model.find.caption;
-    expect(caption).toBe(WORDS.findCaption(model.fileName, model.plan.name, typed, model.released));
-    expect(caption.includes("typed in the script's own digits")).toBe(typed);
-    // A plan localizes on a live page. On one that is not released it will: the caption is in the future.
-    expect(caption).toContain(model.released ? `the words ${model.plan.name} localizes marked` : `the words ${model.plan.name} will localize marked`);
-    expect(/\blocalizes\b/.test(caption)).toBe(model.released);
-    expect(caption).not.toMatch(/localizes it\b/);
-  });
-
-  it('lists under each feature the words of the lines on show, in every language, as recorded', () => {
-    const example = buildExample(page.languages);
-    const shown = example.lines.slice(page.find.lines[0] - 1, page.find.lines[1]).flat().filter(isExampleToken);
-    for (const feature of model.features) {
-      const written = [...new Set(shown.filter((token) => token.cats.includes(feature.category)).map((token) => token.printed[SOURCE_LANGUAGE]))];
-      expect(feature.terms.map((term) => term.written), feature.title).toEqual(written);
-      expect(feature.terms.length, feature.title).toBeGreaterThan(0);
-      for (const term of feature.terms) {
-        expect(term.words.map((word) => word.code)).toEqual(page.languages.slice(1));
-        for (const word of term.words) {
-          // The word that stands in that language's recorded file exactly where this English word stands.
-          expect(word.text, `${term.written} in ${word.code}`).toBe(expected.standsFor(word.code, page.find.lines, term.written));
-          // The packs change every word of theirs. A name written by hand may read the same in two languages ("total" in Spanish).
-          if (RECORDED.includes(feature.category)) expect(word.text, `${term.written} in ${word.code}`).not.toBe(term.written);
+  if (fileView) {
+    // The page is about what its plan adds. Its own words are marked in every language; another
+    // feature of the same plan only where the language changes its word; and what the plans before
+    // it localize reads localized with no mark at all.
+    it('marks the words of its own features, another feature of its plan only where the language changes the word, and no word of an earlier plan', () => {
+      const tokens = model.find.lines.flat().filter(isViewToken);
+      const own = new Set(model.features.map((feature) => feature.category));
+      const planOfCategory = (category: Category) => STEPS.find((step) => step.category === category)!.plan;
+      expect(tokens.filter((token) => token.own).length).toBeGreaterThan(0);
+      for (const token of tokens) {
+        expect(token.own, token.words[0].text).toBe(own.has(token.category));
+        for (const word of token.words) {
+          const changed = word.text !== token.words[0].text;
+          const samePlan = planOfCategory(token.category) === model.plan.key;
+          expect(word.marked, `${token.words[0].text} in ${word.code}`).toBe(token.own || (samePlan && changed));
         }
       }
-    }
-  });
+      // Native digits: marked on a page of their own plan where the recording ran the file with them typed, and nowhere else.
+      const digits = tokens.filter((token) => token.category === 'dg');
+      for (const token of digits) {
+        for (const word of token.words) expect(word.marked, `${token.words[0].text} in ${word.code}`).toBe(planOfCategory('dg') === model.plan.key && word.code in NATIVE_DIGITS);
+      }
+      // An earlier plan's words are on show, localized, and unmarked.
+      const earlier = tokens.filter((token) => PLAN_ORDER.indexOf(planOfCategory(token.category)!) < PLAN_ORDER.indexOf(model.plan.key));
+      expect(earlier.length > 0).toBe(model.plan.key !== PLAN_ORDER[0]);
+      for (const token of earlier) expect(token.words.filter((word) => word.marked), token.words[0].text).toEqual([]);
+      if (earlier.length) expect(earlier.some((token) => token.words.some((word) => word.text !== token.words[0].text))).toBe(true);
+    });
+  }
+
+  if (fileView) {
+    // Native digits are typed by the author. The caption a screen reader hears says so wherever a
+    // language of the page shows them, and never says a plan localizes them.
+    it('tells a screen reader that native digits are typed, where the file shows them', () => {
+      const digits = model.find.lines.flat().filter(isViewToken).filter((token) => token.category === 'dg');
+      const typed = digits.length > 0 && page.languages.some((code) => code in NATIVE_DIGITS);
+      expect(model.find.typedDigits).toBe(typed);
+      const caption = model.find.caption;
+      expect(caption).toBe(WORDS.findCaption(model.fileName, model.plan.name, typed, model.released));
+      expect(caption.includes("typed in the script's own digits")).toBe(typed);
+      // A plan localizes on a live page. On one that is not released it will: the caption is in the future.
+      expect(caption).toContain(model.released ? `the words ${model.plan.name} localizes marked` : `the words ${model.plan.name} will localize marked`);
+      expect(/\blocalizes\b/.test(caption)).toBe(model.released);
+      expect(caption).not.toMatch(/localizes it\b/);
+    });
+  }
+
+  if (fileView) {
+    it('lists under each feature the words of the lines on show, in every language, as recorded', () => {
+      const example = buildExample(page.languages);
+      const shown = example.lines.slice(fileView.lines[0] - 1, fileView.lines[1]).flat().filter(isExampleToken);
+      for (const feature of model.features) {
+          const written = [...new Set(shown.filter((token) => token.cats.includes(feature.category!)).map((token) => token.printed[SOURCE_LANGUAGE]))];
+        expect(feature.terms.map((term) => term.written), feature.title).toEqual(written);
+        expect(feature.terms.length, feature.title).toBeGreaterThan(0);
+        for (const term of feature.terms) {
+          expect(term.words.map((word) => word.code)).toEqual(page.languages.slice(1));
+          for (const word of term.words) {
+            // The word that stands in that language's recorded file exactly where this English word stands.
+            expect(word.text, `${term.written} in ${word.code}`).toBe(expected.standsFor(word.code, fileView.lines, term.written));
+            // The packs change every word of theirs. A name written by hand may read the same in two languages ("total" in Spanish).
+            if (RECORDED.includes(feature.category!)) expect(word.text, `${term.written} in ${word.code}`).not.toBe(term.written);
+          }
+        }
+      }
+    });
+  }
 
   it('names the other groups of its plan beside the file, and every other group under the page', () => {
     const others = FEATURE_CATALOG.filter((candidate) => candidate.slug !== page.slug);
@@ -723,11 +755,11 @@ describe.each(pages)('feature page %s', (_slug, page) => {
       expect(hero.kind).toBe(asked.hero.kind);
       expect(hero.kind).not.toBe('steps');
       // A picture of the page's own is held to the example file by the guards of that picture.
-      if (hero.kind !== 'file') return;
+      if (hero.kind !== 'file' || !fileView) return;
       expect(hero.language.code).toBe(page.shown);
-      expect(hero.lines.map((line) => line.map((segment) => segment.text).join(''))).toEqual(excerpt(expected.viewed(page.shown), page.find.lines));
+      expect(hero.lines.map((line) => line.map((segment) => segment.text).join(''))).toEqual(excerpt(expected.viewed(page.shown), fileView.lines));
       // The page's own words are marked, each a word of the example file, and a changed word is set apart.
-      const tokens = fileTokens(page.find.lines);
+      const tokens = fileTokens(fileView.lines);
       const own = tokens.filter((token) => token.cats.some((category) => expected.own.includes(category)));
       expect(hero.lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)).toEqual(own.map((token) => expected.wordOf(token, page.shown)));
       expect(hero.lines.flat().filter((segment) => segment.word).map((segment) => segment.text)).toEqual(tokens.map((token) => [token.en, expected.wordOf(token, page.shown)]).filter(([written, word]) => written !== word).map(([, word]) => word));
@@ -1398,6 +1430,279 @@ describe('the entry band', () => {
   });
 });
 
+// The Legesher Map page (CORE-3097) has two pictures of its own in place of the plan steps and the
+// file view. They are held to the same single source as every other view: the example file.
+describe('the pictures of the Legesher Map page', () => {
+  const page = LEGESHER_MAP;
+  const views = buildMapViews();
+  const expected = expectedOf(page);
+  const words = MAP_WORDS.vocabulary;
+  const packageTokens = fileTokens(WHOLE_FILE).filter((token) => token.cats.includes('pk'));
+  const [dictionary, vocabulary] = views.bands;
+
+  it('is the registered page, not released, and shows every word the example holds for its plan', () => {
+    expect(FEATURE_PAGES).toContain(page);
+    expect(page.availability).toBe('not-released');
+    expect(page.live).toBeUndefined();
+    expect(page.find).toBeUndefined();
+    // The plan steps keep its steps behind switches that are off: it could not be drawn as live.
+    expect(expected.steps.filter((step) => step.needs && !PLAN_STEP_FLAGS[step.needs]).length).toBeGreaterThan(0);
+    // Its pictures localize everything the plans localize today, and the package's names.
+    expect(expected.on).toContain('pk');
+    expect(expected.on).toContain('rg');
+    expect([...views.model.on].sort()).toEqual([...expected.on].sort());
+    expect(views.reader.code).toBe(page.shown);
+    expect(views.reader.native).toBe(LANGUAGES.example);
+    expect(views.teammate.native).toBe(LANGUAGES.teammate);
+    expect(views.fileName).toBe(FILE_NAME);
+  });
+
+  it('names its two features with their numbers and their rows of the feature table', () => {
+    const numbered = (id: string) => ({ n: stepOf(id).feature, title: stepOf(id).row });
+    expect(vocabulary.feature).toEqual(numbered('package-vocabulary'));
+    expect(views.vocabulary.feature).toEqual(numbered('package-vocabulary'));
+    expect(dictionary.feature).toEqual(numbered('shared-code-dictionary'));
+    const rows = COMPARE.groups.flatMap((group) => group.rows.map((row) => row.feature));
+    expect(rows).toContain(vocabulary.feature.title);
+    expect(rows).toContain(dictionary.feature.title);
+    expect(entryOf(page.slug).steps).toEqual(['package-vocabulary', 'shared-code-dictionary']);
+  });
+
+  // The band for your own code is the Organization registry page's band, built by the same
+  // function from the same words: one place holds it for both pages.
+  it('shows for your own code the band the Organization registry page shows', () => {
+    expect(views.bands.map((band) => band.key)).toEqual(['dictionary', 'vocabulary']);
+    expect(dictionary).toEqual(buildDictionaryBand(page, 'shared-code-dictionary'));
+    const others = FEATURE_PAGES.filter((other) => other !== page && other.notReleased?.hero.kind === 'view' && expectedOf(other).on.includes('rg'));
+    expect(others.length, 'another page that shows the band').toBeGreaterThan(0);
+    for (const other of others) {
+      const theirs = buildDictionaryBand(other, entryOf(other.slug).steps[0]);
+      expect({ ...theirs, feature: dictionary.feature, caption: dictionary.caption }, other.slug).toEqual(dictionary);
+    }
+    expectBand(dictionary, page, BAND_WORDS.dictionary.line, (token) => token.en === BAND_WORDS.dictionary.name);
+  });
+
+  it('vocabulary: lists each name of the package in the file once, as the example file holds it, beside the line that calls it', () => {
+    expect(views.vocabulary.module).toBe(PACKAGE.module);
+    expect(views.vocabulary.packageName).toBe(PACKAGE.name);
+    const names = [...new Map(packageTokens.map((token) => [token.en, token])).values()];
+    expect(names.length).toBeGreaterThan(1);
+    expect(views.vocabulary.rows.map((row) => [row.written, ...row.terms.map((term) => `${term.language.code}:${term.term}`)])).toEqual(names.map((token) => [token.en, ...page.languages.slice(1).map((code) => `${code}:${expected.wordOf(token, code)}`)]));
+    for (const row of views.vocabulary.rows) {
+      // A function by its place in the module, an argument by the function that takes it.
+      expect(row.inPackage === `${PACKAGE.module}.${row.written}` || new RegExp(`^[a-z_]+\\(${row.written}=\\)$`).test(row.inPackage), row.inPackage).toBe(true);
+      expect(row.terms.find((term) => term.language.code === 'hi')!.term).toMatch(DEVANAGARI);
+    }
+    // The band: the module, each name under the name the package gave it, and the line that calls the package.
+    expectBand(vocabulary, page, words.line, (token) => token.cats.includes('pk'));
+    expect(vocabulary.readers[0].segments.filter((segment) => segment.marked).length).toBeGreaterThan(0);
+    expect(vocabulary.label).toBe(words.label);
+    expect(vocabulary.entry.name).toBe(PACKAGE.module);
+    expect(PACKAGE.name).toContain(vocabulary.entry.label);
+    expect(vocabulary.entry.note).toBe(words.note);
+    expect(vocabulary.entry.groups).toEqual(views.vocabulary.rows.map((row) => ({ heading: words.inPackage, written: row.written, terms: row.terms })));
+  });
+
+  it('packages: shows the whole file as written and in the reader\'s language, with the package\'s names marked', () => {
+    const { before, after, hover } = views.packages;
+    expect(before.language.code).toBe(SOURCE_LANGUAGE);
+    expect(after.language.code).toBe(views.reader.code);
+    expect(`${before.lines.map(lineText).join('\n')}\n`).toBe(fileText());
+    expect(`${after.lines.map(lineText).join('\n')}\n`).toBe(expected.viewed(after.language.code));
+    expect(before.lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)).toEqual(packageTokens.map((token) => token.en));
+    expect(after.lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)).toEqual(packageTokens.map((token) => expected.wordOf(token, after.language.code)));
+    expect(before.lines.flat().filter((segment) => segment.word)).toEqual([]);
+    // What a hover will show: a localized name of the call, and the name the package gave it.
+    const called = fileTokens([hover.line, hover.line]).filter((token) => token.cats.includes('pk'));
+    expect(hover.line).toBe(words.line);
+    expect(called.map((token) => expected.wordOf(token, after.language.code))).toContain(hover.localized);
+    expect(hover.original).toBe(`${PACKAGE.module}.${called.find((token) => expected.wordOf(token, after.language.code) === hover.localized)!.en}`);
+  });
+
+  // The words of the pictures describe a feature that is not released, on a page about a map.
+  const viewWords = Object.entries(JSON.parse(JSON.stringify(MAP_WORDS, (_key, value) => (typeof value === 'function' ? (value as (...parts: unknown[]) => string)('x', 'y', 1, ['a', 'b']) : value))) as Record<string, unknown>).flatMap(([key, value]) => strings(value, key));
+
+  it.each(viewWords.filter(([, value]) => !/^\d+$/.test(value)))('%s follows the copy rules, and claims nothing a customer can do', (path, value) => {
+    expect(value.trim()).not.toBe('');
+    expect(value, 'no em dash or en dash').not.toMatch(/[\u2014\u2013]/);
+    expect(value, 'no exclamation mark').not.toContain('!');
+    expect(value, 'localization, never translation').not.toMatch(/translat/i);
+    expect(value).not.toMatch(/\b(?:plainly|deliberately|seamless|robust|unlock|effortless)/i);
+    expect(value).not.toMatch(NOT_RELEASED_CLAIMS);
+    expect(value).not.toMatch(/\btry it\b/i);
+    expect(value).not.toMatch(COMMAND_LINE);
+    if (/heading$/.test(path) && value.includes(' ')) expect(value.split(' ').slice(1).some((word) => /^[a-z]/.test(word)), 'a heading is in sentence case').toBe(true);
+  });
+
+  // The feature is not released: a point says what will be so, never what is.
+  it.each(MAP_WORDS.packages.points.map((point) => [point.title, point] as const))('"%s" is said in the future tense, title and text', (_title, point) => {
+    expect(point.title).toMatch(/\bwill\b/);
+    expect(point.text('x')).toMatch(/\bwill\b/);
+  });
+
+  // The built page: each code block of the two pictures, read back out of the HTML, is the example
+  // file's own lines; and the two pictures sit where the page says they do.
+  const builtMap = [`features/${page.slug}/index.html`, `features/${page.slug}.html`].map((path) => join(output, path)).find(existsSync);
+  (builtMap || process.env.CI ? describe : describe.skip)('on the built page (needs npm run build)', () => {
+    const html = builtMap ? stripHtmlComments(readFileSync(builtMap, 'utf-8')) : '';
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    const blocks = codeBlocks(main);
+
+    it('holds every code block of the pictures, line for line, as the example file reads', () => {
+      // Two readers in each of the two bands, and the file as written and in the reader's language.
+      expect(blocks.map((block) => `${block.code}:${block.lines.join('-')}`)).toEqual([
+        ...[BAND_WORDS.dictionary.line, words.line].flatMap((line) => [views.reader.code, views.teammate.code].map((code) => `${code}:${line}-${line}`)),
+        `${SOURCE_LANGUAGE}:1-${WHOLE_FILE[1]}`,
+        `${views.reader.code}:1-${WHOLE_FILE[1]}`,
+      ]);
+      for (const block of blocks) {
+        const alone = block.lines[0] === block.lines[1];
+        expect(block.text, `${block.code}:${block.lines.join('-')}`).toEqual(excerpt(expected.viewed(block.code), block.lines, alone));
+        expect(block.attributes).toContain('dir="ltr"');
+        expect(block.attributes).toContain('tabindex="0"');
+        expect(block.attributes).toMatch(/aria-label="[^"]+"/);
+        // Each word the language changed is in an isolate of its own, and each marked word is one of them.
+        const changed = fileTokens(block.lines).map((token) => [token, expected.wordOf(token, block.code)] as const);
+        const marks = block.lines[0] === BAND_WORDS.dictionary.line && alone ? changed.filter(([token]) => token.en === BAND_WORDS.dictionary.name) : changed.filter(([token]) => token.cats.includes('pk'));
+        expect(block.marked).toEqual(marks.map(([, word]) => word));
+        expect(block.isolated).toEqual(changed.filter(([token, word]) => word !== token.en || marks.some(([marked]) => marked === token)).map(([, word]) => word));
+      }
+    });
+
+    it('shows the first picture in the hero, says under it that the example was written by hand, and shows the second as a section before the plans', () => {
+      const order = ['data-hero-view', 'data-map-entries', 'data-band="dictionary"', 'data-band="vocabulary"', 'data-by-hand', 'data-map-packages', 'data-map-vocabulary', 'data-map-points', 'data-feature-plans', 'data-feature-contact'].map((mark) => main.indexOf(mark));
+      expect(order.every((at) => at > -1)).toBe(true);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(main).not.toMatch(/data-feature-find|data-plan-steps|data-lang-switch/);
+      expect(decode(stripTags(main.match(/<h2\b[^>]*id="map-packages-heading"[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ''))).toBe(MAP_WORDS.packages.heading);
+      expect(decode(stripTags(main.match(/<p\b[^>]*data-map-lead[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))).toBe(MAP_WORDS.packages.lead(PACKAGE.name));
+      // The section before the plans leaves the gap above them, so the plans block adds none of its own.
+      const plansTag = main.match(/<section\b[^>]*id="plans"[^>]*>/)?.[0] ?? '';
+      expect(plansTag).toContain('data-feature-plans');
+      expect(plansTag).not.toMatch(/\bp[ty]-\d/);
+      expect(main.match(/<section\b[^>]*data-map-packages[^>]*>/)?.[0] ?? '').toMatch(/class="[^"]*\bpy-16\b/);
+    });
+
+    it('draws the band for a package as built: its number, its feature, the module, each name and its words, and who reads each line', () => {
+      const figure = main.match(/<figure\b[^>]*data-band="vocabulary"[^>]*>([\s\S]*?)<\/figure>/)?.[1] ?? '';
+      const read = (pattern: RegExp) => [...figure.matchAll(pattern)].map(([, value]) => decode(value).trim());
+      expect(read(/<span class="eb-n"[^>]*>([^<]*)<\/span>/g)).toEqual([String(vocabulary.feature.n)]);
+      expect(read(/<span\b[^>]*data-band-feature[^>]*>([^<]*)<\/span>/g)).toEqual([vocabulary.feature.title]);
+      expect(read(/<p\b[^>]*data-band-name[^>]*>([^<]*)<\/p>/g)).toEqual([PACKAGE.module]);
+      expect(read(/<p\b[^>]*data-band-note[^>]*>([^<]*)<\/p>/g)).toEqual([words.note]);
+      const groups = [...figure.matchAll(/<dl\b[^>]*data-band-group="([^"]*)"[^>]*>([\s\S]*?)<\/dl>/g)].map(([, written, inner]) => ({
+        written: decode(written),
+        heading: decode(stripTags(inner.match(/<dt\b[^>]*>([\s\S]*?)<\/dt>/)?.[1] ?? '')),
+        shown: decode(stripTags(inner.match(/<dd\b[^>]*>([\s\S]*?)<\/dd>/)?.[1] ?? '')),
+        terms: [...inner.matchAll(/<div\b[^>]*data-band-term="([a-z]+)"[^>]*>[\s\S]*?<bdi\b[^>]*>([^<]*)<\/bdi>/g)].map(([, code, term]) => `${code}:${decode(term)}`),
+      }));
+      expect(groups).toEqual(views.vocabulary.rows.map((row) => ({ written: row.written, heading: words.inPackage, shown: row.written, terms: row.terms.map((term) => `${term.language.code}:${term.term}`) })));
+      expect([...figure.matchAll(/<span\b[^>]*data-band-who[^>]*>([\s\S]*?)<\/span>/g)].map(([, who]) => stripTags(who).trim())).toEqual([BAND_WORDS.you, BAND_WORDS.teammate]);
+      expect(decode(stripTags(figure.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? ''))).toBe(vocabulary.caption);
+      // The heading over a name stays on one line: in a narrow card the name moves under it whole.
+      const headings = [...figure.matchAll(/<dt\b([^>]*)>([^<]*)<\/dt>/g)].filter(([, , said]) => decode(said) === words.inPackage);
+      expect(headings).toHaveLength(views.vocabulary.rows.length);
+      for (const [, attributes] of headings) expect(attributes).toMatch(/class="[^"]*\bwhitespace-nowrap\b/);
+    });
+
+    it('lists the package\'s vocabulary as a table, one row to a name, and what a hover will show', () => {
+      const table = main.slice(main.indexOf('data-map-vocabulary'), main.indexOf('data-map-points'));
+      const head = [...table.matchAll(/<th scope="col"[^>]*>([^<]*)<\/th>/g)].map(([, cell]) => decode(cell));
+      expect(head).toEqual([words.inPackage, MAP_WORDS.packages.written, ...views.vocabulary.rows[0].terms.map((term) => term.language.native)]);
+      const rows = [...table.matchAll(/<tr\b[^>]*data-map-row="([^"]*)"[^>]*>([\s\S]*?)<\/tr>/g)].map(([, written, inner]) => [decode(written), ...[...inner.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)].map(([, cell]) => decode(stripTags(cell)))]);
+      expect(rows).toEqual(views.vocabulary.rows.map((row) => [row.written, row.inPackage, row.written, ...row.terms.map((term) => term.term)]));
+      expect(table).toMatch(/<caption\b[^>]*>[^<]+<\/caption>/);
+      expect(decode(stripTags(table))).toContain(views.vocabulary.feature.title);
+      const hover = decode(stripTags(main.match(/<div\b[^>]*data-map-hover[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '')).replace(/\s+/g, ' ');
+      expect(hover).toContain(`${views.packages.hover.localized} ${MAP_WORDS.packages.is} ${views.packages.hover.original}`);
+      expect(hover).toContain(MAP_WORDS.packages.hover(views.packages.hover.line));
+    });
+
+    // A point about a feature that is not released starts with a dot. A check mark would read as done.
+    it('draws its three points with their words, each after a dot and none after a check mark or any other drawing', () => {
+      const list = main.match(/<ul\b[^>]*data-map-points[^>]*>([\s\S]*?)<\/ul>/)?.[1] ?? '';
+      const points = [...list.matchAll(/<li\b[^>]*data-map-point[^>]*>([\s\S]*?)<\/li>/g)].map(([, inner]) => ({
+        title: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')),
+        text: decode(stripTags(inner.match(/<\/strong>\s*<span\b[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? '')),
+        dots: (inner.match(/<span class="mp-dot"[^>]*aria-hidden="true"[^>]*><\/span>/g) ?? []).length,
+        drawn: (inner.match(/<svg\b|<img\b|<path\b/g) ?? []).length,
+      }));
+      expect(points).toEqual(MAP_WORDS.packages.points.map((point) => ({ title: point.title, text: point.text(PACKAGE.module), dots: 1, drawn: 0 })));
+      expect(decode(stripTags(list))).not.toMatch(/[\u2713\u2714\u2705\u2611]/);
+    });
+
+    it('draws nothing that can be clicked in the pictures, and loads no script for them', () => {
+      const pictures = main.slice(main.indexOf('data-hero-view'), main.indexOf('data-feature-plans'));
+      expect(pictures.length).toBeGreaterThan(2000);
+      expect(pictures.match(/<(?:button|a|input|select)\b/g) ?? []).toEqual([]);
+      expect(pictures).not.toMatch(/<script\b|\sstyle="|\son[a-z]+="/);
+    });
+  });
+});
+
+// Nothing about a free map, anywhere. The map is a Team and Enterprise feature; no page, card or
+// sentence says or suggests a part of it costs nothing. Like the list of claims, this list is a
+// floor, not proof: it catches the words it names.
+describe('nothing about a free map', () => {
+  const FREE = /\bfree(?:ly|bie)?\b|\bcomplimentary\b|\bgratis\b|\b(?:zero|no|without) (?:cost|charge)\b|\bcosts? nothing\b|\bon (?:every|all|any) plans?\b|\bfor every plan\b/i;
+  const map = FEATURE_CATALOG.find((entry) => entry.steps.some((id) => /Legesher Map/.test(stepOf(id).title)))!;
+  /** Each place a text names the map, with the words round it. */
+  const nearMap = (said: string) => said.split(' | ').flatMap((piece) => [...piece.matchAll(/\bmap\b/gi)].map((match) => piece.slice(Math.max(0, match.index - 160), match.index + 160)));
+
+  it('finds the map in the catalog by its steps, and knows the words it looks for', () => {
+    expect(map, 'the group whose steps the plan steps name "(Legesher Map)"').toBeDefined();
+    expect(map.slug).toBe(LEGESHER_MAP.slug);
+    for (const said of ['a free reader', 'The map is on every plan.', 'Complimentary for readers', 'at zero cost', 'at no charge', 'gratis', 'It costs nothing.', 'on all plans']) expect(FREE.test(said), said).toBe(true);
+    expect(FREE.test('Your files will run anywhere')).toBe(false);
+    expect(nearMap('The Legesher Map is here | a map | nothing')).toHaveLength(2);
+  });
+
+  it('says nothing of the kind in the catalog entry that every feature page shows as a card', () => {
+    expect(`${map.name} ${map.text}`).not.toMatch(FREE);
+  });
+
+  const mapWords = [
+    ...strings(LEGESHER_MAP).filter(([path]) => !path.endsWith('.href')),
+    ...Object.entries(JSON.parse(JSON.stringify({ ...MAP_WORDS, band: BAND_WORDS }, (_key, value) => (typeof value === 'function' ? (value as (...parts: unknown[]) => string)('x', 'y', 1, ['a']) : value))) as Record<string, unknown>).flatMap(([key, value]) => strings(value, `pictures.${key}`)),
+  ];
+  it.each(mapWords)('says nothing of the kind in %s', (_path, value) => {
+    expect(value).not.toMatch(FREE);
+  });
+
+  it('includes the map in Team and Enterprise only, as the feature table does', () => {
+    expect(plansIncluding(map)).toEqual(['team']);
+    expect([...LEGESHER_MAP.plans.includedIn]).toEqual(['team']);
+  });
+
+  const builtPages = FEATURE_PAGES.map((page) => [page.slug, [`features/${page.slug}/index.html`, `features/${page.slug}.html`].map((path) => join(output, path)).find(existsSync)] as const);
+  const haveAll = builtPages.every(([, path]) => path);
+  (haveAll || process.env.CI ? describe : describe.skip)('on the built pages (needs npm run build)', () => {
+    // The whole built document: every word in it, in sight or not, its head (title, description,
+    // the social tags), and each aria-label, title, alt and placeholder.
+    it('the Legesher Map page holds no such word, in its words, its head or an attribute', () => {
+      const path = builtPages.find(([slug]) => slug === LEGESHER_MAP.slug)![1];
+      const said = everythingSaid(path ? stripHtmlComments(readFileSync(path, 'utf-8')) : '');
+      expect(said.length).toBeGreaterThan(1000);
+      expect(said).toContain(buildFeaturePage(LEGESHER_MAP).meta.description);
+      expect(said.match(new RegExp(FREE.source, 'gi')) ?? []).toEqual([]);
+    });
+
+    // Every other feature page names the map: as a card under the page, and beside the file on a
+    // page of its plan. A page about a feature of every plan may say so of its own feature, so
+    // these pages are read where they name the map: the card and the list entry whole, with their
+    // attributes, and the words round each place the document, its head or an attribute says "map".
+    it.each(builtPages.filter(([slug]) => slug !== LEGESHER_MAP.slug))('%s: holds no such word where it names the map, in its words, its head or an attribute', (_slug, path) => {
+      const html = path ? stripHtmlComments(readFileSync(path, 'utf-8')) : '';
+      const cards = [...html.matchAll(/<li\b[^>]*data-more-card[^>]*>[\s\S]*?<\/li>/g), ...html.matchAll(/<(a|button|div)\b[^>]*data-also[^>]*>[\s\S]*?<\/\1>/g)].map(([card]) => everythingSaid(card)).filter((card) => card.includes(map.name));
+      expect(cards.length, 'the page names the map').toBeGreaterThan(0);
+      for (const card of cards) expect(card.match(FREE), card).toBeNull();
+      const near = nearMap(everythingSaid(html));
+      expect(near.length).toBeGreaterThanOrEqual(cards.length);
+      for (const words of near) expect(words.match(FREE), words).toBeNull();
+    });
+  });
+});
+
 // The script, run against a stand-in page: the language it shows, the option
 // it presses, and the feature a tap holds.
 describe('feature-page.js', () => {
@@ -1424,7 +1729,7 @@ describe('feature-page.js', () => {
     const options = codes.map((code) => element({ 'data-lang-option': code, 'aria-pressed': code === model.shown.code ? 'true' : 'false' }));
     // Three words in every language, built as the page builds them: all but the opening language hidden.
     const words = [0, 1, 2].flatMap(() => codes.map((code) => element({ 'data-l': code, ...(code === model.shown.code ? {} : { hidden: '' }) })));
-    const features = model.features.map((feature) => element({ 'data-feature': feature.category }));
+    const features = model.features.map((feature) => element({ 'data-feature': feature.category! }));
     // A feature group with a page of its own is a link in the list: it marks its words and cannot be held.
     const link = element({ 'data-feature': 'dg', href: '/features/native-digits' });
     const bar = element();
@@ -1443,7 +1748,8 @@ describe('feature-page.js', () => {
     return { model, codes, options, words, features, link, bar, root: rootElement, timers, run, visible, pressed, held };
   };
 
-  describe.each(pages)('%s', (_slug, page) => {
+  // The script works on the file view; a page without one gives it nothing to do.
+  describe.each(pages.filter(([, page]) => page.find))('%s', (_slug, page) => {
     it('leaves the opening language on show, and brings the switch into sight', () => {
       const dom = stand(page);
       expect(dom.visible()).toEqual([dom.model.shown.code]);
@@ -1613,6 +1919,8 @@ builtSuite('each built feature page (needs npm run build)', () => {
     const model: FeatureModel = buildFeaturePage(page);
     const expected = expectedOf(page);
     const cta = page.live?.cta;
+    /** The file view, on a page that has one. */
+    const fileView = page.find;
     // Read only when the page was built: a skipped suite still collects. In CI
     // a missing page reads as empty, and the first check below fails by name.
     const path = builtPath(page);
@@ -1711,88 +2019,108 @@ builtSuite('each built feature page (needs npm run build)', () => {
       expect(crumbs[crumbs.length - 1][1]).toContain('aria-current="page"');
     });
 
-    // What a visitor with no script sees: the opening language, and no switch that would do nothing.
-    it('shows the opening language, and only it, before any script runs', () => {
-      const words = [...own.matchAll(/<bdi\b([^>]*)data-l="([a-z]+)"([^>]*)>/g)].map(([, before, code, after]) => ({ code, hidden: /\shidden\b/.test(before + after) }));
-      expect(words.length).toBeGreaterThan(model.languages.length * 10);
-      expect(words.filter((word) => word.hidden !== (word.code !== model.shown.code))).toEqual([]);
-      expect(new Set(words.map((word) => word.code))).toEqual(new Set(model.languages.map((language) => language.code)));
-      const find = section('data-feature-find');
-      expect(find.match(/<section\b[^>]*>/)![0]).toContain(`data-lang="${model.shown.code}"`);
-      expect(find.match(/<div\b[^>]*data-lang-switch[^>]*>/)?.[0] ?? '').toMatch(/class="invisible [^"]*data-\[ready\]:visible/);
-    });
+    if (fileView) {
+      // What a visitor with no script sees: the opening language, and no switch that would do nothing.
+      it('shows the opening language, and only it, before any script runs', () => {
+        const words = [...own.matchAll(/<bdi\b([^>]*)data-l="([a-z]+)"([^>]*)>/g)].map(([, before, code, after]) => ({ code, hidden: /\shidden\b/.test(before + after) }));
+        expect(words.length).toBeGreaterThan(model.languages.length * 10);
+        expect(words.filter((word) => word.hidden !== (word.code !== model.shown.code))).toEqual([]);
+        expect(new Set(words.map((word) => word.code))).toEqual(new Set(model.languages.map((language) => language.code)));
+        const find = section('data-feature-find');
+        expect(find.match(/<section\b[^>]*>/)![0]).toContain(`data-lang="${model.shown.code}"`);
+        expect(find.match(/<div\b[^>]*data-lang-switch[^>]*>/)?.[0] ?? '').toMatch(/class="invisible [^"]*data-\[ready\]:visible/);
+      });
+    }
 
-    it('offers each language of the page once, by its own name, as a button', () => {
-      const find = section('data-feature-find');
-      const bar = find.match(/<div\b[^>]*data-lang-switch[^>]*>([\s\S]*?)<\/div>/);
-      expect(bar?.[0]).toContain(`aria-label="${WORDS.switchLabel}"`);
-      expect(bar?.[0]).toContain('role="group"');
-      const options = [...(bar?.[1] ?? '').matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attributes, inner]) => ({
-        code: attributes.match(/data-lang-option="([a-z]+)"/)?.[1],
-        lang: attributes.match(/\slang="([a-z]+)"/)?.[1],
-        pressed: attributes.match(/aria-pressed="(true|false)"/)?.[1],
-        type: attributes.match(/type="([a-z]+)"/)?.[1],
-        name: decode(inner).trim(),
-      }));
-      expect(options).toEqual(model.languages.map((language) => ({ code: language.code, lang: language.code, pressed: language.code === model.shown.code ? 'true' : 'false', type: 'button', name: language.native })));
-    });
+    if (fileView) {
+      it('offers each language of the page once, by its own name, as a button', () => {
+        const find = section('data-feature-find');
+        const bar = find.match(/<div\b[^>]*data-lang-switch[^>]*>([\s\S]*?)<\/div>/);
+        expect(bar?.[0]).toContain(`aria-label="${WORDS.switchLabel}"`);
+        expect(bar?.[0]).toContain('role="group"');
+        const options = [...(bar?.[1] ?? '').matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attributes, inner]) => ({
+          code: attributes.match(/data-lang-option="([a-z]+)"/)?.[1],
+          lang: attributes.match(/\slang="([a-z]+)"/)?.[1],
+          pressed: attributes.match(/aria-pressed="(true|false)"/)?.[1],
+          type: attributes.match(/type="([a-z]+)"/)?.[1],
+          name: decode(inner).trim(),
+        }));
+        expect(options).toEqual(model.languages.map((language) => ({ code: language.code, lang: language.code, pressed: language.code === model.shown.code ? 'true' : 'false', type: 'button', name: language.native })));
+      });
+    }
 
-    it.each(page.languages.map((code) => [code]))('holds the file in %s, line for line, as its source does', (code) => {
-      const find = figures.find((figure) => figure.kind === 'find')!;
-      expect(linesIn(find.inner).map((line) => read(line, code))).toEqual(excerpt(expected.viewed(code), page.find.lines));
-      const pane = figures.find((figure) => figure.pane === code);
-      expect(pane !== undefined, 'a pane for the language exactly when the page has a before and after').toBe(page.compare !== undefined);
-      if (!pane || !page.compare) return;
-      expect(pane.kind).toBe(code === SOURCE_LANGUAGE ? 'before' : 'after');
-      expect(linesIn(pane.inner).map((line) => read(line))).toEqual(excerpt(expected.inPanes(code), page.compare.lines, true));
-      const language = model.languages.find((candidate) => candidate.code === code)!;
-      expect(decode(stripTags(pane.inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? ''))).toBe(code === SOURCE_LANGUAGE ? WORDS.before : WORDS.after(language.english));
-      expect(decode(stripTags(pane.inner))).toContain(`${FILE_NAME} · ${language.native}`);
-    });
+    if (fileView) {
+      it.each(page.languages.map((code) => [code]))('holds the file in %s, line for line, as its source does', (code) => {
+        const find = figures.find((figure) => figure.kind === 'find')!;
+        expect(linesIn(find.inner).map((line) => read(line, code))).toEqual(excerpt(expected.viewed(code), fileView.lines));
+        const pane = figures.find((figure) => figure.pane === code);
+        expect(pane !== undefined, 'a pane for the language exactly when the page has a before and after').toBe(page.compare !== undefined);
+        if (!pane || !page.compare) return;
+        expect(pane.kind).toBe(code === SOURCE_LANGUAGE ? 'before' : 'after');
+        expect(linesIn(pane.inner).map((line) => read(line))).toEqual(excerpt(expected.inPanes(code), page.compare.lines, true));
+        const language = model.languages.find((candidate) => candidate.code === code)!;
+        expect(decode(stripTags(pane.inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? ''))).toBe(code === SOURCE_LANGUAGE ? WORDS.before : WORDS.after(language.english));
+        expect(decode(stripTags(pane.inner))).toContain(`${FILE_NAME} · ${language.native}`);
+      });
+    }
 
-    it('marks in the file the words the model marks, feature by feature', () => {
-      const find = figures.find((figure) => figure.kind === 'find')!;
-      const tokens = [...find.inner.matchAll(/<span\b([^>]*)data-f="([a-z]+)"([^>]*)>((?:<bdi\b[^>]*>[^<]*<\/bdi>)+)<\/span>/g)].map(([, before, category, after, inner]) => ({
-        category,
-        own: /\sdata-own\b/.test(before + after),
-        words: [...inner.matchAll(/<bdi\b([^>]*)>([^<]*)<\/bdi>/g)].map(([, attributes, word]) => ({ code: attributes.match(/data-l="([a-z]+)"/)![1], text: decode(word), marked: /\sdata-m\b/.test(attributes) })),
-      }));
-      const expected = model.find.lines.flat().filter(isViewToken).map((token) => ({ category: token.category, own: token.own, words: token.words.map((word) => ({ code: word.code, text: word.text, marked: word.marked })) }));
-      expect(tokens).toEqual(expected);
-    });
+    if (fileView) {
+      it('marks in the file the words the model marks, feature by feature', () => {
+        const find = figures.find((figure) => figure.kind === 'find')!;
+        const tokens = [...find.inner.matchAll(/<span\b([^>]*)data-f="([a-z]+)"([^>]*)>((?:<bdi\b[^>]*>[^<]*<\/bdi>)+)<\/span>/g)].map(([, before, category, after, inner]) => ({
+          category,
+          own: /\sdata-own\b/.test(before + after),
+          words: [...inner.matchAll(/<bdi\b([^>]*)>([^<]*)<\/bdi>/g)].map(([, attributes, word]) => ({ code: attributes.match(/data-l="([a-z]+)"/)![1], text: decode(word), marked: /\sdata-m\b/.test(attributes) })),
+        }));
+        const expected = model.find.lines.flat().filter(isViewToken).map((token) => ({ category: token.category, own: token.own, words: token.words.map((word) => ({ code: word.code, text: word.text, marked: word.marked })) }));
+        expect(tokens).toEqual(expected);
+      });
+    }
 
-    it('lists each feature as a button with its number, its row of the feature table and its words', () => {
-      const breakdown = listBesideFile();
-      const buttons = [...breakdown.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attributes, inner]) => ({
-        type: attributes.match(/type="([a-z]+)"/)?.[1],
-        category: attributes.match(/data-feature="([a-z]+)"/)?.[1],
-        own: /\sdata-own\b/.test(attributes),
-        n: decode(stripTags(inner.match(/<span class="fp-sw"[^>]*>([^<]*)<\/span>/)?.[1] ?? '')),
-        title: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')),
-        terms: [...inner.matchAll(/data-term="([^"]*)"/g)].map(([, term]) => decode(term)),
-      }));
-      const lit = model.also.filter((other) => other.category && !other.href);
-      expect(buttons).toEqual([
-        ...model.features.map((feature) => ({ type: 'button', category: feature.category, own: true, n: String(feature.n), title: feature.title, terms: feature.terms.map((term) => term.written) })),
-        ...lit.map((other) => ({ type: 'button', category: other.category, own: false, n: other.numbers, title: other.name, terms: [] })),
-      ]);
-      // Under each feature, every English word sits beside the word that stands in its place in each
-      // language's recorded file: a list shifted by one word would still name recorded words.
-      const pairs = [...breakdown.matchAll(/<span\b[^>]*data-term="([^"]*)"[^>]*>((?:<bdi\b[^>]*>[^<]*<\/bdi>)*)<\/span>\s*<span\b[^>]*>([^<]*)<\/span>/g)].map(([, term, inner, beside]) => ({
-        term: decode(term),
-        beside: decode(beside),
-        words: [...inner.matchAll(/<bdi\b[^>]*data-l="([a-z]+)"[^>]*>([^<]*)<\/bdi>/g)].map(([, code, word]) => [code, decode(word)]),
-      }));
-      expect(pairs.length).toBe(model.features.reduce((sum, feature) => sum + feature.terms.length, 0));
-      expect(pairs).toEqual(pairs.map(({ term }) => ({ term, beside: term, words: page.languages.slice(1).map((code) => [code, expected.standsFor(code, page.find.lines, term)]) })));
-      // The plan's other groups: a link only where the page exists.
-      const also = [...breakdown.matchAll(/<(a|button|div)\b([^>]*)data-also[^>]*>([\s\S]*?)<\/\1>/g)].map(([, tag, attributes, inner]) => ({ tag, href: attributes.match(/href="([^"]*)"/)?.[1], name: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')) }));
-      expect(also).toEqual(model.also.map((other) => ({ tag: other.href ? 'a' : other.category ? 'button' : 'div', href: other.href, name: other.name })));
-      expect(decode(stripTags(own.match(/<p\b[^>]*data-kept[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))).toBe(page.find.kept ?? '');
-      // Words written by hand are named as such once, beside the file, and nowhere on a page that shows none.
+    if (fileView) {
+      it('lists each feature as a button with its number, its row of the feature table and its words', () => {
+        const breakdown = listBesideFile();
+        const buttons = [...breakdown.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, attributes, inner]) => ({
+          type: attributes.match(/type="([a-z]+)"/)?.[1],
+          category: attributes.match(/data-feature="([a-z]+)"/)?.[1],
+          own: /\sdata-own\b/.test(attributes),
+          n: decode(stripTags(inner.match(/<span class="fp-sw"[^>]*>([^<]*)<\/span>/)?.[1] ?? '')),
+          title: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')),
+          terms: [...inner.matchAll(/data-term="([^"]*)"/g)].map(([, term]) => decode(term)),
+        }));
+        const lit = model.also.filter((other) => other.category && !other.href);
+        expect(buttons).toEqual([
+          ...model.features.map((feature) => ({ type: 'button', category: feature.category, own: true, n: String(feature.n), title: feature.title, terms: feature.terms.map((term) => term.written) })),
+          ...lit.map((other) => ({ type: 'button', category: other.category, own: false, n: other.numbers, title: other.name, terms: [] })),
+        ]);
+        // Under each feature, every English word sits beside the word that stands in its place in each
+        // language's recorded file: a list shifted by one word would still name recorded words.
+        const pairs = [...breakdown.matchAll(/<span\b[^>]*data-term="([^"]*)"[^>]*>((?:<bdi\b[^>]*>[^<]*<\/bdi>)*)<\/span>\s*<span\b[^>]*>([^<]*)<\/span>/g)].map(([, term, inner, beside]) => ({
+          term: decode(term),
+          beside: decode(beside),
+          words: [...inner.matchAll(/<bdi\b[^>]*data-l="([a-z]+)"[^>]*>([^<]*)<\/bdi>/g)].map(([, code, word]) => [code, decode(word)]),
+        }));
+        expect(pairs.length).toBe(model.features.reduce((sum, feature) => sum + feature.terms.length, 0));
+        expect(pairs).toEqual(pairs.map(({ term }) => ({ term, beside: term, words: page.languages.slice(1).map((code) => [code, expected.standsFor(code, fileView.lines, term)]) })));
+        // The plan's other groups: a link only where the page exists.
+        const also = [...breakdown.matchAll(/<(a|button|div)\b([^>]*)data-also[^>]*>([\s\S]*?)<\/\1>/g)].map(([, tag, attributes, inner]) => ({ tag, href: attributes.match(/href="([^"]*)"/)?.[1], name: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')) }));
+        expect(also).toEqual(model.also.map((other) => ({ tag: other.href ? 'a' : other.category ? 'button' : 'div', href: other.href, name: other.name })));
+        expect(decode(stripTags(own.match(/<p\b[^>]*data-kept[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? ''))).toBe(fileView.kept ?? '');
+      });
+    }
+
+    // Words written by hand are named as such once, beside the example, and nowhere on a page that shows none.
+    it('says once that the example words were written by hand, where it shows any', () => {
       const byHand = [...own.matchAll(/<p\b[^>]*data-by-hand[^>]*>([\s\S]*?)<\/p>/g)].map(([, inner]) => decode(stripTags(inner)));
       expect(byHand).toEqual(model.byHand ? [model.byHand] : []);
       expect(decode(stripTags(own)).split('written by hand').length - 1).toBe(model.byHand ? model.byHand.split('written by hand').length - 1 : 0);
+      if (!model.byHand) return;
+      // Beside the file view where the page has one; under the hero's picture where it does not.
+      const heroEnd = own.indexOf('</section>');
+      expect(heroEnd).toBeGreaterThan(-1);
+      const picture = own.search(/<div\b[^>]*data-hero-view/);
+      const where = fileView ? section('data-feature-find') : picture > -1 ? own.slice(picture, heroEnd) : '';
+      expect(where.includes('data-by-hand'), 'the sentence stands beside the example').toBe(true);
     });
 
     if (model.hero.kind !== 'steps') {
@@ -1816,7 +2144,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
         // The page's own file: the lines of the file view, in the language the page opens in, with the page's own words marked.
         if (model.hero.kind === 'file') {
           const { language, lines } = model.hero;
-          expect(blocks.map((block) => [block.code, [...block.lines], block.text, block.marked])).toEqual([[language.code, [...page.find.lines], lines.map(text), lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)]]);
+          expect(blocks.map((block) => [block.code, [...block.lines], block.text, block.marked])).toEqual([[language.code, [...fileView!.lines], lines.map(text), lines.flat().filter((segment) => segment.marked).map((segment) => segment.text)]]);
         }
         // The only things to click in the hero are its actions.
         const at = hero.search(/<(?:div\b[^>]*data-hero-view|figure\b[^>]*data-hero-file)/);
@@ -1885,11 +2213,12 @@ builtSuite('each built feature page (needs npm run build)', () => {
         marks: [...inner.matchAll(/<span\b[^>]*data-card-not-released[^>]*>([^<]*)<\/span>/g)].map(([, mark]) => decode(mark)),
       }));
       expect(cards).toEqual(model.more.map((card) => ({ name: card.name, marks: card.notReleased ? [WORDS.notReleased] : [] })));
-      const beside = [...listBesideFile().matchAll(/<(a|button|div)\b[^>]*data-also[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , inner]) => ({
+      // The list beside the file, on a page that has a file view.
+      const beside = [...(fileView ? listBesideFile() : '').matchAll(/<(a|button|div)\b[^>]*data-also[^>]*>([\s\S]*?)<\/\1>/g)].map(([, , inner]) => ({
         name: decode(stripTags(inner.match(/<strong\b[^>]*>([\s\S]*?)<\/strong>/)?.[1] ?? '')),
         marks: [...inner.matchAll(/<span\b[^>]*data-card-not-released[^>]*>([^<]*)<\/span>/g)].map(([, mark]) => decode(mark)),
       }));
-      expect(beside).toEqual(model.also.map((other) => ({ name: other.name, marks: other.notReleased ? [WORDS.notReleased] : [] })));
+      expect(beside).toEqual((fileView ? model.also : []).map((other) => ({ name: other.name, marks: other.notReleased ? [WORDS.notReleased] : [] })));
     });
 
     if (model.byHand) {
@@ -1914,7 +2243,8 @@ builtSuite('each built feature page (needs npm run build)', () => {
 
     it('gives every code view a caption, hides none from a screen reader, and reads each left to right', () => {
       // The template's own views, in order. A picture of the page's own ("view") is checked like the others below.
-      expect(figures.map((figure) => figure.kind).filter((kind) => kind !== 'view')).toEqual(['find', ...(model.compare ? ['before', ...model.compare.after.map(() => 'after')] : []), ...(model.terminal ? ['terminal'] : [])]);
+      expect(figures.length).toBeGreaterThan(0);
+      expect(figures.map((figure) => figure.kind).filter((kind) => kind !== 'view')).toEqual([...(fileView ? ['find'] : []), ...(model.compare ? ['before', ...model.compare.after.map(() => 'after')] : []), ...(model.terminal ? ['terminal'] : [])]);
       for (const figure of figures) {
         expect(decode(stripTags(figure.inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '')).trim().length, figure.kind).toBeGreaterThan(5);
         expect(figure.inner, figure.kind).not.toContain('aria-hidden="true" data-code');
@@ -1924,7 +2254,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
         expect(scroller, figure.kind).toContain('tabindex="0"');
       }
       const caption = (inner: string) => decode(stripTags(inner.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? ''));
-      expect(caption(figures.find((figure) => figure.kind === 'find')!.inner)).toBe(model.find.caption);
+      if (fileView) expect(caption(figures.find((figure) => figure.kind === 'find')!.inner)).toBe(model.find.caption);
       // The page's own file in the hero tells a screen reader what it is: the file, its language and the plan.
       const heroFile = own.match(/<figure\b[^>]*data-hero-file[^>]*>([\s\S]*?)<\/figure>/)?.[1];
       expect(heroFile !== undefined).toBe(model.hero.kind === 'file');
@@ -1948,7 +2278,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
       expect(isolates.filter((word) => /\s/.test(word) && RTL.test(word))).toEqual([]);
       if (!expected.byHand) expect(isolates.filter((word) => /\s/.test(word))).toEqual([]);
       // The list beside the file sets each localized word apart too.
-      const terms = swapAll(listBesideFile(), ISOLATE);
+      const terms = swapAll(fileView ? listBesideFile() : '', ISOLATE);
       expect(terms.match(RTL)).toBeNull();
     });
 
@@ -1964,7 +2294,7 @@ builtSuite('each built feature page (needs npm run build)', () => {
 
     it.each(SCRIPT_SAMPLES.filter((sample) => page.languages.includes(sample.code)))('carries $what unchanged ($word)', ({ code, word }) => {
       // On the page wherever the recording holds it in the lines on show.
-      const shown = [...excerpt(expected.viewed(code), page.find.lines), ...(model.terminal?.language.code === code ? linesOf(printed(code)) : [])].join('\n');
+      const shown = [...excerpt(expected.viewed(code), fileView?.lines ?? WHOLE_FILE), ...(model.terminal?.language.code === code ? linesOf(printed(code)) : [])].join('\n');
       expect(shown, `${word} is in the lines the page shows`).toContain(word);
       expect(decode(own)).toContain(`>${word}</bdi>`);
     });
@@ -2059,7 +2389,11 @@ builtSuite('each built feature page (needs npm run build)', () => {
 
     // What the page offers: the buttons under the lead and the section it ends on, by its state.
     it('offers the actions of its state under the lead, and ends on the section of its state', () => {
-      const hero = own.slice(0, own.search(/<section\b[^>]*data-feature-find/));
+      // The hero is the first section of the page, whatever follows it.
+      const heroEnd = own.indexOf('</section>');
+      expect(heroEnd, 'the hero section ends').toBeGreaterThan(-1);
+      const hero = own.slice(0, heroEnd);
+      expect(hero).toContain('<h1');
       const heroActions = [...hero.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*data-hero-action[^>]*>([\s\S]*?)<\/a>/g)].map(([, href, inner]) => ({ label: decode(stripTags(inner)).trim(), href: decode(href) }));
       expect(heroActions).toEqual(model.actions.map((action) => ({ label: action.label, href: action.href })));
       const marks = [...own.matchAll(/<(?:span|p)\b[^>]*data-not-released[^>]*>([^<]*)</g)].map(([, mark]) => decode(mark));

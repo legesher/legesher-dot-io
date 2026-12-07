@@ -1,0 +1,16 @@
+---
+// legesher.io/features/legesher-map (CORE-3097). The words are in
+// src/lib/features/legesher-map.ts and the layout is the feature page
+// template. The page is not released and its features are not single words of
+// the file, so it passes the template two pictures of its own: one for the
+// hero, one as a section.
+import FeaturePage from '@/components/feature/FeaturePage.astro';
+import MapEntries from '@/components/feature/MapEntries.astro';
+import MapPackages from '@/components/feature/MapPackages.astro';
+import { LEGESHER_MAP } from '@/lib/features/legesher-map';
+---
+
+<FeaturePage page={LEGESHER_MAP}>
+  <MapEntries slot="hero" />
+  <MapPackages slot="sections" />
+</FeaturePage>
