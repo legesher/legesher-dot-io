@@ -1,0 +1,609 @@
+---
+// The plan steps (CORE-3083): one Python file in a code editor, localized
+// step by step, beside the list of steps grouped by plan. Every word and every
+// frame comes from src/lib/plan-steps.ts; this file lays them out, and
+// public/scripts/plan-steps.js moves between the frames.
+//
+// The page is whole without the script: the file in English, and the steps
+// as a list (its buttons stay switched off, since they would do nothing).
+// With the script the steps play in a loop while the editor is on screen. The
+// one control is a pause in the editor's title bar (WCAG 2.2.2); the list is
+// the way to move, and picking a step holds it there. The step being shown
+// fills a thin line in its plan's colour as it plays (8 Dec 2026: no player
+// controls). Under reduced motion nothing plays, there is no pause and no
+// line, and the list still works.
+//
+// Only the words being shown are marked, in the plan's colour: Community
+// coral, Pro blue, Team and Enterprise yellow. The mark clears when the next
+// step starts.
+//
+// The moving editor is hidden from screen readers, which read a description
+// of it and the list of steps. The component has no inline style attribute
+// and its script is a file, so it sits inside the site's Content Security
+// Policy unchanged.
+//
+// A page about one feature mounts the same component with `only`, the ids of
+// the steps to show.
+import { CONTROLS, DESCRIPTION, PLAN_GROUPS, PLAN_STEP_FLAGS, buildPlanSteps, isSaid, isToken, type TerminalPart } from '@/lib/plan-steps';
+
+interface Props {
+  /** Show only these steps, by id. */
+  only?: readonly string[];
+}
+
+// The switches are not a prop: PLAN_STEP_FLAGS is the one place a step that
+// is not live can be let onto a page, and plan-steps.test.ts pins it.
+const { only } = Astro.props;
+const model = buildPlanSteps(PLAN_STEP_FLAGS, { only });
+const first = model.frames[0];
+
+// Tailwind finds classes by reading this file, so each is written out whole.
+const SYNTAX = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-band-muted',
+  op: 'text-syntax-op',
+  plain: '',
+} as const;
+
+type Piece = { text: string; v?: string };
+type Drawn = { cls: string; c?: string; es?: boolean; pieces: Piece[]; mistake?: boolean; card?: boolean };
+
+/** One span of the file or the terminal, as the template draws it. `coloured` is off in the terminal. */
+const draw = (part: TerminalPart, coloured: boolean): Drawn => {
+  if (typeof part === 'string') return { cls: '', pieces: [{ text: part }] };
+  if (isSaid(part)) {
+    return { cls: 'ps-x', es: part.es !== undefined, pieces: [{ text: part.hi, v: 'hi' }, ...(part.es !== undefined ? [{ text: part.es, v: 'es' }] : [])] };
+  }
+  const syntax = coloured ? SYNTAX[part.syn] : '';
+  if (!isToken(part)) return { cls: syntax, pieces: [{ text: part.text }] };
+  return {
+    cls: `ps-t ${syntax}${part.hover && coloured ? ' ps-anchor' : ''}`,
+    c: part.cats.join(' '),
+    es: part.es !== undefined,
+    pieces: [
+      { text: part.en, v: 'en' },
+      { text: part.hi, v: 'hi' },
+      ...(part.reg !== undefined ? [{ text: part.reg, v: 'reg' }] : []),
+      ...(part.es !== undefined ? [{ text: part.es, v: 'es' }] : []),
+    ],
+    mistake: part.mistake,
+    card: part.hover && coloured,
+  };
+};
+
+const fileLines = model.lines.map((line) => line.map((segment) => draw(segment, true)));
+const errorCommand = model.terminal.error?.command.map((part) => draw(part, false));
+const errorLines = model.terminal.error?.lines.map((line) => ({ tone: line.tone, parts: line.parts.map((part) => draw(part, false)) }));
+
+const TONE = { head: 'text-band-ink', frame: '', source: 'text-band-muted', message: 'text-syntax-param' } as const;
+
+const POINTER = 'M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z';
+const CHECK = 'M20 6 9 17l-5-5';
+---
+
+<div
+  class="ps-root grid gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start"
+  data-plan-steps
+  data-frames={JSON.stringify(model.frames)}
+  data-on={first.on}
+  data-cur={first.cur}
+  data-mark={first.plan}
+  data-term={first.term}
+  data-view={first.view}
+  data-menu={first.menu}
+  data-err={first.err ? '' : undefined}
+  data-hover={first.hover ? '' : undefined}
+>
+  {/* On a narrow screen the list sits under the editor, so the step being shown is named
+      above it. Invisible but holding its space until the script runs. */}
+  <p class="invisible flex min-w-0 scroll-mt-24 items-center gap-3 data-[ready]:visible lg:hidden" aria-hidden="true" data-steps-caption>
+    <span class="ps-num ps-num-cur" data-steps-caption-n data-step-plan={model.steps[first.step].plan}>{model.steps[first.step].n}</span>
+    <span class="truncate font-semibold text-ink-strong" data-steps-caption-title>{model.steps[first.step].title}</span>
+  </p>
+
+  {/* Beside the list the editor stays in view while the list scrolls past it. */}
+  <figure class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1 lg:self-start" data-steps-editor>
+    <figcaption class="sr-only">{DESCRIPTION}</figcaption>
+    <div class="overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl">
+      <div class="relative flex h-[42px] items-center gap-2 bg-band-bar px-3">
+        {/* The editor's look is silent to screen readers; the pause beside it is not. */}
+        <div class="flex min-w-0 flex-1 items-center gap-2" aria-hidden="true" data-steps-chrome>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
+          <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
+          <span class="shrink-0 rounded-t bg-band-chip px-2.5 py-1 font-noto-mono text-xs text-band-code sm:ml-2.5">{model.fileName}</span>
+          <span class="ml-1.5 min-w-0 truncate text-xs font-semibold text-band-muted" data-steps-label>{first.label}</span>
+          <span class="ps-pill ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-band-edge-soft py-1 pl-2.5 pr-2 text-xs font-medium text-band-code">
+            <svg class="h-[13px] w-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            <span data-steps-lang>{first.lang}</span>
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+          </span>
+        </div>
+        {/* The one control. Pressed means paused. Shown only once the script runs, and never
+            under reduced motion, where nothing plays. */}
+        <button
+          type="button"
+          class="ps-toggle group/toggle h-6 w-6 shrink-0 items-center justify-center rounded text-band-muted hover:bg-band-chip hover:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral"
+          aria-label={CONTROLS.pause}
+          aria-pressed="false"
+          data-steps-toggle
+        >
+          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+          <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+        </button>
+        {model.menu && (
+          <div class="ps-menu absolute right-11 top-[38px] z-[2] w-[190px] rounded-lg border border-band-edge-soft bg-band-bar p-1.5 text-sm text-band-code shadow-xl" aria-hidden="true">
+            {model.menu.languages.map((language) => (
+              <div class:list={['flex items-center justify-between rounded-[5px] px-2.5 py-[7px]', language === model.menu.pick && 'ps-pick']}>
+                <span>{language}</span>
+                {language === model.menu.checked && (
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={CHECK}></path></svg>
+                )}
+                {language === model.menu.pick && (
+                  <svg class="ps-pick-pointer h-4 w-4" viewBox="0 0 24 24" stroke-width="1.5" stroke-linejoin="round"><path d={POINTER}></path></svg>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {/* Each line is one unbroken run of spans: its spaces are the file's own (white-space: pre). */}
+      <div class="ps-code overflow-x-auto px-4 pb-5 pt-4 font-noto-mono text-xs text-band-code sm:px-6 sm:text-sm xl:text-[15px]" aria-hidden="true" data-steps-file>
+        {fileLines.map((line) => (
+          <div class="ps-line"><span class="ps-src" data-line>{line.map((part) => <span class:list={[part.mistake && 'ps-bad']}>{part.mistake && <span class="ps-q">"</span>}<span class={part.cls || undefined} data-c={part.c} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}{part.card && model.hoverCard && <><span class="ps-card"><span class="ps-card-label">{model.hoverCard.label}</span><span class="mt-1 block"><span class="text-band-ink">{model.hoverCard.localized}</span> is <span class="text-brand-yellow">{model.hoverCard.original}</span></span><span class="block font-sans text-band-muted">{model.hoverCard.note}</span></span><span class="ps-pointer"><svg class="h-4 w-4" viewBox="0 0 24 24" stroke-width="1.5" stroke-linejoin="round"><path d={POINTER}></path></svg></span></>}</span>{part.mistake && <span class="ps-q">"</span>}</span>)}</span></div>
+        ))}
+      </div>
+    </div>
+
+    <div
+      class:list={[
+        'ps-terminal flex flex-col gap-0.5 overflow-x-auto rounded-xl bg-band-deep px-5 py-4 font-noto-mono text-xs leading-6 text-band-code sm:text-sm sm:leading-6',
+        // Tall enough for its longest content (a traceback, or a run in each language), so nothing below it moves.
+        model.terminal.error ? 'min-h-[15.5rem]' : model.terminal.run.length > 1 ? 'min-h-[14rem]' : 'min-h-[10.5rem]',
+      ]}
+      aria-hidden="true"
+    >
+      <span class="mb-1.5 inline-flex items-center gap-2 font-sans text-xs text-band-muted">
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"></path><path d="M12 19h8"></path></svg>
+        Terminal
+      </span>
+      <div class="ps-block" data-term-block="base">
+        <span class="whitespace-pre"><span class="select-none text-band-dim">$ </span>{model.terminal.base.command}</span>
+        <span class="text-band-ink">{model.terminal.base.output}</span>
+      </div>
+      <div class="ps-block" data-term-block="run">
+        {model.terminal.run.map((run) => (
+          <>
+            <span class="whitespace-pre"><span class="select-none text-band-dim">$ </span>{run.command}</span>
+            <span class="inline-flex items-center gap-3">
+              <span class="text-band-ink">{run.output}</span>
+              <span class="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-brand-cyan">
+                <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={CHECK}></path></svg>
+                {model.terminal.same}
+              </span>
+            </span>
+          </>
+        ))}
+      </div>
+      {errorCommand && errorLines && (
+        <>
+          <div class="ps-block" data-term-block="errcmd">
+            <span class="whitespace-pre"><span class="select-none text-band-dim">$ </span>{errorCommand.map((part) => <span class={part.cls || undefined} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}</span>)}</span>
+          </div>
+          <div class="ps-block" data-term-block="err">
+            {errorLines.map((line) => (
+              <span class:list={['whitespace-pre', TONE[line.tone]]}>{line.parts.map((part) => <span class:list={[part.mistake && 'ps-bad']}>{part.mistake && <span class="ps-q">"</span>}<span class={part.cls || undefined} data-c={part.c} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}</span>{part.mistake && <span class="ps-q">"</span>}</span>)}</span>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </figure>
+
+  <ol class="flex min-w-0 flex-col gap-0.5 lg:col-start-2 lg:row-start-1" data-steps-list>
+    {model.groups.map((group) => (
+      <li class:list={[!group.plan && model.groups.indexOf(group) > 0 && 'mt-3']}>
+        {group.plan && (
+          <p class="mb-0.5 mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 pl-3 text-[13px] font-bold uppercase tracking-[0.06em] text-ink-subtle" data-steps-group={group.plan}>
+            <span class="ps-chip" data-step-plan={group.plan} aria-hidden="true"></span>
+            {PLAN_GROUPS[group.plan].name}
+            {/* Beside the name where the column is wide enough, under it where it is not. */}
+            <span class="basis-full pl-10 font-medium normal-case tracking-normal xl:basis-auto xl:pl-0" data-steps-line><span class="hidden xl:inline" aria-hidden="true">· </span>{PLAN_GROUPS[group.plan].line}</span>
+          </p>
+        )}
+        <ol class="flex flex-col gap-0.5">
+          {group.steps.map((step) => (
+            <li>
+              <button
+                type="button"
+                class="ps-step flex w-full items-start gap-3 rounded-[10px] px-3 py-2 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep"
+                disabled
+                data-step-button={step.id}
+                data-step-plan={step.plan}
+                data-n={step.n}
+                data-title={step.title}
+                data-state={step.index === first.step ? 'cur' : ''}
+                aria-current={step.index === first.step ? 'step' : undefined}
+              >
+                <span class="ps-num" aria-hidden="true">{step.n}</span>
+                <span class="flex min-w-0 flex-1 flex-col gap-px">
+                  <strong class="text-base font-semibold" data-step-title>{step.title}</strong>
+                  <span class="text-sm" data-step-desc>{step.desc}</span>
+                  {/* Fills in the plan's colour while the step plays. */}
+                  <span class="ps-progress" aria-hidden="true"><span class="ps-fill"></span></span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </li>
+    ))}
+  </ol>
+</div>
+<script src="/scripts/plan-steps.js" is:inline></script>
+
+<style>
+  /* The colour that marks the words being shown: the plan's. */
+  .ps-root {
+    --ps-mark: var(--inverse);
+  }
+  .ps-root[data-mark='community'] {
+    --ps-mark: var(--brand-light-coral);
+  }
+  .ps-root[data-mark='pro'] {
+    --ps-mark: var(--brand-cyan);
+  }
+  .ps-root[data-mark='team'] {
+    --ps-mark: var(--brand-yellow);
+  }
+
+  /* The file: numbered lines, each with the file's own spaces. */
+  .ps-code {
+    counter-reset: ps-line;
+  }
+  .ps-line {
+    display: flex;
+    min-height: 1.75rem;
+    line-height: 1.75rem;
+  }
+  .ps-line::before {
+    counter-increment: ps-line;
+    content: counter(ps-line);
+    flex: none;
+    width: 2ch;
+    margin-right: 2.5ch;
+    text-align: right;
+    color: rgb(var(--band-dim));
+    user-select: none;
+  }
+  .ps-src {
+    white-space: pre;
+  }
+
+  /* A word a plan localizes holds every form it can take; one shows at a time. */
+  .ps-t {
+    margin: 0 -2px;
+    border-radius: 4px;
+    padding: 1px 2px;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .ps-t > [data-v]:not([data-v='en']),
+  .ps-x > [data-v='es'] {
+    display: none;
+  }
+  [data-on~='kw'] [data-c~='kw'] > [data-v='en'],
+  [data-on~='bi'] [data-c~='bi'] > [data-v='en'],
+  [data-on~='ex'] [data-c~='ex'] > [data-v='en'],
+  [data-on~='ip'] [data-c~='ip'] > [data-v='en'],
+  [data-on~='dg'] [data-c~='dg'] > [data-v='en'],
+  [data-on~='nm'] [data-c~='nm'] > [data-v='en'],
+  [data-on~='cm'] [data-c~='cm'] > [data-v='en'],
+  [data-on~='ds'] [data-c~='ds'] > [data-v='en'],
+  [data-on~='pk'] [data-c~='pk'] > [data-v='en'] {
+    display: none;
+  }
+  [data-on~='kw'] [data-c~='kw'] > [data-v='hi'],
+  [data-on~='bi'] [data-c~='bi'] > [data-v='hi'],
+  [data-on~='ex'] [data-c~='ex'] > [data-v='hi'],
+  [data-on~='ip'] [data-c~='ip'] > [data-v='hi'],
+  [data-on~='dg'] [data-c~='dg'] > [data-v='hi'],
+  [data-on~='nm'] [data-c~='nm'] > [data-v='hi'],
+  [data-on~='cm'] [data-c~='cm'] > [data-v='hi'],
+  [data-on~='ds'] [data-c~='ds'] > [data-v='hi'],
+  [data-on~='pk'] [data-c~='pk'] > [data-v='hi'] {
+    display: inline;
+  }
+  /* The organization's own term takes the place of the word before it. */
+  [data-on~='rg'] [data-c~='rg'] > [data-v='hi'] {
+    display: none;
+  }
+  [data-on~='rg'] [data-c~='rg'] > [data-v='reg'] {
+    display: inline;
+  }
+  /* A teammate's view: every localized word in their language. */
+  [data-view='es'] .ps-t[data-es] > [data-v],
+  [data-view='es'] .ps-x[data-es] > [data-v='hi'] {
+    display: none;
+  }
+  [data-view='es'] .ps-t[data-es] > [data-v='es'],
+  [data-view='es'] .ps-x[data-es] > [data-v='es'] {
+    display: inline;
+  }
+
+  /* Only the step being shown is marked. */
+  [data-cur~='kw'] [data-c~='kw'],
+  [data-cur~='bi'] [data-c~='bi'],
+  [data-cur~='ex'] [data-c~='ex'],
+  [data-cur~='ip'] [data-c~='ip'],
+  [data-cur~='dg'] [data-c~='dg'],
+  [data-cur~='nm'] [data-c~='nm'],
+  [data-cur~='cm'] [data-c~='cm'],
+  [data-cur~='ds'] [data-c~='ds'],
+  [data-cur~='rg'] [data-c~='rg'],
+  [data-cur~='pk'] [data-c~='pk'] {
+    background-color: rgb(var(--ps-mark));
+    color: rgb(var(--on-brand));
+  }
+
+  /* The mistake of the error steps: quotes round a number, underlined in the file. */
+  .ps-q {
+    display: none;
+  }
+  [data-err] .ps-q {
+    display: inline;
+  }
+  .ps-code .ps-q,
+  [data-err] .ps-code .ps-bad .ps-t {
+    color: rgb(var(--syntax-string));
+  }
+  [data-err] .ps-code .ps-bad {
+    text-decoration: underline wavy rgb(var(--band-dot-close));
+    text-underline-offset: 5px;
+  }
+
+  /* The terminal shows the blocks the frame names. */
+  .ps-block {
+    display: none;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+  [data-term~='base'] [data-term-block='base'],
+  [data-term~='run'] [data-term-block='run'],
+  [data-term~='errcmd'] [data-term-block='errcmd'],
+  [data-term~='err'] [data-term-block='err'] {
+    display: flex;
+  }
+
+  /* The language menu of the teammate step. */
+  .ps-pill {
+    transition: background-color 0.2s ease;
+  }
+  .ps-menu,
+  .ps-pick-pointer {
+    display: none;
+  }
+  [data-menu='open'] .ps-menu,
+  [data-menu='pick'] .ps-menu {
+    display: block;
+  }
+  [data-menu='open'] .ps-pill,
+  [data-menu='pick'] .ps-pill {
+    background-color: rgb(var(--band-chip));
+  }
+  [data-menu='pick'] .ps-pick {
+    background-color: rgb(var(--brand-yellow));
+    color: rgb(var(--on-brand));
+  }
+  [data-menu='pick'] .ps-pick-pointer {
+    display: block;
+  }
+  .ps-pick-pointer,
+  .ps-pointer svg {
+    fill: rgb(var(--on-brand));
+    stroke: rgb(var(--band-ink));
+  }
+
+  /* The card over a package name: its original name. */
+  .ps-anchor {
+    position: relative;
+  }
+  .ps-card,
+  .ps-pointer {
+    display: none;
+    position: absolute;
+    z-index: 3;
+  }
+  .ps-card {
+    bottom: calc(100% + 8px);
+    left: 0;
+    box-sizing: border-box;
+    width: min(25rem, 70vw);
+    border: 1px solid rgb(var(--band-edge-soft));
+    border-radius: 8px;
+    background-color: rgb(var(--band-chip));
+    padding: 12px 14px;
+    box-shadow: 0 12px 24px rgb(var(--shade) / 0.45);
+    white-space: normal;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgb(var(--band-code));
+  }
+  /* On a narrow screen the card starts left of the name, so it stays inside the editor. */
+  @media (max-width: 639px) {
+    .ps-card {
+      left: -4.5rem;
+      width: 16rem;
+    }
+  }
+  .ps-card-label {
+    display: block;
+    font-family: 'Noto Sans Variable', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--band-muted));
+  }
+  .ps-pointer {
+    top: 58%;
+    left: 62%;
+    line-height: 0;
+  }
+  [data-hover] .ps-card {
+    display: block;
+  }
+  [data-hover] .ps-pointer {
+    display: inline-flex;
+  }
+
+  /* The list: a step to come is quiet, a step done is in ink, the step being shown is raised. */
+  .ps-step {
+    color: rgb(var(--ink-muted));
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+  .ps-step:enabled:hover {
+    color: rgb(var(--ink-strong));
+  }
+  .ps-step[data-state='done'] {
+    color: rgb(var(--ink-strong));
+  }
+  .ps-step[data-state='cur'] {
+    background-color: rgb(var(--surface-muted));
+    color: rgb(var(--ink-strong));
+  }
+  .ps-num {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid rgb(var(--hairline-strong));
+    border-radius: 13px;
+    background-color: rgb(var(--surface));
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(var(--ink-muted));
+  }
+  .ps-step[data-state='done'] .ps-num {
+    border-color: rgb(var(--control));
+    background-color: rgb(var(--control));
+    color: rgb(var(--ink-strong));
+  }
+  .ps-step[data-state='cur'] .ps-num,
+  .ps-num-cur {
+    border-color: rgb(var(--inverse));
+    background-color: rgb(var(--inverse));
+    color: rgb(var(--on-inverse));
+  }
+  .ps-step[data-step-plan='community'][data-state='cur'] .ps-num,
+  .ps-num-cur[data-step-plan='community'] {
+    border-color: rgb(var(--brand-light-coral));
+    background-color: rgb(var(--brand-light-coral));
+    color: rgb(var(--on-brand));
+  }
+  .ps-step[data-step-plan='pro'][data-state='cur'] .ps-num,
+  .ps-num-cur[data-step-plan='pro'] {
+    border-color: rgb(var(--brand-cyan));
+    background-color: rgb(var(--brand-cyan));
+    color: rgb(var(--on-brand));
+  }
+  .ps-step[data-step-plan='team'][data-state='cur'] .ps-num,
+  .ps-num-cur[data-step-plan='team'] {
+    border-color: rgb(var(--brand-yellow));
+    background-color: rgb(var(--brand-yellow));
+    color: rgb(var(--on-brand));
+  }
+  .ps-chip {
+    display: inline-block;
+    width: 30px;
+    height: 16px;
+    border-radius: 4px;
+  }
+  .ps-chip[data-step-plan='community'] {
+    background-color: rgb(var(--brand-light-coral));
+  }
+  .ps-chip[data-step-plan='pro'] {
+    background-color: rgb(var(--brand-cyan));
+  }
+  .ps-chip[data-step-plan='team'] {
+    background-color: rgb(var(--brand-yellow));
+  }
+
+  /* The pause, in the editor's title bar: only once the script runs. */
+  .ps-toggle {
+    display: none;
+  }
+  .ps-toggle[data-ready] {
+    display: inline-flex;
+  }
+
+  /* The line under the step being shown fills over the step's own time, from
+     the point the script gives it (--ps-from), and stops when the steps do. */
+  .ps-progress {
+    display: block;
+    height: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: rgb(var(--hairline));
+    visibility: hidden;
+  }
+  [data-ready] .ps-step[data-state='cur'] .ps-progress {
+    visibility: visible;
+  }
+  .ps-fill {
+    display: block;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background-color: rgb(var(--inverse));
+  }
+  .ps-step[data-step-plan='community'] .ps-fill {
+    background-color: rgb(var(--brand-light-coral));
+  }
+  .ps-step[data-step-plan='pro'] .ps-fill {
+    background-color: rgb(var(--brand-cyan));
+  }
+  .ps-step[data-step-plan='team'] .ps-fill {
+    background-color: rgb(var(--brand-yellow));
+  }
+  [data-ready] .ps-step[data-state='cur'] .ps-fill {
+    animation: ps-fill var(--ps-dur, 1s) linear var(--ps-from, 0s) both;
+  }
+  /* The same selector as the rule above and then some: the animation shorthand
+     there sets the play state to running, so a weaker rule would lose. */
+  [data-ready][data-held] .ps-step[data-state='cur'] .ps-fill {
+    animation-play-state: paused;
+  }
+  @keyframes ps-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-t,
+    .ps-step,
+    .ps-pill {
+      transition: none;
+    }
+    /* Nothing plays, so there is nothing to pause and no line to fill. */
+    .ps-toggle[data-ready],
+    .ps-progress {
+      display: none;
+    }
+  }
+</style>
