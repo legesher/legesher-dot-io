@@ -22,6 +22,10 @@ import { PUBLIC_POSTHOG_KEY } from 'astro:env/client';
 // loaded by address: Astro writes it into the page and hashes it into the
 // policy, so no failed request can leave the hooks unset while the components
 // still start (src/lib/privacy-signals.test.ts, built-analytics-once.test.ts).
+// Astro inlines it only while it has no attributes, imports nothing another
+// script shares, and bundles under Vite's assetsInlineLimit (4096 bytes by
+// default); past any of those it becomes a separate /_astro file again, and
+// the built-page guard fails.
 //
 // public/scripts/theme.js is the first script in <head>, before the stylesheet
 // Astro appends: it reads the visitor's Light or Dark choice (kept in this

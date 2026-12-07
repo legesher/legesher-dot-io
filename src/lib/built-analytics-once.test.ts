@@ -124,7 +124,11 @@ function scriptsOf(html: string, page: string): Script[] {
   return [...scripts, ...islands];
 }
 
-const isModule = (s: Script) => /\btype\s*=\s*["']?module\b/i.test(s.attributes);
+const typeOf = (s: Script) => s.attributes.match(/\btype\s*=\s*["']?([^"'\s>]*)/i)?.[1].toLowerCase() ?? '';
+const isModule = (s: Script) => typeOf(s) === 'module';
+// A browser runs a script only when its type is empty, a JavaScript MIME type
+// or "module"; any other type (text/plain, say) is inert text.
+const runs = (s: Script) => isModule(s) || /^(?:|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/.test(typeOf(s));
 
 /** The sources the page's policy allows scripts from (script-src-elem, else script-src, else default-src). */
 function scriptSources(html: string): string[] {
@@ -203,9 +207,11 @@ suite('every built page loads each Vercel analytics product once, through its co
       // page's own text: an inline script with no src and no import, allowed
       // by its hash (a refused script would fail the same way), earlier in the
       // page, not async, and a module only if the component is one too (the
-      // browser runs every classic script before any module). Then that text,
-      // run as the page has it, drops every event under each signal and
-      // passes them without one.
+      // browser runs every classic script before any module). It must be a
+      // type the browser runs, with no nomodule, and the component must not
+      // be async (an async module can run before the parser reaches the
+      // setter). Then that text, run as the page has it, drops every event
+      // under each signal and passes them without one.
       const setters = scripts.filter((s) => s !== component && s.code.includes(hook));
       expect(setters.map((s) => s.label), `one script sets window.${hook}`).toHaveLength(1);
       const [setter] = setters;
@@ -215,6 +221,9 @@ suite('every built page loads each Vercel analytics product once, through its co
       ).toBeUndefined();
       expect(setter.body, `window.${hook} is set in the script's own text, not in a module it imports`).toContain(hook);
       expect(setter.attributes, 'the script that sets the hook is not async').not.toMatch(/\basync\b/i);
+      expect(setter.attributes, 'the script that sets the hook has no nomodule').not.toMatch(/\bnomodule\b/i);
+      expect(runs(setter), `the script that sets the hook is a type the browser runs, not "${typeOf(setter)}"`).toBe(true);
+      expect(component.attributes, 'the component script is not async').not.toMatch(/\basync\b/i);
       expect(setter.at, 'the script that sets the hook comes before the component').toBeLessThan(component.at);
       if (isModule(setter)) {
         expect(isModule(component), 'the hook is set by a module, so the component is a module too').toBe(true);

@@ -48,11 +48,13 @@ describe('Layout.astro sets the hooks from a script built into the page, before 
     expect(setters[0][2]).toMatch(/\bsetPrivacySignalHooks\(\s*window\s*\)/);
   });
 
-  // A src would be a separate request, and a failed one leaves the hooks
-  // unset while the components still start. is:inline would ship the import
-  // unbundled and outside the policy's hashes.
-  it('Astro bundles it: no src and no is:inline', () => {
-    expect(setters[0]?.[1]).not.toMatch(/\bsrc\s*=|is:inline/);
+  // Astro bundles a <script> only when it carries no attribute but
+  // type="module". Any other (src, is:inline, a data- attribute) leaves it
+  // unbundled: a src is a separate request that can fail, and an unbundled
+  // body is outside the policy's hashes, so the browser refuses it. Either
+  // way the components start with no hooks.
+  it('Astro bundles it: no attribute but type="module"', () => {
+    expect(setters[0]?.[1].trim()).toMatch(/^(?:type=["']module["'])?$/);
   });
 
   it.each(['<SpeedInsights', '<Analytics'])('%s comes after it', (component) => {
