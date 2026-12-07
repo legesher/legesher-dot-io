@@ -580,7 +580,9 @@ const CHECK = 'M20 6 9 17l-5-5';
   [data-ready] .ps-step[data-state='cur'] .ps-fill {
     animation: ps-fill var(--ps-dur, 1s) linear var(--ps-from, 0s) both;
   }
-  [data-held] .ps-fill {
+  /* The same selector as the rule above and then some: the animation shorthand
+     there sets the play state to running, so a weaker rule would lose. */
+  [data-ready][data-held] .ps-step[data-state='cur'] .ps-fill {
     animation-play-state: paused;
   }
   @keyframes ps-fill {

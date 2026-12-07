@@ -374,7 +374,12 @@ describe('PlanSteps.astro', () => {
     const titleBar = template.slice(template.indexOf('data-steps-chrome'), template.indexOf('data-steps-file'));
     expect(titleBar).toContain('data-steps-toggle');
     expect(source).toMatch(/\[data-ready\] \.ps-step\[data-state='cur'\] \.ps-fill \{\s*animation: ps-fill var\(--ps-dur[^)]*\) linear var\(--ps-from[^)]*\) both;/);
-    expect(source).toMatch(/\[data-held\] \.ps-fill \{\s*animation-play-state: paused;/);
+    // The hold must outrank the rule that starts the line, whose shorthand sets the play state to
+    // running: the same selector with [data-held] added, and later in the file.
+    const starts = source.indexOf("[data-ready] .ps-step[data-state='cur'] .ps-fill {");
+    const holds = source.indexOf("[data-ready][data-held] .ps-step[data-state='cur'] .ps-fill {\n    animation-play-state: paused;");
+    expect(starts).toBeGreaterThan(-1);
+    expect(holds).toBeGreaterThan(starts);
   });
 
   // The switches are one constant, pinned above. The component takes no
