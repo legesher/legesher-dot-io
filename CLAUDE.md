@@ -160,7 +160,9 @@ Facts behind those commands:
   Speed Insights each, asserts that exactly one script loads the product, that it is the Astro
   component (it defines the custom element and reads the `beforeSend` hook), that the element
   appears once, and that `privacy-signals.js` comes before it and is not async. A script counts
-  with the served file it names and the modules that file imports. The layout guards read source,
+  with the served file it names and the modules that file imports; a hydrated island counts through
+  the files its `<astro-island>` names; and a script that names the script address in the hosted
+  build's client config counts as a loader. The layout guards read source,
   so they cannot see what an adapter or integration injects at build time: the Vercel adapter's
   `webAnalytics` option adds a second loader in `<head>` with no hook, which sends a page view
   under Do Not Track or Global Privacy Control. Keep `adapter: vercel()` free of analytics options.
@@ -209,4 +211,4 @@ Facts behind those commands:
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out
   with `export const prerender = false`, and the sitemap then excludes it automatically.
-- `astro check` prints hints (31 at the time of writing); only errors fail the command.
+- `astro check` prints hints (33 at the time of writing); only errors fail the command.

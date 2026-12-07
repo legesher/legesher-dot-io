@@ -20,8 +20,14 @@ import { stripHtmlComments } from './html-text';
 // (it defines the custom element and reads the hook); the element appears
 // once; and the signal script comes first. A script counts with everything it
 // loads: its attributes, its inline body, and for a file the site serves, the
-// file and the modules it imports. CI builds before it tests; locally the
-// suite skips, by name, until `npm run build` has run.
+// file and the modules it imports. A hydrated island counts the same way,
+// through the files its <astro-island> names, so a React <Analytics /> in an
+// island is seen too. CI builds before it tests; locally the suite skips, by
+// name, until `npm run build` has run.
+//
+// The site sends no custom events. A script that only called window.va to
+// send one would be reported here as a second loader; such a call goes
+// through the hook, so allow it here by name if one is ever added.
 
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
@@ -36,6 +42,7 @@ const PRODUCTS = [
     product: 'Vercel Web Analytics',
     element: 'vercel-analytics',
     hook: 'webAnalyticsBeforeSend',
+    config: 'analytics',
     loads:
       /\bwindow\.vaq?\b|(?<!speed-)insights\/script(?:\.debug)?\.js|va\.vercel-scripts\.com\/v1\/script\b|cdn\.vercel-insights\.com\/v1\/script\b/,
   },
@@ -43,6 +50,7 @@ const PRODUCTS = [
     product: 'Vercel Speed Insights',
     element: 'vercel-speed-insights',
     hook: 'speedInsightsBeforeSend',
+    config: 'speedInsights',
     loads: /\bwindow\.siq?\b|speed-insights\/script(?:\.debug)?\.js/,
   },
 ] as const;
@@ -87,7 +95,7 @@ interface Script {
 function scriptsOf(html: string, page: string): Script[] {
   const pageDir = dirname(join(output, page));
   const bodyOpen = html.search(/<body[\s>]/i);
-  return Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi), (m) => {
+  const scripts = Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi), (m) => {
     const [element, attributes, body] = m;
     const src = attributes.match(/\bsrc=["']([^"']+)["']/i)?.[1];
     const seen = new Set<string>();
@@ -96,6 +104,19 @@ function scriptsOf(html: string, page: string): Script[] {
     const label = `in ${where}: ${element.replace(/\s+/g, ' ').slice(0, 140)}`;
     return { at: m.index, src, attributes, code, label };
   });
+  // A hydrated island names its code in attributes of <astro-island>, not in
+  // a <script>: the component, its renderer and any before-hydration script.
+  const islands = Array.from(html.matchAll(/<astro-island\b([^>]*)>/gi), (m) => {
+    const [element, attributes] = m;
+    const seen = new Set<string>();
+    const code = Array.from(
+      attributes.matchAll(/\b(?:component|renderer|before-hydration)-url=["']([^"']+)["']/gi),
+      (url) => served(url[1], pageDir, seen),
+    ).join('\n');
+    const label = `island: ${element.replace(/\s+/g, ' ').slice(0, 140)}`;
+    return { at: m.index, src: undefined, attributes, code, label };
+  });
+  return [...scripts, ...islands];
 }
 
 const pages = existsSync(output) ? htmlFiles(output).map((path) => relative(output, path)) : [];
@@ -106,7 +127,7 @@ suite('every built page loads each Vercel analytics product once, through its co
     expect(pages.length).toBeGreaterThan(0);
   });
 
-  describe.each(PRODUCTS)('$product', ({ product, element, hook, loads }) => {
+  describe.each(PRODUCTS)('$product', ({ product, element, hook, config, loads }) => {
     it.each(pages)('%s', (page) => {
       const html = stripHtmlComments(readFileSync(join(output, page), 'utf-8'));
       const scripts = scriptsOf(html, page);
@@ -119,7 +140,13 @@ suite('every built page loads each Vercel analytics product once, through its co
       ).toHaveLength(1);
       const [component] = components;
 
-      const loaders = scripts.filter((s) => loads.test(s.code));
+      // The hosted build hands each component a client config that holds the
+      // deployment's own address for the product's script. A script that names
+      // that address anywhere but in the config is a loader too.
+      const address = component.code.match(new RegExp(`"${config}":\\{"scriptSrc":"([^"]+)"`))?.[1];
+      const names = (s: Script) =>
+        address !== undefined && s.code.replace(/"scriptSrc":"[^"]*"/g, '').includes(address);
+      const loaders = scripts.filter((s) => loads.test(s.code) || names(s));
       expect(
         loaders.filter((s) => s !== component).map((s) => s.label),
         `no script but the <${element}> component loads ${product}`,
