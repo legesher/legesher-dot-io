@@ -89,6 +89,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Cleared the remaining 27 Dependabot alerts** (20 high, 7 moderate), all in packages the site
+  does not depend on directly. `@vercel/nft`, the build-time file tracer the Vercel adapter uses,
+  moves to 1.11.20, which brings `glob` 14.0.8 and `minimatch` 11.0.10. Two npm overrides cover
+  what no upstream release fixes yet: `tar` ^8.0.2 under `@mapbox/node-pre-gyp`, which loads it only
+  in install and packaging commands the build never runs, and `postcss-selector-parser` ^6.1.5 for
+  Tailwind 3 and `@tailwindcss/typography`. `npm audit` reports 0 vulnerabilities and the built
+  pages are byte-identical.
 - **Cleared all 6 high and both moderate npm-audit advisories** (6 high / 2 moderate / 6 low →
   0 / 0 / 4). Includes five Astro HIGHs — the `define:vars` XSS (GHSA-j687-52p2-xcff),
   spread-props XSS, slot-name XSS, server-island replay, and SSRF — plus the `x-astro-path`
