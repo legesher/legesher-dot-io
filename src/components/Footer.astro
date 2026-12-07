@@ -5,10 +5,11 @@ import ThemeSwitch from './ThemeSwitch.astro';
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="relative">
-  <img src="/Space-Wide.svg" alt="Space background" class="w-full block absolute inset-0 -z-10" />
-  <div class="absolute inset-0 bg-gradient-to-b from-bg to-transparent dark:to-bg -z-10"></div>
-  <div class="container mx-auto px-4 relative">
+<!-- The words sit on the page in normal flow; the space picture is its own
+     block below them, never behind text, and fades in from the page at its
+     top. In dark only its space half shows. -->
+<footer>
+  <div class="container mx-auto px-4">
     <div class="border-t border-rule mb-8"></div>
     <div class="flex flex-col md:flex-row items-center justify-between">
       <div class="flex items-center space-x-2 mb-4 md:mb-0">
@@ -46,16 +47,48 @@ const currentYear = new Date().getFullYear();
           <span class="sr-only">Instagram</span>
         </a>
       </div>
-      <div class="text-sm text-ink-faint flex flex-col md:items-end gap-1">
-        <div class="flex items-center gap-4">
+      <div class="text-sm text-ink-faint flex flex-col items-center text-center md:items-end md:text-right gap-1">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:flex-nowrap md:justify-end">
           <a href="/privacy" class="hover:text-tone-cyan transition-colors duration-300">Privacy Policy</a>
           <a href="/terms" class="hover:text-tone-cyan transition-colors duration-300">Terms of Service</a>
           <a href="/usage-policy" class="hover:text-tone-cyan transition-colors duration-300">Usage Policy</a>
           <a href="/cookies" class="hover:text-tone-cyan transition-colors duration-300">Cookie Policy</a>
         </div>
-        <ThemeSwitch />
-        <div>© {currentYear} Legesher. All rights reserved.</div>
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:justify-end">
+          <div>© {currentYear} Legesher. All rights reserved.</div>
+          <ThemeSwitch />
+        </div>
       </div>
     </div>
   </div>
+  <img src="/Space-Wide.svg" alt="Space background" class="footer-art mt-6 block h-auto w-full" />
 </footer>
+
+<style>
+  /* The sky meets the page without an edge. */
+  .footer-art {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
+    mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
+  }
+  /* Dark: only the space half of the picture, fading in over a longer run.
+     The same rule as the colour tokens: the device's dark unless Light is
+     pinned, or a pinned Dark. */
+  @media screen and (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .footer-art {
+      aspect-ratio: 1920 / 560;
+      object-fit: cover;
+      object-position: bottom;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+    }
+  }
+  @media screen {
+    :global(:root[data-theme='dark']) .footer-art {
+      aspect-ratio: 1920 / 560;
+      object-fit: cover;
+      object-position: bottom;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+    }
+  }
+</style>

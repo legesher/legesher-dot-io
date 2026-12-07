@@ -20,13 +20,25 @@ const KEY = 'legesher-theme';
 
 // ------------------------------------------------------------ stand-ins
 
+type Listener = (event: FakeEvent) => void;
+type FakeEvent = { key?: string; newValue?: string | null; target?: FakeElement; preventDefault: () => void; prevented?: boolean };
+
+// Just enough of the DOM for the two scripts: attributes, hidden, listeners,
+// attribute selectors, focus and containment.
 class FakeElement {
   attributes = new Map<string, string>();
-  listeners = new Map<string, Array<() => void>>();
+  listeners = new Map<string, Listener[]>();
   children: FakeElement[] = [];
+  parent: FakeElement | null = null;
   hidden = false;
-  constructor(attributes: Record<string, string> = {}) {
+  doc: FakeDocument | null = null;
+  constructor(attributes: Record<string, string> = {}, children: FakeElement[] = []) {
     for (const [name, value] of Object.entries(attributes)) this.attributes.set(name, value);
+    for (const child of children) this.append(child);
+  }
+  append(child: FakeElement) {
+    child.parent = this;
+    this.children.push(child);
   }
   getAttribute(name: string) {
     return this.attributes.has(name) ? (this.attributes.get(name) as string) : null;
@@ -37,16 +49,50 @@ class FakeElement {
   removeAttribute(name: string) {
     this.attributes.delete(name);
   }
-  addEventListener(type: string, listener: () => void) {
+  addEventListener(type: string, listener: Listener) {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
+  descendants(): FakeElement[] {
+    return this.children.flatMap((child) => [child, ...child.descendants()]);
+  }
   querySelectorAll(selector: string) {
-    return selector === '[data-theme-choice]' ? this.children : [];
+    const name = /^\[([\w-]+)\]$/.exec(selector)?.[1];
+    return name ? this.descendants().filter((el) => el.attributes.has(name)) : [];
+  }
+  querySelector(selector: string) {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
+  contains(other: unknown): boolean {
+    for (let el = other as FakeElement | null; el; el = el.parent) if (el === this) return true;
+    return false;
+  }
+  focus() {
+    let el: FakeElement | null = this;
+    while (el && !el.doc) el = el.parent;
+    if (el?.doc) el.doc.activeElement = this;
+  }
+  // An event on this element, bubbling up the tree and on to the document.
+  fire(type: string, init: Partial<FakeEvent> = {}) {
+    const event: FakeEvent = { target: this, ...init, preventDefault: () => void (event.prevented = true) };
+    let el: FakeElement | null = this;
+    let doc: FakeDocument | null = null;
+    while (el) {
+      for (const listener of el.listeners.get(type) ?? []) listener(event);
+      doc = el.doc ?? doc;
+      el = el.parent;
+    }
+    for (const listener of doc?.listeners.get(type) ?? []) listener(event);
+    return event;
   }
   click() {
-    for (const listener of this.listeners.get('click') ?? []) listener();
+    return this.fire('click');
   }
 }
+
+type FakeDocument = {
+  activeElement: FakeElement | null;
+  listeners: Map<string, Listener[]>;
+};
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -60,13 +106,12 @@ function fakeStorage(initial: Record<string, string> = {}) {
 
 type Page = ReturnType<typeof page>;
 
-function page(storage: unknown, groups: FakeElement[] = []) {
-  const html = new FakeElement();
+function page(storage: unknown, body: FakeElement = new FakeElement()) {
+  const html = new FakeElement({}, [body]);
   const meta = new FakeElement({ name: 'color-scheme', content: 'light dark' });
-  const windowListeners = new Map<string, (event: { key: string; newValue: string | null }) => void>();
+  const windowListeners = new Map<string, Listener>();
   const window: Record<string, unknown> = {
-    addEventListener: (type: string, listener: (event: { key: string; newValue: string | null }) => void) =>
-      windowListeners.set(type, listener),
+    addEventListener: (type: string, listener: Listener) => windowListeners.set(type, listener),
   };
   Object.defineProperty(window, 'localStorage', {
     get() {
@@ -74,12 +119,19 @@ function page(storage: unknown, groups: FakeElement[] = []) {
       return storage;
     },
   });
+  const state: FakeDocument = { activeElement: null, listeners: new Map() };
+  html.doc = state;
   const document = {
     documentElement: html,
-    querySelector: (selector: string) => (selector === 'meta[name="color-scheme"]' ? meta : null),
-    querySelectorAll: (selector: string) => (selector === '[data-theme-switch]' ? groups : []),
+    get activeElement() {
+      return state.activeElement;
+    },
+    addEventListener: (type: string, listener: Listener) =>
+      state.listeners.set(type, [...(state.listeners.get(type) ?? []), listener]),
+    querySelector: (selector: string) => (selector === 'meta[name="color-scheme"]' ? meta : html.querySelector(selector)),
+    querySelectorAll: (selector: string) => html.querySelectorAll(selector),
   };
-  return { window, document, html, meta, windowListeners };
+  return { window, document, html, meta, windowListeners, body };
 }
 
 function load(p: Page, script: string) {
@@ -165,51 +217,131 @@ describe('a stored choice wins over the device setting', () => {
 
 // ------------------------------------------------------ theme-switch.js
 
+const CHOICE_IDS = ['system', 'light', 'dark'];
+
+// The control as ThemeSwitch.astro renders it: hidden, a trigger with one
+// icon per mode, and a hidden menu of three items.
 function switchPage(stored?: string) {
-  const buttons = ['light', 'dark', 'system'].map(
-    (id) => new FakeElement({ 'data-theme-choice': id, 'aria-pressed': 'false' }),
-  );
-  const group = new FakeElement({ role: 'group' });
-  group.hidden = true;
-  group.children = buttons;
+  const icons = CHOICE_IDS.map((id) => {
+    const icon = new FakeElement({ 'data-theme-icon': id });
+    icon.hidden = id !== 'system';
+    return icon;
+  });
+  const trigger = new FakeElement({ 'data-theme-trigger': '', 'aria-expanded': 'false', 'aria-label': 'Theme: System' }, icons);
+  const items = CHOICE_IDS.map((id) => new FakeElement({ 'data-theme-choice': id, 'aria-checked': String(id === 'system') }));
+  const menu = new FakeElement({ 'data-theme-menu': '' }, items);
+  menu.hidden = true;
+  const control = new FakeElement({ 'data-theme-switch': '' }, [trigger, menu]);
+  control.hidden = true;
+  const elsewhere = new FakeElement();
+  const body = new FakeElement({}, [control, elsewhere]);
   const storage = fakeStorage(stored ? { [KEY]: stored } : {});
-  const p = page(storage, [group]);
+  const p = page(storage, body);
   load(p, themeScript);
   load(p, switchScript);
-  const pressed = () => buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-theme-choice'));
-  return { p, group, buttons, storage, pressed };
+  const checked = () => items.filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.getAttribute('data-theme-choice'));
+  const shownIcons = () => icons.filter((i) => !i.hidden).map((i) => i.getAttribute('data-theme-icon'));
+  const focused = () => (p.document.activeElement as FakeElement | null)?.getAttribute('data-theme-choice') ?? (p.document.activeElement === trigger ? 'trigger' : null);
+  const isOpen = () => !menu.hidden && trigger.getAttribute('aria-expanded') === 'true';
+  const key = (k: string) => menu.fire('keydown', { key: k });
+  return { p, control, trigger, menu, items, icons, elsewhere, storage, checked, shownIcons, focused, isOpen, key };
 }
 
-describe('public/scripts/theme-switch.js wires the footer switch', () => {
-  it('shows the switch only once its script runs', () => {
-    expect(switchPage().group.hidden).toBe(false);
+describe('public/scripts/theme-switch.js runs the footer theme menu', () => {
+  it('shows the control only once its script runs', () => {
+    expect(switchPage().control.hidden).toBe(false);
   });
 
   it.each([
-    { stored: undefined, expected: ['system'] },
-    { stored: 'dark', expected: ['dark'] },
-    { stored: 'nonsense', expected: ['system'] },
-  ])('marks the choice in use as pressed (stored: $stored)', ({ stored, expected }) => {
-    expect(switchPage(stored).pressed()).toEqual(expected);
+    { stored: undefined, expected: 'system', label: 'Theme: System' },
+    { stored: 'dark', expected: 'dark', label: 'Theme: Dark' },
+    { stored: 'light', expected: 'light', label: 'Theme: Light' },
+    { stored: 'nonsense', expected: 'system', label: 'Theme: System' },
+  ])('names, draws and checks the mode in use (stored: $stored)', ({ stored, expected, label }) => {
+    const s = switchPage(stored);
+    expect(s.trigger.getAttribute('aria-label')).toBe(label);
+    expect(s.shownIcons()).toEqual([expected]);
+    expect(s.checked()).toEqual([expected]);
+    expect(s.isOpen()).toBe(false);
   });
 
-  it('a click applies, stores and marks the choice at once', () => {
-    const s = switchPage();
-    s.buttons[1].click();
+  it('opens on the chosen item, and a choice applies, stores, closes and returns focus', () => {
+    const s = switchPage('light');
+    s.trigger.click();
+    expect(s.isOpen()).toBe(true);
+    expect(s.focused()).toBe('light');
+    s.items[2].click();
     expect(s.p.html.getAttribute('data-theme')).toBe('dark');
     expect(s.storage.data.get(KEY)).toBe('dark');
-    expect(s.pressed()).toEqual(['dark']);
-    s.buttons[2].click();
+    expect(s.checked()).toEqual(['dark']);
+    expect(s.shownIcons()).toEqual(['dark']);
+    expect(s.trigger.getAttribute('aria-label')).toBe('Theme: Dark');
+    expect(s.isOpen()).toBe(false);
+    expect(s.focused()).toBe('trigger');
+    s.trigger.click();
+    s.items[0].click();
     expect(s.p.html.getAttribute('data-theme')).toBeNull();
     expect(s.storage.data.has(KEY)).toBe(false);
-    expect(s.pressed()).toEqual(['system']);
+  });
+
+  it.each(['ArrowDown', 'ArrowUp'])('%s on the button opens the menu on the chosen item', (k) => {
+    const s = switchPage('dark');
+    const event = s.trigger.fire('keydown', { key: k });
+    expect(event.prevented).toBe(true);
+    expect(s.isOpen()).toBe(true);
+    expect(s.focused()).toBe('dark');
+  });
+
+  it('the arrows move round the items, Home and End jump', () => {
+    const s = switchPage();
+    s.trigger.click();
+    expect(s.focused()).toBe('system');
+    s.key('ArrowDown');
+    expect(s.focused()).toBe('light');
+    s.key('ArrowDown');
+    s.key('ArrowDown');
+    expect(s.focused()).toBe('system');
+    s.key('ArrowUp');
+    expect(s.focused()).toBe('dark');
+    s.key('Home');
+    expect(s.focused()).toBe('system');
+    s.key('End');
+    expect(s.focused()).toBe('dark');
+  });
+
+  it('Escape closes without choosing and returns focus to the button', () => {
+    const s = switchPage();
+    s.trigger.click();
+    s.key('ArrowDown');
+    s.key('Escape');
+    expect(s.isOpen()).toBe(false);
+    expect(s.focused()).toBe('trigger');
+    expect(s.checked()).toEqual(['system']);
+  });
+
+  it('Tab closes the menu and lets focus move on', () => {
+    const s = switchPage();
+    s.trigger.click();
+    const event = s.key('Tab');
+    expect(s.isOpen()).toBe(false);
+    expect(event.prevented).toBeFalsy();
+  });
+
+  it('a click outside closes it; a click inside does not', () => {
+    const s = switchPage();
+    s.trigger.click();
+    s.menu.fire('click');
+    expect(s.isOpen()).toBe(true);
+    s.elsewhere.click();
+    expect(s.isOpen()).toBe(false);
   });
 
   it('follows a choice made in another tab', () => {
     const s = switchPage();
-    s.p.windowListeners.get('storage')?.({ key: KEY, newValue: 'light' });
+    s.p.windowListeners.get('storage')?.({ key: KEY, newValue: 'light', preventDefault: () => {} });
     expect(s.p.html.getAttribute('data-theme')).toBe('light');
-    expect(s.pressed()).toEqual(['light']);
+    expect(s.checked()).toEqual(['light']);
+    expect(s.trigger.getAttribute('aria-label')).toBe('Theme: Light');
   });
 });
 
@@ -272,49 +404,67 @@ built('every built page loads theme.js before the stylesheet (needs npm run buil
 const component = read('src', 'components', 'ThemeSwitch.astro');
 const markup = stripHtmlComments(component.replace(/^---[\s\S]*?\n---\n/, ''));
 
-describe('ThemeSwitch.astro has its accessible names', () => {
-  it('is a group named "Theme" by a visible label', () => {
-    const group = /<div role="group" aria-labelledby="([\w-]+)"[^>]*>/.exec(markup);
-    expect(group).not.toBeNull();
-    expect(markup).toMatch(new RegExp(`id="${group?.[1]}"[^>]*>Theme</span>`));
-  });
+describe('ThemeSwitch.astro has its accessible names and states', () => {
+  const trigger = /<button\b[^>]*data-theme-trigger[^>]*>/.exec(markup)?.[0] ?? '';
+  const menuTag = /<div\b[^>]*role="menu"[^>]*>/.exec(markup)?.[0] ?? '';
 
   it('starts hidden, so no visitor without scripts sees a dead control', () => {
-    expect(markup).toMatch(/<div role="group"[^>]*\bdata-theme-switch\b[^>]*\bhidden\b[^>]*>/);
+    expect(markup).toMatch(/^\s*<div\b[^>]*\bdata-theme-switch\b[^>]*\bhidden\b[^>]*>/);
+    expect(menuTag).toMatch(/\bhidden\b/);
     expect(markup).toContain('<script src="/scripts/theme-switch.js" is:inline></script>');
   });
 
-  it('offers Light, Dark and System as buttons with aria-pressed', () => {
+  it('is a menu button named for the mode in use', () => {
+    expect(trigger).toMatch(/type="button"/);
+    expect(trigger).toMatch(/aria-haspopup="menu"/);
+    expect(trigger).toMatch(/aria-expanded="false"/);
+    expect(trigger).toMatch(/aria-controls="theme-menu"/);
+    expect(trigger).toMatch(/aria-label="Theme: System"/);
+    expect(menuTag).toMatch(/id="theme-menu"/);
+    expect(menuTag).toMatch(/aria-label="Theme"/);
+  });
+
+  it('offers System, Light and Dark as radio items, each with its icon', () => {
     const choices = Array.from(component.matchAll(/\{ id: '(\w+)', label: '(\w+)' \}/g), (m) => [m[1], m[2]]);
     expect(choices).toEqual([
+      ['system', 'System'],
       ['light', 'Light'],
       ['dark', 'Dark'],
-      ['system', 'System'],
     ]);
-    expect(markup).toMatch(/<button\s+type="button"/);
-    expect(markup).toMatch(/aria-pressed=\{/);
-    expect(markup).toMatch(/data-theme-choice=\{choice\.id\}/);
+    for (const id of ['system', 'light', 'dark']) expect(component).toMatch(new RegExp(`\\n  ${id}:\\s*'<`));
+    expect(markup).toMatch(/role="menuitemradio"/);
+    expect(markup).toMatch(/aria-checked=\{/);
+    expect(markup).toMatch(/tabindex="-1"/);
+    expect(markup).toMatch(/data-theme-icon=\{choice\.id\}/);
+  });
+
+  it('marks the chosen item with a check, not colour alone', () => {
+    expect(markup).toMatch(/class="invisible[^"]*group-aria-checked\/item:visible[^"]*"[^>]*data-theme-check/);
+  });
+
+  it('opens upward on a surface card with an edge', () => {
+    for (const cls of ['bottom-full', 'bg-surface', 'border-hairline', 'rounded-lg', 'shadow-lg']) expect(menuTag, cls).toMatch(new RegExp(`\\b${cls}\\b`));
   });
 
   it('shows keyboard focus and stays visible in forced colours', () => {
-    expect(markup).toMatch(/focus-visible:outline-2/);
-    expect(component).toMatch(/@media \(forced-colors: active\)[\s\S]*CanvasText[\s\S]*Highlight[\s\S]*HighlightText/);
+    expect(trigger).toMatch(/focus-visible:outline-2/);
+    expect(component).toMatch(/@media \(forced-colors: active\)[\s\S]*\.theme-trigger,\s*\.theme-menu\s*{\s*border-color: CanvasText[\s\S]*aria-checked='true'[\s\S]*Highlight[\s\S]*HighlightText/);
   });
 
-  it('sits in the site footer', () => {
-    const footer = read('src', 'components', 'Footer.astro');
-    expect(footer).toContain("import ThemeSwitch from './ThemeSwitch.astro';");
+  it.each([
+    ['src/components/Footer.astro', "import ThemeSwitch from './ThemeSwitch.astro';"],
+    ['src/pages/legesher-for-education.astro', "import ThemeSwitch from '../components/ThemeSwitch.astro';"],
+  ])('sits in the footer of %s', (file, line) => {
+    const text = read(file);
+    expect(text).toContain(line);
+    const footer = text.slice(text.search(/<footer[\s>]/), text.indexOf('</footer>'));
     expect(footer).toContain('<ThemeSwitch />');
-  });
-
-  it('has its own ground, so it reads over the footer picture at any width', () => {
-    expect(markup).toMatch(/<div class="[^"]*\bbg-surface\b[^"]*\bpx-2\b[^"]*">\s*<span id="theme-switch-label"/);
   });
 });
 
-built('every built page with a footer carries the switch (needs npm run build)', () => {
+built('every built page with a footer carries the theme control (needs npm run build)', () => {
   // Every page with a <footer>, the site footer or a page's own, offers the
-  // switch, so a footer added without it fails here by name.
+  // control, so a footer added without it fails here by name.
   const withFooter = pages.filter((file) => /<footer[\s>]/i.test(readFileSync(join(output, file), 'utf-8')));
 
   it('finds the pages with a footer', () => {
@@ -325,11 +475,11 @@ built('every built page with a footer carries the switch (needs npm run build)',
   it.each(withFooter)('%s', (file) => {
     const html = readFileSync(join(output, file), 'utf-8');
     const footer = html.slice(html.search(/<footer[\s>]/i), html.search(/<\/footer>/i));
-    expect(footer, 'the switch sits inside the footer').toMatch(/data-theme-switch/);
-    expect(html).toMatch(/<div role="group" aria-labelledby="theme-switch-label" data-theme-switch hidden[\s>]/);
-    expect(html).toMatch(/id="theme-switch-label"[^>]*>Theme<\/span>/);
-    for (const label of ['Light', 'Dark', 'System']) {
-      expect(html).toMatch(new RegExp(`<button[^>]*aria-pressed="(true|false)"[^>]*data-theme-choice="${label.toLowerCase()}"[^>]*>\\s*${label}\\s*</button>`));
+    expect(footer, 'the control sits inside the footer, hidden until its script runs').toMatch(/<div class="[^"]*" data-theme-switch hidden[\s>]/);
+    expect(footer).toMatch(/<button\b[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"[^>]*aria-label="Theme: System"/);
+    expect(footer).toMatch(/<div\b[^>]*role="menu"[^>]*aria-label="Theme"[^>]*hidden/);
+    for (const label of ['System', 'Light', 'Dark']) {
+      expect(footer).toMatch(new RegExp(`role="menuitemradio" aria-checked="(true|false)"[^>]*data-theme-choice="${label.toLowerCase()}"[\\s\\S]*?<span[^>]*>${label}</span>`));
     }
   });
 });
@@ -337,8 +487,11 @@ built('every built page with a footer carries the switch (needs npm run build)',
 // Some partner logos are dark artwork drawn for a white ground, so in dark
 // they sit on a light chip. The chip is dark-only, so light is unchanged.
 describe('the education page keeps the partner logos readable in dark', () => {
-  const page = read('src', 'pages', 'legesher-for-education.astro');
-  const chip = /const LOGO_CHIP = '([^']*)';/.exec(page)?.[1] ?? '';
+  const source = read('src', 'pages', 'legesher-for-education.astro');
+  const chip = /const LOGO_CHIP = '([^']*)';/.exec(source)?.[1] ?? '';
+  // The partner data names each logo once: a partner's own, then the
+  // organizations it works with.
+  const logos = Array.from(source.matchAll(/src: '(\/partners\/[^']+)'/g), (m) => m[1]);
 
   it('gives the chip a light ground, in dark only', () => {
     const classes = chip.split(/\s+/).filter(Boolean);
@@ -346,9 +499,16 @@ describe('the education page keeps the partner logos readable in dark', () => {
     expect(classes.filter((cls) => !cls.startsWith('dark:'))).toEqual([]);
   });
 
-  it('puts every partner logo link on it', () => {
-    const logoLinks = Array.from(page.matchAll(/<a href=\{(\w+)\.href\}[^>]*>\s*<img src=\{\1\.(?:logo\.)?src\}/g), (m) => m[0]);
-    expect(logoLinks).toHaveLength(2);
-    for (const link of logoLinks) expect(link).toContain('class={LOGO_CHIP}');
+  it('finds the partner logos in the page data', () => {
+    expect(logos.length).toBeGreaterThan(0);
+  });
+
+  const builtPage = join(output, 'legesher-for-education', 'index.html');
+  (existsSync(builtPage) || process.env.CI ? it.each(logos) : it.skip.each(logos))('%s sits on the chip in the built page (needs npm run build)', (logo) => {
+    const html = readFileSync(builtPage, 'utf-8');
+    const at = html.indexOf(`<img src="${logo}"`);
+    expect(at, 'the logo is on the page').toBeGreaterThan(-1);
+    const link = html.slice(html.lastIndexOf('<a ', at), at);
+    for (const cls of chip.split(/\s+/)) expect(link, cls).toContain(cls);
   });
 });
