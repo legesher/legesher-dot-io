@@ -48,6 +48,12 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
     expect(Object.keys(sessions).sort()).toEqual([...used].sort());
   });
 
+  it('closes every backtick in a step\'s text, so code ends where it should', () => {
+    for (const step of product.steps) {
+      expect((step.text.match(/`/g) ?? []).length % 2, `"${step.title}"`).toBe(0);
+    }
+  });
+
   it('gives every session a description and at least one command', () => {
     for (const [id, session] of Object.entries(sessions)) {
       expect(session.label.trim(), `${id} has a description`).not.toBe('');
@@ -107,6 +113,7 @@ builtSuite('each built product page holds its sessions finished and readable (ne
     // a missing page reads as empty, and the first check below fails by name.
     const html = existsSync(built(product)) ? readFileSync(built(product), 'utf-8') : '';
     const figures = [...html.matchAll(/<figure\b([^>]*\bdata-window="([a-z]+)"[^>]*)>([\s\S]*?)<\/figure>/g)].map((match) => ({
+      attributes: match[1],
       kind: match[2],
       body: match[3],
     }));
@@ -142,6 +149,7 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(decode(body?.[2] ?? ''), 'the window shows the whole file').toBe(session.steps[0].output);
         expect(body?.[1] ?? '', 'the file reads left to right, as an editor draws code').toContain('dir="ltr"');
         expect(body?.[1] ?? '', 'screen readers read the file').not.toContain('aria-hidden');
+        expect(figures[index]?.attributes ?? '', 'screen readers read the file window').not.toContain('aria-hidden');
         expect(figure, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
         return;
       }
