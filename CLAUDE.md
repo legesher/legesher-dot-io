@@ -68,13 +68,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-03). They grow with new tests and shrink only when a
-page or a source file is removed: three built-page guards run once per built page, the legal-page
+Summary lines to expect (counts as of 2026-12-07). They grow with new tests and shrink only when a
+page or a source file is removed: four built-page guards run once per built page (the analytics
+one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  20 passed (20)` then `      Tests  529 passed (529)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  17 passed | 3 skipped (20)` then `      Tests  408 passed | 100 skipped (508)`
+- `npm test`: ` Test Files  23 passed (23)` then `      Tests  653 passed | 1 expected fail (654)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  19 passed | 4 skipped (23)` then `      Tests  498 passed | 1 expected fail | 106 skipped (605)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -155,6 +156,14 @@ Facts behind those commands:
   and Global Privacy Control signal and checks that `Layout.astro` renders it before the two Vercel
   components, whose `beforeSend` hooks it sets. Exercise the keyed branch locally with
   `PUBLIC_POSTHOG_KEY=phc_SENTINEL npm run build && npm test`; CI builds without a key.
+- `src/lib/built-analytics-once.test.ts` reads every built page and, for Vercel Web Analytics and
+  Speed Insights each, asserts that exactly one script loads the product, that it is the Astro
+  component (it defines the custom element and reads the `beforeSend` hook), that the element
+  appears once, and that `privacy-signals.js` comes before it and is not async. A script counts
+  with the served file it names and the modules that file imports. The layout guards read source,
+  so they cannot see what an adapter or integration injects at build time: the Vercel adapter's
+  `webAnalytics` option adds a second loader in `<head>` with no hook, which sends a page view
+  under Do Not Track or Global Privacy Control. Keep `adapter: vercel()` free of analytics options.
 
 ## Gotchas
 

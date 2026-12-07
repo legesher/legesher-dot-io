@@ -105,10 +105,15 @@ export default defineConfig({
   // keeps the bundled stylesheet byte-identical. Comes out with the Tailwind 4
   // upgrade.
   vite: { build: { cssMinify: 'esbuild' } },
-  adapter: vercel({
-    webAnalytics: { enabled: true },
-    speedInsights: { enabled: true },
-  }),
+  // No analytics options here. Vercel Web Analytics and Speed Insights load
+  // once each, through the <Analytics /> and <SpeedInsights /> components in
+  // Layout.astro, which read the beforeSend hooks that
+  // public/scripts/privacy-signals.js sets for Do Not Track and Global Privacy
+  // Control. The adapter's `webAnalytics` option injects a second Web
+  // Analytics loader into <head> with no beforeSend, so it sends a page view
+  // whatever the browser asks; the adapter has no `speedInsights` option at
+  // all. src/lib/built-analytics-once.test.ts checks every built page.
+  adapter: vercel(),
   server: {
     headers: {
       'X-Frame-Options': 'DENY'
