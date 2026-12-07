@@ -1,0 +1,600 @@
+---
+// The feature page template (CORE-3092). Six sections, top to bottom: a hero
+// with the page's plan steps playing beside it; the file with the words of
+// each feature marked, in every language of the page; the same lines before
+// and after; which plans include the features; a way to try them; and the
+// other feature groups.
+//
+// Each page fills in a FeaturePage (src/lib/features/); this file only lays
+// out what src/lib/features/model.ts builds from it. The plan, the feature
+// numbers and names come from the plan steps and the feature table, and every
+// localized word from a recording of the published CLI.
+//
+// The hero's editor and step list are the plan steps component itself
+// (src/components/PlanSteps.astro), mounted with the page's steps. On a wide
+// screen this page places its three parts (the controls, the editor, the list)
+// in its own grid, so the list sits under the headline and the editor beside
+// both. It changes nothing else about them, except that the list's plan
+// heading is left out: the hero names the plan above the headline.
+//
+// One exception to "every localized word comes from the recording" follows
+// from that mount, and it is the component's, not this page's. The component
+// builds the whole example file whatever steps it is mounted with, so its
+// markup holds the Hindi words of steps this page does not show (the native
+// digits, and the names, comment, docstring and organization term written by
+// hand for the Pro and Team steps), each in an element that never shows here.
+// src/lib/plan-steps.test.ts holds the mount; the feature page guards hold
+// everything outside it.
+//
+// The page is whole without a script. The file shows in the page's opening
+// language, and pointing at a feature with a mouse, or moving keyboard focus
+// to it, marks its words (CSS :has(); :hover only where the pointer can rest
+// on things). public/scripts/feature-page.js adds the language switch, which
+// stays out of sight until then, and lets a tap or a click hold a feature's
+// words marked; one feature is marked at a time.
+// Nothing on the page moves on its own except the plan steps, which carry
+// their own pause control and do not play under reduced motion.
+//
+// Code reads left to right in every language. Each localized word is its own
+// <bdi>, so a right-to-left word keeps its place and the punctuation round it
+// does not jump. There is no inline style attribute or handler, so the page
+// sits inside the site's Content Security Policy unchanged.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+import PlanSteps from '@/components/PlanSteps.astro';
+import { OVERVIEW, WORDS } from '@/lib/features';
+import { buildFeaturePage, isViewToken } from '@/lib/features/model';
+import type { FeaturePage } from '@/lib/features/types';
+
+interface Props {
+  page: FeaturePage;
+}
+
+const { page } = Astro.props;
+const model = buildFeaturePage(page);
+const { cta } = page;
+
+// Tailwind finds classes by reading this file, so each is written out whole.
+const SYNTAX = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-band-muted',
+  op: 'text-syntax-op',
+  plain: '',
+} as const;
+
+const ARROW = ['M5 12h14', 'm12 5 7 7-7 7'];
+const CHECK = 'M20 6 9 17l-5-5';
+const CROSS = 'm7 7 10 10M17 7 7 17';
+
+// The before and after: the file as written is a cell of the grid, and the languages share the rest of it.
+const paneGroups = [
+  { wrapper: 'contents', panes: [model.compare.before] },
+  { wrapper: 'grid min-w-0 gap-6 sm:grid-cols-2 lg:col-span-2', panes: model.compare.after },
+];
+
+const heading = 'font-display text-3xl font-bold leading-tight tracking-tight md:text-[2.5rem]';
+const lead = 'mx-auto max-w-3xl text-lg text-ink-subtle';
+const label = 'text-[13px] font-bold uppercase tracking-[0.06em] text-ink-subtle';
+const more =
+  'inline-flex items-center gap-1.5 font-semibold text-ink-emphasis underline decoration-2 underline-offset-4 transition-colors duration-150 hover:text-tone-coral-deep focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep motion-reduce:transition-none';
+const button = '!h-12 !rounded-none border px-7 text-base font-semibold shadow-none transition-colors duration-150 motion-reduce:transition-none';
+const inkButton = `${button} border-inverse bg-inverse text-on-inverse hover:border-inverse-hover hover:bg-inverse-hover`;
+const lineButton = `${button} border-inverse bg-surface text-ink-emphasis hover:bg-surface-muted`;
+const card = 'rounded-xl border border-hairline bg-surface';
+const editor = 'overflow-hidden rounded-xl border border-band-edge bg-band';
+const tab = 'fp-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code';
+const entry = 'fp-feat flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 text-start text-ink-strong';
+---
+
+<Layout title={page.meta.title} description={page.meta.description}>
+  <Header />
+  <main class="fp-scripts fp-plan" data-feature-page={page.slug} data-plan={model.plan.key}>
+    <section class="pb-16 pt-24 md:pb-20 md:pt-28" aria-labelledby="feature-heading">
+      <div class="container mx-auto px-4">
+        <nav aria-label={WORDS.breadcrumb} class="text-sm text-ink-subtle" data-breadcrumb>
+          <ol class="flex flex-wrap items-center gap-2.5">
+            <li>{OVERVIEW.href ? <a href={OVERVIEW.href} class="underline underline-offset-4 hover:text-ink-strong">{OVERVIEW.name}</a> : OVERVIEW.name}</li>
+            <li aria-hidden="true">/</li>
+            <li class="font-semibold text-ink-strong" aria-current="page">{model.entry.name}</li>
+          </ol>
+        </nav>
+
+        <div class="fp-hero-grid mt-8 md:mt-10">
+          <div class="fp-hero-text flex min-w-0 flex-col gap-6 lg:pt-3">
+            <p class={`flex flex-wrap items-center gap-x-2.5 gap-y-1 ${label}`} data-plan-label>
+              <span class="fp-chip" aria-hidden="true"></span>
+              {model.plan.name}
+              {/* Beside the plan's name where there is room, under it on a phone. */}
+              <span class="basis-full pl-10 font-medium normal-case tracking-normal sm:basis-auto sm:pl-0" data-plan-group><span class="hidden sm:inline" aria-hidden="true">· </span>{model.group}</span>
+            </p>
+            <h1 id="feature-heading" class="font-display text-[2.5rem] font-extrabold leading-[1.06] tracking-tight md:text-5xl xl:text-[4rem]">{page.headline.map((line, i) => <>{i > 0 && ' '}<span class="block">{line}</span></>)}</h1>
+            <p class="text-lg leading-relaxed text-ink-subtle xl:text-[19px]">{page.lead}</p>
+            <div class="flex flex-wrap gap-3">
+              <ButtonLink href={page.actions[0].href} class={inkButton}>{page.actions[0].label}</ButtonLink>
+              <ButtonLink href={page.actions[1].href} class={lineButton}>{page.actions[1].label}</ButtonLink>
+            </div>
+          </div>
+          <PlanSteps only={model.only} />
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-surface-sunk py-16 md:py-[4.5rem]" aria-labelledby="feature-find-heading" data-feature-find data-lang={model.shown.code}>
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col items-center gap-3.5 text-center">
+          <h2 id="feature-find-heading" class={heading}>{page.find.heading}</h2>
+          <p class={lead}>{page.find.lead}</p>
+          {/* Out of sight, but holding its space, until feature-page.js runs: without it the buttons would do nothing. */}
+          <div class="invisible mt-2 flex flex-wrap justify-center pl-px pt-px data-[ready]:visible" role="group" aria-label={WORDS.switchLabel} data-lang-switch>
+            {model.languages.map((language) => (
+              <button type="button" class="fp-seg" lang={language.code} aria-pressed={language.code === model.shown.code ? 'true' : 'false'} data-lang-option={language.code}>
+                {language.native}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-9 grid items-start gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <figure class="min-w-0" data-code-view="find">
+            <figcaption class="sr-only">{WORDS.findCaption(model.fileName, model.plan.name, model.find.typedDigits)}</figcaption>
+            <div class={`${editor} shadow-xl`}>
+              <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
+                <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block" aria-hidden="true"></span>
+                <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block" aria-hidden="true"></span>
+                <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block" aria-hidden="true"></span>
+                <span class={`${tab} sm:ml-2.5`}>{model.fileName} · {model.languages.map((language) => <bdi lang={language.code} data-l={language.code} hidden={language.code !== model.shown.code}>{language.native}</bdi>)}</span>
+                <span class="ml-auto text-xs font-semibold text-band-muted">{model.plan.name}</span>
+              </div>
+              {/* Each line is one unbroken run of spans: its spaces are the file's own (white-space: pre). */}
+              <div class="fp-mono fp-code overflow-x-auto px-4 pb-5 pt-4 text-[13px] text-band-code sm:px-[22px] sm:text-sm" dir="ltr" tabindex="0" role="group" aria-label={model.fileName} data-code>
+                {model.find.lines.map((line) => (
+                  <div class="fp-line" data-line>{line.map((segment) => isViewToken(segment) ? <span class:list={['fp-t', SYNTAX[segment.syn]]} data-f={segment.category} data-own={segment.own ? '' : undefined}>{segment.words.map((word) => <bdi lang={word.code} data-l={word.code} data-m={word.marked ? '' : undefined} hidden={word.code !== model.shown.code}>{word.text}</bdi>)}</span> : <span class={SYNTAX[segment.syn] || undefined}>{segment.text}</span>)}</div>
+                ))}
+              </div>
+            </div>
+          </figure>
+
+          <div class="flex min-w-0 flex-col gap-0.5" data-breakdown>
+            <p class={`px-3 pb-2 ${label}`}>{WORDS.onThisPage}</p>
+            {model.features.map((feature) => (
+              <button type="button" class={entry} data-feature={feature.category} data-own>
+                <span class="fp-sw">{feature.n}</span>
+                <span class="block min-w-0 text-[15px] leading-[1.55]">
+                  <strong class="block font-semibold">{feature.title}</strong>
+                  <span class="block" data-terms>{feature.terms.map((term, i) => <>{i > 0 && ' · '}<span class="font-medium" data-term={term.written}>{term.words.map((word) => <bdi lang={word.code} data-l={word.code} hidden={word.code !== model.shown.code}>{word.text}</bdi>)}</span>{' '}<span class="text-ink-subtle">{term.written}</span></>)}</span>
+                </span>
+              </button>
+            ))}
+            {model.also.length > 0 && <p class={`px-3 pb-2 pt-5 ${label}`}>{WORDS.alsoIn(model.plan.name)}</p>}
+            {model.also.map((other) => {
+              const body = (
+                <>
+                  <span class="fp-sw">{other.numbers}</span>
+                  <span class="block min-w-0 text-[15px] leading-[1.55]">
+                    <strong class="block font-semibold">{other.name}</strong>
+                    <span class="block text-ink-subtle">{other.text}</span>
+                  </span>
+                </>
+              );
+              // A group with a page links to it; one with words in the file marks them; any other is plain text.
+              if (other.href) {
+                return (
+                  <a href={other.href} class={entry} data-feature={other.category} data-also>
+                    {body}
+                    <svg class="ml-auto h-[18px] w-[18px] shrink-0 self-center text-ink-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ARROW.map((d) => <path d={d}></path>)}</svg>
+                  </a>
+                );
+              }
+              return other.category ? <button type="button" class={entry} data-feature={other.category} data-also>{body}</button> : <div class={entry} data-also>{body}</div>;
+            })}
+            <p class="mx-3 mt-3 text-sm leading-[1.55] text-ink-subtle" data-kept>{page.find.kept}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 md:py-20" aria-labelledby="feature-compare-heading" data-feature-compare>
+      <div class="container mx-auto px-4">
+        <div class="flex flex-col items-center gap-3.5 text-center">
+          <h2 id="feature-compare-heading" class={heading}>{page.compare.heading}</h2>
+          <p class={lead}>{page.compare.lead}</p>
+        </div>
+        <div class="mt-9 grid items-center gap-6 lg:grid-cols-3">
+          {/* The file as written on the left, beside one pane per language. */}
+          {paneGroups.map((group) => (
+            <div class={group.wrapper}>
+              {group.panes.map((pane) => (
+                <figure class="flex min-w-0 flex-col gap-3" data-code-view={pane.kind} data-pane={pane.language.code}>
+                  <figcaption class={label}>{pane.kind === 'before' ? WORDS.before : WORDS.after(pane.language.english)}</figcaption>
+                  <div class={editor}>
+                    <div class="flex h-[38px] items-center bg-band-bar px-3"><span class={tab}>{model.fileName} · <bdi lang={pane.language.code}>{pane.language.native}</bdi></span></div>
+                    <div class="fp-mono fp-code fp-pane overflow-x-auto px-4 pb-[18px] pt-3.5 text-[12.5px] text-band-code" dir="ltr" tabindex="0" role="group" aria-label={`${model.fileName}, ${pane.language.english}`} data-code>
+                      {pane.lines.map((line) => (
+                        <div class="fp-line" data-line>{line.map((segment) => segment.own ? <bdi class:list={pane.kind === 'before' ? ['fp-was', SYNTAX[segment.syn]] : ['fp-now']} lang={pane.language.code} data-word>{segment.text}</bdi> : segment.word ? <bdi class={SYNTAX[segment.syn] || undefined} lang={pane.language.code}>{segment.text}</bdi> : <span class={SYNTAX[segment.syn] || undefined}>{segment.text}</span>)}</div>
+                      ))}
+                    </div>
+                  </div>
+                </figure>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="plans" class="scroll-mt-24 pb-16 md:pb-20" aria-labelledby="feature-plans-heading" data-feature-plans>
+      <div class="container mx-auto px-4">
+        <div class="grid items-center gap-10 rounded-2xl bg-surface-sunk p-6 sm:p-8 md:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div class="flex flex-col items-start gap-4">
+            <h2 id="feature-plans-heading" class={heading}>{page.plans.heading}</h2>
+            <p class="text-lg leading-relaxed text-ink-subtle">{page.plans.text}</p>
+            <a href={page.plans.link.href} class={`mt-1 ${more}`} data-compare-plans>
+              {page.plans.link.label}
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ARROW.map((d) => <path d={d}></path>)}</svg>
+            </a>
+          </div>
+          <ul class="grid gap-4 sm:grid-cols-3">
+            {model.plans.map((plan) => (
+              <li class={`fp-plan fp-plan-card flex flex-col gap-3.5 p-5 ${card}`} data-plan={plan.key} data-included={plan.included ? 'true' : 'false'}>
+                <strong class="text-lg font-semibold leading-snug">{plan.name}</strong>
+                <span class:list={['inline-flex items-center gap-2 text-[15px]', !plan.included && 'text-ink-muted']}>
+                  <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={plan.included ? CHECK : CROSS}></path></svg>
+                  {plan.included ? WORDS.included : WORDS.notIncluded}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="scroll-mt-24 pb-16 md:pb-20" aria-labelledby="feature-try-heading" data-feature-try={cta.kind}>
+      <div class="container mx-auto px-4">
+        <h2 id="feature-try-heading" class={`text-center ${heading}`}>{cta.heading}</h2>
+        {cta.kind === 'command' && model.terminal ? (
+          <div class="mt-9 grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            <div class={`flex min-w-0 flex-col items-start gap-4 p-6 md:p-7 ${card}`}>
+              <h3 class="text-xl font-semibold">{cta.terminal.title}</h3>
+              <figure class="w-full min-w-0" data-code-view="terminal">
+                <figcaption class="sr-only">{WORDS.terminalCaption(model.terminal.command, model.fileName, model.terminal.language.english)}</figcaption>
+                {/* The whole of what the command printed, nothing cut off. */}
+                <div class="fp-mono fp-code fp-pane overflow-x-auto rounded-[10px] bg-band-deep px-5 py-4 text-[13px] text-band-code sm:text-sm" dir="ltr" tabindex="0" role="group" aria-label={model.terminal.command} data-code>
+                  <div class="fp-line" data-command><span class="select-none text-band-muted">$ </span><span>{model.terminal.command}</span></div>
+                  {model.terminal.lines.map((line) => (
+                    <div class="fp-line text-band-muted" data-line>{line.map((segment) => segment.word ? <bdi lang={model.terminal.language.code} data-word>{segment.text}</bdi> : <span>{segment.text}</span>)}</div>
+                  ))}
+                </div>
+              </figure>
+              <a href={cta.terminal.link.href} class={more} data-get-cli>
+                {cta.terminal.link.label}
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ARROW.map((d) => <path d={d}></path>)}</svg>
+              </a>
+            </div>
+            <div class={`flex min-w-0 flex-col items-start gap-4 p-6 md:p-7 ${card}`}>
+              <h3 class="text-xl font-semibold">{cta.browser.title}</h3>
+              <p class="text-[17px] leading-relaxed text-ink-subtle">{cta.browser.text}</p>
+              <div class="pt-2">
+                <ButtonLink href={cta.browser.link.href} class={inkButton} data-open-playground>{cta.browser.link.label}</ButtonLink>
+              </div>
+            </div>
+          </div>
+        ) : cta.kind === 'contact' ? (
+          <div class={`mx-auto mt-9 flex max-w-2xl flex-col items-center gap-5 p-6 text-center md:p-8 ${card}`}>
+            <p class="text-[17px] leading-relaxed text-ink-subtle">{cta.text}</p>
+            <ButtonLink href={cta.link.href} class={inkButton}>{cta.link.label}</ButtonLink>
+          </div>
+        ) : null}
+      </div>
+    </section>
+
+    {model.more.length > 0 && (
+      <section class="pb-20 md:pb-24" aria-labelledby="feature-more-heading" data-feature-more>
+        <div class="container mx-auto px-4">
+          <h2 id="feature-more-heading" class="font-display text-2xl font-bold leading-tight tracking-tight md:text-[1.75rem]">{WORDS.more}</h2>
+          <ul class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+            {model.more.map((other) => {
+              const body = (
+                <>
+                  <span class="flex items-center gap-2.5">
+                    <span class="fp-sw fp-sw-solid">{other.numbers}</span>
+                    <span class="text-xs font-bold uppercase tracking-[0.06em] text-ink-subtle">{other.label}</span>
+                  </span>
+                  <strong class="text-[17px] font-semibold leading-snug">{other.name}</strong>
+                  <span class="text-sm leading-normal text-ink-subtle">{other.text}</span>
+                </>
+              );
+              // A card is a link only when its page exists.
+              return (
+                <li class="fp-plan flex" data-plan={other.plan} data-more-card>
+                  {other.href ? (
+                    <a href={other.href} class={`fp-card-link flex w-full flex-col gap-2.5 p-5 ${card}`}>{body}</a>
+                  ) : (
+                    <div class={`flex w-full flex-col gap-2.5 p-5 ${card}`}>{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {OVERVIEW.href && (
+            <a href={OVERVIEW.href} class={`mt-7 ${more}`}>
+              {OVERVIEW.more}
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ARROW.map((d) => <path d={d}></path>)}</svg>
+            </a>
+          )}
+        </div>
+      </section>
+    )}
+  </main>
+  <Footer />
+  <script src="/scripts/feature-page.js" is:inline></script>
+</Layout>
+
+<style>
+  /* Every script on the page in a Noto face served from the site: Devanagari is in Noto Sans itself. */
+  .fp-scripts {
+    font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
+  }
+  .fp-mono {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
+  }
+
+  /* The colour of a plan: Community coral, Pro blue, Team and Enterprise yellow. */
+  .fp-plan[data-plan='community'] {
+    --fp-plan: var(--brand-light-coral);
+  }
+  .fp-plan[data-plan='pro'] {
+    --fp-plan: var(--brand-cyan);
+  }
+  .fp-plan[data-plan='team'] {
+    --fp-plan: var(--brand-yellow);
+  }
+  .fp-chip {
+    display: inline-block;
+    flex: none;
+    width: 30px;
+    height: 16px;
+    border-radius: 4px;
+    background-color: rgb(var(--fp-plan));
+  }
+  .fp-plan-card {
+    border-top: 4px solid rgb(var(--fp-plan));
+  }
+
+  /* The hero. Stacked on a narrow screen: the words, then the plan steps as they lay themselves out.
+     On a wide screen the plan steps' three parts join this grid: the controls and the list under the
+     words, the editor beside all three. Only where they sit changes; the parts are the component's own. */
+  .fp-hero-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+  /* The page names its plan above the headline, so the list does not name it again. */
+  .fp-hero-grid :global([data-steps-group]) {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .fp-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto auto 1fr;
+      gap: 0 4rem;
+    }
+    .fp-hero-text {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .fp-hero-grid > :global([data-plan-steps]) {
+      display: contents;
+    }
+    .fp-hero-grid > :global([data-plan-steps]) > :global([data-steps-bar]) {
+      grid-column: 1;
+      grid-row: 2;
+      margin-top: 1.75rem;
+      padding-inline: 0.75rem;
+    }
+    .fp-hero-grid > :global([data-plan-steps]) > :global([data-steps-list]) {
+      grid-column: 1;
+      grid-row: 3;
+      margin-top: 0.5rem;
+    }
+    .fp-hero-grid > :global([data-plan-steps]) > :global([data-steps-editor]) {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+  }
+
+  /* The language switch: a row of joined buttons that wraps on a narrow screen. */
+  .fp-seg {
+    min-height: 44px;
+    margin: -1px 0 0 -1px;
+    border: 1px solid rgb(var(--inverse));
+    background-color: rgb(var(--surface));
+    padding: 0.625rem 1.375rem;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(var(--ink-emphasis));
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .fp-seg[aria-pressed='true'] {
+    background-color: rgb(var(--inverse));
+    color: rgb(var(--on-inverse));
+  }
+  .fp-seg:focus-visible,
+  .fp-feat:focus-visible,
+  .fp-code:focus-visible,
+  .fp-card-link:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: 2px;
+  }
+  .fp-seg:focus-visible {
+    position: relative;
+  }
+
+  /* Code: the file's own spaces, one line per row, read left to right. */
+  .fp-line {
+    min-height: 1.75rem;
+    line-height: 1.75rem;
+    white-space: pre;
+  }
+  .fp-pane .fp-line {
+    min-height: 26px;
+    line-height: 26px;
+  }
+
+  /* A word the plan localizes is tinted in the plan's colour. The tint is light enough that every
+     syntax colour still reads on it (4.5:1 or more). */
+  .fp-t > [data-m],
+  .fp-was,
+  .fp-now {
+    border-radius: 4px;
+    padding: 1px 3px;
+    background-color: rgb(var(--fp-plan) / 0.18);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  /* In the after panes the page's own words are always solid. */
+  .fp-now {
+    background-color: rgb(var(--fp-plan));
+    color: rgb(var(--on-brand));
+  }
+  /* Marking by feature needs :has(), so each rule that uses it stands alone: a browser without it
+     drops those rules and keeps every other colour. A feature that has keyboard focus, or that a
+     tap holds, has its words solid. One rule per category of the plan steps. */
+  [data-feature-find]:has([data-feature='kw']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='kw'] > [data-m],
+  [data-feature-find]:has([data-feature='bi']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='bi'] > [data-m],
+  [data-feature-find]:has([data-feature='ex']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='ex'] > [data-m],
+  [data-feature-find]:has([data-feature='ip']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='ip'] > [data-m],
+  [data-feature-find]:has([data-feature='dg']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='dg'] > [data-m],
+  [data-feature-find]:has([data-feature='nm']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='nm'] > [data-m],
+  [data-feature-find]:has([data-feature='cm']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='cm'] > [data-m],
+  [data-feature-find]:has([data-feature='ds']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='ds'] > [data-m],
+  [data-feature-find]:has([data-feature='rg']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='rg'] > [data-m],
+  [data-feature-find]:has([data-feature='pk']:is(:focus-visible, [aria-pressed='true'])) .fp-t[data-f='pk'] > [data-m] {
+    background-color: rgb(var(--fp-plan));
+    color: rgb(var(--on-brand));
+  }
+
+  /* The list beside the file: a feature, its number, its words. */
+  .fp-feat {
+    transition: background-color 0.15s ease;
+  }
+  button.fp-feat,
+  a.fp-feat {
+    cursor: default;
+  }
+  a.fp-feat {
+    cursor: pointer;
+  }
+  .fp-feat:focus-visible,
+  .fp-feat[aria-pressed='true'] {
+    background-color: rgb(var(--surface-muted));
+  }
+  .fp-sw {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 6px;
+    padding: 0 7px;
+    background-color: rgb(var(--fp-plan) / 0.4);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    color: rgb(var(--ink-strong));
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  /* The numbers on the cards under the page are always solid, and so is the number of a feature
+     that has focus or is held. */
+  .fp-sw-solid,
+  .fp-feat[data-feature]:is(:focus-visible, [aria-pressed='true']) .fp-sw {
+    background-color: rgb(var(--fp-plan));
+    color: rgb(var(--on-brand));
+  }
+
+  .fp-card-link {
+    transition: border-color 0.15s ease;
+  }
+
+  /* At rest, with no feature focused or held, the page's own words and numbers are solid. The rule
+     is written twice, once for each kind of pointer, because only one of them can ask about :hover.
+     On a touch screen :hover stays on the last thing tapped, so there it is never asked: a second
+     tap on a held feature lets go of it, and the page is at rest again. */
+  @media not all and (hover: hover) {
+    [data-feature-find]:not(:has([data-feature]:is(:focus-visible, [aria-pressed='true']))) .fp-t[data-own] > [data-m] {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+    [data-feature-find]:not(:has([data-feature]:is(:focus-visible, [aria-pressed='true']))) .fp-feat[data-own] .fp-sw {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+  }
+  /* With a pointer that can rest on things, every :hover of the page is in here and nowhere else:
+     a feature pointed at has its words solid, and at rest means nothing pointed at either. */
+  @media (hover: hover) {
+    .fp-seg:not([aria-pressed='true']):hover {
+      background-color: rgb(var(--surface-muted));
+    }
+    button.fp-feat:hover,
+    a.fp-feat:hover {
+      background-color: rgb(var(--surface-muted));
+    }
+    .fp-feat[data-feature]:hover .fp-sw {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+    .fp-card-link:hover {
+      border-color: rgb(var(--inverse));
+    }
+    [data-feature-find]:not(:has([data-feature]:is(:hover, :focus-visible, [aria-pressed='true']))) .fp-t[data-own] > [data-m] {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+    [data-feature-find]:not(:has([data-feature]:is(:hover, :focus-visible, [aria-pressed='true']))) .fp-feat[data-own] .fp-sw {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+    [data-feature-find]:has([data-feature='kw']:hover) .fp-t[data-f='kw'] > [data-m],
+    [data-feature-find]:has([data-feature='bi']:hover) .fp-t[data-f='bi'] > [data-m],
+    [data-feature-find]:has([data-feature='ex']:hover) .fp-t[data-f='ex'] > [data-m],
+    [data-feature-find]:has([data-feature='ip']:hover) .fp-t[data-f='ip'] > [data-m],
+    [data-feature-find]:has([data-feature='dg']:hover) .fp-t[data-f='dg'] > [data-m],
+    [data-feature-find]:has([data-feature='nm']:hover) .fp-t[data-f='nm'] > [data-m],
+    [data-feature-find]:has([data-feature='cm']:hover) .fp-t[data-f='cm'] > [data-m],
+    [data-feature-find]:has([data-feature='ds']:hover) .fp-t[data-f='ds'] > [data-m],
+    [data-feature-find]:has([data-feature='rg']:hover) .fp-t[data-f='rg'] > [data-m],
+    [data-feature-find]:has([data-feature='pk']:hover) .fp-t[data-f='pk'] > [data-m] {
+      background-color: rgb(var(--fp-plan));
+      color: rgb(var(--on-brand));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fp-seg,
+    .fp-t > [data-m],
+    .fp-was,
+    .fp-now,
+    .fp-feat,
+    .fp-sw,
+    .fp-card-link {
+      transition: none;
+    }
+  }
+</style>

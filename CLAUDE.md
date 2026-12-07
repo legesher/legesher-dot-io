@@ -9,7 +9,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
   `src/lib/pricing.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
-  `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
+  `cookies.astro`, each a thin page that renders one entry of `src/content/legal`),
+  `features/reserved-words.astro` (a feature page: a thin page that hands one entry of
+  `src/lib/features` to the feature page template; there is no `/features` overview yet), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
   `cookies.mdx`), the
@@ -33,7 +35,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
-  `LegalTable` (a legal document's table in its own sideways scroll box)
+  `LegalTable` (a legal document's table in its own sideways scroll box),
+  `feature/FeaturePage` (the feature page template: a hero that mounts `PlanSteps` with the page's
+  steps, the file with each feature's words marked in every language of the page, the same lines
+  before and after, the plans that include the features, a command to try, and the other feature
+  groups; it lays out what `src/lib/features/model.ts` builds and holds no words of its own)
   and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -45,7 +51,14 @@ data. Page and layout changes are visual work and are reviewed as such.
   `plan-steps.ts` (every step of the plan steps, its plan, its row of the feature table, its timing,
   and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
-  that file; see Gotchas), and the co-located `*.test.ts` suites.
+  that file; see Gotchas), `features/` (the feature pages: `types.ts` is the shape a page fills in;
+  `index.ts` holds `FEATURE_CATALOG`, every feature group by the plan steps it covers, and
+  `FEATURE_PAGES`, the registry of pages that exist, so a group's name is a link only when its page is
+  registered; `reserved-words.ts` is the first page's own sentences; `model.ts` builds everything the
+  template renders, reading plans, feature numbers and feature names from `plan-steps.ts` and
+  `COMPARE`; `example.ts` and `example-recording.mjs` read the plan steps' example file in each
+  recorded language out of `example.recorded.json`, what the published CLI printed; see Gotchas), and
+  the co-located `*.test.ts` suites (`features.test.ts` covers the whole of `features/`).
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
   page's lead-in, exported from its design), `robots.txt`, `legal/` (the legal documents' PDFs, made by
@@ -53,8 +66,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   `analytics.js`, the PostHog loader the layout renders only when the build carries
   `PUBLIC_POSTHOG_KEY`, and the pricing page's `pricing-billing.js` (the billing switch),
   `pricing-tips.js` (the feature tips), `pricing-patch.js` (the patch's pause control),
-  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
-  `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)).
+  `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion),
+  `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion) and
+  `feature-page.js` (a feature page's language switch, and a tap that holds a feature's words
+  marked; no timer at all)).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -77,11 +92,12 @@ npm run build              # astro build
 Summary lines to expect (counts as of 2026-12-07). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
-guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
-under `src/`.
+guards once per document in `src/content/legal`, the feature-page guards once per page in
+`FEATURE_PAGES` (and several of them once per language of the page), and the runtime-secret guard
+once per source file under `src/`.
 
-- `npm test`: ` Test Files  24 passed (24)` then `      Tests  745 passed | 1 expected fail (746)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  20 passed | 4 skipped (24)` then `      Tests  581 passed | 1 expected fail | 115 skipped (697)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  964 passed | 2 expected fail (966)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  759 passed | 1 expected fail | 150 skipped (910)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -96,7 +112,8 @@ Facts behind those commands:
 - `tailwind.config.ts` scans `src/**` and excludes `!./src/**/*.test.ts`, so words in test prose
   never become utility classes in the shipped stylesheet. A change to the scan must keep the
   client bundle byte-identical to a build of `main`.
-- Fonts are Noto (Noto Sans, Noto Sans Display, Noto Sans Mono, Noto Sans Arabic), served from the
+- Fonts are Noto (Noto Sans, Noto Sans Display, Noto Sans Mono, Noto Sans Arabic, Noto Sans
+  Ethiopic), served from the
   site by the exact-pinned `@fontsource-variable` packages imported in `globals.css`. The CSP in
   `astro.config.mjs` allows fonts from the site only (`font-src 'self' data:`), and
   `src/lib/self-hosted-fonts.test.ts` fails if any source file or built page names Google Fonts. The policy is enforced:
@@ -182,12 +199,42 @@ Facts behind those commands:
   The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
   live reaches a page. A switch goes on when its feature works for a customer on production: change
   `PLAN_STEP_FLAGS` and the pin in the test together.
+- A feature page (`/features/<slug>`) is held to the plan steps, the feature table and a recording
+  of the published CLI by `src/lib/features.test.ts`. Each feature it lists is a plan step with its
+  number and the exact name of its `COMPARE` row; the plans its content file says include it
+  (`plans.includedIn`) are the columns that check every one of those rows; and the catalog covers
+  each numbered plan step once. Every localized word comes from `example.recorded.json`: the test
+  rebuilds each code view in each language, from the model and again from the built page, and
+  compares it with the recorded file line for line; a word listed under a feature must be the word
+  that stands in the recorded file where its English word stands; and on the built page any run of
+  letters outside ASCII must be one the recording holds. That last rule covers everything outside
+  the plan steps mount, and only that. The mount is the component's own markup, held by
+  `plan-steps.test.ts`, and it is the one exception: the component builds the whole example file
+  whatever steps it is mounted with (it leaves a step's words out by switch, not by `only`), so on
+  a feature page the built HTML still holds the Hindi of steps the page does not show (the names,
+  the comment, the docstring and the organization term written by hand for the Pro and Team steps),
+  each in an element that never shows there. `features.test.ts` carries that as an `it.fails`
+  ledger; it comes out when `buildPlanSteps` leaves out what `only` leaves out. Native digits show
+  only for a language whose recording ran the file with them typed, and the hover view's caption
+  says they are typed, not localized. The registry and `src/pages/features/` must list the same
+  pages, and a link in a page's `<main>` must reach a section of the page, a built page (and an id
+  on it) or an address in `LINKS`. On the built page, with no script, only the opening language is
+  not `hidden` and the switch is out of sight; every right-to-left word in code sits in its own
+  `<bdi>`; every code view has a caption. `public/scripts/feature-page.js` runs against a stand-in
+  page. In the template's stylesheet every `:hover` sits inside `@media (hover: hover)`: on a touch
+  screen `:hover` stays on the last thing tapped, so a `:hover` outside it would keep a feature
+  marked after a second tap let go of it; and a selector that needs `:has()` is never listed with
+  one that does not, so a browser without `:has()` keeps the other colours. The template mounts `PlanSteps` with `only` and places its three parts in the hero's own
+  grid by the component's `data-steps-*` names (and hides its plan heading, which the hero already
+  shows); the test fails if the component stops carrying one of those names.
 
 ## Gotchas
 
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
-  `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The
+  `Noto Sans Display Variable`, `Noto Sans Arabic Variable`, `Noto Sans Ethiopic Variable` and
+  `Noto Sans Mono Variable`. Devanagari is a subset of Noto Sans itself, so Hindi needs no package
+  of its own; a script the site starts to show needs its package added the same way. The
   privacy page lists no font service, so no page, stylesheet or Content Security Policy entry may
   name Google Fonts; `src/lib/self-hosted-fonts.test.ts` checks every source file and the build.
 - `npm ci` must run under the `.nvmrc` Node (22). Since #203 `prettier` is declared in
@@ -228,6 +275,16 @@ Facts behind those commands:
   example file of the plan steps, and writes what it printed. Raise `VERSION` in the script and run
   it again at each CLI release; never edit the file by hand. A word of the example that the CLI
   writes differently then fails `plan-steps.test.ts` until `plan-steps-file.mjs` follows.
+- `src/lib/features/example.recorded.json` is generated: `npm run record:features`
+  (`scripts/record-feature-example.mjs`) installs the published Legesher CLI with `uv`, runs
+  `legesher translate invoice.py --to <language>` for each language in `RECORDED_LANGUAGES`
+  (`src/lib/features/example-recording.mjs`), and, for a script with digits of its own, runs the
+  file with its numbers typed in them. The version it records is `VERSION` in
+  `src/lib/features/example-recording.mjs`; that constant and `VERSION` in
+  `scripts/record-plan-steps.mjs` are raised together and both recordings made again.
+  `features.test.ts` fails while the two constants differ, while the two recorded files name
+  different CLI versions, or while they word Hindi or Spanish differently. Never edit the file by hand. A
+  feature page that shows a new language adds it to `RECORDED_LANGUAGES` first.
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

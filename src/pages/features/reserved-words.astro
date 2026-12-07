@@ -1,0 +1,10 @@
+---
+// legesher.io/features/reserved-words: the first feature page (CORE-3092).
+// The words are in src/lib/features/reserved-words.ts, the layout is the
+// feature page template, and every localized word comes from
+// src/lib/features/example.recorded.json.
+import FeaturePage from '@/components/feature/FeaturePage.astro';
+import { RESERVED_WORDS } from '@/lib/features/reserved-words';
+---
+
+<FeaturePage page={RESERVED_WORDS} />

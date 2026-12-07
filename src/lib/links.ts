@@ -18,4 +18,9 @@ export const LINKS = {
   // The account app's sign-up. Sign-up and sign-in live in the app, never on
   // this site; a plan button adds the plan it came from (src/lib/pricing.ts).
   appSignup: 'https://app.legesher.io/signup',
+  // The Legesher CLI's project page on PyPI, with the command that installs
+  // it. The docs have no install guide to point at yet.
+  cli: 'https://pypi.org/project/legesher/',
+  // The playground on the docs site: Python in your language, run in the browser.
+  playground: 'https://docs.legesher.io/playground/',
 } as const;

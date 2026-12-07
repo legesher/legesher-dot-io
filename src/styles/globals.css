@@ -6,6 +6,7 @@
 @import '@fontsource-variable/noto-sans-display/wght.css';
 @import '@fontsource-variable/noto-sans-display/wght-italic.css';
 @import '@fontsource-variable/noto-sans-arabic/wght.css';
+@import '@fontsource-variable/noto-sans-ethiopic/wght.css';
 @import '@fontsource-variable/noto-sans-mono/wght.css';
 
 @tailwind base;

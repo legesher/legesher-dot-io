@@ -182,7 +182,8 @@ describe('no template names a raw colour', () => {
     }
     const missing = [...used].filter(
       // --ps-mark is the plan steps' own: the colour of the plan being shown, set from the brand tokens.
-      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && name !== '--ps-mark',
+      // --fp-plan is the feature pages' own: the colour of a plan, set from the same brand tokens.
+      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && name !== '--ps-mark' && name !== '--fp-plan',
     );
     expect(missing).toEqual([]);
   });
