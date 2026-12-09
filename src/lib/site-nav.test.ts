@@ -99,17 +99,33 @@ built('every built page with the site header (needs npm run build)', () => {
     });
 
     // A link only a script can reveal is lost to a visitor without scripts:
-    // nothing in the header starts hidden, by attribute or by a class that
-    // nothing but a script removes.
+    // nothing in the header starts hidden, inert or out of the accessibility
+    // tree, and no class hides it unless a breakpoint or an open <details>
+    // shows it again.
     it('hides no link behind a script', () => {
       const withoutValues = header.replace(/="[^"]*"/g, '=""');
-      expect(withoutValues).not.toMatch(/\shidden(=|[\s>/])/);
-      const classes = [...header.matchAll(/\bclass="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
-      for (const list of classes) {
-        if (!list.includes('hidden')) continue;
-        expect(list.some((c) => /^(sm|md|lg|xl|group-open):(block|flex|inline-flex|inline|grid)$/.test(c)), list.join(' ')).toBe(true);
+      for (const attribute of ['hidden', 'inert']) {
+        expect(withoutValues, `the ${attribute} attribute`).not.toMatch(new RegExp(`\\s${attribute}(=|[\\s>/])`));
+      }
+      // aria-hidden belongs only on icons, never on anything holding a link.
+      for (const m of header.matchAll(/<(\w+)\b[^>]*aria-hidden="true"[^>]*>/g)) expect(m[1], m[0]).toBe('svg');
+      const hiding = ['hidden', 'invisible', 'opacity-0', 'max-h-0', 'h-0', 'sr-only'];
+      const reveal = /^(sm|md|lg|xl|group-open):(block|flex|inline-flex|inline|grid|visible|opacity-100|max-h-none|h-auto|not-sr-only)$/;
+      for (const m of header.matchAll(/\bclass="([^"]*)"/g)) {
+        const list = m[1].split(/\s+/);
+        if (!list.some((c) => hiding.includes(c))) continue;
+        expect(list.some((c) => reveal.test(c)), list.join(' ')).toBe(true);
       }
       expect(header).not.toMatch(/aria-controls=/);
+    });
+
+    it('marks the link to this page as the current page', () => {
+      const address = '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
+      const here = address.length > 1 ? address.replace(/\/$/, '') : '/';
+      const marked = [...header.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((a) => /aria-current="page"/.test(a));
+      const linked = [...PRODUCTS, ...HEADER_LINKS, ...HEADER_ACCOUNT].some((l) => l.href === here);
+      expect(marked.length, `aria-current on ${here}`).toBe(linked ? 2 : 0);
+      for (const a of marked) expect(a).toContain(`href="${here}"`);
     });
   });
 });
@@ -183,6 +199,7 @@ class FakeElement {
     public tag: string,
     public doc: FakeDocument,
     children: FakeElement[] = [],
+    public name = tag,
   ) {
     for (const child of children) {
       child.parent = this;
@@ -248,6 +265,7 @@ class FakeDocument {
   listeners = new Map<string, Listener[]>();
   activeElement: FakeElement | null = null;
   header!: FakeElement;
+  body!: FakeElement;
   addEventListener(type: string, listener: Listener) {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
@@ -258,33 +276,56 @@ class FakeDocument {
 
 function headerPage() {
   const doc = new FakeDocument();
-  const el = (tag: string, children: FakeElement[] = []) => new FakeElement(tag, doc, children);
-  const products = el('details', [el('summary'), el('ul', [el('a')])]);
-  const phone = el('details', [el('summary'), el('nav', [el('a'), el('a')])]);
-  const pricing = el('a');
-  const outside = el('main');
-  doc.header = el('header', [products, pricing, phone]);
-  const page = el('body', [doc.header, outside]);
+  const el = (tag: string, name: string, children: FakeElement[] = []) => new FakeElement(tag, doc, children, name);
+  const products = el('details', 'products', [el('summary', 'products-toggle'), el('ul', 'products-list', [el('a', 'education')])]);
+  const phone = el('details', 'phone', [el('summary', 'phone-toggle'), el('nav', 'phone-panel', [el('a', 'phone-pricing'), el('a', 'phone-docs')])]);
+  const pricing = el('a', 'pricing');
+  const outside = el('main', 'main');
+  doc.header = el('header', 'header', [products, pricing, phone]);
+  doc.body = el('body', 'body', [doc.header, outside]);
+  doc.activeElement = doc.body;
   const window = { scrollY: 0, addEventListener: () => {} };
   runInNewContext(read('public', 'scripts', 'header.js'), { document: doc, window });
-  return { doc, products, phone, pricing, outside, page, summary: (d: FakeElement) => d.children[0], link: (d: FakeElement) => d.descendants().find((x) => x.tag === 'a') as FakeElement };
+  const escape = () => doc.listeners.get('keydown')?.forEach((l) => l({ type: 'keydown', key: 'Escape' }));
+  const focused = () => doc.activeElement?.name;
+  return { doc, products, phone, pricing, outside, escape, focused, summary: (d: FakeElement) => d.children[0], link: (d: FakeElement) => d.descendants().find((x) => x.tag === 'a') as FakeElement };
 }
 
 describe('public/scripts/header.js closes the header menus', () => {
   it('Escape closes the open menu and returns focus to its toggle', () => {
     const p = headerPage();
     p.summary(p.products).click();
+    p.summary(p.products).focus();
+    p.link(p.products).focus();
     expect(p.products.open).toBe(true);
-    p.doc.listeners.get('keydown')?.forEach((l) => l({ type: 'keydown', key: 'Escape' }));
+    p.escape();
     expect(p.products.open).toBe(false);
-    expect(p.doc.activeElement).toBe(p.summary(p.products));
+    expect(p.focused()).toBe('products-toggle');
+  });
+
+  it('Escape with nothing focused returns focus to the closed toggle', () => {
+    const p = headerPage();
+    p.summary(p.phone).click();
+    p.doc.activeElement = p.doc.body;
+    p.escape();
+    expect(p.phone.open).toBe(false);
+    expect(p.focused()).toBe('phone-toggle');
+  });
+
+  it('Escape with focus outside the open menu closes it and leaves focus where it is', () => {
+    const p = headerPage();
+    p.summary(p.products).click();
+    p.pricing.focus();
+    p.escape();
+    expect(p.products.open).toBe(false);
+    expect(p.focused()).toBe('pricing');
   });
 
   it('Escape with no menu open moves no focus', () => {
     const p = headerPage();
     p.pricing.focus();
-    p.doc.listeners.get('keydown')?.forEach((l) => l({ type: 'keydown', key: 'Escape' }));
-    expect(p.doc.activeElement).toBe(p.pricing);
+    p.escape();
+    expect(p.focused()).toBe('pricing');
   });
 
   it('a click outside closes it; a click inside does not', () => {

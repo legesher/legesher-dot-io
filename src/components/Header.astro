@@ -8,10 +8,16 @@ import { HEADER_ACCOUNT, HEADER_LINKS, PRODUCTS } from '@/lib/site-nav';
 // the browser opens them from the keyboard and reports them open or closed,
 // so every link is reachable with no script. public/scripts/header.js adds
 // Escape, a click outside and a followed link as ways to close them.
-const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+// The focus ring on the bar is drawn in the text colour: the bar is
+// transparent over the home hero's cyan in light, where the focus blue would
+// fall below 3:1.
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 const focusRing = `rounded-sm ${ring}`;
 const summaryReset = 'cursor-pointer list-none [&::-webkit-details-marker]:hidden';
-const navText = 'text-sm font-medium hover:text-primary transition-all duration-300';
+const navText = 'text-sm font-medium hover:text-primary transition-[color,transform] duration-300';
+// The page a link points at, so it can say it is the current one.
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
 ---
 
 <header class="py-4 fixed w-full top-0 z-50 transition-colors duration-200" id="main-header">
@@ -32,7 +38,7 @@ const navText = 'text-sm font-medium hover:text-primary transition-all duration-
               <ul class="absolute start-0 top-full mt-3 min-w-44 rounded-lg border border-hairline bg-surface p-1 shadow-lg">
                 {PRODUCTS.map((link) => (
                   <li>
-                    <a href={link.href} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
+                    <a href={link.href} aria-current={current(link.href)} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
                   </li>
                 ))}
               </ul>
@@ -42,6 +48,7 @@ const navText = 'text-sm font-medium hover:text-primary transition-all duration-
             <li>
               <a
                 href={link.href}
+                aria-current={current(link.href)}
                 data-track={link.track}
                 class={link.primary
                   ? `inline-flex items-center rounded-full border border-current px-3 py-1.5 ${navText} ${ring}`
@@ -66,12 +73,12 @@ const navText = 'text-sm font-medium hover:text-primary transition-all duration-
             <p id="mobile-menu-products" class="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">Products</p>
             <ul aria-labelledby="mobile-menu-products">
               {PRODUCTS.map((link) => (
-                <li><a href={link.href} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+                <li><a href={link.href} aria-current={current(link.href)} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
               ))}
             </ul>
             <ul class="border-t border-hairline">
               {[...HEADER_LINKS, ...HEADER_ACCOUNT].map((link) => (
-                <li><a href={link.href} data-track={link.track} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
               ))}
             </ul>
           </div>

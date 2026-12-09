@@ -56,10 +56,15 @@
     });
   });
 
+  // Escape closes every open menu; focus returns to the toggle of the one it
+  // was in (or, when nothing has focus, to every closed menu's toggle, of
+  // which only the visible one can take it).
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
+    var active = document.activeElement;
+    var nowhere = !active || active === document.body;
     menus.forEach(function (menu) {
-      close(menu, true);
+      close(menu, nowhere || menu.contains(active));
     });
   });
 
