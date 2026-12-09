@@ -48,6 +48,16 @@ describe('Header.astro', () => {
   it('carries no <style> block', () => {
     expect(stripHtmlComments(read('src', 'components', 'Header.astro'))).not.toMatch(/<style\b/);
   });
+
+  // The same for the stylesheet: no rule aimed at the header hides anything.
+  it('is hidden by no rule in globals.css', () => {
+    const css = read('src', 'styles', 'globals.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.matchAll(/([^{}]*#main-header[^{}]*)\{([^{}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, selector, body] of rules) {
+      expect(body, selector.trim()).not.toMatch(/display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(\.0*)?\s*(;|$)/);
+    }
+  });
 });
 
 // ------------------------------------------------------------ the built pages
@@ -118,12 +128,21 @@ built('every built page with the site header (needs npm run build)', () => {
       }
       // aria-hidden belongs only on icons, never on anything holding a link.
       for (const m of header.matchAll(/<(\w+)\b[^>]*aria-hidden="true"[^>]*>/g)) expect(m[1], m[0]).toBe('svg');
-      const hiding = ['hidden', 'invisible', 'opacity-0', 'max-h-0', 'h-0', 'sr-only'];
-      const reveal = /^(sm|md|lg|xl|group-open):(block|flex|inline-flex|inline|grid|visible|opacity-100|max-h-none|h-auto|not-sr-only)$/;
+      // Each hiding class needs the reveal that undoes it, at a breakpoint or
+      // when its <details> is open.
+      const undo: Record<string, RegExp> = {
+        hidden: /:(block|flex|inline-flex|inline|grid)$/,
+        invisible: /:visible$/,
+        'opacity-0': /:opacity-100$/,
+        'max-h-0': /:max-h-none$/,
+        'h-0': /:h-auto$/,
+        'sr-only': /:not-sr-only$/,
+      };
+      const revealed = (list: string[], prefix: RegExp) =>
+        Object.entries(undo).every(([hide, by]) => !list.includes(hide) || list.some((c) => prefix.test(c) && by.test(c)));
       for (const m of header.matchAll(/\bclass="([^"]*)"/g)) {
         const list = m[1].split(/\s+/);
-        if (!list.some((c) => hiding.includes(c))) continue;
-        expect(list.some((c) => reveal.test(c)), list.join(' ')).toBe(true);
+        expect(revealed(list, /^(sm|md|lg|xl|group-open):/), list.join(' ')).toBe(true);
       }
       // Inside the phone menu only an open <details> may show a thing again: a
       // breakpoint reveal there shows it only at widths where the menu is gone.
@@ -131,8 +150,7 @@ built('every built page with the site header (needs npm run build)', () => {
       expect(phoneMenu).not.toBe('');
       for (const m of phoneMenu.matchAll(/\bclass="([^"]*)"/g)) {
         const list = m[1].split(/\s+/);
-        if (!list.some((c) => hiding.includes(c))) continue;
-        expect(list.some((c) => c.startsWith('group-open:')), list.join(' ')).toBe(true);
+        expect(revealed(list, /^group-open:/), list.join(' ')).toBe(true);
       }
       expect(header).not.toMatch(/aria-controls=/);
     });
