@@ -41,6 +41,15 @@ describe('site-nav.ts', () => {
   });
 });
 
+// A scoped <style> could hide a menu where the class and attribute checks
+// below cannot see it; the header has none, and its look lives in classes
+// and globals.css.
+describe('Header.astro', () => {
+  it('carries no <style> block', () => {
+    expect(stripHtmlComments(read('src', 'components', 'Header.astro'))).not.toMatch(/<style\b/);
+  });
+});
+
 // ------------------------------------------------------------ the built pages
 
 const output = join(root, '.vercel', 'output', 'static');
@@ -116,6 +125,15 @@ built('every built page with the site header (needs npm run build)', () => {
         if (!list.some((c) => hiding.includes(c))) continue;
         expect(list.some((c) => reveal.test(c)), list.join(' ')).toBe(true);
       }
+      // Inside the phone menu only an open <details> may show a thing again: a
+      // breakpoint reveal there shows it only at widths where the menu is gone.
+      const phoneMenu = header.match(/<details\b[^>]*data-nav-menu[^>]*>\s*<summary\b[^>]*aria-label="Menu"[\s\S]*?<\/details>/)?.[0] ?? '';
+      expect(phoneMenu).not.toBe('');
+      for (const m of phoneMenu.matchAll(/\bclass="([^"]*)"/g)) {
+        const list = m[1].split(/\s+/);
+        if (!list.some((c) => hiding.includes(c))) continue;
+        expect(list.some((c) => c.startsWith('group-open:')), list.join(' ')).toBe(true);
+      }
       expect(header).not.toMatch(/aria-controls=/);
     });
 
@@ -164,6 +182,15 @@ built('every built page with the site footer (needs npm run build)', () => {
       const terms = groups.find((g) => g.label === 'Terms and policies');
       expect(terms?.links).toContain(address);
       for (const g of groups.filter((g) => g !== terms)) expect(g.links).not.toContain(address);
+    });
+
+    it('marks the link to this page as the current page', () => {
+      const address = '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
+      const here = address.length > 1 ? address.replace(/\/$/, '') : '/';
+      const marked = [...footer.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((a) => /aria-current="page"/.test(a));
+      const linked = FOOTER_GROUPS.flatMap((g) => g.links).some((l) => l.href === here);
+      expect(marked.length, `aria-current on ${here}`).toBe(linked ? 1 : 0);
+      for (const a of marked) expect(a).toContain(`href="${here}"`);
     });
 
     it('draws the space picture as decoration', () => {

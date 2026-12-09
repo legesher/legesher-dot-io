@@ -7,7 +7,8 @@ import { HEADER_ACCOUNT, HEADER_LINKS, PRODUCTS } from '@/lib/site-nav';
 // and the phone menu cannot drift apart). Both menus are <details> elements:
 // the browser opens them from the keyboard and reports them open or closed,
 // so every link is reachable with no script. public/scripts/header.js adds
-// Escape, a click outside and a followed link as ways to close them.
+// Escape, a click outside, a followed link and focus leaving as ways to close
+// them.
 // The focus ring on the bar is drawn in the text colour: the bar is
 // transparent over the home hero's cyan in light, where the focus blue would
 // fall below 3:1.
