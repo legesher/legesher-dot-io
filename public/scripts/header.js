@@ -1,56 +1,76 @@
-const header = document.getElementById('main-header');
-const navLinks = document.querySelectorAll('.nav-link');
+// The site header (Header.astro). Two jobs:
+//
+// 1. The bar: transparent at the top of the page, the page colour once the page
+//    scrolls (the dark theme keeps it solid throughout, in globals.css).
+// 2. The menus: the Products menu and the phone menu are <details> elements, so
+//    they open from the keyboard and work with no script. This adds the ways a
+//    visitor expects to close one: Escape (focus returns to its toggle), a
+//    click outside, following one of its links, or focus moving out of it.
+//    Opening one closes the other.
+(function () {
+  var header = document.getElementById('main-header');
+  if (!header) return;
 
-function updateHeader() {
-  if (window.scrollY > 0) {
-    header.classList.add('bg-white');
-    header.classList.remove('bg-transparent');
-    navLinks.forEach(link => {
-      link.classList.add('scrolled');
-      link.classList.remove('top');
-    });
-  } else {
-    header.classList.remove('bg-white');
-    header.classList.add('bg-transparent');
-    navLinks.forEach(link => {
-      link.classList.remove('scrolled');
-      link.classList.add('top');
+  var navLinks = header.querySelectorAll('.nav-link');
+
+  function updateHeader() {
+    var scrolled = window.scrollY > 0;
+    header.toggleAttribute('data-scrolled', scrolled);
+    navLinks.forEach(function (link) {
+      link.classList.toggle('scrolled', scrolled);
+      link.classList.toggle('top', !scrolled);
     });
   }
-}
 
-// Initial check
-updateHeader();
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
 
-// Add scroll event listener
-window.addEventListener('scroll', updateHeader);
+  var menus = Array.prototype.slice.call(header.querySelectorAll('details[data-nav-menu]'));
 
-// Mobile menu — the nav is hidden below the `md` breakpoint, so this toggle is
-// the only header path to the site's links on a phone.
-const menuToggle = document.getElementById('mobile-menu-toggle');
-const mobileMenu = document.getElementById('mobile-menu');
-
-if (menuToggle && mobileMenu) {
-  // aria-expanded is the single source of truth: it drives assistive tech, the
-  // Menu/X icon swap (via group-aria-expanded in Header.astro), and isOpen().
-  const setMenu = (open) => {
-    mobileMenu.classList.toggle('hidden', !open);
-    menuToggle.setAttribute('aria-expanded', String(open));
-  };
-
-  const isOpen = () => menuToggle.getAttribute('aria-expanded') === 'true';
-
-  menuToggle.addEventListener('click', () => setMenu(!isOpen()));
-
-  // Following a link leaves the menu open behind same-page anchors otherwise.
-  mobileMenu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => setMenu(false));
-  });
-
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && isOpen()) {
-      setMenu(false);
-      menuToggle.focus();
+  function close(menu, returnFocus) {
+    if (!menu.open) return;
+    menu.open = false;
+    if (returnFocus) {
+      var toggle = menu.querySelector('summary');
+      if (toggle) toggle.focus();
     }
+  }
+
+  menus.forEach(function (menu) {
+    menu.addEventListener('toggle', function () {
+      if (!menu.open) return;
+      menus.forEach(function (other) {
+        if (other !== menu) close(other, false);
+      });
+    });
+
+    menu.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        close(menu, false);
+      });
+    });
+
+    menu.addEventListener('focusout', function (event) {
+      var next = event.relatedTarget;
+      if (next && !menu.contains(next)) close(menu, false);
+    });
   });
-}
+
+  // Escape closes every open menu; focus returns to the toggle of the menu it
+  // was in (or, when nothing has focus, to the toggle of each menu it just
+  // closed, of which only a visible one can take it).
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    var active = document.activeElement;
+    var nowhere = !active || active === document.body;
+    menus.forEach(function (menu) {
+      close(menu, nowhere || menu.contains(active));
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    menus.forEach(function (menu) {
+      if (!menu.contains(event.target)) close(menu, false);
+    });
+  });
+})();

@@ -18,4 +18,7 @@ export const LINKS = {
   // The account app's sign-up. Sign-up and sign-in live in the app, never on
   // this site; a plan button adds the plan it came from (src/lib/pricing.ts).
   appSignup: 'https://app.legesher.io/signup',
+  appLogin: 'https://app.legesher.io/login',
+  // The playground lives on the docs site.
+  playground: 'https://docs.legesher.io/playground/',
 } as const;

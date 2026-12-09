@@ -501,10 +501,21 @@ pre, code {
   @apply flex-1 px-4 py-2 rounded-lg border-2 border-field-edge bg-surface shadow-[0_2px_4px_rgb(var(--shade)/0.05)] hover:border-brand-yellow focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/20 focus:outline-none transition-all duration-200;
 }
 
-/* The site header (Header.astro, public/scripts/header.js) names bg-white for
-   its scrolled bar and its phone menu. Until the header moves onto the tokens,
-   both follow the page ground here; in light this is the same white. */
-#main-header.bg-white,
-#mobile-menu.bg-white {
+/* The site header (Header.astro): transparent over the top of the page, the
+   page ground once the page scrolls (public/scripts/header.js sets
+   data-scrolled). In dark the bar is the page ground throughout: its light
+   links would sit on the home hero's cyan at 1.8:1. The same rule as the colour
+   tokens: the device's dark unless Light is pinned, or a pinned Dark. */
+#main-header[data-scrolled] {
   background-color: rgb(var(--bg));
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) #main-header {
+    background-color: rgb(var(--bg));
+  }
+}
+@media screen {
+  :root[data-theme='dark'] #main-header {
+    background-color: rgb(var(--bg));
+  }
 }
