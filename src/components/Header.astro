@@ -1,60 +1,84 @@
 ---
-import { Menu, X } from 'lucide-react';
-import { LINKS } from '@/lib/links';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { HEADER_ACCOUNT, HEADER_LINKS, PRODUCTS } from '@/lib/site-nav';
 
-// Single source for both the desktop nav and the mobile menu so the two can't
-// drift apart as links are added.
-const navLinks = [
-  { href: LINKS.github, label: 'Roadmap' },
-  { href: LINKS.slack, label: 'Community' },
-  // `track` names the analytics event a click reports when the build carries a
-  // PostHog key (public/scripts/analytics.js); links without it report nothing.
-  { href: LINKS.docs, label: 'Docs', track: 'docs_visited' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: LINKS.email, label: 'Contact' },
-];
+// The header, on every page: the Products menu, Pricing, Docs, Sign in and
+// Create an account (src/lib/site-nav.ts holds the lists, so the wide header
+// and the phone menu cannot drift apart). Both menus are <details> elements:
+// the browser opens them from the keyboard and reports them open or closed,
+// so every link is reachable with no script. public/scripts/header.js adds
+// Escape, a click outside and a followed link as ways to close them.
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const focusRing = `rounded-sm ${ring}`;
+const summaryReset = 'cursor-pointer list-none [&::-webkit-details-marker]:hidden';
+const navText = 'text-sm font-medium hover:text-primary transition-all duration-300';
 ---
 
 <header class="py-4 fixed w-full top-0 z-50 transition-colors duration-200" id="main-header">
   <div class="container mx-auto px-4">
-    <div class="flex justify-between items-center">
-      <div class="flex items-center space-x-2">
-        <a href="/" class="flex items-center space-x-2">
-          <img src="/Peggy-Headshot.svg" alt="Legesher Logo" class="h-8 w-8">
-          <span class="font-bold text-xl">Legesher</span>
-        </a>
-      </div>
-      <nav class="hidden md:flex space-x-6 justify-center" aria-label="Main">
-        {navLinks.map((link) => (
-          <a href={link.href} data-track={link.track} class="text-sm font-medium hover:text-primary transition-all duration-300 nav-link">{link.label}</a>
-        ))}
+    <div class="flex justify-between items-center gap-6">
+      <a href="/" class={`flex shrink-0 items-center gap-2 ${focusRing}`}>
+        <img src="/Peggy-Headshot.svg" alt="" class="h-8 w-8">
+        <span class="font-bold text-xl">Legesher</span>
+      </a>
+      <nav class="hidden md:block" aria-label="Main">
+        <ul class="flex items-center gap-6">
+          <li>
+            <details class="group relative" data-nav-menu>
+              <summary class={`nav-link inline-flex items-center gap-1 ${navText} ${summaryReset} ${focusRing}`}>
+                Products
+                <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <ul class="absolute start-0 top-full mt-3 min-w-44 rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                {PRODUCTS.map((link) => (
+                  <li>
+                    <a href={link.href} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+          {[...HEADER_LINKS, ...HEADER_ACCOUNT].map((link) => (
+            <li>
+              <a
+                href={link.href}
+                data-track={link.track}
+                class={link.primary
+                  ? `inline-flex items-center rounded-full border border-current px-3 py-1.5 ${navText} ${ring}`
+                  : `nav-link ${navText} ${focusRing}`}
+              >{link.label}</a>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <button
-        type="button"
-        id="mobile-menu-toggle"
-        class="group md:hidden inline-flex items-center justify-center p-2 -mr-2 transition-colors duration-300 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Menu"
-      >
-        <Menu className="h-6 w-6 group-aria-expanded:hidden" aria-hidden="true" />
-        <X className="h-6 w-6 hidden group-aria-expanded:block" aria-hidden="true" />
-      </button>
+      <details class="group md:hidden" data-nav-menu>
+        <summary
+          class={`inline-flex items-center justify-center p-2 -me-2 transition-colors duration-300 hover:text-primary ${summaryReset} ${focusRing}`}
+          aria-label="Menu"
+        >
+          <Menu className="h-6 w-6 group-open:hidden" aria-hidden="true" />
+          <X className="h-6 w-6 hidden group-open:block" aria-hidden="true" />
+        </summary>
+        <!-- Positioned against the fixed header, so the panel spans its full
+             width; the inner container keeps links aligned with the logo. -->
+        <nav class="absolute inset-x-0 top-full border-t border-hairline bg-background" aria-label="Mobile">
+          <div class="container mx-auto px-4 py-2">
+            <p id="mobile-menu-products" class="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">Products</p>
+            <ul aria-labelledby="mobile-menu-products">
+              {PRODUCTS.map((link) => (
+                <li><a href={link.href} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+              ))}
+            </ul>
+            <ul class="border-t border-hairline">
+              {[...HEADER_LINKS, ...HEADER_ACCOUNT].map((link) => (
+                <li><a href={link.href} data-track={link.track} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      </details>
     </div>
   </div>
-  <!-- Outside the padded container so the panel's background spans the full
-       header width; the inner container keeps links aligned with the logo. -->
-  <nav
-    id="mobile-menu"
-    class="hidden md:hidden bg-white border-t border-brand-gray/30 mt-4"
-    aria-label="Mobile"
-  >
-    <div class="container mx-auto px-4 py-2">
-      {navLinks.map((link) => (
-        <a href={link.href} data-track={link.track} class="block py-3 text-sm font-medium hover:text-primary transition-colors duration-300">{link.label}</a>
-      ))}
-    </div>
-  </nav>
 </header>
 
 <script src="/scripts/header.js" is:inline></script>
