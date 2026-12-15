@@ -9,7 +9,7 @@
 //    returns to its toggle), a click outside, following one of its links, or
 //    focus moving out of it. Opening one closes the others. A menu marked
 //    data-hover-open also opens while a mouse is over it, on devices that
-//    hover.
+//    hover; touch and pen never hover-open it.
 (function () {
   var header = document.getElementById('main-header');
   if (!header) return;
@@ -57,13 +57,31 @@
         });
       });
 
+      // Hover is a mouse's alone: a touchscreen laptop can report that it
+      // hovers, but a tap there must open the menu once, not twice. The
+      // click that follows a hover-open keeps the menu open instead of
+      // toggling it shut, and the mouse leaving does not close a menu that
+      // holds keyboard focus.
       if (hovers && menu.hasAttribute('data-hover-open')) {
-        menu.addEventListener('mouseenter', function () {
+        var openedByHover = false;
+        var toggle = menu.querySelector('summary');
+        menu.addEventListener('pointerenter', function (event) {
+          if (event.pointerType !== 'mouse' || menu.open) return;
           menu.open = true;
+          openedByHover = true;
         });
-        menu.addEventListener('mouseleave', function () {
-          close(menu, false);
+        menu.addEventListener('pointerleave', function (event) {
+          if (event.pointerType !== 'mouse') return;
+          openedByHover = false;
+          if (!menu.querySelector(':focus-visible')) close(menu, false);
         });
+        if (toggle) {
+          toggle.addEventListener('click', function (event) {
+            if (!openedByHover) return;
+            openedByHover = false;
+            event.preventDefault();
+          });
+        }
       }
 
       menu.addEventListener('focusout', function (event) {

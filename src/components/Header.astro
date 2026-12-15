@@ -16,6 +16,7 @@ import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 // fall below 3:1.
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 const focusRing = `rounded-sm ${ring}`;
+const inkRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const summaryReset = 'cursor-pointer list-none [&::-webkit-details-marker]:hidden';
 const navText = 'text-sm font-medium hover:text-primary transition-[color,transform] duration-300';
 // The page a link points at, so it can say it is the current one.
@@ -23,11 +24,12 @@ const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = liveHeader(builtPages());
 const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
 // The two account buttons. The filled one (Get Started) is the site's coral
-// with the dark action text (about 6:1); the outlined one (Login) takes the
-// bar's text colour.
+// with the dark action text (about 6:1); its focus ring is drawn in the ink,
+// not its own text colour, which matches the dark bar. The outlined one
+// (Login) takes the bar's text colour.
 const pill = 'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-300';
 const buttonClass = {
-  filled: `${pill} border border-transparent bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action shadow-sm hover:shadow-md ${ring}`,
+  filled: `${pill} border border-transparent bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action shadow-sm hover:shadow-md ${inkRing}`,
   outlined: `${pill} border border-current hover:text-primary ${ring}`,
 } as const;
 ---

@@ -207,6 +207,16 @@ built('every built page with the site header (needs npm run build)', () => {
       expect(tag(HEADER_ACCOUNT[0].href)).not.toMatch(/\bfrom-brand-coral\b/);
     });
 
+    // Get Started's text is the action ink, which in dark is the bar's own
+    // colour: a ring in the text colour would vanish against the bar.
+    it("rings Get Started's focus in the ink, never in its own text colour", () => {
+      for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
+        const tag = nav.match(new RegExp(`<a\\b[^>]*href="${HEADER_ACCOUNT[1].href}"[^>]*>`))?.[0] ?? '';
+        expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-ink\b/);
+        expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
+      }
+    });
+
     it('opens the phone menu from a <details> summary named Menu', () => {
       expect(header).toMatch(/<details\b[^>]*data-nav-menu[^>]*>\s*<summary\b[^>]*aria-label="Menu"/);
     });
@@ -354,7 +364,7 @@ built('every built page with the site footer (needs npm run build)', () => {
 // ------------------------------------------------------------ the menu script
 
 type Listener = (event: FakeEvent) => void;
-type FakeEvent = { type: string; key?: string; target?: FakeElement; relatedTarget?: FakeElement | null };
+type FakeEvent = { type: string; key?: string; pointerType?: string; target?: FakeElement; relatedTarget?: FakeElement | null; defaultPrevented?: boolean; preventDefault?: () => void };
 
 // Just enough of the DOM for header.js: <details> with open and a toggle
 // event, summaries that take focus, links, containment and listeners.
@@ -397,12 +407,17 @@ class FakeElement {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
   fire(type: string, extra: Partial<FakeEvent> = {}) {
-    const event: FakeEvent = { type, target: this, ...extra };
-    // click and focusout bubble to the document; toggle does not.
-    for (let el: FakeElement | null = this; el; el = type === 'toggle' ? null : el.parent) {
+    const event: FakeEvent = { type, target: this, defaultPrevented: false, ...extra };
+    event.preventDefault = () => {
+      event.defaultPrevented = true;
+    };
+    // click and focusout bubble to the document; toggle and the pointer's
+    // enter and leave do not.
+    const bubbles = !['toggle', 'pointerenter', 'pointerleave'].includes(type);
+    for (let el: FakeElement | null = this; el; el = bubbles ? el.parent : null) {
       for (const listener of el.listeners.get(type) ?? []) listener(event);
     }
-    if (type !== 'toggle') for (const listener of this.doc.listeners.get(type) ?? []) listener(event);
+    if (bubbles) for (const listener of this.doc.listeners.get(type) ?? []) listener(event);
     return event;
   }
   descendants(): FakeElement[] {
@@ -422,14 +437,17 @@ class FakeElement {
     const all = this.descendants();
     if (selector === 'details[data-nav-menu]') return all.filter((el) => el.tag === 'details');
     if (selector === '.nav-link') return all.filter((el) => el.tag === 'summary' || el.tag === 'a');
+    if (selector === ':focus-visible') return all.filter((el) => el === this.doc.activeElement && this.doc.focusVisible);
     return all.filter((el) => el.tag === selector);
   }
   focus() {
     this.doc.activeElement = this;
   }
-  // A click on a summary toggles its details, as the browser does.
+  // A click on a summary toggles its details, as the browser does, unless a
+  // listener cancels it.
   click() {
-    this.fire('click');
+    const event = this.fire('click');
+    if (event.defaultPrevented) return;
     if (this.tag === 'summary' && this.parent) this.parent.open = !this.parent.open;
   }
 }
@@ -437,6 +455,8 @@ class FakeElement {
 class FakeDocument {
   listeners = new Map<string, Listener[]>();
   activeElement: FakeElement | null = null;
+  // Whether the focused element shows its focus, as after keyboard focus.
+  focusVisible = false;
   readyState = 'complete';
   header!: FakeElement;
   body!: FakeElement;
@@ -553,30 +573,60 @@ describe('public/scripts/header.js closes the header menus', () => {
 
   it('opens the footer Legal menu while a mouse is over it, and closes it when the mouse leaves', () => {
     const p = headerPage();
-    p.legal.fire('mouseenter');
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
     expect(p.legal.open).toBe(true);
-    p.legal.fire('mouseleave');
+    p.legal.fire('pointerleave', { pointerType: 'mouse' });
     expect(p.legal.open).toBe(false);
   });
 
   it('wires the footer menu, which the page parses after the script, once the page has loaded', () => {
     const p = headerPage({ loading: true });
     p.ready();
-    p.legal.fire('mouseenter');
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
     expect(p.legal.open).toBe(true);
     p.summary(p.products).click();
     expect(p.legal.open).toBe(false);
   });
 
+  it('keeps Legal open when the mouse that opened it clicks it; the next click closes it', () => {
+    const p = headerPage();
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
+    p.summary(p.legal).click();
+    expect(p.legal.open).toBe(true);
+    p.summary(p.legal).click();
+    expect(p.legal.open).toBe(false);
+  });
+
+  it('opens Legal once on a tap, where a touchscreen also reports hover', () => {
+    const p = headerPage();
+    p.legal.fire('pointerenter', { pointerType: 'touch' });
+    expect(p.legal.open).toBe(false);
+    p.summary(p.legal).click();
+    expect(p.legal.open).toBe(true);
+    p.legal.fire('pointerleave', { pointerType: 'touch' });
+    expect(p.legal.open).toBe(true);
+  });
+
+  it('keeps Legal open, with keyboard focus inside, when a mouse passes over and away', () => {
+    const p = headerPage();
+    p.summary(p.legal).click();
+    p.link(p.legal).focus();
+    p.doc.focusVisible = true;
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
+    p.legal.fire('pointerleave', { pointerType: 'mouse' });
+    expect(p.legal.open).toBe(true);
+    expect(p.focused()).toBe('privacy');
+  });
+
   it('opens only menus marked for it on hover', () => {
     const p = headerPage();
-    p.products.fire('mouseenter');
+    p.products.fire('pointerenter', { pointerType: 'mouse' });
     expect(p.products.open).toBe(false);
   });
 
   it('leaves hover alone on a device that cannot hover; a tap still opens Legal', () => {
     const p = headerPage({ hover: false });
-    p.legal.fire('mouseenter');
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
     expect(p.legal.open).toBe(false);
     p.summary(p.legal).click();
     expect(p.legal.open).toBe(true);

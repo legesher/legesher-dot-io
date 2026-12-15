@@ -12,6 +12,12 @@ const current = (href: string): 'page' | undefined => (href === here ? 'page' : 
 // link to one of them appears only once its page exists.
 const groups = liveFooter(builtPages());
 const linkClass = 'footer-link text-ink-subtle transition-colors duration-300 hover:text-ink';
+// Two columns either side of Peggy: the brand and the first group, then the
+// rest. One renderer draws the groups in both.
+const columns = [
+  { className: 'footer-start', brand: true, groups: groups.slice(0, 1) },
+  { className: 'footer-end', brand: false, groups: groups.slice(1) },
+];
 ---
 
 <!-- The space picture is the footer's background: a box the picture's shape,
@@ -27,111 +33,81 @@ const linkClass = 'footer-link text-ink-subtle transition-colors duration-300 ho
   <div class="footer-art col-start-1 row-start-1 self-end"></div>
   <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
     <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
-      <div class="footer-start">
-        <div class="footer-brand flex flex-col items-start gap-5">
-          <div class="flex items-center gap-2">
-            <img src="/Peggy-Headshot.svg" alt="" class="h-8 w-8">
-            <span class="font-bold text-xl">Legesher</span>
-          </div>
-          <div class="flex items-center gap-6">
-            <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
-              <span class="sr-only">GitHub</span>
-            </a>
-            <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-              <span class="sr-only">LinkedIn</span>
-            </a>
-            <a href={LINKS.slack} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"></path>
-                <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path>
-                <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"></path>
-                <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"></path>
-                <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"></path>
-                <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"></path>
-                <path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"></path>
-                <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"></path>
-              </svg>
-              <span class="sr-only">Slack</span>
-            </a>
-            <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
-              </svg>
-              <span class="sr-only">Instagram</span>
-            </a>
-          </div>
+      {columns.map((column) => (
+        <div class={column.className}>
+          {column.brand && (
+            <div class="footer-brand flex flex-col items-start gap-5">
+              <div class="flex items-center gap-2">
+                <img src="/Peggy-Headshot.svg" alt="" class="h-8 w-8">
+                <span class="font-bold text-xl">Legesher</span>
+              </div>
+              <div class="flex items-center gap-6">
+                <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+                  <span class="sr-only">GitHub</span>
+                </a>
+                <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                  <span class="sr-only">LinkedIn</span>
+                </a>
+                <a href={LINKS.slack} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                    <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"></path>
+                    <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path>
+                    <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"></path>
+                    <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"></path>
+                    <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"></path>
+                    <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"></path>
+                    <path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"></path>
+                    <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"></path>
+                  </svg>
+                  <span class="sr-only">Slack</span>
+                </a>
+                <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                  </svg>
+                  <span class="sr-only">Instagram</span>
+                </a>
+              </div>
+            </div>
+          )}
+          {column.groups.map((group) => (
+            <div>
+              <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
+              <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
+                {group.items.map((item) =>
+                  isSubgroup(item) ? (
+                    <li>
+                      <details class="group/legal relative" data-nav-menu data-hover-open>
+                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
+                          <span id={item.id}>{item.label}</span>
+                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <!-- The panel opens below Legal. On wider screens Support
+                             is the last column, so the panel aligns to Legal's end
+                             and stays on screen. The padding bridges the gap, so a
+                             mouse moving down to the panel stays over the menu. -->
+                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
+                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                            {item.links.map((link) => (
+                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
+                    </li>
+                  ) : (
+                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
         </div>
-          {groups.slice(0, 1).map((group) => (
-            <div>
-              <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
-              <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
-                {group.items.map((item) =>
-                  isSubgroup(item) ? (
-                    <li>
-                      <details class="group/legal relative" data-nav-menu data-hover-open>
-                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
-                          <span id={item.id}>{item.label}</span>
-                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
-                        </summary>
-                        <!-- The panel opens below Legal. On wider screens Support
-                             is the last column, so the panel aligns to Legal's end
-                             and stays on screen. The padding bridges the gap, so a
-                             mouse moving down to the panel stays over the menu. -->
-                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
-                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
-                            {item.links.map((link) => (
-                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
-                            ))}
-                          </ul>
-                        </div>
-                      </details>
-                    </li>
-                  ) : (
-                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
-                  ),
-                )}
-              </ul>
-            </div>
-          ))}
-      </div>
-      <div class="footer-end">
-          {groups.slice(1).map((group) => (
-            <div>
-              <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
-              <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
-                {group.items.map((item) =>
-                  isSubgroup(item) ? (
-                    <li>
-                      <details class="group/legal relative" data-nav-menu data-hover-open>
-                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
-                          <span id={item.id}>{item.label}</span>
-                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
-                        </summary>
-                        <!-- The panel opens below Legal. On wider screens Support
-                             is the last column, so the panel aligns to Legal's end
-                             and stays on screen. The padding bridges the gap, so a
-                             mouse moving down to the panel stays over the menu. -->
-                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
-                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
-                            {item.links.map((link) => (
-                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
-                            ))}
-                          </ul>
-                        </div>
-                      </details>
-                    </li>
-                  ) : (
-                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
-                  ),
-                )}
-              </ul>
-            </div>
-          ))}
-      </div>
+      ))}
     </nav>
   </div>
   <div class="footer-base relative col-start-1 row-start-1 self-end">
