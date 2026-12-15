@@ -364,7 +364,7 @@ built('every built page with the site footer (needs npm run build)', () => {
 // ------------------------------------------------------------ the menu script
 
 type Listener = (event: FakeEvent) => void;
-type FakeEvent = { type: string; key?: string; pointerType?: string; target?: FakeElement; relatedTarget?: FakeElement | null; defaultPrevented?: boolean; preventDefault?: () => void };
+type FakeEvent = { type: string; key?: string; pointerType?: string; detail?: number; target?: FakeElement; relatedTarget?: FakeElement | null; defaultPrevented?: boolean; preventDefault?: () => void };
 
 // Just enough of the DOM for header.js: <details> with open and a toggle
 // event, summaries that take focus, links, containment and listeners.
@@ -444,9 +444,9 @@ class FakeElement {
     this.doc.activeElement = this;
   }
   // A click on a summary toggles its details, as the browser does, unless a
-  // listener cancels it.
-  click() {
-    const event = this.fire('click');
+  // listener cancels it. detail counts a mouse's clicks; the keyboard's is 0.
+  click(detail = 1) {
+    const event = this.fire('click', { detail });
     if (event.defaultPrevented) return;
     if (this.tag === 'summary' && this.parent) this.parent.open = !this.parent.open;
   }
@@ -595,6 +595,16 @@ describe('public/scripts/header.js closes the header menus', () => {
     expect(p.legal.open).toBe(true);
     p.summary(p.legal).click();
     expect(p.legal.open).toBe(false);
+  });
+
+  it('lets Enter close Legal while a mouse rests on it, and the next mouse click reopen it', () => {
+    const p = headerPage();
+    p.legal.fire('pointerenter', { pointerType: 'mouse' });
+    p.summary(p.legal).focus();
+    p.summary(p.legal).click(0);
+    expect(p.legal.open).toBe(false);
+    p.summary(p.legal).click();
+    expect(p.legal.open).toBe(true);
   });
 
   it('opens Legal once on a tap, where a touchscreen also reports hover', () => {

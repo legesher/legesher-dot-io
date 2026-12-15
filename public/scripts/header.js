@@ -77,9 +77,12 @@
         });
         if (toggle) {
           toggle.addEventListener('click', function (event) {
-            if (!openedByHover) return;
+            // Only the first click after a hover-open is kept from closing
+            // it. detail is 0 for a click the keyboard makes (Enter or
+            // Space), which toggles as usual even while a mouse rests on it.
+            var keepOpen = openedByHover && event.detail !== 0;
             openedByHover = false;
-            event.preventDefault();
+            if (keepOpen) event.preventDefault();
           });
         }
       }
