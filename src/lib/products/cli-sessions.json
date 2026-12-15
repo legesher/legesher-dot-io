@@ -1,10 +1,408 @@
 {
   "recorded": {
-    "cli": "legesher 0.28.3",
+    "cli": "legesher 0.31.1",
     "python": "3.12.13",
     "platform": "macOS",
-    "date": "2026-12-07",
+    "date": "2026-12-15",
     "script": "scripts/record-cli-sessions.mjs"
+  },
+  "file": {
+    "name": "average.py",
+    "language": "ar",
+    "languages": {
+      "en": {
+        "text": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\nprint(\"Average:\", average([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Average: 84.0"
+        }
+      },
+      "am": {
+        "text": "ግለጽ አማካይ(ውጤቶች):\n    መልስ ድምር(ውጤቶች) / ርዝመት(ውጤቶች)\n\nአትም(\"አማካይ:\", አማካይ([90, 85, 77]))\nአትም(\"አማካይ:\", አማካይ([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "አማካይ: 84.0"
+        }
+      },
+      "ar": {
+        "text": "تعريف المتوسط(الدرجات):\n    إرجاع المجموع(الدرجات) / الطول(الدرجات)\n\nطَبْع(\"المتوسط:\"، المتوسط([٩٠، ٨٥، ٧٧]))\nطَبْع(\"المتوسط:\"، المتوسط([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "المتوسط: 84.0"
+        }
+      },
+      "bn": {
+        "text": "সংজ্ঞা গড়(নম্বর):\n    ফেরত যোগফল(নম্বর) / দৈর্ঘ্য(নম্বর)\n\nমুদ্রণ(\"গড়:\", গড়([৯০, ৮৫, ৭৭]))\nমুদ্রণ(\"গড়:\", গড়([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "গড়: 84.0"
+        }
+      },
+      "bs": {
+        "text": "definisi prosjek(bodovi):\n    vrati zbir(bodovi) / duzina(bodovi)\n\nispisi(\"Prosjek:\", prosjek([90, 85, 77]))\nispisi(\"Prosjek:\", prosjek([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Prosjek: 84.0"
+        }
+      },
+      "ca": {
+        "text": "definir mitjana(puntuacions):\n    retornar suma(puntuacions) / longitud(puntuacions)\n\nimprimir(\"Mitjana:\", mitjana([90, 85, 77]))\nimprimir(\"Mitjana:\", mitjana([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Mitjana: 84.0"
+        }
+      },
+      "cs": {
+        "text": "definuj průměr(body):\n    vrať součet(body) / délka(body)\n\ntiskni(\"Průměr:\", průměr([90, 85, 77]))\ntiskni(\"Průměr:\", průměr([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Průměr: 84.0"
+        }
+      },
+      "cy": {
+        "text": "diffinio cyfartaledd(sgoriau):\n    dychwelyd swm(sgoriau) / hyd(sgoriau)\n\nargraffu(\"Cyfartaledd:\", cyfartaledd([90, 85, 77]))\nargraffu(\"Cyfartaledd:\", cyfartaledd([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Cyfartaledd: 84.0"
+        }
+      },
+      "da": {
+        "text": "definer gennemsnit(point):\n    retur summe(point) / længde(point)\n\nskrivUd(\"Gennemsnit:\", gennemsnit([90, 85, 77]))\nskrivUd(\"Gennemsnit:\", gennemsnit([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Gennemsnit: 84.0"
+        }
+      },
+      "de": {
+        "text": "definit durchschnitt(punkte):\n    zurückgeben summe(punkte) / dieLänge(punkte)\n\ndrucken(\"Durchschnitt:\", durchschnitt([90, 85, 77]))\ndrucken(\"Durchschnitt:\", durchschnitt([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Durchschnitt: 84.0"
+        }
+      },
+      "el": {
+        "text": "δε μέσος_όρος(βαθμοί):\n    επιστροφή άρθροισμα(βαθμοί) / μήκος(βαθμοί)\n\nεκτύπωση(\"Μέσος όρος:\", μέσος_όρος([90, 85, 77]))\nεκτύπωση(\"Μέσος όρος:\", μέσος_όρος([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Μέσος όρος: 84.0"
+        }
+      },
+      "es": {
+        "text": "definir promedio(puntuaciones):\n    devolver sumar(puntuaciones) / longitud(puntuaciones)\n\nimprimir(\"Promedio:\", promedio([90, 85, 77]))\nimprimir(\"Promedio:\", promedio([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Promedio: 84.0"
+        }
+      },
+      "fa": {
+        "text": "تعریف میانگین(نمرات):\n    بازگشت جمع(نمرات) / طول(نمرات)\n\nچاپ(\"میانگین:\"، میانگین([۹۰، ۸۵، ۷۷]))\nچاپ(\"میانگین:\"، میانگین([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "میانگین: 84.0"
+        }
+      },
+      "fi": {
+        "text": "määritellä keskiarvo(pisteet):\n    valita summa(pisteet) / pystys(pisteet)\n\nkirjaa(\"Keskiarvo:\", keskiarvo([90, 85, 77]))\nkirjaa(\"Keskiarvo:\", keskiarvo([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Keskiarvo: 84.0"
+        }
+      },
+      "fr": {
+        "text": "défini moyenne(notes):\n    retourner somme(notes) / lalongueur(notes)\n\nimprimer(\"Moyenne :\", moyenne([90, 85, 77]))\nimprimer(\"Moyenne :\", moyenne([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Moyenne : 84.0"
+        }
+      },
+      "ga": {
+        "text": "sainmhínigh meán(scóir):\n    aisfhill suim(scóir) / fad_ar(scóir)\n\npriontáil(\"Meán:\", meán([90, 85, 77]))\npriontáil(\"Meán:\", meán([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Meán: 84.0"
+        }
+      },
+      "gd": {
+        "text": "mìnich cuibheas(sgòran):\n    till suim(sgòran) / fad(sgòran)\n\nclò_bhuail(\"Cuibheas:\", cuibheas([90, 85, 77]))\nclò_bhuail(\"Cuibheas:\", cuibheas([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Cuibheas: 84.0"
+        }
+      },
+      "gl": {
+        "text": "definir media(puntuacións):\n    devolver suma(puntuacións) / lonxitude(puntuacións)\n\nimprimir(\"Media:\", media([90, 85, 77]))\nimprimir(\"Media:\", media([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Media: 84.0"
+        }
+      },
+      "gu": {
+        "text": "વ્યાખ્યા સરેરાશ(ગુણ):\n    પાછુંઆપો સરવાળો(ગુણ) / લંબાઈ(ગુણ)\n\nછાપો(\"સરેરાશ:\", સરેરાશ([૯૦, ૮૫, ૭૭]))\nછાપો(\"સરેરાશ:\", સરેરાશ([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "સરેરાશ: 84.0"
+        }
+      },
+      "he": {
+        "text": "להגדיר ממוצע(ציונים):\n    החזר סכום(ציונים) / אורך(ציונים)\n\nהדפס(\"ממוצע:\", ממוצע([90, 85, 77]))\nהדפס(\"ממוצע:\", ממוצע([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "ממוצע: 84.0"
+        }
+      },
+      "hi": {
+        "text": "परिभाषितकरना औसत(अंक):\n    वापसी जोड़ना(अंक) / लंबाई(अंक)\n\nप्रिंटकरना(\"औसत:\", औसत([९०, ८५, ७७]))\nप्रिंटकरना(\"औसत:\", औसत([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "औसत: 84.0"
+        }
+      },
+      "hr": {
+        "text": "definiraj prosjek(bodovi):\n    vrati zbroj(bodovi) / duljina(bodovi)\n\nispiši(\"Prosjek:\", prosjek([90, 85, 77]))\nispiši(\"Prosjek:\", prosjek([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Prosjek: 84.0"
+        }
+      },
+      "hu": {
+        "text": "definíró átlag(pontszámok):\n    visszajátszásra összeg(pontszámok) / hossz(pontszámok)\n\nnyomtat(\"Átlag:\", átlag([90, 85, 77]))\nnyomtat(\"Átlag:\", átlag([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Átlag: 84.0"
+        }
+      },
+      "id": {
+        "text": "definisi rata_rata(nilai):\n    mengembalikan menambahkan(nilai) / panjang(nilai)\n\ncetak(\"Rata-rata:\", rata_rata([90, 85, 77]))\ncetak(\"Rata-rata:\", rata_rata([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Rata-rata: 84.0"
+        }
+      },
+      "it": {
+        "text": "definire media(punteggi):\n    ritorno somma(punteggi) / lunghezza(punteggi)\n\nstampa(\"Media:\", media([90, 85, 77]))\nstampa(\"Media:\", media([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Media: 84.0"
+        }
+      },
+      "ja": {
+        "text": "定義する 平均(点数):\n    戻り値 合計(点数) / 長さ(点数)\n\n印刷(\"平均：\", 平均([90, 85, 77]))\n印刷(\"平均：\", 平均([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "平均： 84.0"
+        }
+      },
+      "kn": {
+        "text": "ವ್ಯಾಖ್ಯಾನಿಸು ಸರಾಸರಿ(ಅಂಕಗಳು):\n    ಹಿಂತಿರುಗಿಸು ಮೊತ್ತ(ಅಂಕಗಳು) / ಉದ್ದ(ಅಂಕಗಳು)\n\nಮುದ್ರಿಸು(\"ಸರಾಸರಿ:\", ಸರಾಸರಿ([೯೦, ೮೫, ೭೭]))\nಮುದ್ರಿಸು(\"ಸರಾಸರಿ:\", ಸರಾಸರಿ([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "ಸರಾಸರಿ: 84.0"
+        }
+      },
+      "ko": {
+        "text": "함수정의 평균(점수):\n    반환 합계(점수) / 길이(점수)\n\n출력(\"평균:\", 평균([90, 85, 77]))\n출력(\"평균:\", 평균([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "평균: 84.0"
+        }
+      },
+      "lv": {
+        "text": "definēt vidējais(punkti):\n    atgriezt summa(punkti) / garums(punkti)\n\ndrukāt(\"Vidējais:\", vidējais([90, 85, 77]))\ndrukāt(\"Vidējais:\", vidējais([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Vidējais: 84.0"
+        }
+      },
+      "mk": {
+        "text": "дефинирај просек(поени):\n    врати збир(поени) / должина(поени)\n\nпечати(\"Просек:\", просек([90, 85, 77]))\nпечати(\"Просек:\", просек([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Просек: 84.0"
+        }
+      },
+      "ml": {
+        "text": "നിർവചനം ശരാശരി(മാർക്കുകൾ):\n    മടക്കുക ആകെത്തുക(മാർക്കുകൾ) / നീളം(മാർക്കുകൾ)\n\nഅച്ചടിക്കുക(\"ശരാശരി:\", ശരാശരി([൯൦, ൮൫, ൭൭]))\nഅച്ചടിക്കുക(\"ശരാശരി:\", ശരാശരി([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "ശരാശരി: 84.0"
+        }
+      },
+      "mn": {
+        "text": "тодорхойлох дундаж(оноо):\n    буцаах нийлбэр(оноо) / урт(оноо)\n\nхэвлэх(\"Дундаж:\", дундаж([90, 85, 77]))\nхэвлэх(\"Дундаж:\", дундаж([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Дундаж: 84.0"
+        }
+      },
+      "ms": {
+        "text": "menentukan purata(markah):\n    kembali hitung(markah) / panjang(markah)\n\ncetak(\"Purata:\", purata([90, 85, 77]))\ncetak(\"Purata:\", purata([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Purata: 84.0"
+        }
+      },
+      "my": {
+        "text": "သတ်မှတ် ပျမ်းမျှ(ရမှတ်များ):\n    ပြန်ပို့ စုစုပေါင်း(ရမှတ်များ) / အရှည်(ရမှတ်များ)\n\nရိုက်ထုတ်(\"ပျမ်းမျှ:\", ပျမ်းမျှ([၉၀, ၈၅, ၇၇]))\nရိုက်ထုတ်(\"ပျမ်းမျှ:\", ပျမ်းမျှ([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "ပျမ်းမျှ: 84.0"
+        }
+      },
+      "ne": {
+        "text": "परिभाषितगर्नु औसत(अङ्कहरू):\n    फर्काउनु योगफल(अङ्कहरू) / लम्बाइ(अङ्कहरू)\n\nछाप्नु(\"औसत:\", औसत([९०, ८५, ७७]))\nछाप्नु(\"औसत:\", औसत([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "औसत: 84.0"
+        }
+      },
+      "nl": {
+        "text": "definitie gemiddelde(scores):\n    teruggeven som(scores) / lengte(scores)\n\nafdrukken(\"Gemiddelde:\", gemiddelde([90, 85, 77]))\nafdrukken(\"Gemiddelde:\", gemiddelde([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Gemiddelde: 84.0"
+        }
+      },
+      "no": {
+        "text": "definisjon gjennomsnitt(poeng):\n    retur summe(poeng) / lengde(poeng)\n\nskrive(\"Gjennomsnitt:\", gjennomsnitt([90, 85, 77]))\nskrive(\"Gjennomsnitt:\", gjennomsnitt([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Gjennomsnitt: 84.0"
+        }
+      },
+      "pl": {
+        "text": "definiuj średnia(wyniki):\n    zwrot suma(wyniki) / długość(wyniki)\n\nwydrukuj(\"Średnia:\", średnia([90, 85, 77]))\nwydrukuj(\"Średnia:\", średnia([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Średnia: 84.0"
+        }
+      },
+      "pt": {
+        "text": "definir média(pontuações):\n    retornar soma(pontuações) / comprimento(pontuações)\n\nimprimir(\"Média:\", média([90, 85, 77]))\nimprimir(\"Média:\", média([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Média: 84.0"
+        }
+      },
+      "ro": {
+        "text": "definește medie(punctaje):\n    returnează sumă(punctaje) / lungime(punctaje)\n\nafișează(\"Medie:\", medie([90, 85, 77]))\nafișează(\"Medie:\", medie([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Medie: 84.0"
+        }
+      },
+      "ru": {
+        "text": "определение среднее(баллы):\n    возвратить сумма(баллы) / длина(баллы)\n\nпечать(\"Среднее:\", среднее([90, 85, 77]))\nпечать(\"Среднее:\", среднее([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Среднее: 84.0"
+        }
+      },
+      "si": {
+        "text": "අර්ථදක්වන්න සරාසරිය(ලකුණු):\n    ආපසුදෙන්න එකතුව(ලකුණු) / දිග(ලකුණු)\n\nමුද්රණය(\"සරාසරිය:\", සරාසරිය([90, 85, 77]))\nමුද්රණය(\"සරාසරිය:\", සරාසරිය([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "සරාසරිය: 84.0"
+        }
+      },
+      "sr": {
+        "text": "дефиниши просек(бодови):\n    врати збир(бодови) / дужина(бодови)\n\nиспиши(\"Просек:\", просек([90, 85, 77]))\nиспиши(\"Просек:\", просек([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Просек: 84.0"
+        }
+      },
+      "su": {
+        "text": "fungsi rata_rata(peunteun):\n    balikkeun jumlah(peunteun) / panjang(peunteun)\n\ncitak(\"Rata-rata:\", rata_rata([90, 85, 77]))\ncitak(\"Rata-rata:\", rata_rata([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Rata-rata: 84.0"
+        }
+      },
+      "sv": {
+        "text": "definiere medelvärde(poäng):\n    retur summa(poäng) / längd(poäng)\n\nskrivaut(\"Medelvärde:\", medelvärde([90, 85, 77]))\nskrivaut(\"Medelvärde:\", medelvärde([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Medelvärde: 84.0"
+        }
+      },
+      "sw": {
+        "text": "fasili wastani(alama):\n    rudisha jumla(alama) / urefu(alama)\n\nchapisha(\"Wastani:\", wastani([90, 85, 77]))\nchapisha(\"Wastani:\", wastani([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Wastani: 84.0"
+        }
+      },
+      "te": {
+        "text": "నిర్వచించు సగటు(మార్కులు):\n    తిరిగిఇవ్వు మొత్తం(మార్కులు) / పొడవు(మార్కులు)\n\nముద్రించు(\"సగటు:\", సగటు([౯౦, ౮౫, ౭౭]))\nముద్రించు(\"సగటు:\", సగటు([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "సగటు: 84.0"
+        }
+      },
+      "th": {
+        "text": "เครื่องมือ ค่าเฉลี่ย(คะแนน):\n    เครื่องสำคัญ เก็บรวม(คะแนน) / ลัง(คะแนน)\n\nเจตนา(\"ค่าเฉลี่ย:\", ค่าเฉลี่ย([๙๐, ๘๕, ๗๗]))\nเจตนา(\"ค่าเฉลี่ย:\", ค่าเฉลี่ย([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "ค่าเฉลี่ย: 84.0"
+        }
+      },
+      "tl": {
+        "text": "tukuyin promedyo(marka):\n    ibalik suma(marka) / haba(marka)\n\nilimbag(\"Promedyo:\", promedyo([90, 85, 77]))\nilimbag(\"Promedyo:\", promedyo([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Promedyo: 84.0"
+        }
+      },
+      "tr": {
+        "text": "tanımla ortalama(puanlar):\n    dönüş toplam(puanlar) / uzunluk(puanlar)\n\nyazdır(\"Ortalama:\", ortalama([90, 85, 77]))\nyazdır(\"Ortalama:\", ortalama([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Ortalama: 84.0"
+        }
+      },
+      "uk": {
+        "text": "визначити середнє(бали):\n    повернути сума(бали) / довжина(бали)\n\nдрукувати(\"Середнє:\", середнє([90, 85, 77]))\nдрукувати(\"Середнє:\", середнє([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Середнє: 84.0"
+        }
+      },
+      "ur": {
+        "text": "تعریف اوسط(نمبر):\n    واپسی کل(نمبر) / لمبائی(نمبر)\n\nچھاپو(\"اوسط:\"، اوسط([۹۰، ۸۵، ۷۷]))\nچھاپو(\"اوسط:\"، اوسط([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "اوسط: 84.0"
+        }
+      },
+      "uz": {
+        "text": "belgilash ortacha(ballar):\n    qaytarish yigindi(ballar) / uzunlik(ballar)\n\nchop_etish(\"Oʻrtacha:\", ortacha([90, 85, 77]))\nchop_etish(\"Oʻrtacha:\", ortacha([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Oʻrtacha: 84.0"
+        }
+      },
+      "vi": {
+        "text": "bằng trung_bình(điểm_số):\n    trảvề tổng(điểm_số) / chiềudài(điểm_số)\n\ninra(\"Trung bình:\", trung_bình([90, 85, 77]))\ninra(\"Trung bình:\", trung_bình([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Trung bình: 84.0"
+        }
+      },
+      "xh": {
+        "text": "chaza umndilili(amanqaku):\n    buyisa isimbuku(amanqaku) / ubude(amanqaku)\n\nshicilela(\"Umndilili:\", umndilili([90, 85, 77]))\nshicilela(\"Umndilili:\", umndilili([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "Umndilili: 84.0"
+        }
+      },
+      "zh": {
+        "text": "定义 平均值(分数):\n    返回 求和(分数) / 长度(分数)\n\n打印(\"平均值：\", 平均值([90, 85, 77]))\n打印(\"平均值：\", 平均值([]))\n",
+        "run": {
+          "exit": 1,
+          "result": "平均值： 84.0"
+        }
+      }
+    }
   },
   "sessions": {
     "hero": {
@@ -28,62 +426,56 @@
       ]
     },
     "setup": {
-      "label": "legesher init setting up a project for Spanish and Arabic with git, then a commit of a file with two hidden direction-control characters, refused by legesher guard",
+      "label": "legesher init setting up a project for Spanish and Arabic with git, then a commit of a file with two hidden direction-control characters: legesher guard reports two findings and refuses the commit",
       "steps": [
         {
           "command": "legesher init -l es -l ar --git --no-ai-context",
-          "output": "\n🌍 Welcome to Legesher!\n\nLet's set up your project for multilingual Python development.\n\n✓ Detected Python version: 3.12 (from pyproject.toml)\n\n✓ Using pre-selected languages: es, ar\n✓ Working language: es\n   Change it with: legesher config set language <code>\n\n✓ Git integration will be enabled\n\n○ AI context generation will be skipped\n\n────────────────────────────────────────────────────────────\n\n📦 Creating Legesher configuration...\n\n✓ Configured git filters\n✓ Updated .gitattributes\n✓ Installed the guard hook (pre-commit: legesher guard --staged)\n✓ Created .legesher/config.yml\n\n────────────────────────────────────────────────────────────\n\n✅ Legesher setup complete!\n\n📁 Created files:\n   • .legesher/config.yml\n   • .gitattributes (updated)\n   • .git/config (updated)\n\n🚀 Next steps:\n   1. Start coding in your language!\n   2. Create a new .py file and write Python code\n   3. Use these language keywords: es, ar\n   4. AI assistants will understand your multilingual code",
+          "output": "\n🌍 Welcome to Legesher!\n\nLet's set up your project for multilingual Python development.\n\n✓ Detected Python version: 3.12 (from pyproject.toml)\n\n✓ Using pre-selected languages: es, ar\n✓ Working language: es\n   Change it with: legesher config set language <code>\n\n✓ Git integration will be enabled\n\n○ AI context generation will be skipped\n\n────────────────────────────────────────────────────────────\n\n📦 Creating Legesher configuration...\n\n✓ Configured git filters\n✓ Updated .gitattributes\n✓ Installed the guard hook (pre-commit: legesher guard --staged)\n✓ Created .legesher/config.yml\n   Language pack releases recorded: es 0.0.8, ar 0.0.8\n\n────────────────────────────────────────────────────────────\n\n✅ Legesher setup complete!\n\n📁 Created files:\n   • .legesher/config.yml\n   • .gitattributes (updated)\n   • .git/config (updated)\n\n🚀 Next steps:\n   1. Start coding in your language!\n   2. Create a new .py file and write Python code\n   3. Use these language keywords: es, ar\n   4. AI assistants will understand your multilingual code",
           "exit": 0
         },
         {
           "command": "git add access.py && git commit -m \"Add an access check\"",
           "output": "access.py:2:26: unicode: U+202E RIGHT-TO-LEFT OVERRIDE: Trojan Source bidi reordering control (CVE-2021-42574)\naccess.py:2:28: unicode: U+2066 LEFT-TO-RIGHT ISOLATE: Trojan Source bidi reordering control (CVE-2021-42574)\n\nlegesher guard: 2 finding(s) in 1 file(s).\nUnicode findings are characters that can make code read differently than it runs. Remove them; there is no override.",
-          "exit": 1
-        }
-      ]
-    },
-    "write": {
-      "label": "A Python file written with Arabic keywords and built-ins",
-      "steps": [
-        {
-          "command": "cat average_ar.py",
-          "output": "تعريف average(scores):\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(average([90, 85, 77]))\nطَبْع(average([]))",
-          "exit": 0
+          "exit": 1,
+          "tone": "finding",
+          "marked": [
+            0,
+            1,
+            3
+          ]
         }
       ]
     },
     "run": {
-      "label": "Running the Arabic file: it prints one result, then fails, and the error message is in Arabic",
+      "label": "Running average.py written in Arabic, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language",
       "steps": [
         {
-          "command": "legesher run average_ar.py --lang ar",
-          "output": "84.0\nالتتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/average_ar.py\"، السطر 5، في <module>\n    طَبْع(average([]))\n  الملف \"~/demo/average_ar.py\"، السطر 2، في average\n    إرجاع المجموع(scores) / الطول(scores)\nخطأالقسمةعلىالصفر: القسمة على صفر",
-          "exit": 1
-        }
-      ]
-    },
-    "translate": {
-      "label": "Translating greet.py into Hindi, then back into English, and checking the result is the same file",
-      "steps": [
-        {
-          "command": "legesher translate greet.py --to hi --output greet_hi.py",
-          "output": "✓ Translated greet.py → greet_hi.py",
-          "exit": 0
+          "command": "legesher run ar/average.py --lang ar",
+          "output": "المتوسط: 84.0\nالتتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/ar/average.py\"، السطر 5، في <module>\n    طَبْع(\"المتوسط:\"، المتوسط([]))\n  الملف \"~/demo/ar/average.py\"، السطر 2، في المتوسط\n    إرجاع المجموع(الدرجات) / الطول(الدرجات)\nخطأالقسمةعلىالصفر: القسمة على صفر",
+          "exit": 1,
+          "tone": "error",
+          "marked": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
         },
         {
-          "command": "cat greet_hi.py",
-          "output": "परिभाषितकरना greet(names):\n    फ़ॉर name में names:\n        अगर लंबाई(name) > 3:\n            प्रिंटकरना(\"Hello,\", name)\n        अन्यथा:\n            प्रिंटकरना(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
-          "exit": 0
-        },
-        {
-          "command": "legesher translate greet_hi.py --from hi --to en --output back.py",
-          "output": "✓ Translated greet_hi.py → back.py",
-          "exit": 0
-        },
-        {
-          "command": "cmp greet.py back.py && echo \"same file\"",
-          "output": "same file",
-          "exit": 0
+          "command": "legesher run hi/average.py --lang hi",
+          "output": "औसत: 84.0\nTraceback (most recent call last):\n  File \"~/demo/hi/average.py\", line 5, in <module>\n    प्रिंटकरना(\"औसत:\", औसत([]))\n  File \"~/demo/hi/average.py\", line 2, in औसत\n    वापसी जोड़ना(अंक) / लंबाई(अंक)\nशून्यविभाजनत्रुटि: division by zero",
+          "exit": 1,
+          "tone": "error",
+          "marked": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
         }
       ]
     }

@@ -35,8 +35,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `product/` (the product page template, `ProductPage`, and `TerminalReplay`, a window that shows one
-  recorded session, typed out as a terminal or still as a file) and `ui/`, the shadcn-style React primitives.
+  `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
+  types out one recorded session; and `FileWindow`, a still code window showing the example file in
+  every language, with a language menu) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
@@ -49,7 +50,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
   that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, and `cli-sessions.json`, the terminal sessions `/products/cli`
-  replays; `products.test.ts` holds every product page to its recording), and the co-located
+  replays and its example file in every language; `products.test.ts` holds every product page to its
+  recording), and the co-located
   `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
@@ -61,7 +63,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
   `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)), and the
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
-  pause button; still under reduced motion) and `copy-command.js` (the install command's copy button).
+  pause button; still under reduced motion), `copy-command.js` (the install command's copy button)
+  and `file-language.js` (the file window's language menu).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -81,14 +84,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-08). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-15). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  24 passed (24)` then `      Tests  752 passed | 1 expected fail (753)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  20 passed | 4 skipped (24)` then `      Tests  588 passed | 1 expected fail | 115 skipped (704)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  861 passed | 1 expected fail (862)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  676 passed | 1 expected fail | 129 skipped (806)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -202,15 +205,20 @@ Facts behind those commands:
 
 ## Gotchas
 
-- The terminals on `/products/cli` replay `src/lib/products/cli-sessions.json`, which
-  `npm run record:cli` (`scripts/record-cli-sessions.mjs`) writes by installing the pinned CLI with uv
-  into a throwaway environment and running each command for real; it needs uv and the network. The
-  sessions, their commands and the pinned `VERSION` are in `scripts/cli-sessions.spec.mjs`; at a CLI
-  release, change `VERSION` there, then rerun the recorder. Never edit the JSON by hand:
-  `src/lib/products.test.ts` fails when its sessions, labels, commands or exit statuses differ from
-  the spec, the version differs, or a throwaway path shows; edited output itself is caught only by
-  recording again. The recorder stops instead of recording a step whose exit status or output differs
-  from what its step claims, or that prints a throwaway path.
+- The terminals and the example file on `/products/cli` come from `src/lib/products/cli-sessions.json`,
+  which `npm run record:cli` (`scripts/record-cli-sessions.mjs`) writes by installing the pinned CLI
+  with uv into a throwaway environment and running each command for real; it needs uv and the network.
+  The sessions, their commands, the lines each step marks (a highlighted guard finding, a red error;
+  the CLI prints no colour), the example file, each language's names for it (`NAMES`, drafted, not
+  reviewed by native speakers) and the pinned `VERSION` are in `scripts/cli-sessions.spec.mjs`; at a
+  CLI release, change `VERSION` there, then rerun the recorder. When a pack ships, add its row to
+  `NAMES` first: the recorder stops when a pack in `pack-samples.json` has none. Each language's file
+  takes its keywords from `legesher translate` and its digits from the CLI's language registry, and
+  must run to the same result and pass `legesher guard`. Never edit the JSON by hand:
+  `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses, marked lines or
+  files differ from the spec, the version differs, or a throwaway path shows; edited output itself is
+  caught only by recording again. The recorder stops instead of recording a step whose exit status or
+  output differs from what its step claims, or that prints a throwaway path.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

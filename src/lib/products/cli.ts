@@ -33,32 +33,24 @@ export const CLI: ProductPage = {
     other: { label: 'Other ways to install, from PyPI', href: CLI_PYPI },
   },
   hero: { session: 'hero', window: 'greet.py' },
-  stepsHeading: 'Set it up, write in your language, run it, share it.',
+  stepsHeading: 'Set it up, write in your language, run it.',
   steps: [
     {
       title: 'Set up your project',
-      text: '`legesher init` picks your languages and sets up git. From then on, every commit is checked for hidden characters that make code read differently than it runs.',
+      text: '`legesher init` picks your languages and sets up git. From then on, Legesher guard checks every commit for hidden characters that make code read differently than it runs. Here it finds two and refuses the commit.',
       session: 'setup',
       window: 'my-project',
     },
     {
-      title: 'Write in your language',
-      text: 'Write Python with the keywords and built-ins of your language. This file is written in Arabic.',
-      session: 'write',
-      window: 'average_ar.py',
+      title: 'Write code in your language',
+      text: `Write Python in the language you think in: its keywords, your own names and text, even its digits, right to left when your language reads that way. Choose any of the ${NATURAL_LANGUAGE_COUNT} languages to see the same program written in it.`,
       kind: 'file',
     },
     {
       title: 'Run it',
-      text: '`legesher run` runs your file as you wrote it. When it fails, the error comes back in your language too.',
+      text: "`legesher run` runs your file as you wrote it, digits included. The Arabic and the Hindi versions print the same result and stop at the same error, named in each file's language.",
       session: 'run',
-      window: 'average_ar.py',
-    },
-    {
-      title: 'Share it in any language',
-      text: 'Translate a file for someone who reads another language, and back again. Keywords and built-ins change; your names, comments and strings stay as you wrote them, so the round trip gives back the same file.',
-      session: 'translate',
-      window: 'greet.py',
+      window: 'average.py',
     },
   ],
   handoff: {

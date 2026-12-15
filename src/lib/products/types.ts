@@ -8,6 +8,13 @@ export interface SessionStep {
   command: string;
   output: string;
   exit: number;
+  /**
+   * How the page draws the output lines listed in `marked` (indices into the
+   * output's lines): a guard 'finding' is highlighted, an 'error' is red. The
+   * CLI prints no colour; the recording spec picks the lines.
+   */
+  tone?: 'finding' | 'error';
+  marked?: number[];
 }
 
 export interface Session {
@@ -16,8 +23,19 @@ export interface Session {
   steps: SessionStep[];
 }
 
+/** One example file, written in every language with a Language Pack, each version run by the CLI. */
+export interface RecordedFile {
+  /** The file's name, the same in every language. */
+  name: string;
+  /** The language the window opens in. */
+  language: string;
+  /** By language code: the file, and what its run ended with (exit status and first line printed). */
+  languages: Record<string, { text: string; run: { exit: number; result: string } }>;
+}
+
 export interface Recording {
   recorded: { cli: string; python: string; platform: string; date: string; script: string };
+  file?: RecordedFile;
   sessions: Record<string, Session>;
 }
 
@@ -26,22 +44,31 @@ export interface Link {
   href: string;
 }
 
-/** One numbered step of getting started, read top to bottom. */
-export interface ProductStep {
+interface StepWords {
   title: string;
   /** One or two sentences; text between backticks is set as code. */
   text: string;
+}
+
+/** A step that types out a recorded terminal session. */
+export interface TerminalStep extends StepWords {
+  kind?: 'terminal';
   /** A key of the recording's sessions. */
   session: string;
   /** The window's title. */
   window: string;
-  /**
-   * 'terminal' (the default) types the session's commands and output out;
-   * 'file' shows the output of its one step, a file's contents, as a code
-   * window that does not move.
-   */
-  kind?: 'terminal' | 'file';
 }
+
+/**
+ * A step that shows the recording's example file, in a code window that does
+ * not move, with a menu of every language it is written in.
+ */
+export interface FileStep extends StepWords {
+  kind: 'file';
+}
+
+/** One numbered step of getting started, read top to bottom. */
+export type ProductStep = TerminalStep | FileStep;
 
 export interface ProductPage {
   /** The address under /products/. */

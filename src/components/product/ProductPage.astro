@@ -2,15 +2,18 @@
 // The product page template (CORE-3048): a hero with the install command and
 // a recorded terminal on the right, numbered getting-started steps read top to
 // bottom (one per row, the text and its window switching sides each row on
-// wide screens), and a hand-off to the docs and the account.
+// wide screens; a window is a recorded terminal or the example file in every
+// language), and a hand-off to the docs and the account.
 // Each product fills in a ProductPage (src/lib/products/); this file only lays
 // it out. It has no inline style attributes or handlers, so it sits inside
-// the site's Content Security Policy; its two scripts are external files.
+// the site's Content Security Policy; its three scripts are external files.
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import TerminalReplay from './TerminalReplay.astro';
+import FileWindow from './FileWindow.astro';
+import { PACK_LANGUAGES } from '@/lib/pricing';
 import type { ProductPage } from '@/lib/products/types';
 
 interface Props {
@@ -80,7 +83,11 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
                 </p>
               </div>
               <div class:list={['min-w-0', index % 2 === 1 && 'lg:order-1']}>
-                <TerminalReplay session={recording.sessions[step.session]} window={step.window} recordedWith={recordedWith} kind={step.kind ?? 'terminal'} />
+                {step.kind === 'file' ? (
+                  recording.file && <FileWindow file={recording.file} languages={PACK_LANGUAGES} recordedWith={recordedWith} id={`${product.slug}-file-language-${index + 1}`} />
+                ) : (
+                  <TerminalReplay session={recording.sessions[step.session]} window={step.window} recordedWith={recordedWith} />
+                )}
               </div>
             </li>
           ))}
@@ -104,4 +111,5 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
   <Footer />
   <script src="/scripts/terminal-replay.js" is:inline></script>
   <script src="/scripts/copy-command.js" is:inline></script>
+  <script src="/scripts/file-language.js" is:inline></script>
 </Layout>

@@ -3,29 +3,44 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
+import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
-import type { ProductPage, Session } from './products/types';
+import type { ProductPage, Session, TerminalStep } from './products/types';
 
-// The product pages (CORE-3048) replay terminal sessions recorded from the
-// published CLI by scripts/record-cli-sessions.mjs. These guards keep three
-// promises: every terminal shows a recorded session and only that; the
-// recording matches the sessions the recorder runs (its spec module), for the
-// version it pins, with no trace of the throwaway folder; and the built page
-// holds every session finished and readable, so a visitor with no script, or
-// who asks for reduced motion, sees and hears the whole run. The recorded
-// output itself can only be checked by recording again.
+// The product pages (CORE-3048) show what the published CLI printed, recorded
+// by scripts/record-cli-sessions.mjs. These guards keep four promises: every
+// terminal shows a recorded session and only that; the recording matches what
+// the recorder runs (its spec module), for the version it pins, with no trace
+// of the throwaway folder; the example file is written in every language with
+// a Language Pack, and every version ran to the same result; and the built
+// page holds every session finished and readable and every version of the
+// file, so a visitor with no script, or who asks for reduced motion, sees and
+// hears all of it. The recorded output itself can only be checked by
+// recording again.
+
+type Mark = { tone: 'finding' | 'error'; match?: RegExp; from?: RegExp };
+type Spec = {
+  VERSION: string;
+  FILE_NAME: string;
+  FILE_LANGUAGE: string;
+  NAMES: Record<string, [string, string, string]>;
+  RESULT: string;
+  SESSIONS: Record<string, { label: string; steps: { command: string; exit: number; mark?: Mark }[] }>;
+  markedLines: (output: string, mark?: Mark) => number[];
+};
 
 // Each product page's recording spec, by slug. A new product page adds its
 // recorder's spec module here.
-const SPECS: Record<string, { VERSION: string; SESSIONS: Record<string, { label: string; steps: { command: string; exit: number }[] }> }> = {
-  cli: cliSpec,
+const SPECS: Record<string, Spec> = {
+  cli: cliSpec as unknown as Spec,
 };
 
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
 
-const usedSessions = (product: ProductPage) => [product.hero.session, ...product.steps.map((step) => step.session)];
-// The kind of window each used session is shown in, in page order.
+const terminalSteps = (product: ProductPage) => product.steps.filter((step): step is TerminalStep => step.kind !== 'file');
+const usedSessions = (product: ProductPage) => [product.hero.session, ...terminalSteps(product).map((step) => step.session)];
+// The kind of window each step shows, the hero's terminal first, in page order.
 const usedKinds = (product: ProductPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 
@@ -39,13 +54,20 @@ const decode = (text: string) =>
     .replace(/&amp;/g, '&');
 
 describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('product page %s', (_, product) => {
-  const { sessions, recorded } = product.recording;
+  const { sessions, recorded, file } = product.recording;
+  const spec = SPECS[product.slug];
 
   it('shows only recorded sessions, and every recorded session', () => {
     const used = usedSessions(product);
     for (const id of used) expect(Object.keys(sessions), `session "${id}" is recorded`).toContain(id);
     expect(new Set(used).size, 'no session is shown twice').toBe(used.length);
     expect(Object.keys(sessions).sort()).toEqual([...used].sort());
+  });
+
+  it('shows the example file only when it was recorded', () => {
+    const fileSteps = product.steps.filter((step) => step.kind === 'file').length;
+    expect(fileSteps, 'at most one file window').toBeLessThanOrEqual(1);
+    if (fileSteps) expect(file, 'the recording has the example file').toBeTruthy();
   });
 
   it('closes every backtick in a step\'s text, so code ends where it should', () => {
@@ -63,7 +85,6 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
   });
 
   it('was recorded from the version the recorder pins, by the recorder', () => {
-    const spec = SPECS[product.slug];
     expect(spec, `product "${product.slug}" has a recording spec`).toBeTruthy();
     expect(recorded.cli).toBe(`legesher ${spec.VERSION}`);
     expect(recorded.script).toBe('scripts/record-cli-sessions.mjs');
@@ -77,12 +98,24 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
     }
   });
 
-  it('shows no trace of the throwaway folder it was recorded in', () => {
-    for (const [id, session] of Object.entries(sessions)) {
-      for (const step of session.steps) {
-        expect(step.output, `${id}: "${step.command}"`).not.toMatch(/legesher-record-|\/var\/folders\/|\/tmp\//);
-      }
+  it('marks the lines the spec picks, in its tone, and no others', () => {
+    for (const [id, expected] of Object.entries(spec.SESSIONS)) {
+      expected.steps.forEach((step, index) => {
+        const got = sessions[id]?.steps[index];
+        const where = `${id}: "${step.command}"`;
+        expect(got?.tone, `${where}: tone`).toBe(step.mark?.tone);
+        expect(got?.marked ?? [], `${where}: marked lines`).toEqual(spec.markedLines(got?.output ?? '', step.mark));
+        if (step.mark) expect(got?.marked?.length ?? 0, `${where}: the mark picks a line`).toBeGreaterThan(0);
+      });
     }
+  });
+
+  it('shows no trace of the throwaway folder it was recorded in', () => {
+    const traces = /legesher-record-|\/var\/folders\/|\/tmp\//;
+    for (const [id, session] of Object.entries(sessions)) {
+      for (const step of session.steps) expect(step.output, `${id}: "${step.command}"`).not.toMatch(traces);
+    }
+    for (const [code, version] of Object.entries(file?.languages ?? {})) expect(version.text, `the ${code} file`).not.toMatch(traces);
   });
 
   it('installs over https from the published installer', () => {
@@ -90,18 +123,56 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
   });
 });
 
-// Combining marks and right-to-left letters must reach the page exactly as the
-// CLI printed them. These are words the recording holds today; if a
-// re-recording drops them, the steps no longer show what their titles say.
+// The example file: one version per language with a Language Pack, read from
+// the generated pack samples, each written with that language's names and
+// run by the CLI to the same result.
+describe.each(PRODUCTS.filter((product) => product.recording.file).map((product) => [product.slug, product] as const))(
+  'the example file on product page %s',
+  (_, product) => {
+    const file = product.recording.file!;
+    const spec = SPECS[product.slug];
+
+    it('is the file the spec names, opening in the spec\'s language', () => {
+      expect(file.name).toBe(spec.FILE_NAME);
+      expect(file.language).toBe(spec.FILE_LANGUAGE);
+    });
+
+    it('is written in every language with a Language Pack, and no other', () => {
+      expect(Object.keys(file.languages).sort()).toEqual(PACK_LANGUAGES.map((language) => language.code).sort());
+    });
+
+    it.each(PACK_LANGUAGES.map((language) => [language.english, language.code] as const))('%s: written with its names, and ran to the same result', (_, code) => {
+      const version = file.languages[code];
+      const [name, argument, label] = spec.NAMES[code] ?? [];
+      expect(version, `the ${code} file is recorded`).toBeTruthy();
+      expect(version.text, 'the function has its name').toContain(`${name}(${argument})`);
+      expect(version.text, 'the label is the language\'s').toContain(JSON.stringify(label));
+      expect(version.run, 'it printed the same result, then failed').toEqual({ exit: 1, result: `${label} ${spec.RESULT}` });
+    });
+  },
+);
+
+// Combining marks, right-to-left letters and native digits must reach the
+// page exactly as recorded. These are words the recording holds today; if a
+// re-recording drops them, the page no longer shows what its steps say. A
+// sample is in a session or, written `file:<code>`, in that language's file.
 // Keyed by product, so a renamed session fails here instead of dropping out.
-const SCRIPT_SAMPLES: Record<string, { session: string; text: string; what: string }[]> = {
+const SCRIPT_SAMPLES: Record<string, { where: string; text: string; what: string }[]> = {
   cli: [
-    { session: 'write', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
-    { session: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
-    { session: 'translate', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
-    { session: 'translate', text: 'फ़ॉर', what: 'Devanagari with nukta and candra o' },
+    { where: 'file:ar', text: 'طَبْع', what: 'vocalised Arabic (fatha and sukun)' },
+    { where: 'file:ar', text: '[٩٠، ٨٥، ٧٧]', what: 'Arabic-Indic digits with the Arabic comma' },
+    { where: 'file:hi', text: '[९०, ८५, ७७]', what: 'Devanagari digits' },
+    { where: 'file:hi', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
+    { where: 'file:si', text: 'අර්ථදක්වන්න', what: 'Sinhala with virama' },
+    { where: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
+    { where: 'run', text: 'शून्यविभाजनत्रुटि', what: 'the Hindi exception name' },
   ],
 };
+
+const recordedText = (product: ProductPage, where: string) =>
+  where.startsWith('file:')
+    ? product.recording.file?.languages[where.slice(5)]?.text
+    : product.recording.sessions[where] && transcript(product.recording.sessions[where]);
 
 const built = (product: ProductPage) => join(output, 'products', product.slug, 'index.html');
 const haveBuild = PRODUCTS.every((product) => existsSync(built(product)));
@@ -118,11 +189,12 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       body: match[3],
     }));
     const kinds = usedKinds(product);
+    const terminals = figures.filter((figure) => figure.kind === 'terminal');
     // A session the page names but the recording lacks fails above, by name;
     // here it stands in empty so the rest of the checks still run.
     const shown = usedSessions(product).map((id) => product.recording.sessions[id] ?? { label: `missing session ${id}`, steps: [] });
 
-    it('renders one window per session, in order, each of its kind', () => {
+    it('renders one window per step and the hero, in order, each of its kind', () => {
       expect(figures.map((figure) => figure.kind)).toEqual(kinds);
     });
 
@@ -135,24 +207,12 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       expect(html, 'the steps are an ordered list').toMatch(/<ol\b[^>]*>\s*<li\b[^>]*data-step-row/);
     });
 
-    it.each(shown.map((session, index) => [session.label, index] as const))('%s', (_, index) => {
-      const figure = figures[index]?.body ?? '';
+    it.each(shown.map((session, index) => [session.label, index] as const))('terminal: %s', (_, index) => {
+      const figure = terminals[index]?.body ?? '';
       const session = shown[index];
 
       const caption = decode(figure.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1] ?? '');
       expect(caption, 'the caption describes the session').toContain(session.label);
-
-      if (kinds[index] === 'file') {
-        // A file window shows its session's one step, the file, as it is.
-        expect(session.steps.length, 'a file window shows one step').toBe(1);
-        const body = figure.match(/<pre\b([^>]*\bdata-file-body\b[^>]*)>([\s\S]*?)<\/pre>/);
-        expect(decode(body?.[2] ?? ''), 'the window shows the whole file').toBe(session.steps[0].output);
-        expect(body?.[1] ?? '', 'the file reads left to right, as an editor draws code').toContain('dir="ltr"');
-        expect(body?.[1] ?? '', 'screen readers read the file').not.toContain('aria-hidden');
-        expect(figures[index]?.attributes ?? '', 'screen readers read the file window').not.toContain('aria-hidden');
-        expect(figure, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
-        return;
-      }
 
       const pre = decode(figure.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '');
       expect(pre, 'screen readers get the whole recorded session').toBe(transcript(session));
@@ -166,6 +226,10 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(attributes, 'a line is not hidden before the script runs').not.toMatch(/class="[^"]*\b(hidden|invisible)\b/);
         expect(attributes, 'a line reads left to right, as a terminal draws it').toContain('dir="ltr"');
       }
+      expect(
+        lines.map((line) => line[1].match(/data-tone="([a-z]+)"/)?.[1] ?? null),
+        'each marked line is drawn in its tone, and no other line is',
+      ).toEqual(session.steps.flatMap((step) => step.output.split('\n').map((__, line) => (step.marked?.includes(line) ? step.tone : null))));
 
       const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?data-typed[^>]*>([\s\S]*?)<\/span>/g)];
       expect(commands.map((match) => decode(match[2])), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
@@ -185,9 +249,49 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       ).toEqual([]);
     });
 
-    it.each(SCRIPT_SAMPLES[product.slug] ?? [])('keeps $what exactly ($text)', ({ session, text }) => {
-      expect(product.recording.sessions[session], `session "${session}" is recorded`).toBeTruthy();
-      expect(transcript(product.recording.sessions[session]), 'the recording holds it').toContain(text);
+    const file = product.recording.file;
+    const fileFigure = figures.find((figure) => figure.kind === 'file');
+    if (file) {
+      it('file window: every version, in its own language and direction, only the opening one shown', () => {
+        const body = fileFigure?.body ?? '';
+        expect(fileFigure?.attributes ?? '', 'screen readers read the file window').not.toContain('aria-hidden');
+        expect(body, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
+        const versions = [...body.matchAll(/<pre\b([^>]*\bdata-file-body="([a-z]+)"[^>]*)>([\s\S]*?)<\/pre>/g)].map((match) => ({
+          attributes: match[1],
+          code: match[2],
+          text: decode(match[3]),
+        }));
+        expect(versions.map((version) => version.code), 'one version per language, in menu order').toEqual(PACK_LANGUAGES.map((language) => language.code));
+        for (const version of versions) {
+          const language = PACK_LANGUAGES.find((entry) => entry.code === version.code)!;
+          const where = `the ${version.code} version`;
+          expect(version.text, `${where} is the recorded file`).toBe(file.languages[version.code]?.text);
+          expect(version.attributes, `${where} reads in its language's direction`).toContain(`dir="${language.dir}"`);
+          expect(version.attributes, `${where} carries its language tag`).toContain(`lang="${version.code}"`);
+          expect(version.attributes, `${where} is read by screen readers when shown`).not.toContain('aria-hidden');
+          expect(/\shidden\b/.test(version.attributes), `${where} is ${version.code === file.language ? 'shown' : 'hidden'} before the script runs`).toBe(
+            version.code !== file.language,
+          );
+        }
+      });
+
+      it('file window: a tag names the opening language, and the menu offers every language', () => {
+        const body = fileFigure?.body ?? '';
+        const opening = PACK_LANGUAGES.find((language) => language.code === file.language)!;
+        const tag = decode(body.match(/<span\b[^>]*data-file-tag[^>]*>([\s\S]*?)<\/span>\s*<label/)?.[1] ?? '');
+        expect(tag, 'the tag names the language in its own script').toContain(opening.native);
+        const select = body.match(/<select\b([^>]*)>([\s\S]*?)<\/select>/);
+        expect(select?.[1] ?? '', 'the menu shows only once the script can switch versions').toMatch(/class="[^"]*(?<![\w:-])hidden\b/);
+        const id = select?.[1].match(/\bid="([^"]+)"/)?.[1];
+        expect(body, 'the menu has a label').toMatch(new RegExp(`<label\\b[^>]*for="${id}"`));
+        const options = [...(select?.[2] ?? '').matchAll(/<option\b([^>]*)>/g)].map((match) => match[1].match(/value="([a-z]+)"/)?.[1]);
+        expect(options, 'one option per language, in order').toEqual(PACK_LANGUAGES.map((language) => language.code));
+        expect(select?.[2] ?? '', 'the opening language is selected').toMatch(new RegExp(`<option\\b[^>]*value="${file.language}"[^>]*selected`));
+      });
+    }
+
+    it.each(SCRIPT_SAMPLES[product.slug] ?? [])('keeps $what exactly ($text)', ({ where, text }) => {
+      expect(recordedText(product, where), `"${where}" is recorded and holds it`).toContain(text);
       expect(decode(html), 'the built page holds it unchanged').toContain(text);
     });
   });
