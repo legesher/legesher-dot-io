@@ -107,7 +107,7 @@ export const RESULT = '84.0';
 // A right-to-left override and a left-to-right isolate inside a string: the
 // line reads one way and runs another (CVE-2021-42574). Written as escapes, so
 // this source file carries no such character itself.
-const ACCESS = 'def is_admin(user):\n    if user.role == "user‮ ⁦":  # admins only\n        return True\n    return False\n';
+const ACCESS = 'def is_admin(user):\n    if user.role == "user\u202e \u2066":  # admins only\n        return True\n    return False\n';
 
 const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n';
 

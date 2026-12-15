@@ -1,5 +1,5 @@
 ---
-// A terminal window that types out one recorded session (CORE-3048).
+// A terminal window that types out one recorded session.
 //
 // The whole session is in the HTML, finished, and the window grows to hold
 // all of it, so without the script, and under reduced motion, every line
@@ -16,6 +16,7 @@
 // guard finding highlighted and an error in red. Colours are the site's theme
 // tokens, so the window follows Light and Dark.
 import type { Session } from '@/lib/products/types';
+import { TONE_CLASSES } from '@/lib/products/tones';
 
 interface Props {
   session: Session;
@@ -29,10 +30,6 @@ const { session, window, recordedWith, size = 'step' } = Astro.props;
 
 const transcript = session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 const textSize = size === 'hero' ? 'text-[13px] md:text-sm' : 'text-xs sm:text-[13px]';
-const TONES = {
-  finding: '-mx-1 rounded-sm bg-wash-yellow px-1 text-ink-emphasis',
-  error: 'text-status-danger',
-} as const;
 const lines = (step: Session['steps'][number]) =>
   step.output.split('\n').map((text, index) => ({ text, tone: step.tone && step.marked?.includes(index) ? step.tone : undefined }));
 ---
@@ -77,7 +74,7 @@ const lines = (step: Session['steps'][number]) =>
         {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
         <div class="whitespace-pre-wrap break-words text-ink-emphasis" dir="ltr" data-command={step.command}><span class="select-none text-ink-faint">$ </span><span class="font-medium" data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
         {lines(step).map((line) => (
-          <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.tone ? TONES[line.tone] : 'text-ink-subtle']} dir="ltr" data-output data-tone={line.tone}>{line.text}</div>
+          <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.tone ? TONE_CLASSES[line.tone] : 'text-ink-subtle']} dir="ltr" data-output data-tone={line.tone}>{line.text}</div>
         ))}
       </div>
     ))}

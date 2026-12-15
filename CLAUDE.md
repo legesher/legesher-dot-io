@@ -90,8 +90,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  861 passed | 1 expected fail (862)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  676 passed | 1 expected fail | 129 skipped (806)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  864 passed | 1 expected fail (865)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  679 passed | 1 expected fail | 129 skipped (809)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -137,7 +137,8 @@ Facts behind those commands:
   Sinhala with ZWJ, pointed Hebrew, vocalised Arabic, Thai, CJK.
 - The repo-hygiene guard `src/lib/repo-hygiene.test.ts` runs in the default `npm test` and fails
   on a tracked folderOpen editor task, an automatic-tasks setting, non-font bytes under a font
-  extension, or `.env` not ignored or tracked.
+  extension, `.env` not ignored or tracked, or a raw bidirectional control character (U+202A to
+  U+202E, U+2066 to U+2069) in any tracked text file; a test fixture writes one as an escape.
 - The runtime-secret guard `src/lib/subscribe-secret.test.ts` bans the build-time environment
   accessor from every non-test source under `src/`, comments included,
   because Astro's build inlines every private variable named in a module that contains it. Secrets
@@ -215,9 +216,9 @@ Facts behind those commands:
   `NAMES` first: the recorder stops when a pack in `pack-samples.json` has none. Each language's file
   takes its keywords from `legesher translate` and its digits from the CLI's language registry, and
   must run to the same result and pass `legesher guard`. Never edit the JSON by hand:
-  `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses, marked lines or
-  files differ from the spec, the version differs, or a throwaway path shows; edited output itself is
-  caught only by recording again. The recorder stops instead of recording a step whose exit status or
+  `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
+  differ from the spec, a language's file lacks its names, label or result, the version differs, or a
+  throwaway path shows; edited output, keywords and digits are caught only by recording again. The recorder stops instead of recording a step whose exit status or
   output differs from what its step claims, or that prints a throwaway path.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,

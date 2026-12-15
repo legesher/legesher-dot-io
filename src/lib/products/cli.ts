@@ -24,7 +24,7 @@ export const CLI: ProductPage = {
   meta: {
     title: 'Legesher CLI | Legesher',
     description:
-      `The Legesher command line: run Python written in your language, translate a file into any of ${NATURAL_LANGUAGE_COUNT} languages and back, catch hidden characters before a commit, and set up a project in one command.`,
+      `The Legesher command line: write and run Python in any of ${NATURAL_LANGUAGE_COUNT} languages, translate a file's keywords into yours, catch hidden characters before a commit, and set up a project in one command.`,
   },
   headline: ['Python in your language,', 'from your terminal.'],
   install: {

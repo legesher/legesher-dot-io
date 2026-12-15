@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest';
 import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
 import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
+import { TONE_CLASSES } from './products/tones';
 import type { ProductPage, Session, TerminalStep } from './products/types';
 
-// The product pages (CORE-3048) show what the published CLI printed, recorded
+// The product pages show what the published CLI printed, recorded
 // by scripts/record-cli-sessions.mjs. These guards keep four promises: every
 // terminal shows a recorded session and only that; the recording matches what
 // the recorder runs (its spec module), for the version it pins, with no trace
@@ -226,10 +227,17 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(attributes, 'a line is not hidden before the script runs').not.toMatch(/class="[^"]*\b(hidden|invisible)\b/);
         expect(attributes, 'a line reads left to right, as a terminal draws it').toContain('dir="ltr"');
       }
+      const tones = session.steps.flatMap((step) => step.output.split('\n').map((__, line) => (step.marked?.includes(line) ? step.tone : undefined)));
       expect(
-        lines.map((line) => line[1].match(/data-tone="([a-z]+)"/)?.[1] ?? null),
-        'each marked line is drawn in its tone, and no other line is',
-      ).toEqual(session.steps.flatMap((step) => step.output.split('\n').map((__, line) => (step.marked?.includes(line) ? step.tone : null))));
+        lines.map((line) => line[1].match(/data-tone="([a-z]+)"/)?.[1]),
+        'each marked line is marked with its tone, and no other line is',
+      ).toEqual(tones);
+      lines.forEach(([, attributes], line) => {
+        const tone = tones[line];
+        if (!tone) return;
+        const classes = (attributes.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+        expect(classes, `output line ${line + 1} is drawn in the ${tone} colour`).toEqual(expect.arrayContaining(TONE_CLASSES[tone].split(' ')));
+      });
 
       const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?data-typed[^>]*>([\s\S]*?)<\/span>/g)];
       expect(commands.map((match) => decode(match[2])), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
@@ -278,8 +286,11 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       it('file window: a tag names the opening language, and the menu offers every language', () => {
         const body = fileFigure?.body ?? '';
         const opening = PACK_LANGUAGES.find((language) => language.code === file.language)!;
-        const tag = decode(body.match(/<span\b[^>]*data-file-tag[^>]*>([\s\S]*?)<\/span>\s*<label/)?.[1] ?? '');
-        expect(tag, 'the tag names the language in its own script').toContain(opening.native);
+        const tag = body.match(/<span\b([^>]*\bdata-file-tag\b[^>]*)>/)?.[1] ?? '';
+        expect(tag, 'the window has a tag naming its language').not.toBe('');
+        expect(tag, 'the tag hides once the menu shows').toMatch(/class="[^"]*\bdata-\[ready\]:hidden\b/);
+        const name = decode(body.match(/<span\b[^>]*\bdata-file-tag-name\b[^>]*>([^<]*)<\/span>/)?.[1] ?? '');
+        expect(name, 'the tag names the language in its own script').toBe(opening.native);
         const select = body.match(/<select\b([^>]*)>([\s\S]*?)<\/select>/);
         expect(select?.[1] ?? '', 'the menu shows only once the script can switch versions').toMatch(/class="[^"]*(?<![\w:-])hidden\b/);
         const id = select?.[1].match(/\bid="([^"]+)"/)?.[1];
