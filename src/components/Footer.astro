@@ -1,27 +1,34 @@
 ---
 import { LINKS } from '@/lib/links';
-import { FOOTER_GROUPS } from '@/lib/site-nav';
+import { builtPages, isSubgroup, liveFooter } from '@/lib/site-nav';
+import { ChevronDown } from 'lucide-react';
 import ThemeSwitch from './ThemeSwitch.astro';
 
 const currentYear = new Date().getFullYear();
 // The page a link points at, so it can say it is the current one.
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
+// The site's own pages, read from src/pages when the site builds: a footer
+// link to one of them appears only once its page exists.
+const groups = liveFooter(builtPages());
+const linkClass = 'footer-link text-ink-subtle transition-colors duration-300 hover:text-ink';
 ---
 
-<!-- The space picture is the footer's background. The words sit over its
-     plain sky only: the picture and the words share one grid cell, and the
-     words keep a bottom padding (a share of the footer's width, so it scales
-     with the picture) that ends them above the ostrich. In dark only the
-     space half shows, and the words end above it. The words are positioned
-     so they paint above the picture: its mask puts it in the positioned
-     layer, which would otherwise cover them. -->
+<!-- The space picture is the footer's background: a box the picture's shape,
+     drawn by the stylesheet below, at the footer's foot. Its blue ground line
+     is the baseline: the words end just above it, with Peggy standing between
+     the brand and Products on one side and Resources and Support on the other
+     (on phones the words end above her head). Legal is a menu: a <details>
+     that opens on a click, from the keyboard, or while a mouse is over it
+     (public/scripts/header.js). The copyright row sits at the
+     very bottom, over the space. The picture, the words and the bottom row
+     share one grid cell, each aligned to its foot. -->
 <footer class="site-footer grid">
-  <img src="/Space-Wide.svg" alt="" class="footer-art col-start-1 row-start-1 block h-auto w-full self-end" />
-  <div class="footer-words relative col-start-1 row-start-1 self-start">
-    <div class="container mx-auto px-4">
-      <div class="border-t border-rule mb-10"></div>
-      <div class="flex flex-col gap-10 md:flex-row md:justify-between">
-        <div class="flex flex-col items-start gap-5">
+  <div class="footer-art col-start-1 row-start-1 self-end"></div>
+  <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
+      <div class="footer-start">
+        <div class="footer-brand flex flex-col items-start gap-5">
           <div class="flex items-center gap-2">
             <img src="/Peggy-Headshot.svg" alt="" class="h-8 w-8">
             <span class="font-bold text-xl">Legesher</span>
@@ -58,74 +65,177 @@ const here = Astro.url.pathname.replace(/\/$/, '') || '/';
             </a>
           </div>
         </div>
-        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 md:gap-x-16">
-          {FOOTER_GROUPS.map((group) => (
+          {groups.slice(0, 1).map((group) => (
             <div>
               <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
               <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
-                {group.links.map((link) => (
-                  <li>
-                    <a href={link.href} aria-current={link.href === here ? 'page' : undefined} class="footer-link text-ink-subtle transition-colors duration-300 hover:text-ink">{link.label}</a>
-                  </li>
-                ))}
+                {group.items.map((item) =>
+                  isSubgroup(item) ? (
+                    <li>
+                      <details class="group/legal relative" data-nav-menu data-hover-open>
+                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
+                          <span id={item.id}>{item.label}</span>
+                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <!-- The panel opens below Legal. On wider screens Support
+                             is the last column, so the panel aligns to Legal's end
+                             and stays on screen. The padding bridges the gap, so a
+                             mouse moving down to the panel stays over the menu. -->
+                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
+                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                            {item.links.map((link) => (
+                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
+                    </li>
+                  ) : (
+                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
+                  ),
+                )}
               </ul>
             </div>
           ))}
-        </nav>
       </div>
-      <div class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4 text-sm text-ink-subtle">
-        <p>© {currentYear} Legesher. All rights reserved.</p>
-        <ThemeSwitch />
+      <div class="footer-end">
+          {groups.slice(1).map((group) => (
+            <div>
+              <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
+              <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
+                {group.items.map((item) =>
+                  isSubgroup(item) ? (
+                    <li>
+                      <details class="group/legal relative" data-nav-menu data-hover-open>
+                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
+                          <span id={item.id}>{item.label}</span>
+                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <!-- The panel opens below Legal. On wider screens Support
+                             is the last column, so the panel aligns to Legal's end
+                             and stays on screen. The padding bridges the gap, so a
+                             mouse moving down to the panel stays over the menu. -->
+                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
+                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                            {item.links.map((link) => (
+                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
+                    </li>
+                  ) : (
+                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
       </div>
+    </nav>
+  </div>
+  <div class="footer-base relative col-start-1 row-start-1 self-end">
+    <div class="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 pb-5 pt-12 text-sm text-band-ink">
+      <p>© {currentYear} Legesher. All rights reserved.</p>
+      <ThemeSwitch />
     </div>
   </div>
 </footer>
 
 <style>
-  /* The words end above the ostrich. The picture is 1920 by 1080 at the
-     footer's full width, so its height is 56.25% of that width; the top 24%
-     of it is plain sky. A bottom padding of 43% of the width (0.76 of the
-     picture's height) leaves only that sky behind the words, whatever the
-     width. Percentage padding is measured against the width. */
-  .footer-words {
-    padding-bottom: 43%;
+  /* The picture is 1920 by 1080. Measured from its foot, as a share of its
+     width: the top of the blue ground line is at 30.3% (y 499 of 1080), and
+     Peggy's head at 42.9% (y 256). Her body spans 43.7% to 52.4% of the
+     width. A padding in % is a share of the footer's width, the same as the
+     picture's, so these hold at every width. */
+  .site-footer {
+    container-type: inline-size;
   }
-  /* The sky meets the page without an edge. */
   .footer-art {
+    aspect-ratio: 1920 / 1080;
+    background: url('/Space-Wide-No-Sky.svg') center bottom / 100% auto no-repeat rgb(var(--brand-background-cyan));
+    /* The sky meets the page without an edge. */
     -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
     mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
+  }
+  /* Phones: the words end above Peggy's head. */
+  .footer-words {
+    padding-bottom: calc(42.9% + 1.5rem);
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-start,
+  .footer-end {
+    display: contents;
+  }
+  /* Wider: the words end on the ground line, in two halves either side of
+     Peggy: 0 to 40% and 56% to the end. */
+  @media (min-width: 768px) {
+    .footer-words {
+      padding-bottom: calc(30.3% + 1.25rem);
+    }
+    .footer-words nav {
+      grid-template-columns: 40% 16% minmax(0, 1fr);
+      column-gap: 0;
+    }
+    .footer-start,
+    .footer-end {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    /* The outer edges line up with the page container: 1rem in, plus the
+       margin beside the 1400px container on wider screens. */
+    .footer-start {
+      grid-column: 1;
+      padding-inline-start: max(1rem, calc(50cqw - 700px + 1rem));
+    }
+    .footer-end {
+      grid-column: 3;
+      padding-inline-end: max(1rem, calc(50cqw - 700px + 1rem));
+    }
+  }
+  /* The copyright row: white over the space, on a shade that deepens towards
+     the foot so the words stay clear of the planets behind them. */
+  .footer-base {
+    background: linear-gradient(to bottom, rgb(var(--band) / 0), rgb(var(--band) / 0.9) 3rem);
+  }
+  .footer-base :global(.theme-trigger) {
+    color: rgb(var(--band-ink-soft));
+  }
+  .footer-base :global(.theme-trigger:hover) {
+    color: rgb(var(--band-ink));
+  }
+  .footer-base :global(.theme-trigger:focus-visible) {
+    outline-color: rgb(var(--band-ink));
+  }
+  /* The social icons sit over the sky, where the brand coral is 2.9:1; the
+     deeper coral keeps them above 3:1 (in dark the two are the same). */
+  .footer-social-link {
+    color: rgb(var(--tone-coral-deep));
   }
   .footer-link:focus-visible {
     border-radius: 0.125rem;
     outline: 2px solid rgb(var(--focus));
     outline-offset: 2px;
   }
-  /* Dark: only the space half of the picture (1920 by 560, so 29.2% of the
-     width tall), fading in over a longer run; the words end above it. The same
-     rule as the colour tokens: the device's dark unless Light is pinned, or a
+  /* Right to left, the picture mirrors so Peggy keeps her place between the
+     halves. */
+  :global([dir='rtl']) .footer-art {
+    transform: scaleX(-1);
+  }
+  /* Dark: no sky, so the page shows behind the words and Peggy. The same rule
+     as the colour tokens: the device's dark unless Light is pinned, or a
      pinned Dark. */
   @media screen and (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .footer-art {
-      aspect-ratio: 1920 / 560;
-      object-fit: cover;
-      object-position: bottom;
-      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-    }
-    :global(:root:not([data-theme='light'])) .footer-words {
-      padding-bottom: 29%;
+      background-color: transparent;
     }
   }
   @media screen {
     :global(:root[data-theme='dark']) .footer-art {
-      aspect-ratio: 1920 / 560;
-      object-fit: cover;
-      object-position: bottom;
-      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-    }
-    :global(:root[data-theme='dark']) .footer-words {
-      padding-bottom: 29%;
+      background-color: transparent;
     }
   }
 </style>

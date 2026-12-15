@@ -1,10 +1,12 @@
 ---
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { HEADER_ACCOUNT, HEADER_LINKS, PRODUCTS } from '@/lib/site-nav';
+import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 
-// The header, on every page: the Products menu, Pricing, Docs, Sign in and
-// Create an account (src/lib/site-nav.ts holds the lists, so the wide header
-// and the phone menu cannot drift apart). Both menus are <details> elements:
+// The header, on every page: the Products and Solutions menus, Pricing, the
+// Resources menu, Login and Get Started; a link to a page this build does not
+// have is left out, and a menu left empty is not drawn (src/lib/site-nav.ts holds the lists, so the wide
+// header and the phone menu cannot drift apart). The menus and the phone
+// menu are <details> elements:
 // the browser opens them from the keyboard and reports them open or closed,
 // so every link is reachable with no script. public/scripts/header.js adds
 // Escape, a click outside, a followed link and focus leaving as ways to close
@@ -18,7 +20,16 @@ const summaryReset = 'cursor-pointer list-none [&::-webkit-details-marker]:hidde
 const navText = 'text-sm font-medium hover:text-primary transition-[color,transform] duration-300';
 // The page a link points at, so it can say it is the current one.
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = liveHeader(builtPages());
 const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
+// The two account buttons. The filled one (Get Started) is the site's coral
+// with the dark action text (about 6:1); the outlined one (Login) takes the
+// bar's text colour.
+const pill = 'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-300';
+const buttonClass = {
+  filled: `${pill} border border-transparent bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action shadow-sm hover:shadow-md ${ring}`,
+  outlined: `${pill} border border-current hover:text-primary ${ring}`,
+} as const;
 ---
 
 <header class="py-4 fixed w-full top-0 z-50 transition-colors duration-200" id="main-header">
@@ -30,31 +41,28 @@ const current = (href: string): 'page' | undefined => (href === here ? 'page' : 
       </a>
       <nav class="hidden md:block" aria-label="Main">
         <ul class="flex items-center gap-6">
-          <li>
-            <details class="group relative" data-nav-menu>
-              <summary class={`nav-link inline-flex items-center gap-1 ${navText} ${summaryReset} ${focusRing}`}>
-                Products
-                <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <ul class="absolute start-0 top-full mt-3 min-w-44 rounded-lg border border-hairline bg-surface p-1 shadow-lg">
-                {PRODUCTS.map((link) => (
-                  <li>
-                    <a href={link.href} aria-current={current(link.href)} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-          {[...HEADER_LINKS, ...HEADER_ACCOUNT].map((link) => (
+          {nav.map((item) => isMenu(item) ? (
             <li>
-              <a
-                href={link.href}
-                aria-current={current(link.href)}
-                data-track={link.track}
-                class={link.primary
-                  ? `inline-flex items-center rounded-full border border-current px-3 py-1.5 ${navText} ${ring}`
-                  : `nav-link ${navText} ${focusRing}`}
-              >{link.label}</a>
+              <details class="group relative" data-nav-menu>
+                <summary class={`nav-link inline-flex items-center gap-1 ${navText} ${summaryReset} ${focusRing}`}>
+                  {item.label}
+                  <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul class="absolute start-0 top-full mt-3 min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                  {item.links.map((link) => (
+                    <li>
+                      <a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={`nav-link ${navText} ${focusRing}`}>{item.label}</a></li>
+          ))}
+          {HEADER_ACCOUNT.map((link) => (
+            <li>
+              <a href={link.href} aria-current={current(link.href)} data-track={link.track} class={link.button ? buttonClass[link.button] : `nav-link ${navText} ${focusRing}`}>{link.label}</a>
             </li>
           ))}
         </ul>
@@ -68,18 +76,28 @@ const current = (href: string): 'page' | undefined => (href === here ? 'page' : 
           <X className="h-6 w-6 hidden group-open:block" aria-hidden="true" />
         </summary>
         <!-- Positioned against the fixed header, so the panel spans its full
-             width; the inner container keeps links aligned with the logo. -->
-        <nav class="absolute inset-x-0 top-full border-t border-hairline bg-background" aria-label="Mobile">
+             width; the inner container keeps links aligned with the logo. The
+             header is fixed, so a panel taller than the screen scrolls inside
+             itself. -->
+        <nav class="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-hairline bg-background" aria-label="Mobile">
           <div class="container mx-auto px-4 py-2">
-            <p id="mobile-menu-products" class="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">Products</p>
-            <ul aria-labelledby="mobile-menu-products">
-              {PRODUCTS.map((link) => (
-                <li><a href={link.href} aria-current={current(link.href)} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
-              ))}
-            </ul>
-            <ul class="border-t border-hairline">
-              {[...HEADER_LINKS, ...HEADER_ACCOUNT].map((link) => (
-                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+            {nav.map((item) => isMenu(item) ? (
+              <>
+                <p id={`mobile-${item.id}`} class="pt-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">{item.label}</p>
+                <ul aria-labelledby={`mobile-${item.id}`} class="border-b border-hairline">
+                  {item.links.map((link) => (
+                    <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={`block py-3 ${navText} ${focusRing}`}>{link.label}</a></li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <ul class="border-b border-hairline">
+                <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={`block py-3 ${navText} ${focusRing}`}>{item.label}</a></li>
+              </ul>
+            ))}
+            <ul class="flex flex-wrap items-center gap-3 py-3">
+              {HEADER_ACCOUNT.map((link) => (
+                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={buttonClass[link.button ?? 'outlined']}>{link.label}</a></li>
               ))}
             </ul>
           </div>

@@ -75,14 +75,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-09). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-15). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  862 passed (862)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  20 passed | 5 skipped (25)` then `      Tests  599 passed | 118 skipped (717)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  922 passed (922)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  625 passed | 118 skipped (743)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files

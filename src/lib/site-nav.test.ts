@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments } from './html-text';
 import { LINKS } from './links';
-import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_LINKS, PRODUCTS } from './site-nav';
+import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_NAV, groupLinks, headerLinks, isMenu, liveHeader, isSubgroup, liveFooter, pageAddresses } from './site-nav';
 
 // The site header and footer (Header.astro, Footer.astro, public/scripts/header.js)
 // against the lists in site-nav.ts: every link on every built page, every
 // link reachable with no script, no link to a page the build does not have,
-// the legal pages under "Terms and policies", and the menu script's ways to
+// the legal pages under Support, Legal, and the menu script's ways to
 // close a menu, run against a stand-in page.
 
 const root = join(import.meta.dirname, '..', '..');
@@ -20,8 +20,17 @@ const read = (...path: string[]) => readFileSync(join(root, ...path), 'utf-8');
 
 describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
-    expect(PRODUCTS.map((l) => l.label)).toEqual(['Education']);
-    expect([...HEADER_LINKS, ...HEADER_ACCOUNT].map((l) => l.label)).toEqual(['Pricing', 'Docs', 'Sign in', 'Create an account']);
+    const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
+    expect(outline).toEqual([
+      ['Products', ['Education', 'Research']],
+      ['Solutions', ['For developers', 'For educators', 'For teams']],
+      'Pricing',
+      ['Resources', ['Documentation']],
+    ]);
+    expect(HEADER_ACCOUNT.map((l) => [l.label, l.button])).toEqual([
+      ['Login', 'outlined'],
+      ['Get Started', 'filled'],
+    ]);
   });
 
   it('sends the account links to the app', () => {
@@ -29,15 +38,74 @@ describe('site-nav.ts', () => {
     for (const link of HEADER_ACCOUNT) expect(new URL(link.href).host).toBe('app.legesher.io');
   });
 
-  it('keeps Pricing out of the footer (header only, 3 Dec 2026)', () => {
-    const footer = FOOTER_GROUPS.flatMap((g) => g.links);
-    expect(footer.map((l) => l.href)).not.toContain('/pricing');
-    expect(footer.map((l) => l.label)).not.toContain('Pricing');
+  it('names the footer in the agreed order, Legal inside Support', () => {
+    const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
+    expect(outline).toEqual([
+      ['Products', ['Features', 'Pricing', 'Education']],
+      ['Resources', ['Playground', 'Documentation', 'Blog']],
+      ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
+    ]);
   });
 
-  it('gives each footer group a unique id', () => {
-    const ids = FOOTER_GROUPS.map((g) => g.id);
+  it('gives each footer group and subgroup a unique id', () => {
+    const ids = FOOTER_GROUPS.flatMap((g) => [g.id, ...g.items.filter(isSubgroup).map((i) => i.id)]);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('pageAddresses', () => {
+  it('reads a page file as the address it answers at', () => {
+    const files = ['index.astro', 'pricing.astro', 'features/index.astro', 'blog/index.mdx', 'docs\\guide.md'];
+    expect([...pageAddresses(files)]).toEqual(['/', '/pricing', '/features', '/blog', '/docs/guide']);
+  });
+
+  it('leaves out routes with a parameter, endpoints and other files', () => {
+    expect([...pageAddresses(['blog/[slug].astro', '[...path].astro', 'api/subscribe.ts', 'features', 'notes.txt'])]).toEqual([]);
+  });
+});
+
+describe('liveHeader', () => {
+  const all = new Set(headerLinks().map((l) => l.href).filter((h) => h.startsWith('/')));
+
+  it('draws every header link when every page exists', () => {
+    expect(liveHeader(all)).toEqual(HEADER_NAV);
+  });
+
+  it.each(['/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+    const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
+    expect(links).not.toContain(address);
+    expect(links.length).toBe(headerLinks().length - 1);
+  });
+
+  it('draws no Solutions menu while no audience page exists', () => {
+    const without = new Set([...all].filter((a) => !a.startsWith('/for/')));
+    expect(liveHeader(without).map((i) => i.label)).toEqual(['Products', 'Pricing', 'Resources']);
+  });
+});
+
+describe('liveFooter', () => {
+  const all = new Set(FOOTER_GROUPS.flatMap(groupLinks).map((l) => l.href).filter((h) => h.startsWith('/')));
+
+  it('draws every footer link when every page exists', () => {
+    expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
+  });
+
+  it.each(['/features', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+    const without = new Set([...all].filter((a) => a !== address));
+    const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
+    expect(links).not.toContain(address);
+    expect(links.length).toBe(FOOTER_GROUPS.flatMap(groupLinks).length - 1);
+  });
+
+  it('keeps links to the docs, the app and email whatever pages exist', () => {
+    const links = liveFooter(new Set()).flatMap(groupLinks).map((l) => l.href);
+    expect(links).toEqual([LINKS.playground, LINKS.docs, LINKS.email]);
+  });
+
+  it('drops a subgroup or group left with no link', () => {
+    const groups = liveFooter(new Set());
+    expect(groups.map((g) => g.label)).toEqual(['Resources', 'Support']);
+    expect(groups[1].items.filter(isSubgroup)).toEqual([]);
   });
 });
 
@@ -95,22 +163,48 @@ built('every built page with the site header (needs npm run build)', () => {
     expect(withHeader.length).toBeGreaterThan(4);
   });
 
+  // The header this build should draw: the lists, less any link to a page
+  // the build does not have.
+  const expectedNav = liveHeader(addresses);
+
   describe.each(withHeader)('%s', (file) => {
     const header = section(html(file), 'header');
     const wide = header.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
     const phone = header.match(/<nav\b[^>]*aria-label="Mobile"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
     it('carries every header link in the wide header and in the phone menu', () => {
-      for (const link of [...PRODUCTS, ...HEADER_LINKS, ...HEADER_ACCOUNT]) {
+      for (const link of [...headerLinks(expectedNav), ...HEADER_ACCOUNT]) {
         expect(hrefs(wide), `${link.label} in the wide header`).toContain(link.href);
         expect(hrefs(phone), `${link.label} in the phone menu`).toContain(link.href);
       }
     });
 
-    it('puts the Products links inside the Products menu, a <details> with its summary', () => {
-      const menu = wide.match(/<details\b[^>]*data-nav-menu[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
-      expect(menu).toMatch(/<summary\b[^>]*>\s*Products\b/);
-      for (const link of PRODUCTS) expect(hrefs(menu)).toContain(link.href);
+    const menus = [...wide.matchAll(/<details\b[^>]*data-nav-menu[^>]*>[\s\S]*?<\/details>/g)].map((m) => m[0]);
+    it('draws exactly the menus this build has pages for', () => {
+      const labels = menus.map((m) => m.match(/<summary\b[^>]*>\s*([^<\s]+)/)?.[1]);
+      expect(labels).toEqual(expectedNav.filter(isMenu).map((i) => i.label));
+    });
+
+    it.each(expectedNav.filter(isMenu))('puts the $label links inside the $label menu, a <details> with its summary', (item) => {
+      const menu = menus.find((m) => new RegExp(`<summary\\b[^>]*>\\s*${item.label}\\b`).test(m)) ?? '';
+      expect(menu, `${item.label} menu`).not.toBe('');
+      expect(hrefs(menu)).toEqual(item.links.map((l) => l.href));
+    });
+
+    it("labels each menu's links in the phone menu", () => {
+      for (const item of expectedNav.filter(isMenu)) {
+        const list = phone.match(new RegExp(`<p\\b[^>]*id="mobile-${item.id}"[^>]*>${item.label}</p>\\s*<ul\\b[^>]*aria-labelledby="mobile-${item.id}"[^>]*>([\\s\\S]*?)</ul>`));
+        expect(list, `${item.label} in the phone menu`).not.toBeNull();
+        expect(hrefs(list?.[1] ?? '')).toEqual(item.links.map((l) => l.href));
+      }
+    });
+
+    it('draws Get Started filled in coral and Login outlined', () => {
+      const tag = (href: string) => wide.match(new RegExp(`<a\\b[^>]*href="${href}"[^>]*>`))?.[0] ?? '';
+      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\bfrom-brand-coral\b/);
+      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\btext-on-action\b/);
+      expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/\bborder-current\b/);
+      expect(tag(HEADER_ACCOUNT[0].href)).not.toMatch(/\bfrom-brand-coral\b/);
     });
 
     it('opens the phone menu from a <details> summary named Menu', () => {
@@ -159,7 +253,7 @@ built('every built page with the site header (needs npm run build)', () => {
       const address = '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
       const here = address.length > 1 ? address.replace(/\/$/, '') : '/';
       const marked = [...header.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((a) => /aria-current="page"/.test(a));
-      const linked = [...PRODUCTS, ...HEADER_LINKS, ...HEADER_ACCOUNT].some((l) => l.href === here);
+      const linked = [...headerLinks(expectedNav), ...HEADER_ACCOUNT].some((l) => l.href === here);
       expect(marked.length, `aria-current on ${here}`).toBe(linked ? 2 : 0);
       for (const a of marked) expect(a).toContain(`href="${here}"`);
     });
@@ -178,41 +272,72 @@ built('every built page with the site footer (needs npm run build)', () => {
     expect(legal.length).toBeGreaterThan(3);
   });
 
+  // The footer this build should draw: the lists, less any link to a page
+  // the build does not have.
+  const expected = liveFooter(addresses);
+
+  it('leaves out Features and Blog while their pages are not built', () => {
+    const links = expected.flatMap(groupLinks).map((l) => l.href);
+    for (const address of ['/features', '/blog']) expect(links.includes(address)).toBe(addresses.has(address));
+  });
+
   describe.each(withFooter)('%s', (file) => {
     const footer = section(html(file), 'footer');
-    const groups = [...footer.matchAll(/<h2\b[^>]*id="([^"]+)"[^>]*>([^<]*)<\/h2>\s*<ul\b[^>]*aria-labelledby="([^"]+)"[^>]*>([\s\S]*?)<\/ul>/g)].map((m) => ({
-      id: m[1],
-      label: decode(m[2].trim()),
-      labelledBy: m[3],
-      links: hrefs(m[4]),
-    }));
+    const nav = footer.match(/<nav\b[^>]*aria-label="Footer"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    // Each group runs from its heading to the next one.
+    const groups = nav.split(/(?=<h2\b)/).slice(1).map((chunk) => {
+      const m = chunk.match(/^<h2\b[^>]*id="([^"]+)"[^>]*>([^<]*)<\/h2>\s*<ul\b[^>]*aria-labelledby="([^"]+)"/);
+      return { id: m?.[1], label: decode(m?.[2].trim() ?? ''), labelledBy: m?.[3], links: hrefs(chunk), html: chunk };
+    });
 
     it('shows each group as a list labelled by its heading, in the order of site-nav.ts', () => {
-      expect(groups.map((g) => g.label)).toEqual(FOOTER_GROUPS.map((g) => g.label));
+      expect(groups.map((g) => g.label)).toEqual(expected.map((g) => g.label));
       for (const g of groups) expect(g.labelledBy).toBe(g.id);
     });
 
     it('carries every group link', () => {
-      for (const [i, group] of FOOTER_GROUPS.entries()) expect(groups[i]?.links).toEqual(group.links.map((l) => l.href));
+      for (const [i, group] of expected.entries()) expect(groups[i]?.links).toEqual(groupLinks(group).map((l) => l.href));
     });
 
-    it.each(legal)('lists %s under "Terms and policies"', (address) => {
-      const terms = groups.find((g) => g.label === 'Terms and policies');
-      expect(terms?.links).toContain(address);
-      for (const g of groups.filter((g) => g !== terms)) expect(g.links).not.toContain(address);
+    // Legal is a menu in Support: a <details> whose summary names it and
+    // labels its list, opening on hover as well as a click.
+    const support = groups.find((g) => g.label === 'Support');
+    const legalMenu = support?.html.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+
+    it('makes Legal a menu that opens on a click, the keyboard or hover', () => {
+      expect(legalMenu).toMatch(/^<details\b[^>]*\bdata-nav-menu\b[^>]*\bdata-hover-open\b/);
+      expect(legalMenu).not.toMatch(/^<details\b[^>]*\sopen\b/);
+      const id = legalMenu.match(/<summary\b[^>]*>\s*<span\b[^>]*id="([^"]+)"[^>]*>Legal<\/span>/)?.[1];
+      expect(id).toBeDefined();
+      expect(legalMenu).toMatch(new RegExp(`<ul\\b[^>]*aria-labelledby="${id}"`));
+    });
+
+    it.each(legal)('lists %s in the Legal menu under Support', (address) => {
+      expect(hrefs(legalMenu)).toContain(address);
+      for (const g of groups.filter((g) => g !== support)) expect(g.links).not.toContain(address);
     });
 
     it('marks the link to this page as the current page', () => {
       const address = '/' + file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
       const here = address.length > 1 ? address.replace(/\/$/, '') : '/';
       const marked = [...footer.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).filter((a) => /aria-current="page"/.test(a));
-      const linked = FOOTER_GROUPS.flatMap((g) => g.links).some((l) => l.href === here);
+      const linked = expected.flatMap(groupLinks).some((l) => l.href === here);
       expect(marked.length, `aria-current on ${here}`).toBe(linked ? 1 : 0);
       for (const a of marked) expect(a).toContain(`href="${here}"`);
     });
 
+    // The space picture is a background drawn by the stylesheet, so it is
+    // never read out; every image left in the footer is decoration too.
     it('draws the space picture as decoration', () => {
-      expect(footer).toMatch(/<img\b[^>]*src="\/Space-Wide\.svg"[^>]*alt=""/);
+      expect(footer).toMatch(/<div\b[^>]*class="footer-art\b[^"]*"[^>]*><\/div>/);
+      for (const m of footer.matchAll(/<img\b[^>]*>/g)) expect(m[0]).toMatch(/\salt=""/);
+    });
+
+    it('puts the copyright line in the bottom row, over the space', () => {
+      const base = footer.match(/<div\b[^>]*class="footer-base\b[\s\S]*$/)?.[0] ?? '';
+      expect(base).toMatch(/<p\b[^>]*>© \d{4} Legesher\. All rights reserved\.<\/p>/);
+      expect(base).toMatch(/class="[^"]*\btext-band-ink\b/);
+      expect(nav).not.toContain('©');
     });
   });
 
@@ -290,6 +415,9 @@ class FakeElement {
   querySelector(selector: string) {
     return this.querySelectorAll(selector)[0] ?? null;
   }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
   querySelectorAll(selector: string) {
     const all = this.descendants();
     if (selector === 'details[data-nav-menu]') return all.filter((el) => el.tag === 'details');
@@ -309,6 +437,7 @@ class FakeElement {
 class FakeDocument {
   listeners = new Map<string, Listener[]>();
   activeElement: FakeElement | null = null;
+  readyState = 'complete';
   header!: FakeElement;
   body!: FakeElement;
   addEventListener(type: string, listener: Listener) {
@@ -317,23 +446,39 @@ class FakeDocument {
   getElementById(id: string) {
     return id === 'main-header' ? this.header : null;
   }
+  querySelectorAll(selector: string) {
+    return this.body.querySelectorAll(selector);
+  }
 }
 
-function headerPage() {
+// loading: the script runs while the page is still loading, as it does in the
+// browser, before the footer below it is parsed; ready() appends the footer
+// and fires DOMContentLoaded.
+function headerPage({ hover = true, loading = false } = {}) {
   const doc = new FakeDocument();
+  if (loading) doc.readyState = 'loading';
   const el = (tag: string, name: string, children: FakeElement[] = []) => new FakeElement(tag, doc, children, name);
   const products = el('details', 'products', [el('summary', 'products-toggle'), el('ul', 'products-list', [el('a', 'education')])]);
   const phone = el('details', 'phone', [el('summary', 'phone-toggle'), el('nav', 'phone-panel', [el('a', 'phone-pricing'), el('a', 'phone-docs')])]);
   const pricing = el('a', 'pricing');
   const outside = el('main', 'main');
+  const legal = el('details', 'legal', [el('summary', 'legal-toggle'), el('ul', 'legal-list', [el('a', 'privacy')])]);
+  legal.attributes.add('data-hover-open');
   doc.header = el('header', 'header', [products, pricing, phone]);
-  doc.body = el('body', 'body', [doc.header, outside]);
+  const footer = el('footer', 'footer', [legal]);
+  doc.body = el('body', 'body', loading ? [doc.header, outside] : [doc.header, outside, footer]);
   doc.activeElement = doc.body;
-  const window = { scrollY: 0, addEventListener: () => {} };
+  const window = { scrollY: 0, addEventListener: () => {}, matchMedia: (q: string) => ({ matches: hover && q === '(hover: hover)' }) };
   runInNewContext(read('public', 'scripts', 'header.js'), { document: doc, window });
   const escape = () => doc.listeners.get('keydown')?.forEach((l) => l({ type: 'keydown', key: 'Escape' }));
   const focused = () => doc.activeElement?.name;
-  return { doc, products, phone, pricing, outside, escape, focused, summary: (d: FakeElement) => d.children[0], link: (d: FakeElement) => d.descendants().find((x) => x.tag === 'a') as FakeElement };
+  const ready = () => {
+    footer.parent = doc.body;
+    doc.body.children.push(footer);
+    doc.readyState = 'interactive';
+    doc.listeners.get('DOMContentLoaded')?.forEach((l) => l({ type: 'DOMContentLoaded' }));
+  };
+  return { doc, products, phone, legal, pricing, outside, escape, ready, focused, summary: (d: FakeElement) => d.children[0], link: (d: FakeElement) => d.descendants().find((x) => x.tag === 'a') as FakeElement };
 }
 
 describe('public/scripts/header.js closes the header menus', () => {
@@ -404,6 +549,47 @@ describe('public/scripts/header.js closes the header menus', () => {
     expect(p.products.open).toBe(true);
     p.link(p.products).fire('focusout', { relatedTarget: p.pricing });
     expect(p.products.open).toBe(false);
+  });
+
+  it('opens the footer Legal menu while a mouse is over it, and closes it when the mouse leaves', () => {
+    const p = headerPage();
+    p.legal.fire('mouseenter');
+    expect(p.legal.open).toBe(true);
+    p.legal.fire('mouseleave');
+    expect(p.legal.open).toBe(false);
+  });
+
+  it('wires the footer menu, which the page parses after the script, once the page has loaded', () => {
+    const p = headerPage({ loading: true });
+    p.ready();
+    p.legal.fire('mouseenter');
+    expect(p.legal.open).toBe(true);
+    p.summary(p.products).click();
+    expect(p.legal.open).toBe(false);
+  });
+
+  it('opens only menus marked for it on hover', () => {
+    const p = headerPage();
+    p.products.fire('mouseenter');
+    expect(p.products.open).toBe(false);
+  });
+
+  it('leaves hover alone on a device that cannot hover; a tap still opens Legal', () => {
+    const p = headerPage({ hover: false });
+    p.legal.fire('mouseenter');
+    expect(p.legal.open).toBe(false);
+    p.summary(p.legal).click();
+    expect(p.legal.open).toBe(true);
+  });
+
+  it('closes the footer Legal menu on Escape and when a header menu opens', () => {
+    const p = headerPage();
+    p.summary(p.legal).click();
+    p.escape();
+    expect(p.legal.open).toBe(false);
+    p.summary(p.legal).click();
+    p.summary(p.products).click();
+    expect(p.legal.open).toBe(false);
   });
 
   it('marks the bar scrolled only once the page scrolls', () => {
