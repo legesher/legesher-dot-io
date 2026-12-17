@@ -10,7 +10,7 @@ import { PRODUCTS } from './products';
 import { SYNTAX_CLASSES, highlightJson, highlightLike } from './products/highlight';
 import { SCREEN_MARKS, exchangeScreen, firstSentence, terminalScreen, type Screen } from './products/screen';
 import { INDENT_CLASSES, LINE_CLASSES, TONE_CLASSES } from './products/tones';
-import type { Exchange, ExchangeSession, ProductPage } from './products/types';
+import type { Exchange, ExchangeSession, ProductPage, Session } from './products/types';
 
 // The product pages show what the published products did, recorded by a
 // script per product (scripts/record-cli-sessions.mjs runs the CLI,
@@ -68,18 +68,24 @@ const SERVER_SPECS: Record<string, ServerSpec> = {
 // What each product page was recorded from and by which script, and the
 // command its hero shows. A new product page adds its row here, and its spec
 // module above.
-const RECORDERS: Record<string, { script: string; from: string; install: RegExp }> = {
+//
+// `links` are the pages it links to outside the header and footer, in order.
+// They are written out here, so a wrong address, or a link to a place the
+// product is not listed, shows as a difference.
+const RECORDERS: Record<string, { script: string; from: string; install: RegExp; links: string[] }> = {
   cli: {
     script: 'scripts/record-cli-sessions.mjs',
     from: `legesher ${cliSpec.VERSION}`,
     // Over https, from the published installer.
     install: /^curl -LsSf https:\/\/raw\.githubusercontent\.com\/legesher\/legesher\/main\/install\/install\.sh \| sh$/,
+    links: ['https://pypi.org/project/legesher/', 'https://docs.legesher.io/', 'https://app.legesher.io/signup'],
   },
   mcp: {
     script: 'scripts/record-mcp-sessions.mjs',
     from: `${mcpSpec.PACKAGE} ${mcpSpec.VERSION}`,
     // The published package, run by uv, at whatever version PyPI serves.
     install: /^uvx legesher-mcp$/,
+    links: ['https://pypi.org/project/legesher-mcp/', 'https://pypi.org/project/legesher-mcp/', 'https://app.legesher.io/signup'],
   },
 };
 
@@ -103,8 +109,23 @@ const usedKinds = (product: ProductPage) => [product.hero.kind ?? 'terminal', ..
 // below; here it stands in empty so the rest still run.
 const screenOf = (product: ProductPage, shown: { kind: 'terminal' | 'exchange'; id: string }): Screen => {
   const missing = { label: `missing ${shown.kind} session ${shown.id}`, steps: [] };
-  return shown.kind === 'exchange' ? exchangeScreen(exchangesOf(product)[shown.id] ?? missing) : terminalScreen(sessionsOf(product)[shown.id] ?? missing);
+  return shown.kind === 'exchange' ? exchangeScreen(exchangesOf(product)[shown.id] ?? missing) : terminalAsRecorded(sessionsOf(product)[shown.id] ?? missing);
 };
+
+// A terminal session's screen, read straight from the recording and not
+// through terminalScreen, which the page draws with: a fault there has to
+// show as a difference, not change both sides. (An exchange is laid out, so
+// its layout is held to written-out lines further down instead.)
+const sessionText = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
+const terminalAsRecorded = (session: Session): Screen => ({
+  kind: 'terminal',
+  label: session.label,
+  steps: session.steps.map((step) => ({
+    command: step.command,
+    lines: step.output.split('\n').map((text, line) => ({ text, tone: step.marked?.includes(line) ? step.tone : undefined })),
+  })),
+  transcript: sessionText(session),
+});
 
 const decode = (text: string) =>
   text
@@ -175,6 +196,12 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
     for (const [id, session] of Object.entries(exchanges)) expect(JSON.stringify(session), `the ${id} exchange`).not.toMatch(traces);
     for (const client of configs?.clients ?? []) expect(client.text, `the ${client.client} config`).not.toMatch(traces);
   });
+});
+
+// A character cut in half while a recorder read it is replaced by U+FFFD, and
+// nothing else in a recording would say so.
+it.each(PRODUCTS.map((product) => [product.slug, product] as const))('the %s recording holds no character that was lost while it was read', (_, product) => {
+  expect(JSON.stringify(product.recording)).not.toContain(String.fromCodePoint(0xfffd));
 });
 
 // A page recorded from the CLI: its terminal sessions are the spec's.
@@ -337,6 +364,29 @@ describe('reading a client config from a README', () => {
     const first = block.replace(/\n( *)"command": "run",/, `\n$1"${OPTIONAL_KEY}": {},\n$1"command": "run",`).replace(/,\n *"env": \{ "LEVEL": "DEBUG" \}/, '');
     expect(JSON.parse(withoutOptional(first)), 'an optional entry that is not last keeps the commas right').toEqual({ servers: { thing: { command: 'run', args: ['thing'] } } });
     expect(withoutOptional('{ "a": 1 }'), 'a config without the entry is unchanged').toBe('{ "a": 1 }');
+  });
+});
+
+// How a terminal session is laid out as lines: as it was printed.
+describe('laying out a terminal session', () => {
+  const session: Session = {
+    label: 'A file that runs, then one that fails',
+    steps: [
+      { command: 'run ก.py', output: 'ผลลัพธ์: 84\n\n  จบ', exit: 0 },
+      { command: 'run ข.py', output: 'ไม่พบ\nที่นี่', exit: 1, tone: 'error', marked: [1] },
+    ],
+  };
+
+  it('keeps every line as printed, blank ones too, and marks only the lines the recording marks', () => {
+    expect(terminalScreen(session)).toEqual({
+      kind: 'terminal',
+      label: 'A file that runs, then one that fails',
+      steps: [
+        { command: 'run ก.py', lines: [{ text: 'ผลลัพธ์: 84' }, { text: '' }, { text: '  จบ' }] },
+        { command: 'run ข.py', lines: [{ text: 'ไม่พบ' }, { text: 'ที่นี่', tone: 'error' }] },
+      ],
+      transcript: '$ run ก.py\nผลลัพธ์: 84\n\n  จบ\n$ run ข.py\nไม่พบ\nที่นี่',
+    });
   });
 });
 
@@ -557,7 +607,7 @@ const stringsIn = (value: unknown): string[] =>
 const recordedText = (product: ProductPage, where: string) => {
   if (where.startsWith('file:')) return product.recording.file?.languages[where.slice(5)]?.text;
   if (where.startsWith('exchange:')) return exchangesOf(product)[where.slice(9)] && stringsIn(exchangesOf(product)[where.slice(9)]).join('\n');
-  return sessionsOf(product)[where] && terminalScreen(sessionsOf(product)[where]).transcript;
+  return sessionsOf(product)[where] && sessionText(sessionsOf(product)[where]);
 };
 
 const built = (product: ProductPage) => join(output, 'products', product.slug, 'index.html');
@@ -575,9 +625,49 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       body: match[3],
     }));
     const kinds = usedKinds(product);
+    const recorder = RECORDERS[product.slug];
     // The windows that move, in page order, and what each should show.
     const moving = figures.filter((figure) => figure.kind === 'terminal' || figure.kind === 'exchange');
     const shown = movingWindows(product).map((window) => screenOf(product, window));
+
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+
+    it('links only to the pages written down for it, in order', () => {
+      const links = [...main.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((match) => decode(match[1]));
+      expect(links).toEqual(recorder.links);
+    });
+
+    it('names no editor the site does not name, and no price', () => {
+      const text = decode(main.replace(/<[^>]+>/g, ' '));
+      expect(text.trim(), 'the page has its words').not.toBe('');
+      expect(text).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
+      expect(text).not.toMatch(/[$€£]\s?\d|\b\d+ (?:dollars|USD)\b/);
+    });
+
+    it('loads the scripts its windows need, and sets no inline style or handler', () => {
+      const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="(\/scripts\/[^"]+)"/g)].map((match) => match[1]);
+      expect(scripts).toEqual(expect.arrayContaining(['/scripts/terminal-replay.js', '/scripts/copy-command.js', '/scripts/file-language.js']));
+      for (const script of scripts) expect(existsSync(join(output, script)), `${script} is served`).toBe(true);
+      // The Content Security Policy refuses both.
+      expect(main.match(/<[a-z][^>]*\s(?:style|on[a-z]+)=/gi) ?? []).toEqual([]);
+    });
+
+    // The menu of a file or config window, which the script shows.
+    it.each(figures.filter((figure) => /data-file-language/.test(figure.body)).map((figure) => [figure.kind, figure.body] as const))(
+      '%s window: its menu appears once the script is ready, says what it picks, and shows its focus',
+      (_kind, body) => {
+        const attributes = body.match(/<select\b([^>]*)>/)?.[1] ?? '';
+        const classes = (attributes.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+        expect(classes, 'the script shows it').toContain('data-[ready]:block');
+        expect(classes, 'it shows its focus').toEqual(expect.arrayContaining(['focus-visible:outline', 'focus-visible:outline-2']));
+        const label = body.match(new RegExp(`<label\\b[^>]*for="${attributes.match(/\bid="([^"]+)"/)?.[1]}"[^>]*>([^<]*)</label>`))?.[1] ?? '';
+        expect(decode(label).trim(), 'its label says what it picks').not.toBe('');
+        for (const [, attribute] of body.matchAll(/<pre\b([^>]*)>/g)) {
+          const own = (attribute.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+          expect(own.filter((name) => /^(?:[a-z0-9]+:)*(?:h-|max-h-|overflow(?:-[xy])?-(?:hidden|clip)|truncate|line-clamp)/.test(name)), 'no version is cut off').toEqual([]);
+        }
+      },
+    );
 
     it('renders one window per step and the hero, in order, each of its kind', () => {
       expect(figures.map((figure) => figure.kind)).toEqual(kinds);
@@ -602,8 +692,9 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       expect(caption, 'the caption describes the session').toContain(screen.label);
       expect(caption, 'and says what it was recorded from').toContain(`Recorded from ${product.recordedWith}.`);
 
-      const pre = decode(figure.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '');
-      expect(pre, 'screen readers get the whole recorded session').toBe(screen.transcript);
+      const pre = figure.match(/<pre\b([^>]*)>([\s\S]*?)<\/pre>/);
+      expect(decode(pre?.[2] ?? ''), 'screen readers get the whole recorded session').toBe(screen.transcript);
+      expect(pre?.[1] ?? '', 'which is not hidden from them').not.toMatch(/aria-hidden|\shidden\b|class="[^"]*(?<![\w:-])hidden\b/);
 
       // The whole opening tag, so a class written after data-output is seen
       // too. A reply's first line opens with the reply mark, in its own span.

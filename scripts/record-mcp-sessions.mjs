@@ -43,6 +43,9 @@ import {
 const root = join(import.meta.dirname, '..');
 const outPath = join(root, 'src', 'lib', 'products', 'mcp-sessions.json');
 const REQUEST_TIMEOUT_MS = 120_000;
+const CLOSE_TIMEOUT_MS = 5_000;
+// What a character that could not be read is replaced by.
+const LOST_CHARACTER = String.fromCodePoint(0xfffd);
 
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'legesher-record-')));
 // Every spelling of the throwaway folder that could reach a reply.
@@ -77,11 +80,17 @@ function connect({ command, args }) {
   let errors = '';
   let next = 0;
   const fail = (error) => {
-    for (const { reject } of waiting.values()) reject(error);
+    for (const { reject, timer } of waiting.values()) {
+      clearTimeout(timer);
+      reject(error);
+    }
     waiting.clear();
   };
   child.on('error', fail);
   child.on('exit', (code) => fail(new Error(`"${command} ${args.join(' ')}" exited with ${code} before it answered:\n${errors}`)));
+  // Decoded as one stream: a character split over two chunks stays whole.
+  child.stdout.setEncoding('utf-8');
+  child.stderr.setEncoding('utf-8');
   child.stderr.on('data', (data) => (errors += data));
   child.stdout.on('data', (data) => {
     buffer += data;
@@ -89,7 +98,13 @@ function connect({ command, args }) {
       const line = buffer.slice(0, at).trim();
       buffer = buffer.slice(at + 1);
       if (!line) continue;
-      const message = JSON.parse(line);
+      let message;
+      try {
+        message = JSON.parse(line);
+      } catch {
+        fail(new Error(`"${command} ${args.join(' ')}" wrote a line that is not a message:\n${line.slice(0, 500)}`));
+        return;
+      }
       const pending = waiting.get(message.id);
       if (!pending) continue;
       waiting.delete(message.id);
@@ -118,6 +133,10 @@ function connect({ command, args }) {
       child.removeAllListeners('exit');
       child.stdin.end();
       child.kill();
+      if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+      // A server that does not stop when asked is stopped.
+      const force = setTimeout(() => child.kill('SIGKILL'), CLOSE_TIMEOUT_MS);
+      child.once('exit', () => clearTimeout(force));
     },
   };
 }
@@ -206,6 +225,7 @@ try {
         for (const [field, value] of Object.entries(exchange.returns ?? {})) {
           if (reply.structuredContent?.[field] !== value) throw new Error(`${where}: ${field} is not what the step says it returns:\n${reply.structuredContent?.[field]}`);
         }
+        if (shown.includes(LOST_CHARACTER)) throw new Error(`${where}: a character of the reply was lost while it was read:\n${shown}`);
         const leak = LEAKS.find((trace) => shown.includes(trace));
         if (leak) throw new Error(`${where}: the reply holds a throwaway path (${leak}):\n${shown}`);
         steps.push({ request: { method: exchange.method, params }, reply });
