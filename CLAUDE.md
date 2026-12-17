@@ -8,8 +8,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 ## Layout
 
 - `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
-  `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
-  `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/lib/pricing.ts`), `products/cli.astro` and `products/mcp.astro` (the product pages: each one
+  line that renders `src/components/product/ProductPage.astro` with its content file,
+  `src/lib/products/cli.ts` or `mcp.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -35,10 +36,12 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
-  types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
-  site's other code windows, showing the example file in every language with a language menu and the
-  pricing editor's syntax colours) and `ui/`, the shadcn-style React primitives.
+  `product/` (the product page template, `ProductPage`; `TerminalReplay`, a window that types out
+  one recorded screen, a terminal session or an exchange with a server; `FileWindow`, a still code
+  window, dark in both themes like the site's other code windows, showing the example file in every
+  language with a language menu and the pricing editor's syntax colours; and `ConfigWindow`, the same
+  still window showing a client's config file with a menu of clients) and `ui/`, the shadcn-style
+  React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
@@ -51,9 +54,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
   that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
-  replays and its example file in every language, `highlight.ts`, which colours each version by lining
-  it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
-  holds every product page to its recording), and the co-located
+  replays and its example file in every language, `mcp-sessions.json`, the client configs and the
+  requests and replies `/products/mcp` shows, `screen.ts`, which works out the lines a moving window
+  shows from either kind of recording, `highlight.ts`, which colours each version of the example file
+  by lining it up token by token with the English one and colours a JSON config, and `tones.ts`, the
+  line colours; `products.test.ts` holds every product page to its recording), and the co-located
   `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
@@ -66,7 +71,7 @@ data. Page and layout changes are visual work and are reviewed as such.
   `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)), and the
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
   pause button; still under reduced motion), `copy-command.js` (the install command's copy button)
-  and `file-language.js` (the file window's language menu).
+  and `file-language.js` (the menu of the file window and of the config window).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -86,14 +91,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-17). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-18). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  926 passed | 1 expected fail (927)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  741 passed | 1 expected fail | 129 skipped (871)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  992 passed | 1 expected fail (993)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  787 passed | 1 expected fail | 142 skipped (930)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -227,6 +232,20 @@ Facts behind those commands:
   Python does not allow in a name) fails with `The file has N tokens and its English version M, so they
   cannot be lined up` (or `Token N (...) does not line up` when the count matches but a token differs).
   Fix the tokenizer or the pack, never the recording.
+- The windows on `/products/mcp` come from `src/lib/products/mcp-sessions.json`, which
+  `npm run record:mcp` (`scripts/record-mcp-sessions.mjs`) writes; it needs uv and the network, and
+  no model, account or key. The script is the client: in a throwaway folder with an empty HOME and a
+  fresh uv cache it reads each client's config from the README inside the pinned `legesher-mcp`
+  package, starts the server with the command that config names, and stops unless the server answers
+  as the pinned version. It then sends each request of `scripts/mcp-sessions.spec.mjs` and keeps the
+  reply fields the spec names. The clients, the requests, `VERSION` and the kept fields are in the
+  spec; at a server release, change `VERSION` there, then rerun the recorder. The configs run
+  `uvx legesher-mcp` with no version, so once PyPI serves a newer release the recorder stops and says
+  so. Never edit the JSON by hand: `src/lib/products.test.ts` fails when its clients, requests, kept
+  fields or version differ from the spec, a config's command is not the one the hero shows, or the
+  file does not come back as it was sent; an edited reply is caught only by recording again. The page
+  lays each exchange out as lines (`src/lib/products/screen.ts`), and the tests hold the built page to
+  the same lines.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

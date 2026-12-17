@@ -25,6 +25,7 @@
     "check": "astro check",
     "legal:pdf": "node scripts/legal-pdfs.mjs",
     "record:cli": "node scripts/record-cli-sessions.mjs",
+    "record:mcp": "node scripts/record-mcp-sessions.mjs",
     "record:plan-steps": "node scripts/record-plan-steps.mjs",
     "contributors:generate": "all-contributors generate"
   },

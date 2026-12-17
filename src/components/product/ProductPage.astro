@@ -1,9 +1,10 @@
 ---
 // The product page template: a hero with the install command and
-// a recorded terminal on the right, numbered getting-started steps read top to
+// a recorded window on the right, numbered getting-started steps read top to
 // bottom (one per row, the text and its window switching sides each row on
-// wide screens; a window is a recorded terminal or the example file in every
-// language), and a hand-off to the docs and the account.
+// wide screens; a window is a recorded terminal, a recorded exchange with a
+// server, the example file in every language, or a client's config file), and
+// a hand-off to the docs and the account.
 // Each product fills in a ProductPage (src/lib/products/); this file only lays
 // it out. It has no inline style attributes or handlers, so it sits inside
 // the site's Content Security Policy; its three scripts are external files.
@@ -13,7 +14,9 @@ import Footer from '@/components/Footer.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import TerminalReplay from './TerminalReplay.astro';
 import FileWindow from './FileWindow.astro';
+import ConfigWindow from './ConfigWindow.astro';
 import { PACK_LANGUAGES } from '@/lib/pricing';
+import { exchangeScreen, terminalScreen, type Screen } from '@/lib/products/screen';
 import type { ProductPage } from '@/lib/products/types';
 
 interface Props {
@@ -21,9 +24,18 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const { recording } = product;
-const recordedWith = recording.recorded.cli;
+const { recording, recordedWith } = product;
 const commandId = `install-${product.slug}`;
+
+// The screen a moving window types out. A page that names a session its
+// recording lacks stops the build here, by name.
+const screenOf = (kind: 'terminal' | 'exchange' | undefined, id: string): Screen => {
+  const exchange = kind === 'exchange' ? recording.exchanges?.[id] : undefined;
+  const session = kind === 'exchange' ? undefined : recording.sessions?.[id];
+  if (exchange) return exchangeScreen(exchange);
+  if (session) return terminalScreen(session);
+  throw new Error(`/products/${product.slug} shows the ${kind ?? 'terminal'} session "${id}", which its recording does not have.`);
+};
 
 const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
@@ -62,7 +74,7 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
             </p>
           </div>
           <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
-            <TerminalReplay session={recording.sessions[product.hero.session]} window={product.hero.window} recordedWith={recordedWith} size="hero" />
+            <TerminalReplay screen={screenOf(product.hero.kind, product.hero.session)} window={product.hero.window} recordedWith={recordedWith} size="hero" />
           </div>
         </div>
       </div>
@@ -85,8 +97,10 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
               <div class:list={['min-w-0', index % 2 === 1 && 'lg:order-1']}>
                 {step.kind === 'file' ? (
                   recording.file && <FileWindow file={recording.file} languages={PACK_LANGUAGES} recordedWith={recordedWith} id={`${product.slug}-file-language-${index + 1}`} />
+                ) : step.kind === 'config' ? (
+                  recording.configs && <ConfigWindow configs={recording.configs} recordedWith={recordedWith} id={`${product.slug}-config-client-${index + 1}`} />
                 ) : (
-                  <TerminalReplay session={recording.sessions[step.session]} window={step.window} recordedWith={recordedWith} />
+                  <TerminalReplay screen={screenOf(step.kind, step.session)} window={step.window} recordedWith={recordedWith} />
                 )}
               </div>
             </li>

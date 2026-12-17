@@ -2,6 +2,7 @@
 // its content file here, and the guards in src/lib/products.test.ts then
 // check it like the others.
 import { CLI } from './cli';
+import { MCP } from './mcp';
 import type { ProductPage } from './types';
 
-export const PRODUCTS: readonly ProductPage[] = [CLI];
+export const PRODUCTS: readonly ProductPage[] = [CLI, MCP];
