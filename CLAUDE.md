@@ -36,8 +36,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
   `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
-  types out one recorded session; and `FileWindow`, a still code window showing the example file in
-  every language, with a language menu) and `ui/`, the shadcn-style React primitives.
+  types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
+  site's other code windows, showing the example file in every language with a language menu and the
+  pricing editor's syntax colours) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
@@ -49,9 +50,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
   that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
-  `index.ts` listing every product page, and `cli-sessions.json`, the terminal sessions `/products/cli`
-  replays and its example file in every language; `products.test.ts` holds every product page to its
-  recording), and the co-located
+  `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
+  replays and its example file in every language, `highlight.ts`, which colours each version by lining
+  it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
+  holds every product page to its recording), and the co-located
   `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
@@ -84,14 +86,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-15). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-17). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  864 passed | 1 expected fail (865)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  679 passed | 1 expected fail | 129 skipped (809)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  925 passed | 1 expected fail (926)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  740 passed | 1 expected fail | 129 skipped (870)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files

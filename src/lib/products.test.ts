@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
 import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
+import { SYNTAX_CLASSES, highlightLike } from './products/highlight';
 import { TONE_CLASSES } from './products/tones';
 import type { ProductPage, Session, TerminalStep } from './products/types';
 
@@ -150,8 +151,51 @@ describe.each(PRODUCTS.filter((product) => product.recording.file).map((product)
       expect(version.text, 'the label is the language\'s').toContain(JSON.stringify(label));
       expect(version.run, 'it printed the same result, then failed').toEqual({ exit: 1, result: `${label} ${spec.RESULT}` });
     });
+
+    // Each version is coloured by lining it up with the English one. These
+    // hold the colours to the spec's names, so a version that lines up wrongly
+    // shows here by language.
+    it.each(PACK_LANGUAGES.map((language) => [language.english, language.code] as const))('%s: coloured by lining up with the English version', (_, code) => {
+      const text = file.languages[code]?.text ?? '';
+      const parts = highlightLike(text, file.languages.en.text);
+      const [name, argument, label] = spec.NAMES[code] ?? [];
+      const roles = (word: string) => parts.filter((part) => part.text === word).map((part) => part.role);
+      const count = (role: string) => parts.filter((part) => part.role === role).length;
+      expect(parts.map((part) => part.text).join(''), 'the coloured parts are the whole file, unchanged').toBe(text);
+      expect(roles(name), 'the function is coloured as a function where it is defined and called').toEqual(['fn', 'fn', 'fn']);
+      expect(roles(argument), 'the argument is a parameter where it is defined, plain where it is used').toEqual(['param', 'plain', 'plain']);
+      expect(roles(JSON.stringify(label)), 'the label is a string both times').toEqual(['string', 'string']);
+      expect(
+        { keyword: count('keyword'), fn: count('fn'), number: count('number'), op: count('op') },
+        'def and return are keywords; sum, len and print are functions; three numbers; one operator',
+      ).toEqual({ keyword: 2, fn: 7, number: 3, op: 1 });
+    });
   },
 );
+
+describe('the colours a product page draws with', () => {
+  it('colours code with the pricing page editor\'s syntax colours', () => {
+    expect(SYNTAX_CLASSES).toEqual({
+      keyword: 'text-syntax-keyword',
+      fn: 'text-syntax-fn',
+      param: 'text-syntax-param',
+      number: 'text-syntax-brace',
+      string: 'text-syntax-string',
+      op: 'text-syntax-op',
+    });
+  });
+
+  it('draws an error in red and highlights a guard finding', () => {
+    expect(TONE_CLASSES.error.split(' '), 'an error is red').toContain('text-status-danger');
+    expect(TONE_CLASSES.finding.split(' '), 'a finding is highlighted').toContain('bg-wash-yellow');
+  });
+
+  it('refuses a version that does not line up with the English one, naming the token', () => {
+    expect(() => highlightLike('تعريف ٩(س):', 'def x(c):'), 'a number where English has a name').toThrow('Token 3 ("٩") does not line up with "x"');
+    expect(() => highlightLike('تعريف المتوسط (الدرجات):', 'def average(scores):'), 'an extra space').toThrow(/cannot be lined up/);
+    expect(() => highlightLike('तय औसत(अंक);', 'def average(scores):'), 'a semicolon where English has a colon').toThrow('Token 7 (";") does not line up with ":"');
+  });
+});
 
 // Combining marks, right-to-left letters and native digits must reach the
 // page exactly as recorded. These are words the recording holds today; if a
@@ -263,17 +307,24 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       it('file window: every version, in its own language and direction, only the opening one shown', () => {
         const body = fileFigure?.body ?? '';
         expect(fileFigure?.attributes ?? '', 'screen readers read the file window').not.toContain('aria-hidden');
+        expect(fileFigure?.attributes ?? '', 'the file window is the site\'s code window, dark in both themes').toMatch(/class="[^"]*\bbg-band\b/);
         expect(body, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
         const versions = [...body.matchAll(/<pre\b([^>]*\bdata-file-body="([a-z]+)"[^>]*)>([\s\S]*?)<\/pre>/g)].map((match) => ({
           attributes: match[1],
           code: match[2],
-          text: decode(match[3]),
+          html: match[3],
+          text: decode(match[3].replace(/<\/?span\b[^>]*>/g, '')),
         }));
         expect(versions.map((version) => version.code), 'one version per language, in menu order').toEqual(PACK_LANGUAGES.map((language) => language.code));
         for (const version of versions) {
           const language = PACK_LANGUAGES.find((entry) => entry.code === version.code)!;
           const where = `the ${version.code} version`;
           expect(version.text, `${where} is the recorded file`).toBe(file.languages[version.code]?.text);
+          const coloured = [...version.html.matchAll(/<span class="([^"]*)">([^<]*)<\/span>/g)].map(([, classes, text]) => [classes, decode(text)]);
+          const expected = highlightLike(file.languages[version.code]?.text ?? '', file.languages.en.text)
+            .filter((part) => part.role !== 'plain')
+            .map((part) => [SYNTAX_CLASSES[part.role as keyof typeof SYNTAX_CLASSES], part.text]);
+          expect(coloured, `${where} is coloured as lining it up with the English version says`).toEqual(expected);
           expect(version.attributes, `${where} reads in its language's direction`).toContain(`dir="${language.dir}"`);
           expect(version.attributes, `${where} carries its language tag`).toContain(`lang="${version.code}"`);
           expect(version.attributes, `${where} is read by screen readers when shown`).not.toContain('aria-hidden');
@@ -303,7 +354,9 @@ builtSuite('each built product page holds its sessions finished and readable (ne
 
     it.each(SCRIPT_SAMPLES[product.slug] ?? [])('keeps $what exactly ($text)', ({ where, text }) => {
       expect(recordedText(product, where), `"${where}" is recorded and holds it`).toContain(text);
-      expect(decode(html), 'the built page holds it unchanged').toContain(text);
+      // Read as the page shows it: a coloured word is its own span, so inline
+      // spans are dropped before looking.
+      expect(decode(html.replace(/<\/?span\b[^>]*>/g, '')), 'the built page holds it unchanged').toContain(text);
     });
   });
 });
