@@ -1,140 +1,146 @@
 {
   "recorded": {
     "server": "legesher-mcp 0.3.3",
+    "cli": "legesher 0.31.1",
     "packs": "legesher-i18n 0.31.1",
     "command": "uvx legesher-mcp",
-    "protocol": "2025-06-18",
-    "python": "3.12.13",
+    "python": "3.13.13",
     "platform": "macOS",
     "date": "2026-12-17",
     "script": "scripts/record-mcp-sessions.mjs"
   },
-  "configs": {
-    "opens": "claude-desktop",
-    "clients": [
-      {
-        "id": "claude-desktop",
-        "client": "Claude Desktop",
-        "file": "claude_desktop_config.json",
-        "text": "{\n  \"mcpServers\": {\n    \"legesher\": {\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
-      },
-      {
-        "id": "vscode",
-        "client": "VS Code",
-        "file": ".vscode/mcp.json",
-        "text": "{\n  \"servers\": {\n    \"legesher\": {\n      \"type\": \"stdio\",\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
-      },
-      {
-        "id": "zed",
-        "client": "Zed",
-        "file": "settings.json",
-        "text": "{\n  \"context_servers\": {\n    \"legesher\": {\n      \"command\": {\n        \"path\": \"uvx\",\n        \"args\": [\"legesher-mcp\"]\n      }\n    }\n  }\n}"
+  "clients": [
+    {
+      "id": "vscode",
+      "client": "VS Code",
+      "file": ".vscode/mcp.json",
+      "text": "{\n  \"servers\": {\n    \"legesher\": {\n      \"type\": \"stdio\",\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
+    },
+    {
+      "id": "claude-code",
+      "client": "Claude Code",
+      "text": "claude mcp add legesher -- uvx legesher-mcp"
+    },
+    {
+      "id": "claude-desktop",
+      "client": "Claude Desktop",
+      "file": "claude_desktop_config.json",
+      "text": "{\n  \"mcpServers\": {\n    \"legesher\": {\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
+    },
+    {
+      "id": "zed",
+      "client": "Zed",
+      "file": "settings.json",
+      "text": "{\n  \"context_servers\": {\n    \"legesher\": {\n      \"command\": {\n        \"path\": \"uvx\",\n        \"args\": [\"legesher-mcp\"]\n      }\n    }\n  }\n}"
+    }
+  ],
+  "answers": {
+    "teammate": {
+      "translated_source": "फ़ॉर bill में bills:\n    अगर bill > 100:\n        प्रिंटकरना(bill)\n",
+      "source_lang": "en",
+      "target_lang": "hi",
+      "round_trip": {
+        "round_trips": true,
+        "difference": null
       }
-    ]
+    },
+    "word-ar": {
+      "language": "ar",
+      "words": {
+        "len": "الطول"
+      }
+    },
+    "word-hi": {
+      "language": "hi",
+      "words": {
+        "len": "लंबाई"
+      }
+    },
+    "word-es": {
+      "language": "es",
+      "words": {
+        "len": "longitud"
+      }
+    }
   },
-  "exchanges": {
-    "hero": {
-      "label": "A client asks the server to translate average.py into Arabic, and the server returns the file with its keywords and built-ins in Arabic",
-      "steps": [
-        {
-          "request": {
-            "method": "tools/call",
-            "params": {
-              "name": "translate_to_native",
-              "arguments": {
-                "target_lang": "ar",
-                "source": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\n"
-              }
-            }
-          },
-          "reply": {
-            "isError": false,
-            "structuredContent": {
-              "translated_source": "تعريف average(scores):\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(\"Average:\", average([90, 85, 77]))\n"
-            }
-          }
-        }
-      ]
+  "programs": {
+    "ar": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\nتعريف لخص_الفواتير(فواتير):\n    إذا ليس فواتير:\n        إرجاع 0, لاشيء\n    الإجمالي = المجموع(فواتير)\n    الأكبر = الحدالأقصى(فواتير)\n    إرجاع الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nطَبْع(\"مجموع فواتير هذا الشهر:\", التقريب(الإجمالي, 2))\nطَبْع(\"أكبر فاتورة:\", الأكبر)\n",
+        "english": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\ndef لخص_الفواتير(فواتير):\n    if not فواتير:\n        return 0, None\n    الإجمالي = sum(فواتير)\n    الأكبر = max(فواتير)\n    return الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nprint(\"مجموع فواتير هذا الشهر:\", round(الإجمالي, 2))\nprint(\"أكبر فاتورة:\", الأكبر)\n",
+        "command": "legesher run invoices.py --lang ar",
+        "exit": 0,
+        "output": "مجموع فواتير هذا الشهر: 1016.5\nأكبر فاتورة: 410.25"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "فواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nالمتوسط = الإجمالي / الطول(فواتير_الشهر)\nطَبْع(\"متوسط الفاتورة:\", المتوسط)\n",
+        "english": "فواتير_الشهر = []\nالإجمالي = sum(فواتير_الشهر)\nالمتوسط = الإجمالي / len(فواتير_الشهر)\nprint(\"متوسط الفاتورة:\", المتوسط)\n",
+        "command": "legesher run average.py --lang ar",
+        "exit": 1,
+        "output": "التتبع (آخر استدعاء في الأسفل):\n  الملف \"average.py\"، السطر 3، في <module>\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\nخطأالقسمةعلىالصفر: القسمة على صفر"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "فواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nإذا فواتير_الشهر:\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\n    طَبْع(\"متوسط الفاتورة:\", المتوسط)\nإلا:\n    طَبْع(\"لا توجد فواتير بعد هذا الشهر.\")\n",
+        "english": "فواتير_الشهر = []\nالإجمالي = sum(فواتير_الشهر)\nif فواتير_الشهر:\n    المتوسط = الإجمالي / len(فواتير_الشهر)\n    print(\"متوسط الفاتورة:\", المتوسط)\nelse:\n    print(\"لا توجد فواتير بعد هذا الشهر.\")\n",
+        "command": "legesher run average.py --lang ar",
+        "exit": 0,
+        "output": "لا توجد فواتير بعد هذا الشهر."
+      }
     },
-    "offers": {
-      "label": "A client asks the server what it offers, and the server lists its tools, each with a description",
-      "steps": [
-        {
-          "request": {
-            "method": "tools/list",
-            "params": {}
-          },
-          "reply": {
-            "tools": [
-              {
-                "name": "translate_to_native",
-                "description": "Translate Python source code into the caller's natural language.\n\n        Accepts complete files and fragments alike — there is no separate\n        snippet mode to choose. When neither language is English the engine\n        pivots through English (packs are authored against English) and the\n        result reports `pivoted: true`. Formatting, comments, identifiers, and\n        string contents are preserved; only keywords, builtins, exceptions,\n        and reserved words are translated.\n        "
-              },
-              {
-                "name": "translate_to_source",
-                "description": "Translate native-language code back to English-keyword Python.\n\n        The inverse of translate_to_native and the round-trip half of the\n        collaboration story: the output is the form the interpreter, the\n        toolchain, and upstream collaborators use. The target is fixed to\n        English — for a general X→Y translation call translate_to_native with\n        an explicit source_lang.\n        "
-              },
-              {
-                "name": "explain_in_language",
-                "description": "Return the engine facts needed to explain code in a language.\n\n        Deterministic material only — construct-by-construct keyword mappings\n        for the constructs actually present in the code, and a static\n        (compile-only, never executed) validation result. YOU compose the\n        explanation from these facts; the tool never generates prose, so\n        engine truth stays distinct from narration.\n        "
-              },
-              {
-                "name": "lookup_keyword_mapping",
-                "description": "Look up how specific terms render in a language.\n\n        The quick-reference tool: pass English terms for a filtered answer, or\n        omit them for the language's full mapping. For browsing the whole\n        dictionary prefer the legesher://languages/{lang}/terms resource.\n        "
-              },
-              {
-                "name": "validate_identifier_translations",
-                "description": "Check proposed identifier translations before you record them.\n\n        Packs make keywords deterministic; identifiers have no pack, so this is\n        the guarantee they get instead. Each proposal is checked for a name the\n        pack has reserved, for drift (one concept acquiring a second term) and\n        for collision (one term acquiring a second concept) — against both the\n        existing glossary and the rest of the batch.\n\n        Returns a verdict per proposal plus ``accepted``, the conflict-free\n        subset as a mapping ready to merge into the project glossary. Recording\n        it is the caller's to do: this server writes nothing.\n        "
-              },
-              {
-                "name": "map_existing_codebase",
-                "description": "Report what translating a codebase into a language would look like.\n\n        The legibility report: per-file translatability, construct counts,\n        constructs the target language's pack cannot map yet (they stay\n        English after translation), and an aggregate coverage summary.\n        Orchestrates per-file translate + validate; for a large repo, iterate\n        in batches of files across calls.\n        "
-              }
-            ]
-          }
-        }
-      ]
+    "hi": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "बिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nफ़ॉर राशि में बिल:\n    कुल = कुल + राशि\n    अगर राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nप्रिंटकरना(\"इस महीने की कुल राशि:\", कुल)\nप्रिंटकरना(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n",
+        "english": "बिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nfor राशि in बिल:\n    कुल = कुल + राशि\n    if राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nprint(\"इस महीने की कुल राशि:\", कुल)\nprint(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n",
+        "command": "legesher run invoices.py --lang hi",
+        "exit": 0,
+        "output": "इस महीने की कुल राशि: 7149\nसबसे बड़ा बिल: 3200"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "महीने_के_बिल = []\nकुल = जोड़ना(महीने_के_बिल)\nऔसत = कुल / लंबाई(महीने_के_बिल)\nप्रिंटकरना(\"औसत बिल:\", औसत)\n",
+        "english": "महीने_के_बिल = []\nकुल = sum(महीने_के_बिल)\nऔसत = कुल / len(महीने_के_बिल)\nprint(\"औसत बिल:\", औसत)\n",
+        "command": "legesher run average.py --lang hi",
+        "exit": 1,
+        "output": "Traceback (most recent call last):\n  File \"average.py\", line 3, in <module>\n    औसत = कुल / लंबाई(महीने_के_बिल)\nशून्यविभाजनत्रुटि: division by zero"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "महीने_के_बिल = []\nअगर लंबाई(महीने_के_बिल) == 0:\n    प्रिंटकरना(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nअन्यथा:\n    कुल = जोड़ना(महीने_के_बिल)\n    औसत = कुल / लंबाई(महीने_के_बिल)\n    प्रिंटकरना(\"औसत बिल:\", औसत)\n",
+        "english": "महीने_के_बिल = []\nif len(महीने_के_बिल) == 0:\n    print(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nelse:\n    कुल = sum(महीने_के_बिल)\n    औसत = कुल / len(महीने_के_बिल)\n    print(\"औसत बिल:\", औसत)\n",
+        "command": "legesher run average.py --lang hi",
+        "exit": 0,
+        "output": "इस महीने अभी तक कोई बिल नहीं आया है।"
+      }
     },
-    "use": {
-      "label": "A client asks the server to translate average.py into Hindi, then to translate the Hindi file back, and gets the same English file",
-      "steps": [
-        {
-          "request": {
-            "method": "tools/call",
-            "params": {
-              "name": "translate_to_native",
-              "arguments": {
-                "target_lang": "hi",
-                "source": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\n"
-              }
-            }
-          },
-          "reply": {
-            "isError": false,
-            "structuredContent": {
-              "translated_source": "परिभाषितकरना average(scores):\n    वापसी जोड़ना(scores) / लंबाई(scores)\n\nप्रिंटकरना(\"Average:\", average([90, 85, 77]))\n"
-            }
-          }
-        },
-        {
-          "request": {
-            "method": "tools/call",
-            "params": {
-              "name": "translate_to_source",
-              "arguments": {
-                "source_lang": "hi",
-                "source": "परिभाषितकरना average(scores):\n    वापसी जोड़ना(scores) / लंबाई(scores)\n\nप्रिंटकरना(\"Average:\", average([90, 85, 77]))\n"
-              }
-            }
-          },
-          "reply": {
-            "isError": false,
-            "structuredContent": {
-              "translated_source": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\n"
-            }
-          }
-        }
-      ]
+    "es": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndefinir resumir_facturas(importes):\n    si no importes:\n        devolver 0, nulo\n    total = sumar(importes)\n    mas_alta = máximo(importes)\n    devolver total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nimprimir(f\"Total del mes: {total:.2f} €\")\nimprimir(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+        "english": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndef resumir_facturas(importes):\n    if not importes:\n        return 0, None\n    total = sum(importes)\n    mas_alta = max(importes)\n    return total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nprint(f\"Total del mes: {total:.2f} €\")\nprint(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+        "command": "legesher run invoices.py --lang es",
+        "exit": 0,
+        "output": "Total del mes: 819.54 €\nFactura más alta: 342.00 €"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "facturas_del_mes = []\ntotal = sumar(facturas_del_mes)\npromedio = total / longitud(facturas_del_mes)\nimprimir(\"Factura promedio:\", promedio)\n",
+        "english": "facturas_del_mes = []\ntotal = sum(facturas_del_mes)\npromedio = total / len(facturas_del_mes)\nprint(\"Factura promedio:\", promedio)\n",
+        "command": "legesher run average.py --lang es",
+        "exit": 1,
+        "output": "Rastreo (llamada más reciente al final):\n  Archivo \"average.py\", línea 3, en <module>\n    promedio = total / longitud(facturas_del_mes)\nerrordedivisiónporcero: división por cero"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "facturas_del_mes = []\ntotal = sumar(facturas_del_mes)\nsi facturas_del_mes:\n    promedio = total / longitud(facturas_del_mes)\n    imprimir(\"Factura promedio:\", promedio)\nsino:\n    imprimir(\"Todavía no hay facturas este mes.\")\n",
+        "english": "facturas_del_mes = []\ntotal = sum(facturas_del_mes)\nif facturas_del_mes:\n    promedio = total / len(facturas_del_mes)\n    print(\"Factura promedio:\", promedio)\nelse:\n    print(\"Todavía no hay facturas este mes.\")\n",
+        "command": "legesher run average.py --lang es",
+        "exit": 0,
+        "output": "Todavía no hay facturas este mes."
+      }
     }
   }
 }

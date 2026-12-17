@@ -26,6 +26,7 @@
     "legal:pdf": "node scripts/legal-pdfs.mjs",
     "record:cli": "node scripts/record-cli-sessions.mjs",
     "record:mcp": "node scripts/record-mcp-sessions.mjs",
+    "record:mcp-chats": "node scripts/record-mcp-chats.mjs",
     "record:plan-steps": "node scripts/record-plan-steps.mjs",
     "contributors:generate": "all-contributors generate"
   },

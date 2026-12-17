@@ -1,7 +1,7 @@
-// Records what /products/mcp shows by running the published Legesher MCP
-// server for real, and writes it to src/lib/products/mcp-sessions.json. The
-// page draws that file; it never makes up a reply. Run it again at each
-// server release:
+// Records everything /products/mcp shows that comes out the same each time,
+// by running the published Legesher MCP server and CLI for real, and writes it
+// to src/lib/products/mcp-sessions.json. Run it again at each release of
+// either:
 //
 //     npm run record:mcp
 //
@@ -11,29 +11,36 @@
 // is involved: the script is the client, and it speaks the Model Context
 // Protocol to the server over standard input and output.
 //
-// It records two things, both described in scripts/mcp-sessions.spec.mjs:
+// What it records is described in scripts/mcp-sessions.spec.mjs:
 //
-// - The client configs, read from the README the published package carries.
-//   Each config is the README's own block without its optional debug entry.
-//   The script then starts the server with the command and arguments that
-//   config names and stops unless the server answers as the pinned version.
-// - The sessions: each request sent to the server the opening client's config
-//   starts, and the fields of the reply the spec keeps.
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+// - How to add the server to each client, read from the README the published
+//   package carries. The script starts the server with the command each setup
+//   names and stops unless the pinned version answers.
+// - The programs in the recorded conversations (mcp-chats.json), each run with
+//   the published CLI, and their English versions, which colour them.
+// - The answers to two more requests a person can make.
+//
+// It also sends the server every request the conversations sent, and stops
+// unless the server still gives the answer that was recorded.
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 import {
+  BROKEN,
   CLIENTS,
-  OPENING_CLIENT,
+  CLI_VERSION,
+  FILES,
   OPTIONAL_KEY,
   PACKAGE,
   PYTHON,
+  REQUESTS,
   SERVER_NAME,
-  SESSIONS,
   VERSION,
-  filled,
+  codeIn,
+  fixPrompt,
   kept,
   launchOf,
   readmeSection,
@@ -41,7 +48,9 @@ import {
 } from './mcp-sessions.spec.mjs';
 
 const root = join(import.meta.dirname, '..');
-const outPath = join(root, 'src', 'lib', 'products', 'mcp-sessions.json');
+const products = join(root, 'src', 'lib', 'products');
+const outPath = join(products, 'mcp-sessions.json');
+const { chats } = JSON.parse(readFileSync(join(products, 'mcp-chats.json'), 'utf-8'));
 const REQUEST_TIMEOUT_MS = 120_000;
 const CLOSE_TIMEOUT_MS = 5_000;
 // What a character that could not be read is replaced by.
@@ -158,7 +167,32 @@ function connect({ command, args }) {
   };
 }
 
-const sameLaunch = (a, b) => a.command === b.command && JSON.stringify(a.args) === JSON.stringify(b.args);
+/** Asks the server one thing and returns the part of its answer the page draws on. */
+async function ask(server, where, tool, args) {
+  const result = await server.request('tools/call', { name: tool, arguments: args });
+  if (result.isError) throw new Error(`${where}: the server answered ${tool} with an error:\n${JSON.stringify(result.content)}`);
+  return kept(tool, result.structuredContent);
+}
+
+/** Runs the published CLI in the throwaway folder. */
+function legesher(args) {
+  const result = spawnSync(uvx, ['--quiet', '--from', `legesher==${CLI_VERSION}`, 'legesher', ...args], { cwd: work, env, encoding: 'utf-8' });
+  if (result.error) throw result.error;
+  return { exit: result.status, output: `${result.stdout}${result.stderr}`.trimEnd().replaceAll(`${work}/`, '') };
+}
+
+/** Runs one program and reads its English version, which the page colours it by. */
+function run(where, language, file, code, exit) {
+  writeFileSync(join(work, file), code);
+  const ran = legesher(['run', file, '--lang', language]);
+  if (ran.exit !== exit) throw new Error(`${where}: ${file} ended with ${ran.exit}, not ${exit}:\n${ran.output}`);
+  const english = `english-${file}`;
+  const translated = legesher(['translate', file, '--from', language, '--to', 'en', '--output', english]);
+  if (translated.exit !== 0) throw new Error(`${where}: ${file} could not be put into English:\n${translated.output}`);
+  const text = readFileSync(join(work, english), 'utf-8');
+  rmSync(join(work, english));
+  return { file, code, english: text, command: `legesher run ${file} --lang ${language}`, ...ran };
+}
 
 try {
   // The pinned package's README and the versions installed with it.
@@ -179,98 +213,99 @@ try {
     ),
   );
 
-  // Each client's config, from the README, and proof that its command starts
-  // the pinned server.
+  // How to add the server to each client, from the README, and proof that it
+  // starts the pinned server.
   const clients = [];
-  const launches = {};
-  let protocol;
+  let launch;
   for (const spec of CLIENTS) {
     const section = readmeSection(facts.readme, spec.heading);
-    if (!section?.block) throw new Error(`${spec.client}: the ${PACKAGE} ${VERSION} README has no "${spec.heading}" section with a JSON config`);
-    if (section.file !== spec.file) throw new Error(`${spec.client}: the README names its file "${section.file}", the spec says "${spec.file}"`);
-    const text = withoutOptional(section.block);
-    const whole = JSON.parse(section.block);
-    delete spec.entry(whole)[OPTIONAL_KEY];
-    if (JSON.stringify(JSON.parse(text)) !== JSON.stringify(whole)) {
-      throw new Error(`${spec.client}: taking "${OPTIONAL_KEY}" out of the README's config changed something else:\n${text}`);
+    const given = spec.command ? section?.command : section?.block;
+    if (!given) throw new Error(`${spec.client}: the ${PACKAGE} ${VERSION} README has no "${spec.heading}" section with its setup`);
+    if (spec.file && section.file !== spec.file) throw new Error(`${spec.client}: the README names its file "${section.file}", the spec says "${spec.file}"`);
+    const text = spec.command ? given : withoutOptional(given);
+    if (!spec.command) {
+      const whole = JSON.parse(given);
+      delete spec.entry(whole)[OPTIONAL_KEY];
+      if (!isDeepStrictEqual(JSON.parse(text), whole)) throw new Error(`${spec.client}: taking "${OPTIONAL_KEY}" out of the README's config changed something else:\n${text}`);
     }
-    const launch = launchOf(spec.entry(JSON.parse(text)));
-    const server = connect(launch);
+    const starts = launchOf(spec, text);
+    const server = connect(starts);
     try {
-      const hello = await server.open();
-      const { name, version } = hello.serverInfo ?? {};
+      const { name, version } = (await server.open()).serverInfo ?? {};
       if (name !== SERVER_NAME || version !== VERSION) {
         throw new Error(
-          `${spec.client}: "${launch.command} ${launch.args.join(' ')}" started ${name} ${version}, not ${SERVER_NAME} ${VERSION}. ` +
+          `${spec.client}: "${starts.command} ${starts.args.join(' ')}" started ${name} ${version}, not ${SERVER_NAME} ${VERSION}. ` +
             'If PyPI serves a newer release, change VERSION in scripts/mcp-sessions.spec.mjs and record again.',
         );
       }
-      protocol = hello.protocolVersion;
     } finally {
       await server.close();
     }
-    launches[spec.id] = launch;
-    clients.push({ id: spec.id, client: spec.client, file: spec.file, text });
+    launch ??= starts;
+    if (!isDeepStrictEqual(starts, launch)) throw new Error(`${spec.client}: its setup starts the server with a different command than ${CLIENTS[0].client}'s`);
+    clients.push({ id: spec.id, client: spec.client, ...(spec.file && { file: spec.file }), text });
   }
-  const launch = launches[OPENING_CLIENT];
-  if (!launch) throw new Error(`OPENING_CLIENT "${OPENING_CLIENT}" is not one of CLIENTS`);
-  const differs = CLIENTS.find((spec) => !sameLaunch(launches[spec.id], launch));
-  if (differs) throw new Error(`${differs.client}: its config starts the server with a different command than ${OPENING_CLIENT}'s, and the page shows one command`);
 
-  // The sessions, each on a server started fresh from the opening client's config.
-  const exchanges = {};
-  for (const [id, spec] of Object.entries(SESSIONS)) {
-    const server = connect(launch);
-    try {
-      await server.open();
-      const steps = [];
-      for (const exchange of spec.exchanges) {
-        const params = filled(exchange.params, steps.at(-1)?.reply);
-        const result = await server.request(exchange.method, params);
-        const where = `${id}: ${exchange.method} ${params.name ?? ''}`.trim();
-        if (result.isError) throw new Error(`${where}: the server answered with an error:\n${JSON.stringify(result.content)}`);
-        const reply = kept(result, exchange.keep);
-        const shown = JSON.stringify(reply);
-        for (const [key, fields] of Object.entries(exchange.keep)) {
-          const items = [reply[key]].flat();
-          const missing = fields.find((field) => !items.length || items.some((item) => !item || !(field in item)));
-          if (missing) throw new Error(`${where}: the reply has no ${key}.${missing}:\n${JSON.stringify(result).slice(0, 2000)}`);
+  // The conversations' requests, asked again, and the two requests of the page's own.
+  const answers = {};
+  const server = connect(launch);
+  try {
+    await server.open();
+    for (const [language, conversation] of Object.entries(chats)) {
+      for (const [id, chat] of Object.entries(conversation)) {
+        for (const [index, call] of chat.calls.entries()) {
+          const where = `${language}, ${id}, request ${index + 1}`;
+          const answer = await ask(server, where, call.tool, call.arguments);
+          if (!isDeepStrictEqual(answer, call.answer)) {
+            throw new Error(`${where}: ${call.tool} no longer answers as it did in the conversation. Record that conversation again.\nThen: ${JSON.stringify(call.answer)}\nNow:  ${JSON.stringify(answer)}`);
+          }
         }
-        if (exchange.includes && !shown.includes(JSON.stringify(exchange.includes).slice(1, -1))) {
-          throw new Error(`${where}: the reply does not contain "${exchange.includes}":\n${shown}`);
-        }
-        for (const [field, value] of Object.entries(exchange.returns ?? {})) {
-          if (reply.structuredContent?.[field] !== value) throw new Error(`${where}: ${field} is not what the step says it returns:\n${reply.structuredContent?.[field]}`);
-        }
-        if (shown.includes(LOST_CHARACTER)) throw new Error(`${where}: a character of the reply was lost while it was read:\n${shown}`);
-        const leak = LEAKS.find((trace) => shown.includes(trace));
-        if (leak) throw new Error(`${where}: the reply holds a throwaway path (${leak}):\n${shown}`);
-        steps.push({ request: { method: exchange.method, params }, reply });
       }
-      exchanges[id] = { label: spec.label, steps };
-    } finally {
-      await server.close();
     }
+    for (const [id, request] of Object.entries(REQUESTS)) answers[id] = await ask(server, id, request.tool, request.arguments);
+  } finally {
+    await server.close();
+  }
+
+  // The programs: the one each reply wrote, the one that stops, and its fix.
+  const programs = {};
+  for (const [language, conversation] of Object.entries(chats)) {
+    const broken = run(`${language}, the program that stops`, language, FILES.fix, BROKEN[language], 1);
+    if (conversation.fix.prompt !== fixPrompt(language, broken.output)) {
+      throw new Error(`${language}: the CLI no longer prints the error the conversation was about. Record that conversation again.\n${broken.output}`);
+    }
+    programs[language] = {
+      ask: run(`${language}, ask`, language, FILES.ask, codeIn(conversation.ask.reply), 0),
+      broken,
+      fix: run(`${language}, fix`, language, FILES.fix, codeIn(conversation.fix.reply), 0),
+    };
   }
 
   const record = {
     recorded: {
       server: `${PACKAGE} ${VERSION}`,
+      cli: `legesher ${CLI_VERSION}`,
       packs: `legesher-i18n ${facts.packs}`,
       command: [launch.command, ...launch.args].join(' '),
-      protocol,
       python: facts.python,
       platform: process.platform === 'darwin' ? 'macOS' : process.platform,
       date: new Date().toISOString().slice(0, 10),
       script: 'scripts/record-mcp-sessions.mjs',
     },
-    configs: { opens: OPENING_CLIENT, clients },
-    exchanges,
+    clients,
+    answers,
+    programs,
   };
 
-  writeFileSync(outPath, `${JSON.stringify(record, null, 2)}\n`);
+  const text = `${JSON.stringify(record, null, 2)}\n`;
+  if (text.includes(LOST_CHARACTER)) throw new Error(`A character was lost while it was read:\n${text}`);
+  const leak = LEAKS.find((trace) => text.includes(trace));
+  if (leak) throw new Error(`The recording holds a throwaway path (${leak}):\n${text}`);
+  writeFileSync(outPath, text);
+  const requests = Object.values(chats).flatMap((conversation) => Object.values(conversation)).flatMap((chat) => chat.calls).length;
   console.log(
-    `Wrote ${outPath}: ${clients.length} client configs and ${Object.keys(exchanges).length} sessions, from ${PACKAGE} ${VERSION} on Python ${facts.python}.`,
+    `Wrote ${outPath}: ${clients.length} clients and ${Object.keys(programs).length * 3} programs, from ${PACKAGE} ${VERSION} and legesher ${CLI_VERSION} on Python ${facts.python}. ` +
+      `The server gave the same answer to all ${requests} requests in the conversations.`,
   );
 } finally {
   rmSync(scratch, { recursive: true, force: true });

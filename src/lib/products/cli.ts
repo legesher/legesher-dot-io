@@ -59,6 +59,5 @@ export const CLI: ProductPage = {
     learn: { label: 'Read the docs', href: LINKS.docs },
     start: { label: 'Create an account', href: LINKS.appSignup },
   },
-  recordedWith: recording.recorded.cli,
   recording: recording as Recording,
 };
