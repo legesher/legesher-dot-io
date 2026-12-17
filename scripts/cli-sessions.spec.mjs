@@ -95,7 +95,7 @@ export const NAMES = {
   tr: ['ortalama', 'puanlar', 'Ortalama:'],
   uk: ['середнє', 'бали', 'Середнє:'],
   ur: ['اوسط', 'نمبر', 'اوسط:'],
-  uz: ['ortacha', 'ballar', 'Oʻrtacha:'],
+  uz: ['oʻrtacha', 'ballar', 'Oʻrtacha:'],
   vi: ['trung_bình', 'điểm_số', 'Trung bình:'],
   xh: ['umndilili', 'amanqaku', 'Umndilili:'],
   zh: ['平均值', '分数', '平均值：'],

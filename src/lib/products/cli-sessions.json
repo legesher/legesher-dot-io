@@ -3,7 +3,7 @@
     "cli": "legesher 0.31.1",
     "python": "3.12.13",
     "platform": "macOS",
-    "date": "2026-12-15",
+    "date": "2026-12-17",
     "script": "scripts/record-cli-sessions.mjs"
   },
   "file": {
@@ -375,7 +375,7 @@
         }
       },
       "uz": {
-        "text": "belgilash ortacha(ballar):\n    qaytarish yigindi(ballar) / uzunlik(ballar)\n\nchop_etish(\"Oʻrtacha:\", ortacha([90, 85, 77]))\nchop_etish(\"Oʻrtacha:\", ortacha([]))\n",
+        "text": "belgilash oʻrtacha(ballar):\n    qaytarish yigindi(ballar) / uzunlik(ballar)\n\nchop_etish(\"Oʻrtacha:\", oʻrtacha([90, 85, 77]))\nchop_etish(\"Oʻrtacha:\", oʻrtacha([]))\n",
         "run": {
           "exit": 1,
           "result": "Oʻrtacha: 84.0"
