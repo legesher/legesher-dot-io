@@ -190,6 +190,17 @@ describe('the colours a product page draws with', () => {
     expect(TONE_CLASSES.finding.split(' '), 'a finding is highlighted').toContain('bg-wash-yellow');
   });
 
+  it('reads a word as Python reads a name, so a Catalan middle dot stays inside its word', () => {
+    const coloured = highlightLike('defineix col·lecció(x):', 'def average(scores):')
+      .filter((part) => part.role !== 'plain')
+      .map((part) => [part.text, part.role]);
+    expect(coloured).toEqual([
+      ['defineix', 'keyword'],
+      ['col·lecció', 'fn'],
+      ['x', 'param'],
+    ]);
+  });
+
   it('refuses a version that does not line up with the English one, naming the token', () => {
     expect(() => highlightLike('تعريف ٩(س):', 'def x(c):'), 'a number where English has a name').toThrow('Token 3 ("٩") does not line up with "x"');
     expect(() => highlightLike('تعريف المتوسط (الدرجات):', 'def average(scores):'), 'an extra space').toThrow(/cannot be lined up/);

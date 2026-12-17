@@ -92,8 +92,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  925 passed | 1 expected fail (926)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  740 passed | 1 expected fail | 129 skipped (870)`
+- `npm test`: ` Test Files  25 passed (25)` then `      Tests  926 passed | 1 expected fail (927)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  741 passed | 1 expected fail | 129 skipped (871)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -221,7 +221,11 @@ Facts behind those commands:
   `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
   differ from the spec, a language's file lacks its names, label or result, the version differs, or a
   throwaway path shows; edited output, keywords and digits are caught only by recording again. The recorder stops instead of recording a step whose exit status or
-  output differs from what its step claims, or that prints a throwaway path.
+  output differs from what its step claims, or that prints a throwaway path. A new recording can also
+  stop the build: step 2's colours (`src/lib/products/highlight.ts`) line each version up with the
+  English one, and a version whose words split differently (a pack word of two words, or a character
+  Python does not allow in a name) fails with `Token N (...) does not line up`. Fix the tokenizer or
+  the pack, never the recording.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

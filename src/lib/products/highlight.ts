@@ -56,10 +56,12 @@ interface Token {
   kind: Kind;
 }
 
-// In order: a string literal; a word (a letter or mark first, then letters,
-// marks, digits, underscores and joiners); a run of decimal digits in any
-// script; white space; any other character, one at a time.
-const TOKEN = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|([\p{L}\p{M}_][\p{L}\p{M}\p{N}_\p{Join_Control}]*)|(\p{Nd}+)|(\s+)|([\s\S])/gu;
+// In order: a string literal; a word, by Python's own rule for a name (a
+// character that may start an identifier or an underscore, then characters
+// that may continue one, so a Catalan middle dot stays inside its word); a
+// run of decimal digits in any script; white space; any other character, one
+// at a time.
+const TOKEN = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|([\p{XID_Start}_][\p{XID_Continue}]*)|(\p{Nd}+)|(\s+)|([\s\S])/gu;
 const KINDS: Kind[] = ['string', 'word', 'number', 'space', 'other'];
 
 export function tokenize(text: string): Token[] {
