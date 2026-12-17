@@ -638,10 +638,14 @@ builtSuite('each built product page holds its sessions finished and readable (ne
     });
 
     it('names no editor the site does not name, and no price', () => {
-      const text = decode(main.replace(/<[^>]+>/g, ' '));
-      expect(text.trim(), 'the page has its words').not.toBe('');
-      expect(text).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
-      expect(text).not.toMatch(/[$€£]\s?\d|\b\d+ (?:dollars|USD)\b/);
+      const read = (part: string) => decode(part.replace(/<[^>]+>/g, ' '));
+      // The page's own words, without its recorded windows: a command there
+      // may hold a $ sign that is no price.
+      const words = read(main.replace(/<figure\b[\s\S]*?<\/figure>/g, ' '));
+      expect(words.trim(), 'the page has its words').not.toBe('');
+      expect(read(main)).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
+      expect(words).not.toMatch(/[$€£]\s?\d|\b\d+ (?:dollars|USD)\b|\bUSD \d/);
+      expect(words, 'nor a place the product would have to be listed').not.toMatch(/\b(?:registry|marketplace|directory)\b/i);
     });
 
     it('loads the scripts its windows need, and sets no inline style or handler', () => {
@@ -653,10 +657,12 @@ builtSuite('each built product page holds its sessions finished and readable (ne
     });
 
     // The menu of a file or config window, which the script shows.
-    it.each(figures.filter((figure) => /data-file-language/.test(figure.body)).map((figure) => [figure.kind, figure.body] as const))(
+    it.each(figures.filter((figure) => figure.kind === 'file' || figure.kind === 'config').map((figure) => [figure.kind, figure.body, figure.attributes] as const))(
       '%s window: its menu appears once the script is ready, says what it picks, and shows its focus',
-      (_kind, body) => {
+      (_kind, body, window) => {
         const attributes = body.match(/<select\b([^>]*)>/)?.[1] ?? '';
+        expect(window, 'the script finds the window').toMatch(/\sdata-file-window\b/);
+        expect(attributes, 'and its menu').toMatch(/\sdata-file-language\b/);
         const classes = (attributes.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
         expect(classes, 'the script shows it').toContain('data-[ready]:block');
         expect(classes, 'it shows its focus').toEqual(expect.arrayContaining(['focus-visible:outline', 'focus-visible:outline-2']));

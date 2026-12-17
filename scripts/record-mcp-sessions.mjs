@@ -74,11 +74,14 @@ const env = {
 
 /** Starts a server and speaks the protocol to it: one JSON message per line. */
 function connect({ command, args }) {
-  const child = spawn(command, args, { cwd: work, env, stdio: ['pipe', 'pipe', 'pipe'] });
+  // In a process group of its own: uvx runs the server as its child, and the
+  // group is how close() reaches both.
+  const child = spawn(command, args, { cwd: work, env, stdio: ['pipe', 'pipe', 'pipe'], detached: true });
   const waiting = new Map();
   let buffer = '';
   let errors = '';
   let next = 0;
+  let closed = false;
   const fail = (error) => {
     for (const { reject, timer } of waiting.values()) {
       clearTimeout(timer);
@@ -87,6 +90,8 @@ function connect({ command, args }) {
     waiting.clear();
   };
   child.on('error', fail);
+  // Every process that could write to it is gone, not only the one started.
+  child.on('close', () => (closed = true));
   child.on('exit', (code) => fail(new Error(`"${command} ${args.join(' ')}" exited with ${code} before it answered:\n${errors}`)));
   // Decoded as one stream: a character split over two chunks stays whole.
   child.stdout.setEncoding('utf-8');
@@ -101,6 +106,7 @@ function connect({ command, args }) {
       let message;
       try {
         message = JSON.parse(line);
+        if (!message || typeof message !== 'object') throw new TypeError('not an object');
       } catch {
         fail(new Error(`"${command} ${args.join(' ')}" wrote a line that is not a message:\n${line.slice(0, 500)}`));
         return;
@@ -129,14 +135,25 @@ function connect({ command, args }) {
       send({ method: 'notifications/initialized' });
       return hello;
     },
-    close() {
+    /**
+     * Stops the server and waits until it is gone, so the throwaway folder is
+     * not deleted while it runs. One that does not stop when asked is stopped.
+     */
+    async close() {
       child.removeAllListeners('exit');
+      if (!child.pid || closed) return;
+      const gone = new Promise((resolve) => child.once('close', resolve));
       child.stdin.end();
       child.kill();
-      if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
-      // A server that does not stop when asked is stopped.
-      const force = setTimeout(() => child.kill('SIGKILL'), CLOSE_TIMEOUT_MS);
-      child.once('exit', () => clearTimeout(force));
+      const force = setTimeout(() => {
+        try {
+          process.kill(-child.pid, 'SIGKILL');
+        } catch {
+          // It stopped on its own in the meantime.
+        }
+      }, CLOSE_TIMEOUT_MS);
+      await gone;
+      clearTimeout(force);
     },
   };
 }
@@ -190,7 +207,7 @@ try {
       }
       protocol = hello.protocolVersion;
     } finally {
-      server.close();
+      await server.close();
     }
     launches[spec.id] = launch;
     clients.push({ id: spec.id, client: spec.client, file: spec.file, text });
@@ -232,7 +249,7 @@ try {
       }
       exchanges[id] = { label: spec.label, steps };
     } finally {
-      server.close();
+      await server.close();
     }
   }
 
