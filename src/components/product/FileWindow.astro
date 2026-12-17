@@ -1,0 +1,77 @@
+---
+// A code window that shows one example file written in every language with a
+// Language Pack, with a menu to pick the language. Each version
+// is in the HTML; all but the one the window opens in are hidden. Without
+// public/scripts/file-language.js the window shows that one version, with a
+// tag naming its language; the script swaps the tag for the menu and shows
+// the version picked. Nothing moves.
+//
+// Each version is set in its language's direction, so an Arabic file reads
+// right to left, and carries its language tag, so a screen reader and the
+// browser's fonts treat it as that language.
+import type { RecordedFile } from '@/lib/products/types';
+import type { PackLanguage } from '@/lib/pricing';
+
+interface Props {
+  file: RecordedFile;
+  /** Every language the file is written in, in menu order. */
+  languages: readonly PackLanguage[];
+  /** Recorded from, said to screen readers: "legesher 0.31.1". */
+  recordedWith: string;
+  id: string;
+}
+
+const { file, languages, recordedWith, id } = Astro.props;
+const opening = languages.find((language) => language.code === file.language);
+const optionLabel = (language: PackLanguage) => (language.code === 'en' ? language.english : `${language.native} · ${language.english}`);
+---
+
+<figure
+  class="flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface-raised shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
+  data-window="file"
+  data-file-window
+>
+  <figcaption class="sr-only">
+    {file.name}, the same program written in each of {languages.length} languages, each version run by {recordedWith}.
+  </figcaption>
+  <div class="flex items-center gap-3 border-b border-hairline bg-surface-sunk px-4 py-2">
+    <span class="flex shrink-0 gap-1.5" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+    </span>
+    <span class="flex-1 shrink-0 font-mono text-xs text-ink-muted" aria-hidden="true">{file.name}</span>
+    {opening && (
+      <span class="min-w-0 truncate rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-ink-emphasis data-[ready]:hidden" data-file-tag>
+        <span lang={opening.code} dir={opening.dir} data-file-tag-name>{opening.native}</span><span class="sr-only"> ({opening.english})</span>
+      </span>
+    )}
+    <label for={id} class="sr-only">Show {file.name} written in</label>
+    <select
+      id={id}
+      class="hidden min-w-0 max-w-[11rem] cursor-pointer truncate sm:max-w-[13rem] rounded-full border border-hairline bg-surface-muted py-1 pl-3 pr-8 text-xs font-semibold text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:block"
+      data-file-language
+    >
+      {languages.map((language) => (
+        <option value={language.code} selected={language.code === file.language}>{optionLabel(language)}</option>
+      ))}
+    </select>
+  </div>
+  {languages.map((language) => (
+    <pre
+      class="file-body min-h-[10rem] flex-1 whitespace-pre-wrap break-words px-5 py-4 text-xs leading-relaxed text-ink-body sm:text-[13px]"
+      lang={language.code}
+      dir={language.dir}
+      hidden={language.code !== file.language}
+      data-file-body={language.code}
+    >{file.languages[language.code]?.text}</pre>
+  ))}
+</figure>
+
+<style>
+  /* Noto Sans Mono has no Arabic letters; the site's own Noto Sans Arabic draws
+     them. Scripts the site serves no font for use the visitor's system font. */
+  .file-body {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
+  }
+</style>
