@@ -1,0 +1,134 @@
+---
+// legesher.io/products/mcp: the Legesher MCP server. The page leads with a
+// conversation: what a person asks their AI assistant, what Legesher checks,
+// and the program that comes back in their language, beside it. Below it,
+// what a person can ask for, and how to add the server to an assistant.
+//
+// The words are in src/lib/products/mcp.ts. The conversations are recordings
+// (src/lib/products/mcp-chats.json), and the programs, their output and each
+// assistant's setup are recorded from the published packages
+// (src/lib/products/mcp-sessions.json). No inline style attributes or
+// handlers: the two scripts are external files.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+import ConversationWindow from '@/components/product/ConversationWindow.astro';
+import { SYNTAX_CLASSES, highlightJson } from '@/lib/products/highlight';
+import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
+
+const { install, window, asks, add, handoff } = MCP;
+const linkClass =
+  'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
+const primaryButton = 'w-full !rounded-none bg-gradient-to-r from-brand-cyan to-brand-light-cyan font-semibold text-on-brand hover:brightness-95 sm:w-auto';
+const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-inverse hover:bg-inverse-hover sm:w-auto';
+---
+
+<Layout title={MCP.meta.title} description={MCP.meta.description}>
+  <Header />
+  <main>
+    <section class="overflow-x-clip pt-28 pb-16 md:pt-32 md:pb-24" aria-labelledby="product-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-5xl text-center">
+          <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-tone-coral-deep">{MCP.name}</p>
+          <h1 id="product-heading" class="text-4xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-5xl lg:text-6xl">
+            <span class="block">{MCP.headline[0]}</span>
+            <span class="block text-ink-muted">{MCP.headline[1]}</span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-subtle">{MCP.lead}</p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href={install.href} size="lg" class={primaryButton} data-install="vscode">{install.label}</ButtonLink>
+            <ButtonLink href={install.others.href} size="lg" class={darkButton}>{install.others.label}</ButtonLink>
+          </div>
+          <p class="mt-3 text-sm text-ink-subtle">{install.note}</p>
+        </div>
+
+        <div class="mt-12 rounded-3xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-3 sm:p-6 md:mt-16 lg:p-10">
+          <ConversationWindow conversations={CONVERSATIONS} words={window} id="mcp-conversation-language" />
+        </div>
+        <p class="mx-auto mt-4 max-w-3xl text-center text-sm text-ink-subtle" data-recorded-note>
+          {window.note} {window.cli.before}<a href={window.cli.href} class={linkClass}>{window.cli.label}</a>{window.cli.after}
+        </p>
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-28" aria-labelledby="product-asks-heading">
+      <div class="container mx-auto px-4">
+        <h2 id="product-asks-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{asks.heading}</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">{asks.lead}</p>
+        <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
+          {asks.items.map((ask) => (
+            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-ask>
+              <h3 class="self-start rounded-2xl rounded-bl-sm bg-wash-cyan px-4 py-2.5 text-lg font-semibold leading-snug text-ink-emphasis">{ask.say}</h3>
+              <p class="mt-4 flex-1 text-base leading-relaxed text-ink-subtle">{ask.does}</p>
+              <figure class="mt-6">
+                <div class="cw-code overflow-hidden rounded-lg bg-band px-4 py-3 text-[13px] leading-relaxed text-band-code" data-ask-example>
+                  {ask.example.map((line) => (
+                    <div class="flex min-h-[1lh] gap-4">
+                      {line.label && <span class="w-20 shrink-0 text-band-muted">{line.label}</span>}
+                      <span class="min-w-0 flex-1 whitespace-pre-wrap break-words" lang={line.lang} dir={line.dir}>{line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</span>
+                    </div>
+                  ))}
+                </div>
+                <figcaption class="mt-2 text-xs text-ink-muted">{ask.from}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="add" class="scroll-mt-24 pb-20 md:pb-28" aria-labelledby="product-add-heading">
+      <div class="container mx-auto px-4">
+        <h2 id="product-add-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{add.heading}</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">
+          {add.lead[0]}<code class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink-emphasis">{add.command}</code>{add.lead[1]} <a href={add.uv.href} class={linkClass}>{add.uv.label}</a>
+        </p>
+        <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
+          {add.clients.map((client) => (
+            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-client={client.id}>
+              <h3 class="text-xl font-semibold text-ink-emphasis">{client.client}</h3>
+              <p class="mt-2 text-base leading-relaxed text-ink-subtle">
+                {client.how}{client.file ? <Fragment>{' '}<code class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink-emphasis">{client.file}</code></Fragment> : null}.
+              </p>
+              {client.button && (
+                <div class="mt-4">
+                  <ButtonLink href={install.href} class={primaryButton} data-install="vscode">{install.label}</ButtonLink>
+                </div>
+              )}
+              <div class="mt-5 flex items-start gap-2 rounded-lg bg-band py-2 pl-4 pr-2">
+                <pre id={`setup-${client.id}`} class="cw-code min-w-0 flex-1 overflow-x-auto py-2 text-[13px] leading-relaxed text-band-code" tabindex="0" data-setup>{highlightJson(client.text).map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</pre>
+                <button
+                  type="button"
+                  class="group/copy hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-band-chip text-band-ink hover:bg-band-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral transition-colors duration-200 data-[ready]:inline-flex"
+                  aria-label={`Copy the ${client.client} setup`}
+                  data-copy={`setup-${client.id}`}
+                >
+                  <svg viewBox="0 0 24 24" class="h-4 w-4 group-data-[copied]/copy:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                  <svg viewBox="0 0 24 24" class="hidden h-4 w-4 group-data-[copied]/copy:block" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+                </button>
+                <span class="sr-only" role="status" data-copy-status></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pb-24" aria-labelledby="product-handoff-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-3xl rounded-2xl border border-hairline bg-surface px-6 py-10 text-center md:px-12">
+          <h2 id="product-handoff-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{handoff.heading}</h2>
+          <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">{handoff.text}</p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href={handoff.learn.href} size="lg" class={darkButton}>{handoff.learn.label}</ButtonLink>
+            <ButtonLink href={handoff.start.href} size="lg" class={primaryButton}>{handoff.start.label}</ButtonLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script src="/scripts/conversation.js" is:inline></script>
+  <script src="/scripts/copy-command.js" is:inline></script>
+</Layout>

@@ -1,0 +1,408 @@
+{
+  "recorded": {
+    "assistant": "Claude Opus 5.5",
+    "server": "legesher-mcp 0.3.3",
+    "script": "scripts/record-mcp-chats.mjs"
+  },
+  "chats": {
+    "ar": {
+      "ask": {
+        "date": "2026-12-04",
+        "prompt": "اكتب لي برنامج بايثون قصيرًا يجمع فواتير هذا الشهر ويعرض المجموع وأكبر فاتورة. اجعل الكود باللغة العربية. ثم اشرح لي بالعربية كيف يعمل في جملتين أو ثلاث.",
+        "calls": [
+          {
+            "tool": "translate_to_native",
+            "arguments": {
+              "source": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\ndef لخص_الفواتير(فواتير):\n    if not فواتير:\n        return 0, None\n    المجموع = sum(فواتير)\n    الأكبر = max(فواتير)\n    return المجموع, الأكبر\n\nالمجموع, الأكبر = لخص_الفواتير(فواتير_الشهر)\nprint(\"مجموع فواتير هذا الشهر:\", round(المجموع, 2))\nprint(\"أكبر فاتورة:\", الأكبر)\n",
+              "target_lang": "ar",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\nتعريف لخص_الفواتير(فواتير):\n    إذا ليس فواتير:\n        إرجاع 0, لاشيء\n    المجموع = المجموع(فواتير)\n    الأكبر = الحدالأقصى(فواتير)\n    إرجاع المجموع, الأكبر\n\nالمجموع, الأكبر = لخص_الفواتير(فواتير_الشهر)\nطَبْع(\"مجموع فواتير هذا الشهر:\", التقريب(المجموع, 2))\nطَبْع(\"أكبر فاتورة:\", الأكبر)\n",
+              "source_lang": "en",
+              "target_lang": "ar",
+              "round_trip": {
+                "round_trips": false,
+                "difference": {
+                  "line": 6,
+                  "layer": "collision",
+                  "expected": "    المجموع = sum(فواتير)",
+                  "actual": "    sum = sum(فواتير)"
+                }
+              }
+            }
+          },
+          {
+            "tool": "explain_in_language",
+            "arguments": {
+              "source": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\ndef لخص_الفواتير(فواتير):\n    if not فواتير:\n        return 0, None\n    المجموع = sum(فواتير)\n    الأكبر = max(فواتير)\n    return المجموع, الأكبر\n\nالمجموع, الأكبر = لخص_الفواتير(فواتير_الشهر)\nprint(\"مجموع فواتير هذا الشهر:\", round(المجموع, 2))\nprint(\"أكبر فاتورة:\", الأكبر)\n",
+              "explain_in": "ar"
+            },
+            "answer": {
+              "code_lang": "en",
+              "explain_in": "ar",
+              "constructs": [
+                {
+                  "construct": "def",
+                  "in_explain_lang": "تعريف"
+                },
+                {
+                  "construct": "if",
+                  "in_explain_lang": "إذا"
+                },
+                {
+                  "construct": "not",
+                  "in_explain_lang": "ليس"
+                },
+                {
+                  "construct": "return",
+                  "in_explain_lang": "إرجاع"
+                },
+                {
+                  "construct": "None",
+                  "in_explain_lang": "لاشيء"
+                },
+                {
+                  "construct": "sum",
+                  "in_explain_lang": "المجموع"
+                },
+                {
+                  "construct": "max",
+                  "in_explain_lang": "الحدالأقصى"
+                },
+                {
+                  "construct": "print",
+                  "in_explain_lang": "طَبْع"
+                },
+                {
+                  "construct": "round",
+                  "in_explain_lang": "التقريب"
+                }
+              ],
+              "valid": true
+            }
+          },
+          {
+            "tool": "translate_to_native",
+            "arguments": {
+              "source": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\ndef لخص_الفواتير(فواتير):\n    if not فواتير:\n        return 0, None\n    الإجمالي = sum(فواتير)\n    الأكبر = max(فواتير)\n    return الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nprint(\"مجموع فواتير هذا الشهر:\", round(الإجمالي, 2))\nprint(\"أكبر فاتورة:\", الأكبر)\n",
+              "target_lang": "ar",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\nتعريف لخص_الفواتير(فواتير):\n    إذا ليس فواتير:\n        إرجاع 0, لاشيء\n    الإجمالي = المجموع(فواتير)\n    الأكبر = الحدالأقصى(فواتير)\n    إرجاع الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nطَبْع(\"مجموع فواتير هذا الشهر:\", التقريب(الإجمالي, 2))\nطَبْع(\"أكبر فاتورة:\", الأكبر)\n",
+              "source_lang": "en",
+              "target_lang": "ar",
+              "round_trip": {
+                "round_trips": true,
+                "difference": null
+              }
+            }
+          }
+        ],
+        "reply": "هذا البرنامج باللغة العربية:\n\n```python\nفواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\nتعريف لخص_الفواتير(فواتير):\n    إذا ليس فواتير:\n        إرجاع 0, لاشيء\n    الإجمالي = المجموع(فواتير)\n    الأكبر = الحدالأقصى(فواتير)\n    إرجاع الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nطَبْع(\"مجموع فواتير هذا الشهر:\", التقريب(الإجمالي, 2))\nطَبْع(\"أكبر فاتورة:\", الأكبر)\n```\n\n**كيف يعمل:** نضع مبالغ فواتير الشهر في قائمة اسمها `فواتير_الشهر`، ثم نرسلها إلى الدالة `لخص_الفواتير`. إذا كانت القائمة فارغة تُرجع الدالة صفرًا و`لاشيء`، وإلا فإنها تجمع المبالغ بـ`المجموع` وتجد أكبر مبلغ بـ`الحدالأقصى`. في النهاية يطبع البرنامج الإجمالي مقرّبًا إلى منزلتين عشريتين، ثم يطبع أكبر فاتورة. مع هذه الأرقام يظهر: الإجمالي **1016.5** وأكبر فاتورة **410.25**.\n\n**ملاحظة:** سمّيتُ المتغير `المجموع` في البداية، لكن الفحص كشف أن هذا الاسم هو نفسه الكلمة العربية للدالة الجاهزة `sum`، فكان سيختلط بها عند تحويل الكود إلى الإنجليزية. لذلك غيّرتُ الاسم إلى `الإجمالي`. بعد التغيير نجح فحص الترجمة ذهابًا وإيابًا، وهذا الفحص يغطي الكلمات المحجوزة والدوال الجاهزة فقط. لم أشغّل البرنامج فعليًا، والنتيجة أعلاه محسوبة يدويًا. لتشغيله على بايثون العادية حوّله أولًا إلى الكلمات الإنجليزية، وأستطيع أن أعطيك هذه النسخة إذا أردت."
+      },
+      "fix": {
+        "date": "2026-12-04",
+        "prompt": "شغّلت هذا الكود في أول يوم من الشهر، قبل وصول أي فاتورة، فظهر لي خطأ. اشرح لي بالعربية في جملتين لماذا حدث الخطأ، وأرني الكود المصحح بالعربية.\n\n```python\nفواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nالمتوسط = الإجمالي / الطول(فواتير_الشهر)\nطَبْع(\"متوسط الفاتورة:\", المتوسط)\n```\n\n```\nالتتبع (آخر استدعاء في الأسفل):\n  الملف \"average.py\"، السطر 3، في <module>\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\nخطأالقسمةعلىالصفر: القسمة على صفر\n```",
+        "calls": [
+          {
+            "tool": "lookup_keyword_mapping",
+            "arguments": {
+              "language": "ar",
+              "terms": [
+                "if",
+                "else",
+                "sum",
+                "len",
+                "print",
+                "ZeroDivisionError"
+              ]
+            },
+            "answer": {
+              "language": "ar",
+              "words": {
+                "if": "إذا",
+                "else": "إلا",
+                "sum": "المجموع",
+                "len": "الطول",
+                "print": "طَبْع",
+                "ZeroDivisionError": "خطأالقسمةعلىالصفر"
+              }
+            }
+          },
+          {
+            "tool": "explain_in_language",
+            "arguments": {
+              "source": "فواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nإذا فواتير_الشهر:\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\n    طَبْع(\"متوسط الفاتورة:\", المتوسط)\nإلا:\n    طَبْع(\"لا توجد فواتير بعد هذا الشهر.\")\n",
+              "code_lang": "ar",
+              "explain_in": "ar"
+            },
+            "answer": {
+              "code_lang": "ar",
+              "explain_in": "ar",
+              "constructs": [
+                {
+                  "construct": "sum",
+                  "in_explain_lang": "المجموع"
+                },
+                {
+                  "construct": "if",
+                  "in_explain_lang": "إذا"
+                },
+                {
+                  "construct": "len",
+                  "in_explain_lang": "الطول"
+                },
+                {
+                  "construct": "print",
+                  "in_explain_lang": "طَبْع"
+                },
+                {
+                  "construct": "else",
+                  "in_explain_lang": "إلا"
+                }
+              ],
+              "valid": true
+            }
+          }
+        ],
+        "reply": "**سبب الخطأ:** في أول يوم من الشهر كانت `فواتير_الشهر` قائمة فارغة، فأعادت `الطول(فواتير_الشهر)` القيمة صفرًا. لذلك صار السطر 3 يحسب `0 / 0`، وبايثون لا تسمح بالقسمة على صفر فأطلقت `خطأالقسمةعلىالصفر`.\n\n**الكود بعد التصحيح:** نتأكد أولًا من وجود فواتير، ثم نحسب المتوسط.\n\n```python\nفواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nإذا فواتير_الشهر:\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\n    طَبْع(\"متوسط الفاتورة:\", المتوسط)\nإلا:\n    طَبْع(\"لا توجد فواتير بعد هذا الشهر.\")\n```\n\nتكون القائمة الفارغة \"خاطئة\" في الشرط، لذلك يكفي أن نكتب `إذا فواتير_الشهر:` دون أن نقارن طولها بالصفر. تحققتُ من صحة صياغة هذا الكود دون تشغيله. عند تشغيله اليوم سيطبع: «لا توجد فواتير بعد هذا الشهر.» وبعد وصول أول فاتورة سيحسب المتوسط كالمعتاد."
+      }
+    },
+    "hi": {
+      "ask": {
+        "date": "2026-12-18",
+        "prompt": "मेरे लिए एक छोटा पायथन प्रोग्राम लिखो जो इस महीने के सभी बिल जोड़े और कुल राशि और सबसे बड़ा बिल दिखाए। कोड हिंदी में हो। फिर मुझे हिंदी में दो-तीन वाक्यों में समझाओ कि यह कैसे काम करता है।",
+        "calls": [
+          {
+            "tool": "explain_in_language",
+            "arguments": {
+              "source": "बिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nfor राशि in बिल:\n    कुल = कुल + राशि\n    if राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nprint(\"इस महीने की कुल राशि:\", कुल)\nprint(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n",
+              "explain_in": "hi",
+              "include_translation": true
+            },
+            "answer": {
+              "code_lang": "en",
+              "explain_in": "hi",
+              "constructs": [
+                {
+                  "construct": "for",
+                  "in_explain_lang": "फ़ॉर"
+                },
+                {
+                  "construct": "in",
+                  "in_explain_lang": "में"
+                },
+                {
+                  "construct": "if",
+                  "in_explain_lang": "अगर"
+                },
+                {
+                  "construct": "print",
+                  "in_explain_lang": "प्रिंटकरना"
+                }
+              ],
+              "valid": true
+            }
+          }
+        ],
+        "reply": "यह रहा प्रोग्राम, पूरी तरह हिंदी में। कीवर्ड Legesher के हिंदी पैक से लिए गए हैं:\n\n```python\nबिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nफ़ॉर राशि में बिल:\n    कुल = कुल + राशि\n    अगर राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nप्रिंटकरना(\"इस महीने की कुल राशि:\", कुल)\nप्रिंटकरना(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n```\n\n**आउटपुट:**\n```\nइस महीने की कुल राशि: 7149\nसबसे बड़ा बिल: 3200\n```\n\n**यह कैसे काम करता है:**\nसबसे पहले `बिल` नाम की सूची में इस महीने के सारे बिल रखे जाते हैं। `कुल` शून्य से शुरू होता है, और `सबसे_बड़ा` में पहला बिल रखा जाता है। फिर `फ़ॉर ... में` लूप एक-एक बिल लेता है, उसे `कुल` में जोड़ता है, और `अगर` से देखता है कि यह बिल अब तक के सबसे बड़े बिल से बड़ा है या नहीं। बड़ा हो तो `सबसे_बड़ा` बदल जाता है। आख़िर में `प्रिंटकरना` कुल राशि और सबसे बड़ा बिल दिखाता है।\n\n**ध्यान दें:**\n- यह कोड स्टैटिक जाँच में सही निकला, लेकिन इसे चलाया नहीं गया। ऊपर का आउटपुट मैंने हाथ से गिनकर लिखा है।\n- यह हिंदी वाला रूप साधारण पायथन सीधे नहीं चला सकता। इसे चलाने के लिए पहले अंग्रेज़ी कीवर्ड वाले रूप में बदलना होगा। उसमें बस `for`, `in`, `if` और `print` बदलते हैं, नाम हिंदी में ही रहते हैं। ज़रूरत हो तो मैं वह रूप भी बना दूँ।\n- अपने असली बिल डालने के लिए बस पहली लाइन की सूची में अपनी रकमें लिख दें।"
+      },
+      "fix": {
+        "date": "2026-12-18",
+        "prompt": "मैंने यह कोड महीने के पहले दिन चलाया, जब तक कोई बिल नहीं आया था, और मुझे एक त्रुटि मिली। मुझे हिंदी में दो वाक्यों में समझाओ कि त्रुटि क्यों आई, और ठीक किया हुआ कोड हिंदी में दिखाओ।\n\n```python\nमहीने_के_बिल = []\nकुल = जोड़ना(महीने_के_बिल)\nऔसत = कुल / लंबाई(महीने_के_बिल)\nप्रिंटकरना(\"औसत बिल:\", औसत)\n```\n\n```\nTraceback (most recent call last):\n  File \"average.py\", line 3, in <module>\n    औसत = कुल / लंबाई(महीने_के_बिल)\nशून्यविभाजनत्रुटि: division by zero\n```",
+        "calls": [
+          {
+            "tool": "lookup_keyword_mapping",
+            "arguments": {
+              "language": "hi",
+              "terms": [
+                "if",
+                "else",
+                "sum",
+                "len",
+                "print",
+                "ZeroDivisionError"
+              ]
+            },
+            "answer": {
+              "language": "hi",
+              "words": {
+                "if": "अगर",
+                "else": "अन्यथा",
+                "sum": "जोड़ना",
+                "len": "लंबाई",
+                "print": "प्रिंटकरना",
+                "ZeroDivisionError": "शून्यविभाजनत्रुटि"
+              }
+            }
+          },
+          {
+            "tool": "translate_to_source",
+            "arguments": {
+              "source": "महीने_के_बिल = []\nअगर लंबाई(महीने_के_बिल) == 0:\n    प्रिंटकरना(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nअन्यथा:\n    कुल = जोड़ना(महीने_के_बिल)\n    औसत = कुल / लंबाई(महीने_के_बिल)\n    प्रिंटकरना(\"औसत बिल:\", औसत)\n",
+              "source_lang": "hi",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "महीने_के_बिल = []\nif len(महीने_के_बिल) == 0:\n    print(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nelse:\n    कुल = sum(महीने_के_बिल)\n    औसत = कुल / len(महीने_के_बिल)\n    print(\"औसत बिल:\", औसत)\n",
+              "source_lang": "hi",
+              "target_lang": "en",
+              "round_trip": {
+                "round_trips": true,
+                "difference": null
+              }
+            }
+          }
+        ],
+        "reply": "**त्रुटि क्यों आई:** `महीने_के_बिल` अभी खाली सूची है, इसलिए `लंबाई(महीने_के_बिल)` का मान 0 है (और `जोड़ना` का भी 0)। तीसरी पंक्ति में आप 0 को 0 से भाग दे रहे हैं, और पाइथन शून्य से भाग नहीं दे सकता, इसलिए उसने `शून्यविभाजनत्रुटि` दी।\n\n**ठीक किया हुआ कोड:** भाग देने से पहले देख लें कि सूची में कोई बिल है या नहीं।\n\n```python\nमहीने_के_बिल = []\nअगर लंबाई(महीने_के_बिल) == 0:\n    प्रिंटकरना(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nअन्यथा:\n    कुल = जोड़ना(महीने_के_बिल)\n    औसत = कुल / लंबाई(महीने_के_बिल)\n    प्रिंटकरना(\"औसत बिल:\", औसत)\n```\n\nमैंने यह कोड Legesher से वापस अंग्रेज़ी Python में बदलकर फिर हिंदी में बदला, और कोड बिल्कुल वैसा ही वापस आया। इस जाँच में Python के मुख्य शब्द और बिल्ट-इन फ़ंक्शन ही जाँचे गए। मैंने कोड चलाकर नहीं देखा।\n\nछोटी सलाह: `अगर लंबाई(महीने_के_बिल) == 0:` की जगह आप `अगर नहीं महीने_के_बिल:` भी लिख सकते हैं, क्योंकि Python में खाली सूची \"झूठी\" मानी जाती है। यह छोटा तरीका है, पर ऊपर वाला तरीका सीखते समय समझने में ज़्यादा आसान है। इस सलाह वाला `नहीं` (`not`) शब्द मैंने Legesher में नहीं जाँचा। इसे इस्तेमाल करने से पहले भाषा पैक में इसका सही हिंदी रूप देख लें।"
+      }
+    },
+    "es": {
+      "ask": {
+        "date": "2026-12-18",
+        "prompt": "Escríbeme un programa corto en Python que sume las facturas de este mes y muestre el total y la factura más alta. Que el código esté en español. Después explícame en español cómo funciona, en dos o tres frases.",
+        "calls": [
+          {
+            "tool": "translate_to_native",
+            "arguments": {
+              "source": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndef resumir_facturas(lista):\n    if not lista:\n        return 0, None\n    total = sum(lista)\n    mas_alta = max(lista)\n    return total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nprint(f\"Total del mes: {total:.2f} €\")\nprint(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+              "target_lang": "es",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndefinir resumir_facturas(lista):\n    si no lista:\n        devolver 0, nulo\n    total = sumar(lista)\n    mas_alta = máximo(lista)\n    devolver total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nimprimir(f\"Total del mes: {total:.2f} €\")\nimprimir(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+              "source_lang": "en",
+              "target_lang": "es",
+              "round_trip": {
+                "round_trips": false,
+                "difference": {
+                  "line": 3,
+                  "layer": "collision",
+                  "expected": "def resumir_facturas(lista):",
+                  "actual": "def resumir_facturas(list):"
+                }
+              }
+            }
+          },
+          {
+            "tool": "explain_in_language",
+            "arguments": {
+              "source": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndef resumir_facturas(lista):\n    if not lista:\n        return 0, None\n    total = sum(lista)\n    mas_alta = max(lista)\n    return total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nprint(f\"Total del mes: {total:.2f} €\")\nprint(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+              "explain_in": "es"
+            },
+            "answer": {
+              "code_lang": "en",
+              "explain_in": "es",
+              "constructs": [
+                {
+                  "construct": "def",
+                  "in_explain_lang": "definir"
+                },
+                {
+                  "construct": "if",
+                  "in_explain_lang": "si"
+                },
+                {
+                  "construct": "not",
+                  "in_explain_lang": "no"
+                },
+                {
+                  "construct": "return",
+                  "in_explain_lang": "devolver"
+                },
+                {
+                  "construct": "None",
+                  "in_explain_lang": "nulo"
+                },
+                {
+                  "construct": "sum",
+                  "in_explain_lang": "sumar"
+                },
+                {
+                  "construct": "max",
+                  "in_explain_lang": "máximo"
+                },
+                {
+                  "construct": "print",
+                  "in_explain_lang": "imprimir"
+                }
+              ],
+              "valid": true
+            }
+          },
+          {
+            "tool": "translate_to_native",
+            "arguments": {
+              "source": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndef resumir_facturas(importes):\n    if not importes:\n        return 0, None\n    total = sum(importes)\n    mas_alta = max(importes)\n    return total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nprint(f\"Total del mes: {total:.2f} €\")\nprint(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+              "target_lang": "es",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndefinir resumir_facturas(importes):\n    si no importes:\n        devolver 0, nulo\n    total = sumar(importes)\n    mas_alta = máximo(importes)\n    devolver total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nimprimir(f\"Total del mes: {total:.2f} €\")\nimprimir(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+              "source_lang": "en",
+              "target_lang": "es",
+              "round_trip": {
+                "round_trips": true,
+                "difference": null
+              }
+            }
+          }
+        ],
+        "reply": "Este es el programa, con las palabras clave y los nombres en español:\n\n```python\nfacturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndefinir resumir_facturas(importes):\n    si no importes:\n        devolver 0, nulo\n    total = sumar(importes)\n    mas_alta = máximo(importes)\n    devolver total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nimprimir(f\"Total del mes: {total:.2f} €\")\nimprimir(f\"Factura más alta: {mas_alta:.2f} €\")\n```\n\nResultado:\n```\nTotal del mes: 819.54 €\nFactura más alta: 342.00 €\n```\n\n**Cómo funciona:** La función `resumir_facturas` recibe la lista de importes del mes. Si la lista está vacía, devuelve 0 y `nulo`. Si no, usa `sumar` para calcular el total y `máximo` para encontrar la factura más alta. Al final, `imprimir` muestra los dos valores con dos decimales y el símbolo del euro.\n\n**Notas:**\n- **Cómo ejecutarlo:** Python normal no entiende `definir`, `si` o `imprimir`. Este código se ejecuta con Legesher, o lo puedes pasar a la forma estándar con `def`, `if`, `return`, `None`, `sum`, `max` y `print`. Comprobé que la traducción de español a inglés y de vuelta da exactamente el mismo código, pero no lo he ejecutado; el resultado de arriba lo calculé a mano.\n- **El nombre `lista`:** Primero llamé `lista` al parámetro, pero esa palabra es la traducción reservada de `list`. Al volver al inglés se habría convertido en `list` y el programa habría cambiado. Por eso lo llamé `importes`.\n- **Tus datos:** Cambia los números de `facturas` por las facturas reales de este mes."
+      },
+      "fix": {
+        "date": "2026-12-18",
+        "prompt": "Ejecuté este código el primer día del mes, antes de que llegara ninguna factura, y me dio un error. Explícame en español, en dos frases, por qué ocurrió y muéstrame el código corregido en español.\n\n```python\nfacturas_del_mes = []\ntotal = sumar(facturas_del_mes)\npromedio = total / longitud(facturas_del_mes)\nimprimir(\"Factura promedio:\", promedio)\n```\n\n```\nRastreo (llamada más reciente al final):\n  Archivo \"average.py\", línea 3, en <module>\n    promedio = total / longitud(facturas_del_mes)\nerrordedivisiónporcero: división por cero\n```",
+        "calls": [
+          {
+            "tool": "lookup_keyword_mapping",
+            "arguments": {
+              "language": "es",
+              "terms": [
+                "if",
+                "else",
+                "len",
+                "sum",
+                "print",
+                "ZeroDivisionError",
+                "not"
+              ]
+            },
+            "answer": {
+              "language": "es",
+              "words": {
+                "if": "si",
+                "else": "sino",
+                "not": "no",
+                "len": "longitud",
+                "sum": "sumar",
+                "print": "imprimir",
+                "ZeroDivisionError": "errordedivisiónporcero"
+              }
+            }
+          },
+          {
+            "tool": "translate_to_source",
+            "arguments": {
+              "source": "facturas_del_mes = []\ntotal = sumar(facturas_del_mes)\nsi facturas_del_mes:\n    promedio = total / longitud(facturas_del_mes)\n    imprimir(\"Factura promedio:\", promedio)\nsino:\n    imprimir(\"Todavía no hay facturas este mes.\")\n",
+              "source_lang": "es",
+              "verify_round_trip": true
+            },
+            "answer": {
+              "translated_source": "facturas_del_mes = []\ntotal = sum(facturas_del_mes)\nif facturas_del_mes:\n    promedio = total / len(facturas_del_mes)\n    print(\"Factura promedio:\", promedio)\nelse:\n    print(\"Todavía no hay facturas este mes.\")\n",
+              "source_lang": "es",
+              "target_lang": "en",
+              "round_trip": {
+                "round_trips": true,
+                "difference": null
+              }
+            }
+          }
+        ],
+        "reply": "La lista `facturas_del_mes` estaba vacía, así que `longitud(facturas_del_mes)` devolvió `0` y el programa intentó calcular `0 / 0`. Python no permite dividir por cero y por eso lanzó `errordedivisiónporcero`.\n\n**Código corregido:**\n\n```python\nfacturas_del_mes = []\ntotal = sumar(facturas_del_mes)\nsi facturas_del_mes:\n    promedio = total / longitud(facturas_del_mes)\n    imprimir(\"Factura promedio:\", promedio)\nsino:\n    imprimir(\"Todavía no hay facturas este mes.\")\n```\n\n`si facturas_del_mes:` solo es verdadero cuando la lista tiene al menos un elemento. Así, la división solo se hace cuando hay facturas. Comprobé que el código corregido se traduce correctamente a Python con palabras clave en inglés y vuelve igual al español."
+      }
+    }
+  }
+}

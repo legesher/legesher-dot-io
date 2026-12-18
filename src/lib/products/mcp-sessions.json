@@ -1,0 +1,146 @@
+{
+  "recorded": {
+    "server": "legesher-mcp 0.3.3",
+    "cli": "legesher 0.31.1",
+    "packs": "legesher-i18n 0.31.1",
+    "command": "uvx legesher-mcp",
+    "python": "3.13.13",
+    "platform": "macOS",
+    "date": "2026-12-18",
+    "script": "scripts/record-mcp-sessions.mjs"
+  },
+  "clients": [
+    {
+      "id": "vscode",
+      "client": "VS Code",
+      "file": ".vscode/mcp.json",
+      "text": "{\n  \"servers\": {\n    \"legesher\": {\n      \"type\": \"stdio\",\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
+    },
+    {
+      "id": "claude-code",
+      "client": "Claude Code",
+      "text": "claude mcp add legesher -- uvx legesher-mcp"
+    },
+    {
+      "id": "claude-desktop",
+      "client": "Claude Desktop",
+      "file": "claude_desktop_config.json",
+      "text": "{\n  \"mcpServers\": {\n    \"legesher\": {\n      \"command\": \"uvx\",\n      \"args\": [\"legesher-mcp\"]\n    }\n  }\n}"
+    },
+    {
+      "id": "zed",
+      "client": "Zed",
+      "file": "settings.json",
+      "text": "{\n  \"context_servers\": {\n    \"legesher\": {\n      \"command\": {\n        \"path\": \"uvx\",\n        \"args\": [\"legesher-mcp\"]\n      }\n    }\n  }\n}"
+    }
+  ],
+  "answers": {
+    "teammate": {
+      "translated_source": "फ़ॉर bill में bills:\n    अगर bill > 100:\n        प्रिंटकरना(bill)\n",
+      "source_lang": "en",
+      "target_lang": "hi",
+      "round_trip": {
+        "round_trips": true,
+        "difference": null
+      }
+    },
+    "word-ar": {
+      "language": "ar",
+      "words": {
+        "len": "الطول"
+      }
+    },
+    "word-hi": {
+      "language": "hi",
+      "words": {
+        "len": "लंबाई"
+      }
+    },
+    "word-es": {
+      "language": "es",
+      "words": {
+        "len": "longitud"
+      }
+    }
+  },
+  "programs": {
+    "ar": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\nتعريف لخص_الفواتير(فواتير):\n    إذا ليس فواتير:\n        إرجاع 0, لاشيء\n    الإجمالي = المجموع(فواتير)\n    الأكبر = الحدالأقصى(فواتير)\n    إرجاع الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nطَبْع(\"مجموع فواتير هذا الشهر:\", التقريب(الإجمالي, 2))\nطَبْع(\"أكبر فاتورة:\", الأكبر)\n",
+        "english": "فواتير_الشهر = [120.5, 340.0, 89.75, 410.25, 56.0]\n\ndef لخص_الفواتير(فواتير):\n    if not فواتير:\n        return 0, None\n    الإجمالي = sum(فواتير)\n    الأكبر = max(فواتير)\n    return الإجمالي, الأكبر\n\nالإجمالي, الأكبر = لخص_الفواتير(فواتير_الشهر)\nprint(\"مجموع فواتير هذا الشهر:\", round(الإجمالي, 2))\nprint(\"أكبر فاتورة:\", الأكبر)\n",
+        "command": "legesher run invoices.py --lang ar",
+        "exit": 0,
+        "output": "مجموع فواتير هذا الشهر: 1016.5\nأكبر فاتورة: 410.25"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "فواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nالمتوسط = الإجمالي / الطول(فواتير_الشهر)\nطَبْع(\"متوسط الفاتورة:\", المتوسط)\n",
+        "english": "فواتير_الشهر = []\nالإجمالي = sum(فواتير_الشهر)\nالمتوسط = الإجمالي / len(فواتير_الشهر)\nprint(\"متوسط الفاتورة:\", المتوسط)\n",
+        "command": "legesher run average.py --lang ar",
+        "exit": 1,
+        "output": "التتبع (آخر استدعاء في الأسفل):\n  الملف \"average.py\"، السطر 3، في <module>\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\nخطأالقسمةعلىالصفر: القسمة على صفر"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "فواتير_الشهر = []\nالإجمالي = المجموع(فواتير_الشهر)\nإذا فواتير_الشهر:\n    المتوسط = الإجمالي / الطول(فواتير_الشهر)\n    طَبْع(\"متوسط الفاتورة:\", المتوسط)\nإلا:\n    طَبْع(\"لا توجد فواتير بعد هذا الشهر.\")\n",
+        "english": "فواتير_الشهر = []\nالإجمالي = sum(فواتير_الشهر)\nif فواتير_الشهر:\n    المتوسط = الإجمالي / len(فواتير_الشهر)\n    print(\"متوسط الفاتورة:\", المتوسط)\nelse:\n    print(\"لا توجد فواتير بعد هذا الشهر.\")\n",
+        "command": "legesher run average.py --lang ar",
+        "exit": 0,
+        "output": "لا توجد فواتير بعد هذا الشهر."
+      }
+    },
+    "hi": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "बिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nफ़ॉर राशि में बिल:\n    कुल = कुल + राशि\n    अगर राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nप्रिंटकरना(\"इस महीने की कुल राशि:\", कुल)\nप्रिंटकरना(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n",
+        "english": "बिल = [1200, 450, 3200, 799, 1500]\n\nकुल = 0\nसबसे_बड़ा = बिल[0]\n\nfor राशि in बिल:\n    कुल = कुल + राशि\n    if राशि > सबसे_बड़ा:\n        सबसे_बड़ा = राशि\n\nprint(\"इस महीने की कुल राशि:\", कुल)\nprint(\"सबसे बड़ा बिल:\", सबसे_बड़ा)\n",
+        "command": "legesher run invoices.py --lang hi",
+        "exit": 0,
+        "output": "इस महीने की कुल राशि: 7149\nसबसे बड़ा बिल: 3200"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "महीने_के_बिल = []\nकुल = जोड़ना(महीने_के_बिल)\nऔसत = कुल / लंबाई(महीने_के_बिल)\nप्रिंटकरना(\"औसत बिल:\", औसत)\n",
+        "english": "महीने_के_बिल = []\nकुल = sum(महीने_के_बिल)\nऔसत = कुल / len(महीने_के_बिल)\nprint(\"औसत बिल:\", औसत)\n",
+        "command": "legesher run average.py --lang hi",
+        "exit": 1,
+        "output": "Traceback (most recent call last):\n  File \"average.py\", line 3, in <module>\n    औसत = कुल / लंबाई(महीने_के_बिल)\nशून्यविभाजनत्रुटि: division by zero"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "महीने_के_बिल = []\nअगर लंबाई(महीने_के_बिल) == 0:\n    प्रिंटकरना(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nअन्यथा:\n    कुल = जोड़ना(महीने_के_बिल)\n    औसत = कुल / लंबाई(महीने_के_बिल)\n    प्रिंटकरना(\"औसत बिल:\", औसत)\n",
+        "english": "महीने_के_बिल = []\nif len(महीने_के_बिल) == 0:\n    print(\"इस महीने अभी तक कोई बिल नहीं आया है।\")\nelse:\n    कुल = sum(महीने_के_बिल)\n    औसत = कुल / len(महीने_के_बिल)\n    print(\"औसत बिल:\", औसत)\n",
+        "command": "legesher run average.py --lang hi",
+        "exit": 0,
+        "output": "इस महीने अभी तक कोई बिल नहीं आया है।"
+      }
+    },
+    "es": {
+      "ask": {
+        "file": "invoices.py",
+        "code": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndefinir resumir_facturas(importes):\n    si no importes:\n        devolver 0, nulo\n    total = sumar(importes)\n    mas_alta = máximo(importes)\n    devolver total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nimprimir(f\"Total del mes: {total:.2f} €\")\nimprimir(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+        "english": "facturas = [120.50, 89.99, 342.00, 56.75, 210.30]\n\ndef resumir_facturas(importes):\n    if not importes:\n        return 0, None\n    total = sum(importes)\n    mas_alta = max(importes)\n    return total, mas_alta\n\ntotal, mas_alta = resumir_facturas(facturas)\nprint(f\"Total del mes: {total:.2f} €\")\nprint(f\"Factura más alta: {mas_alta:.2f} €\")\n",
+        "command": "legesher run invoices.py --lang es",
+        "exit": 0,
+        "output": "Total del mes: 819.54 €\nFactura más alta: 342.00 €"
+      },
+      "broken": {
+        "file": "average.py",
+        "code": "facturas_del_mes = []\ntotal = sumar(facturas_del_mes)\npromedio = total / longitud(facturas_del_mes)\nimprimir(\"Factura promedio:\", promedio)\n",
+        "english": "facturas_del_mes = []\ntotal = sum(facturas_del_mes)\npromedio = total / len(facturas_del_mes)\nprint(\"Factura promedio:\", promedio)\n",
+        "command": "legesher run average.py --lang es",
+        "exit": 1,
+        "output": "Rastreo (llamada más reciente al final):\n  Archivo \"average.py\", línea 3, en <module>\n    promedio = total / longitud(facturas_del_mes)\nerrordedivisiónporcero: división por cero"
+      },
+      "fix": {
+        "file": "average.py",
+        "code": "facturas_del_mes = []\ntotal = sumar(facturas_del_mes)\nsi facturas_del_mes:\n    promedio = total / longitud(facturas_del_mes)\n    imprimir(\"Factura promedio:\", promedio)\nsino:\n    imprimir(\"Todavía no hay facturas este mes.\")\n",
+        "english": "facturas_del_mes = []\ntotal = sum(facturas_del_mes)\nif facturas_del_mes:\n    promedio = total / len(facturas_del_mes)\n    print(\"Factura promedio:\", promedio)\nelse:\n    print(\"Todavía no hay facturas este mes.\")\n",
+        "command": "legesher run average.py --lang es",
+        "exit": 0,
+        "output": "Todavía no hay facturas este mes."
+      }
+    }
+  }
+}

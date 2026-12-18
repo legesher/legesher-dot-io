@@ -1,0 +1,885 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as spec from '../../scripts/mcp-sessions.spec.mjs';
+import { stripTags } from './html-text';
+import { LINKS } from './links';
+import { PACK_LANGUAGES } from './pricing';
+import { CHATS, SESSIONS, checkOf, conversationIn, replyParts, type Call, type Conversation, type Scene } from './products/conversation';
+import { highlightJson, linesOf } from './products/highlight';
+import { CONVERSATIONS, MCP, MCP_PYPI, RECORDED_ON, UV_INSTALL, vscodeInstallLink } from './products/mcp';
+
+// /products/mcp shows real conversations with an AI assistant that has the
+// Legesher MCP server, and the programs in them run by the published CLI.
+// These guards keep four promises. The recordings are what the recorders
+// make from their spec (scripts/mcp-sessions.spec.mjs): its languages, its
+// prompts, its versions, no trace of the machine they ran on. What the page
+// says about a recording is true of it: each "Legesher" line describes the
+// answer the server gave, each excerpt is a paragraph of the reply, each
+// program is the one in the reply and ran as shown. The install button opens
+// VS Code on the setup the package's README gives. And the built page holds
+// every conversation finished and readable, so a visitor with no script, a
+// narrow screen or reduced motion sees and hears all of it. What an assistant
+// says can only be checked by recording again (`npm run record:mcp-chats`);
+// `npm run record:mcp` asks the server every request again and fails when an
+// answer differs.
+
+type Client = { id: string; client: string; file?: string; command?: boolean };
+const LANGUAGES = spec.LANGUAGES as string[];
+const PROMPTS = spec.PROMPTS as Record<string, { ask: string; fix: string }>;
+const BROKEN = spec.BROKEN as Record<string, string>;
+const EXCERPTS = spec.EXCERPTS as Record<string, { ask: string | null; fix: string | null }>;
+const CLIENTS = spec.CLIENTS as Client[];
+const FILES = spec.FILES as { ask: string; fix: string };
+
+const root = join(import.meta.dirname, '..', '..');
+const read = (path: string) => readFileSync(join(root, path), 'utf-8');
+const languageOf = (code: string) => PACK_LANGUAGES.find((language) => language.code === code)!;
+const each = LANGUAGES.map((code) => [languageOf(code)?.english ?? code, code] as const);
+const scenes = (conversation: Conversation): [string, Scene][] => [
+  ['asking for a program', conversation.ask],
+  ['asking about an error', conversation.fix],
+];
+// A sentence the page writes, without the backticks that mark its words of code.
+const plain = (text: string) => text.replaceAll('`', '');
+const said = (scene: Scene) => scene.excerpt.map((part) => part.text).join('');
+
+describe('the conversations /products/mcp shows', () => {
+  it('are recorded in the languages the spec lists, and no other', () => {
+    expect(Object.keys(CHATS.chats)).toEqual(LANGUAGES);
+    expect(Object.keys(SESSIONS.programs)).toEqual(LANGUAGES);
+    expect(CONVERSATIONS.map((conversation) => conversation.language.code)).toEqual(LANGUAGES);
+  });
+
+  it('were recorded with the assistant, the server and the CLI the spec pins', () => {
+    expect(CHATS.recorded.assistant).toBe(spec.ASSISTANT);
+    expect(CHATS.recorded.server).toBe(`${spec.PACKAGE} ${spec.VERSION}`);
+    expect(SESSIONS.recorded.server).toBe(`${spec.PACKAGE} ${spec.VERSION}`);
+    expect(SESSIONS.recorded.cli).toBe(`legesher ${spec.CLI_VERSION}`);
+    expect(SESSIONS.recorded.command).toBe(`uvx ${spec.PACKAGE}`);
+  });
+
+  it('show no trace of the machine they were recorded on, and no character lost in recording', () => {
+    for (const [name, recording] of [['mcp-chats.json', CHATS], ['mcp-sessions.json', SESSIONS]] as const) {
+      const text = JSON.stringify(recording);
+      expect(text, `${name} names a folder on the recording machine`).not.toMatch(/\/Users\/|\/home\/|\/private\/|\/var\/folders|\/tmp\//);
+      expect(text, `${name} holds a replacement character`).not.toContain(String.fromCodePoint(0xfffd));
+    }
+  });
+
+  describe.each(each)('%s', (_, code) => {
+    const chats = CHATS.chats[code];
+    const programs = SESSIONS.programs[code];
+    const conversation = CONVERSATIONS.find((entry) => entry.language.code === code)!;
+
+    it('opens with the spec\'s request, and asks about the error the CLI printed', () => {
+      expect(chats.ask.prompt).toBe(PROMPTS[code].ask);
+      expect(programs.broken.code).toBe(BROKEN[code]);
+      expect(programs.broken.exit, 'the program the person asks about fails').not.toBe(0);
+      expect(chats.fix.prompt).toBe(spec.fixPrompt(code, programs.broken.output));
+    });
+
+    it('runs the program in each reply, under the spec\'s file names', () => {
+      expect(programs.ask.code.trimEnd()).toBe(spec.codeIn(chats.ask.reply).trimEnd());
+      expect(programs.fix.code.trimEnd()).toBe(spec.codeIn(chats.fix.reply).trimEnd());
+      expect([programs.ask.file, programs.broken.file, programs.fix.file]).toEqual([FILES.ask, FILES.fix, FILES.fix]);
+      for (const program of [programs.ask, programs.broken, programs.fix]) {
+        expect(program.command).toBe(`legesher run ${program.file} --lang ${code}`);
+        expect(program.output.trim(), `${program.file} printed something`).not.toBe('');
+      }
+      expect([programs.ask.exit, programs.fix.exit], 'the programs in the replies run').toEqual([0, 0]);
+    });
+
+    // An amount is a figure of two digits or more, or one with a decimal
+    // point. A reply reasons with single digits ("0 / 0", "line 3") in words
+    // of its own, and those are not held to the program.
+    it('states no amount in a reply that its program does not hold or print', () => {
+      for (const [chat, ran] of [[chats.ask, [programs.ask]], [chats.fix, [programs.broken, programs.fix]]] as const) {
+        const known = ran.map((program) => `${program.code}\n${program.output}`).join('\n');
+        const amounts = [...chat.reply.matchAll(/\d+[.,]\d+|\d{2,}/g)].map((match) => match[0]);
+        for (const amount of amounts) expect(known, `the reply says ${amount}`).toContain(amount);
+        if (ran[0] === programs.ask) expect(amounts.length, 'the first reply states amounts').toBeGreaterThan(2);
+      }
+    });
+
+    it('used only the server\'s tools, and asked about code in this language', () => {
+      for (const call of [...chats.ask.calls, ...chats.fix.calls]) {
+        expect(['translate_to_native', 'translate_to_source', 'explain_in_language', 'lookup_keyword_mapping']).toContain(call.tool);
+        const named = [call.arguments.target_lang, call.arguments.source_lang, call.arguments.explain_in, call.arguments.language].filter(Boolean);
+        expect(named, `${call.tool} names ${code}`).toContain(code);
+      }
+    });
+
+    it.each(scenes(conversation))('when %s, shows the person\'s words, a paragraph of the reply, and its program', (_, scene) => {
+      const chat = scene === conversation.ask ? chats.ask : chats.fix;
+      const program = scene === conversation.ask ? programs.ask : programs.fix;
+      expect(chat.prompt.startsWith(scene.prompt), 'the words shown open the prompt').toBe(true);
+      const heading = scene === conversation.ask ? EXCERPTS[code].ask : EXCERPTS[code].fix;
+      expect(replyParts(spec.excerptOf(chat.reply, heading))).toEqual(scene.excerpt);
+      expect(chat.reply.replace(/\*\*|`/g, ''), 'the excerpt is in the reply').toContain(said(scene));
+      expect(scene.program.lines.map((line) => line.map((part) => part.text).join('')).join('\n')).toBe(program.code.trimEnd());
+      expect(scene.program.lines.flat().some((part) => part.role === 'keyword'), 'the program is coloured').toBe(true);
+      expect(scene.program.output.join('\n')).toBe(program.output);
+      expect(scene.program.failed).toBe(false);
+    });
+
+    it('shows the failing program and its error as the person sent them', () => {
+      const sent = conversation.fix.sent!;
+      expect(`${sent.code}\n`).toBe(BROKEN[code]);
+      expect(sent.output.join('\n')).toBe(programs.broken.output);
+      expect(sent.failed).toBe(true);
+      expect(conversation.ask.sent).toBeUndefined();
+    });
+
+    it('says of each answer from the server what that answer says', () => {
+      for (const [chat, scene] of [[chats.ask, conversation.ask], [chats.fix, conversation.fix]] as const) {
+        expect(scene.checks).toHaveLength(chat.calls.length);
+        chat.calls.forEach((call, index) => {
+          const check = scene.checks[index];
+          const trip = call.answer.round_trip;
+          if (trip) expect(check.ok, `${call.tool}: ${check.text}`).toBe(trip.round_trips);
+          if (trip?.round_trips) expect(check.text).toContain('came back the same');
+          if (trip && !trip.round_trips) {
+            const { expected, actual } = trip.difference!;
+            const [, name, python] = check.text.match(/^Name clash: `(.+?)` is already the \S+ word for Python's `(.+?)`\.$/)!;
+            expect(expected, 'the name is in the line the person wrote').toContain(name);
+            expect(actual, 'the Python word is in the line that came back').toContain(python);
+            expect(actual).not.toContain(name);
+          }
+          if (call.tool === 'explain_in_language') expect(check.text).toContain(`each of the ${call.answer.constructs!.length} Python words`);
+          if (call.tool === 'lookup_keyword_mapping') {
+            for (const [, native, python] of check.text.matchAll(/`(.+?)` for (\w+)/g)) expect(call.answer.words![python]).toBe(native);
+          }
+        });
+        expect(scene.checks.at(-1)!.ok, 'the exchange does not end on a failed check').toBe(true);
+      }
+    });
+
+    it('names its own language, and no other, in every sentence about it', () => {
+      const { english } = conversation.language;
+      const others = LANGUAGES.map((other) => languageOf(other).english).filter((name) => name !== english);
+      const sentences = [...conversation.moments.flatMap((moment) => [moment.title, moment.caption]), ...conversation.ask.checks.map((check) => check.text), ...conversation.fix.checks.map((check) => check.text)];
+      for (const sentence of sentences) for (const other of others) expect(sentence, `a ${english} sentence names ${other}`).not.toContain(other);
+      expect(conversation.moments[0].title).toBe(`Ask in ${english}`);
+      for (const moment of conversation.moments) expect(moment.caption, `the "${moment.title}" caption names ${english}`).toContain(english);
+      for (const [chat, scene] of [[chats.ask, conversation.ask], [chats.fix, conversation.fix]] as const) {
+        chat.calls.forEach((call, index) => {
+          const { text } = scene.checks[index];
+          if (call.tool === 'translate_to_native' && call.answer.round_trip?.round_trips) expect(text).toBe(`Put the code into ${english} and back again. It came back the same.`);
+          if (call.tool === 'translate_to_source' && call.answer.round_trip?.round_trips) expect(text).toBe("Put the code into Python's English words and back again. It came back the same.");
+          if (call.tool === 'explain_in_language') expect(text).toContain(`Looked up the ${english} word for each of`);
+          if (call.tool === 'lookup_keyword_mapping') expect(text).toContain(`Looked up Python's words in ${english}:`);
+          if (call.tool !== 'explain_in_language' || index > 0 || !call.answer.valid) expect(text, 'only a first answer that says so is called valid').not.toContain('valid Python');
+        });
+      }
+    });
+
+    it('claims in its second moment only what an answer says', () => {
+      const answers = chats.ask.calls.map((call) => call.answer);
+      const caption = conversation.moments[1].caption;
+      if (/valid Python/.test(caption)) expect(answers.some((answer) => answer.valid === true), 'an answer said the code is valid').toBe(true);
+      if (/back|same|round/.test(caption)) expect(answers.some((answer) => answer.round_trip?.round_trips), 'an answer made the round trip').toBe(true);
+      if (/checks again/.test(caption)) {
+        const clashAt = answers.findIndex((answer) => answer.round_trip?.round_trips === false);
+        expect(clashAt).toBeGreaterThanOrEqual(0);
+        expect(answers.slice(clashAt + 1).some((answer) => answer.round_trip?.round_trips), 'the code was checked again after the clash, and passed').toBe(true);
+      }
+      if (/word for each Python word/.test(caption)) expect(chats.ask.calls.some((call) => call.tool === 'explain_in_language')).toBe(true);
+    });
+
+    it('names in its second moment what Legesher found', () => {
+      const clash = conversation.ask.checks.find((check) => !check.ok);
+      const caption = conversation.moments[1].caption;
+      if (clash) expect(caption).toContain(clash.text.replace('Name clash: ', ''));
+      else expect(caption).not.toContain('clash');
+      expect(conversation.moments.map((moment) => moment.id)).toEqual(['ask', 'check', 'run', 'fix']);
+      for (const moment of conversation.moments) expect(moment.caption.split('`').length % 2, `"${moment.caption}" closes every backtick`).toBe(1);
+    });
+  });
+
+  it('refuses to describe an answer it has no words for', () => {
+    const arabic = languageOf('ar');
+    const call = (tool: string, answer: Call['answer']): Call => ({ tool, arguments: {}, answer });
+    expect(() => checkOf(call('a_new_tool', {}), arabic, true)).toThrow(/a_new_tool/);
+    const other = { round_trips: false, difference: { line: 1, layer: 'syntax', expected: 'a', actual: 'b' } };
+    expect(() => checkOf(call('translate_to_native', { round_trip: other }), arabic, true)).toThrow(/syntax/);
+    const clash = { round_trips: false, difference: { line: 2, layer: 'collision', expected: 'x = lista(y)', actual: 'x = list(y)' } };
+    expect(checkOf(call('translate_to_native', { round_trip: clash }), languageOf('es'), true)).toEqual({ ok: false, text: 'Name clash: `lista` is already the Spanish word for Python\'s `list`.' });
+    expect(() => conversationIn('xx', { ask: null, fix: null })).toThrow(/xx/);
+  });
+
+  it('reads bold and code in a reply, and nothing else, as marks', () => {
+    expect(replyParts('**a** b `c` d')).toEqual([
+      { text: 'a', kind: 'bold' },
+      { text: ' b ', kind: 'text' },
+      { text: 'c', kind: 'code' },
+      { text: ' d', kind: 'text' },
+    ]);
+    for (const conversation of CONVERSATIONS) for (const [, scene] of scenes(conversation)) expect(said(scene), 'no mark is left in an excerpt').not.toMatch(/\*\*|`/);
+  });
+});
+
+// Editors the site does not name, spelled from their letters so this file
+// does not name them either.
+const UNNAMED = [[99, 117, 114, 115, 111, 114], [119, 105, 110, 100, 115, 117, 114, 102]].map((letters) => String.fromCodePoint(...letters));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+describe('what /products/mcp says', () => {
+  const sentences = [
+    ...Object.values(MCP.meta),
+    ...MCP.headline,
+    MCP.lead,
+    MCP.install.label,
+    MCP.install.note,
+    MCP.install.others.label,
+    ...Object.values(MCP.window).flatMap((value) => (typeof value === 'string' ? [value] : Object.values(value))),
+    MCP.asks.heading,
+    MCP.asks.lead,
+    ...MCP.asks.items.flatMap((ask) => [ask.say, ask.does, ask.from]),
+    MCP.add.heading,
+    ...MCP.add.lead,
+    ...MCP.add.clients.map((client) => client.how),
+    MCP.handoff.heading,
+    MCP.handoff.text,
+    ...CONVERSATIONS.flatMap((conversation) => [...conversation.moments.flatMap((moment) => [moment.title, moment.caption]), ...conversation.ask.checks.map((check) => check.text), ...conversation.fix.checks.map((check) => check.text)]),
+  ];
+
+  it.each(sentences.map((sentence) => [sentence]))('%s', (sentence) => {
+    expect([0x2013, 0x2014].some((dash) => sentence.includes(String.fromCodePoint(dash))), 'no long dash').toBe(false);
+    expect(sentence, 'no price').not.toMatch(/[$€£]\s?\d|\bUSD\b|per month|a month|\/mo\b/i);
+    expect(sentence, 'no listing that is not live').not.toMatch(/registry|marketplace|extension/i);
+    expect(UNNAMED.some((editor) => sentence.toLowerCase().includes(editor)), 'no editor the site does not name').toBe(false);
+  });
+
+  it('dates the conversations from the recording', () => {
+    const days = [...new Set(Object.values(CHATS.chats).flatMap((chat) => [chat.ask.date, chat.fix.date]))].sort();
+    for (const day of days) expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // The recordings so far fall in one month; said here a second way, day by day.
+    expect(new Set(days.map((day) => day.slice(0, 7))).size).toBe(1);
+    const numbers = days.map((day) => String(Number(day.slice(8))));
+    const listed = numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers[0];
+    expect(RECORDED_ON).toBe(`${listed} ${MONTHS[Number(days[0].slice(5, 7)) - 1]} ${days[0].slice(0, 4)}`);
+    expect(MCP.window.note).toContain(RECORDED_ON);
+    expect(MCP.window.note).toContain(spec.ASSISTANT);
+    expect(MCP.window.note).toContain(`${spec.PACKAGE} ${spec.VERSION}`);
+    expect(MCP.window.note).toContain(`legesher ${spec.CLI_VERSION}`);
+  });
+
+  it('counts the languages from the Language Packs', () => {
+    expect(MCP.asks.lead).toContain(`any of ${PACK_LANGUAGES.length} languages`);
+  });
+
+  it('shows only recorded examples under what a person can ask for', () => {
+    const [write, fail, teammate, word] = MCP.asks.items.map((ask) => ask.example.map((line) => line.parts.map((part) => part.text).join('')));
+    const spanish = SESSIONS.programs.es;
+    expect(spanish.ask.code, 'the lines are consecutive lines of the Spanish program').toContain(write.join('\n'));
+    expect(write.length).toBeGreaterThan(1);
+    expect(fail).toEqual([spanish.broken.output.split('\n').at(-1)]);
+    expect(teammate.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
+    // The card says Legesher checks that changing the file back gives the same
+    // file: the request asked for that check, and here it passed. It does not
+    // say every file comes back the same, because a name that clashes does not.
+    expect((spec.REQUESTS as Record<string, { arguments: Record<string, unknown> }>).teammate.arguments.verify_round_trip).toBe(true);
+    expect(SESSIONS.answers.teammate.round_trip?.round_trips).toBe(true);
+    expect(MCP.asks.items[2].does).toContain('checks that changing it back gives the same file');
+    expect(MCP.asks.items.map((ask) => ask.does).join(' ')).not.toMatch(/always|every file|gives the same file\.$/);
+    expect(word).toEqual(LANGUAGES.map((code) => SESSIONS.answers[`word-${code}`].words!.len));
+    expect(MCP.asks.items[3].example.map((line) => line.label)).toEqual(LANGUAGES.map((code) => languageOf(code).english));
+  });
+
+  it('offers each assistant the spec lists, with the setup the recorder read from the README', () => {
+    expect(MCP.add.clients.map((client) => [client.id, client.client, client.file])).toEqual(CLIENTS.map((client) => [client.id, client.client, client.file]));
+    expect(SESSIONS.clients.map((client) => client.id)).toEqual(CLIENTS.map((client) => client.id));
+    for (const client of CLIENTS) {
+      const shown = MCP.add.clients.find((entry) => entry.id === client.id)!;
+      expect(spec.launchOf(client, shown.text), `${client.client} starts the server with the page's command`).toEqual({ command: 'uvx', args: [spec.PACKAGE] });
+      expect(shown.text, 'the optional entry is left out').not.toContain(`"${spec.OPTIONAL_KEY}"`);
+    }
+    expect(MCP.add.command).toBe(`uvx ${spec.PACKAGE}`);
+    expect(MCP.add.clients.filter((client) => client.button).map((client) => client.id)).toEqual(['vscode']);
+  });
+
+  it('opens VS Code on the server exactly as the recorded VS Code setup names it', () => {
+    const link = MCP.install.href;
+    expect(link.startsWith('vscode:mcp/install?')).toBe(true);
+    const sent = JSON.parse(decodeURIComponent(link.slice('vscode:mcp/install?'.length)));
+    const config = JSON.parse(SESSIONS.clients.find((client) => client.id === 'vscode')!.text);
+    expect(sent).toEqual({ name: spec.SERVER_NAME, ...config.servers[spec.SERVER_NAME] });
+    expect([sent.command, sent.args]).toEqual(['uvx', [spec.PACKAGE]]);
+    expect(link, 'the address is one token: nothing in it needs escaping in HTML').toMatch(/^[\w:/?%.~-]+$/);
+    expect(vscodeInstallLink('{"servers":{"x":{"command":"y","args":["a b"]}}}')).toBe(`vscode:mcp/install?${encodeURIComponent('{"name":"x","command":"y","args":["a b"]}')}`);
+  });
+
+  it('links only to the package, uv, the CLI page and the account', () => {
+    expect(MCP_PYPI).toBe(`https://pypi.org/project/${spec.PACKAGE}/`);
+    expect(UV_INSTALL).toMatch(/^https:\/\/docs\.astral\.sh\/uv\//);
+    expect(MCP.handoff.learn.href).toBe(MCP_PYPI);
+    expect(MCP.handoff.start.href).toBe(LINKS.appSignup);
+    expect(MCP.window.cli.href).toBe('/products/cli');
+    expect(MCP.install.others.href).toBe('#add');
+  });
+});
+
+describe('the colours of a config file', () => {
+  it('keeps the file unchanged, and tells a name from a value', () => {
+    for (const client of SESSIONS.clients) expect(highlightJson(client.text).map((part) => part.text).join(''), client.id).toBe(client.text);
+    const parts = highlightJson('{ "a": ["b"] }');
+    expect(parts.filter((part) => part.role !== 'plain')).toEqual([
+      { text: '{', role: 'number' },
+      { text: '"a"', role: 'fn' },
+      { text: '[', role: 'number' },
+      { text: '"b"', role: 'string' },
+      { text: ']', role: 'number' },
+      { text: '}', role: 'number' },
+    ]);
+  });
+
+  it('cuts coloured parts into lines without losing a blank line', () => {
+    expect(linesOf([{ text: 'a\n\nb', role: 'plain' }, { text: 'c\n', role: 'string' }])).toEqual([[{ text: 'a', role: 'plain' }], [], [{ text: 'b', role: 'plain' }, { text: 'c', role: 'string' }], []]);
+  });
+});
+
+describe('the script and the styles that play the conversation', () => {
+  const script = read('public/scripts/conversation.js');
+  const component = read('src/components/product/ConversationWindow.astro');
+  const styles = component.slice(component.indexOf('<style'));
+
+  it('plays only on a wide screen whose visitor has not asked for reduced motion', () => {
+    expect(script).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
+    expect(script).toContain('var next = wide.matches && !reduce.matches;');
+    expect(script.match(/toggleAttribute\('data-playing', (\w+)\)/)?.[1]).toBe('playing');
+  });
+
+  it('never takes a part of the conversation out of the page', () => {
+    // The script shows and hides with attributes the styles read; the only
+    // thing it hides outright is a conversation in a language not picked.
+    expect(script.match(/\.hidden = /g)).toEqual(['.hidden = ']);
+    expect(script).toContain('conversation.hidden = !on;');
+    expect(script).not.toMatch(/innerHTML|\.remove\(\)|removeChild|style\./);
+  });
+
+  it('hides a part only while the window plays, on a screen, and only by making it see-through', () => {
+    const screen = styles.slice(styles.indexOf('@media screen {'));
+    const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim(), body }));
+    const rules = rulesOf(styles);
+    expect(rules.length).toBeGreaterThan(10);
+    const having = (pattern: RegExp) => rules.filter((rule) => pattern.test(rule.body)).map((rule) => rule.selector);
+    // Nothing is taken out of the page but the moment's heading or button, whichever is not in use.
+    expect(having(/visibility:|display:\s*none/)).toEqual(['.cw-moment-button', '.cw[data-playing] .cw-moment-static']);
+    // Each see-through rule is undone by an attribute the script sets (data-shown,
+    // data-active) or by the end of typing, and by nothing else.
+    expect(having(/opacity:\s*0\b/)).toEqual([
+      '.cw[data-playing] .cw-caption',
+      '.cw[data-playing] .cw-scene:not([data-active])',
+      '.cw[data-playing] .cw-beat:not([data-shown])',
+      '.cw[data-playing] [data-line]:not([data-shown]), .cw[data-playing] [data-command]:not([data-shown]), .cw[data-playing] [data-output]:not([data-shown])',
+      '.cw[data-playing] .cw-rest',
+    ]);
+    expect(having(/opacity:\s*1\b/)).toEqual(['.cw[data-playing] .cw-moment[data-active] .cw-caption']);
+    expect(having(/display:\s*inline-flex/)).toEqual(['.cw[data-playing] .cw-moment-button']);
+    // Every rule for the playing window is inside the screen block, so a printed page is the HTML as it is.
+    for (const { selector } of rules.filter((rule) => rule.selector.includes('[data-playing]'))) expect(rulesOf(screen).map((rule) => rule.selector)).toContain(selector);
+    expect(styles.slice(0, styles.indexOf('@media screen {'))).not.toContain('[data-playing]');
+  });
+});
+
+// The built page: what a visitor with no script receives.
+const built = join(root, '.vercel', 'output', 'static', 'products', 'mcp', 'index.html');
+const builtSuite = existsSync(built) || process.env.CI ? describe : describe.skip;
+
+const decode = (text: string) =>
+  text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&amp;/g, '&');
+// The text of a piece of the built page: everything outside its tags.
+const textOf = (html: string) => decode(stripTags(html));
+const between = (html: string, from: string, to: string) => {
+  const start = html.indexOf(from);
+  const end = html.indexOf(to, start + from.length);
+  return start < 0 ? '' : html.slice(start, end < 0 ? undefined : end);
+};
+
+builtSuite('the built /products/mcp holds every conversation finished and readable (needs npm run build)', () => {
+  const html = existsSync(built) ? readFileSync(built, 'utf-8') : '';
+  const main = between(html, '<main', '</main>');
+  const figure = between(main, 'data-conversation-window', '</figure>');
+  const blocks = [...figure.matchAll(/<div([^>]*)data-conversation="([\w-]+)"/g)].map((match) => ({ code: match[2], hidden: /\bhidden\b/.test(match[1]), at: match.index! }));
+  const blockOf = (code: string) => {
+    const at = blocks.findIndex((block) => block.code === code);
+    return at < 0 ? '' : figure.slice(blocks[at].at, blocks[at + 1]?.at);
+  };
+
+  it('was built', () => {
+    expect(existsSync(built), 'run npm run build first').toBe(true);
+    expect(figure).not.toBe('');
+  });
+
+  it('holds a conversation in each language, and shows the first before the script runs', () => {
+    expect(blocks.map((block) => block.code)).toEqual(LANGUAGES);
+    expect(blocks.map((block) => block.hidden)).toEqual(LANGUAGES.map((_, index) => index > 0));
+  });
+
+  it('names the opening language in a tag, and offers every language in the menu', () => {
+    const opening = languageOf(LANGUAGES[0]);
+    expect(textOf(between(figure, 'data-language-tag', '</span></span>'))).toContain(opening.native);
+    const options = [...figure.matchAll(/<option value="([\w-]+)"([^>]*)>([^<]*)/g)];
+    expect(options.map((option) => option[1])).toEqual(LANGUAGES);
+    expect(options.filter((option) => /selected/.test(option[2])).map((option) => option[1])).toEqual([LANGUAGES[0]]);
+    for (const option of options) expect(decode(option[3])).toBe(`${languageOf(option[1]).native} · ${languageOf(option[1]).english}`);
+    expect(figure, 'the menu waits for the script').toMatch(/<select[^>]*class="hidden /);
+  });
+
+  it('is not marked as playing, shown or typed: that is the script\'s to do', () => {
+    expect(figure).not.toMatch(/data-playing|data-shown|data-active|cw-rest|aria-current/);
+  });
+
+  it('hides nothing but the other languages, and what waits for the script', () => {
+    const tags = [...figure.matchAll(/<[a-z][^>]*>/g)].map((match) => match[0]);
+    const hidden = tags.filter((tag) => /\shidden(?=[\s>=/])/.test(tag.replace(/"[^"]*"/g, '""')));
+    expect(hidden.map((tag) => tag.match(/data-conversation="([\w-]+)"/)?.[1])).toEqual(LANGUAGES.slice(1));
+    // A class that hides: the menu and the pause button until the script is ready, the
+    // button's second icon, and the window's three dots on a narrow screen.
+    const classed = tags.filter((tag) => /class="[^"]*(?<![\w:-])(hidden|invisible|opacity-0|sr-only)(?![\w-])/.test(tag));
+    for (const tag of classed.filter((one) => !/class="[^"]*sr-only/.test(one))) expect(tag, 'hidden by a class').toMatch(/data-conversation-language|data-conversation-toggle|<svg|aria-hidden="true"/);
+    // Text only a screen reader gets is extra words, never a part of the conversation.
+    for (const tag of classed.filter((one) => /class="[^"]*sr-only/.test(one))) expect(tag).not.toMatch(/data-(beat|line|command|output|reply|typed|code|terminal)/);
+  });
+
+  describe.each(each)('%s', (_, code) => {
+    const conversation = CONVERSATIONS.find((entry) => entry.language.code === code)!;
+    const block = blockOf(code);
+
+    it('gives the four moments, each as a heading and as a button for the script', () => {
+      const moments = between(block, '<ol', '</ol>');
+      expect([...moments.matchAll(/data-moment="(\w+)"/g)].map((match) => match[1])).toEqual(['ask', 'check', 'run', 'fix']);
+      expect([...moments.matchAll(/data-moment-button="(\w+)"/g)].map((match) => match[1])).toEqual(['ask', 'check', 'run', 'fix']);
+      for (const moment of conversation.moments) {
+        expect(textOf(moments)).toContain(plain(moment.caption));
+        expect(textOf(moments).split(moment.title).length, `"${moment.title}" twice`).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it.each([['ask', conversation.ask], ['fix', conversation.fix]] as const)('exchange %s: the words, the checks, the reply, the program and its run', (id, scene) => {
+      const section = between(block, `data-scene="${id}"`, '</section>');
+      const text = textOf(section);
+      expect(section).not.toBe('');
+      expect(text).toContain(scene.prompt);
+      for (const check of scene.checks) expect(text).toContain(plain(check.text));
+      expect(text).toContain(said(scene));
+      for (const program of [scene.program, ...(scene.sent ? [scene.sent] : [])]) {
+        expect(text, `${program.file} in full`).toContain(program.code.split('\n').join(''));
+        expect(text).toContain(program.command);
+        expect(text, 'what it printed').toContain(program.output.join(''));
+      }
+      expect([...section.matchAll(/data-beat="(\w+)"/g)].map((match) => match[1])).toEqual(['prompt', ...scene.checks.map(() => 'check'), 'reply']);
+      expect(section.match(/data-line/g) ?? []).toHaveLength(scene.program.lines.length);
+      expect(section.match(/data-output/g) ?? []).toHaveLength(scene.program.output.length);
+    });
+
+    it('labels each program with this language, and sets every terminal line left to right', () => {
+      const { native } = conversation.language;
+      const chips = [...block.matchAll(/<span lang="([\w-]+)" dir="(ltr|rtl)">([^<]*)<\/span><span class="sr-only"> \(([^)]*)\)<\/span>/g)];
+      expect(chips.map((chip) => [chip[1], chip[2], decode(chip[3]), chip[4]])).toEqual(Array.from({ length: 3 }, () => [code, conversation.language.dir, native, conversation.language.english]));
+      // A terminal line is a line that keeps its spaces and names a direction; a line of code takes its program's.
+      const terminal = [...block.matchAll(/<div[^>]*whitespace-pre-wrap[^>]*\bdir="(\w+)"[^>]*>/g)].map((match) => match[1]);
+      const programs = [conversation.ask.program, conversation.fix.sent!, conversation.fix.program];
+      expect(terminal, 'a command and each line of output, in each program').toEqual(programs.flatMap((program) => ['ltr', ...program.output.map(() => 'ltr')]));
+    });
+
+    it('draws the last line of the error, and no other line, in the error colour', () => {
+      const coral = [...block.matchAll(/<div class="[^"]*text-brand-light-coral[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
+      expect(coral).toEqual([conversation.fix.sent!.output.at(-1)]);
+    });
+
+    it('sets the person\'s words, the reply and the code in the language and its direction', () => {
+      const { dir } = conversation.language;
+      const tagged = [...block.matchAll(new RegExp(`<(p|div)[^>]*\\blang="${code}"[^>]*>`, 'g'))];
+      // In each exchange: the person's words, the reply, the program beside it; and once, the program the person sent.
+      expect(tagged.length).toBe(7);
+      for (const [tag] of tagged) expect(tag).toContain(`dir="${dir}"`);
+    });
+  });
+
+  it('offers the install button on the recorded address, and a way to the other assistants', () => {
+    const buttons = [...main.matchAll(/<a[^>]*href="([^"]*)"[^>]*data-install="vscode"|<a[^>]*data-install="vscode"[^>]*href="([^"]*)"/g)].map((match) => decode(match[1] ?? match[2]));
+    expect(buttons).toEqual([MCP.install.href, MCP.install.href]);
+    expect(main).toContain('href="#add"');
+    expect(main).toMatch(/<section[^>]*id="add"/);
+  });
+
+  it.each(MCP.add.clients.map((client) => [client.client, client] as const))('%s: the recorded setup, whole, with a copy button', (_, client) => {
+    const card = between(main, `data-client="${client.id}"`, '</li>');
+    expect(textOf(between(card, `id="setup-${client.id}"`, '</pre>')).replace(/^[^>]*>/, '')).toBe(client.text);
+    expect(card).toContain(`data-copy="setup-${client.id}"`);
+    expect(card).toContain('data-copy-status');
+    expect(textOf(card)).toContain(client.client);
+    if (client.file) expect(textOf(card)).toContain(client.file);
+  });
+
+  it('shows what a person can ask for, each with its recorded example', () => {
+    const cards = main.split('data-ask>').slice(1).map((card) => textOf(card.slice(0, card.indexOf('</li>'))));
+    expect(cards).toHaveLength(MCP.asks.items.length);
+    MCP.asks.items.forEach((ask, index) => {
+      for (const words of [ask.say, ask.does, ask.from, ...ask.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(cards[index]).toContain(words);
+    });
+  });
+
+  it('loads its two scripts from the site, and carries no inline style or handler', () => {
+    for (const name of ['conversation.js', 'copy-command.js']) {
+      expect(html).toContain(`<script src="/scripts/${name}"></script>`);
+      expect(existsSync(join(root, 'public', 'scripts', name))).toBe(true);
+    }
+    expect(main).not.toMatch(/\sstyle="|\son[a-z]+="/);
+  });
+
+  it('links nowhere the page\'s words do not name', () => {
+    const links = [...new Set([...main.matchAll(/<a[^>]*href="([^"]*)"/g)].map((match) => decode(match[1])))];
+    expect(links.sort()).toEqual([MCP.install.href, '#add', '/products/cli', UV_INSTALL, MCP_PYPI, LINKS.appSignup].sort());
+  });
+
+  it('lost no character on the way', () => {
+    expect(html).not.toContain(String.fromCodePoint(0xfffd));
+  });
+});
+
+// conversation.js, run against the built window: a small stand-in for the
+// page's tree, read from the HTML a visitor receives, with a stand-in screen,
+// motion setting, clock and "is it on screen". These hold the script to what
+// its comment says it does.
+type Listener = () => void;
+class StandInText {
+  parent: StandIn | null = null;
+  constructor(public data: string) {}
+}
+class StandIn {
+  attrs = new Map<string, string>();
+  children: (StandIn | StandInText)[] = [];
+  parent: StandIn | null = null;
+  listeners: Record<string, Listener[]> = {};
+  value = '';
+  constructor(public tag: string) {}
+  getAttribute(name: string) { return this.attrs.get(name) ?? null; }
+  setAttribute(name: string, value: string) { this.attrs.set(name, String(value)); }
+  removeAttribute(name: string) { this.attrs.delete(name); }
+  hasAttribute(name: string) { return this.attrs.has(name); }
+  toggleAttribute(name: string, force?: boolean) {
+    const on = force ?? !this.attrs.has(name);
+    if (on) this.attrs.set(name, '');
+    else this.attrs.delete(name);
+    return on;
+  }
+  get hidden() { return this.attrs.has('hidden'); }
+  set hidden(value: boolean) { this.toggleAttribute('hidden', Boolean(value)); }
+  set className(value: string) { this.attrs.set('class', value); }
+  get firstChild() { return this.children[0] ?? null; }
+  appendChild<T extends StandIn | StandInText>(child: T) {
+    if (child.parent) child.parent.children = child.parent.children.filter((one) => one !== child);
+    child.parent = this;
+    this.children.push(child);
+    return child;
+  }
+  get textContent(): string { return this.children.map((child) => (child instanceof StandInText ? child.data : child.textContent)).join(''); }
+  set textContent(value: string) {
+    for (const child of this.children) child.parent = null;
+    this.children = [];
+    if (value !== '') this.appendChild(new StandInText(value));
+  }
+  matches(selector: string): boolean {
+    return selector.split(',').some((one) => {
+      const compounds = one.trim().split(/\s+/).map((compound) => {
+        const tests = [...compound.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
+        if (tests.map((test) => test[0]).join('') !== compound) throw new Error(`The stand-in page cannot read the selector "${one.trim()}"`);
+        return (element: StandIn) => tests.every(([, name, value]) => element.attrs.has(name) && (value === undefined || element.attrs.get(name) === value));
+      });
+      if (!compounds.pop()!(this)) return false;
+      let ancestor = this.parent;
+      for (const test of compounds.reverse()) {
+        while (ancestor && !test(ancestor)) ancestor = ancestor.parent;
+        if (!ancestor) return false;
+        ancestor = ancestor.parent;
+      }
+      return true;
+    });
+  }
+  closest(selector: string): StandIn | null {
+    for (let element: StandIn | null = this; element; element = element.parent) if (element.matches(selector)) return element;
+    return null;
+  }
+  querySelectorAll(selector: string): StandIn[] {
+    const found: StandIn[] = [];
+    const walk = (element: StandIn) => {
+      for (const child of element.children) {
+        if (!(child instanceof StandIn)) continue;
+        if (child.matches(selector)) found.push(child);
+        walk(child);
+      }
+    };
+    walk(this);
+    return found;
+  }
+  querySelector(selector: string) { return this.querySelectorAll(selector)[0] ?? null; }
+  addEventListener(type: string, listener: Listener) { (this.listeners[type] ??= []).push(listener); }
+  fire(type: string) { for (const listener of this.listeners[type] ?? []) listener(); }
+}
+
+function treeOf(html: string): StandIn {
+  const root = new StandIn('#root');
+  let current = root;
+  for (const [, closing, tag, attributes, text] of html.matchAll(/<\/([\w-]+)>|<([\w-]+)((?:\s+[\w:.-]+(?:="[^"]*")?)*)\s*>|([^<]+)/g)) {
+    if (closing) {
+      while (current.tag !== closing && current.parent) current = current.parent;
+      current = current.parent ?? root;
+    } else if (tag) {
+      const element = current.appendChild(new StandIn(tag));
+      for (const [, name, value] of attributes.matchAll(/([\w:.-]+)(?:="([^"]*)")?/g)) element.attrs.set(name, decode(value ?? ''));
+      current = element;
+    } else if (text) current.appendChild(new StandInText(decode(text)));
+  }
+  for (const select of root.querySelectorAll('[data-conversation-language]')) select.value = select.children.find((option): option is StandIn => option instanceof StandIn && option.attrs.has('selected'))?.getAttribute('value') ?? '';
+  return root;
+}
+
+builtSuite('conversation.js, run against the built window (needs npm run build)', () => {
+  const source = read('public/scripts/conversation.js');
+  const html = existsSync(built) ? readFileSync(built, 'utf-8') : '';
+  const from = html.indexOf('<figure', html.indexOf('<main'));
+  const figureHtml = html.slice(from, html.indexOf('</figure>', from) + '</figure>'.length);
+  const PARTS = '[data-beat], [data-line], [data-command], [data-output]';
+
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  function page({ wide = true, reduce = false, onScreen = true } = {}) {
+    const root = treeOf(figureHtml);
+    const setting = (matches: boolean) => {
+      const query = { matches, listeners: [] as Listener[], addEventListener: (_type: string, listener: Listener) => void query.listeners.push(listener) };
+      return query;
+    };
+    const queries = { wide: setting(wide), reduce: setting(reduce) };
+    let seen: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    class Observer {
+      constructor(callback: typeof seen) { seen = callback; }
+      observe() { seen([{ isIntersecting: onScreen }]); }
+    }
+    const window = { matchMedia: (query: string) => (query.includes('reduced-motion') ? queries.reduce : queries.wide), Intl, IntersectionObserver: Observer };
+    const document = { querySelectorAll: (selector: string) => root.querySelectorAll(selector), createElement: (tag: string) => new StandIn(tag) };
+    const typed = new Map(root.querySelectorAll('[data-scene] [data-typed]').map((element) => [element, element.textContent]));
+    new Function('window', 'document', 'IntersectionObserver', source)(window, document, Observer);
+    const win = root.querySelector('[data-conversation-window]')!;
+    const blockOf = (code: string) => win.querySelector(`[data-conversation="${code}"]`)!;
+    const api = {
+      root,
+      win,
+      typed,
+      blockOf,
+      toggle: win.querySelector('[data-conversation-toggle]')!,
+      select: win.querySelector('[data-conversation-language]')!,
+      /** The parts of one exchange, in the order they should come in. */
+      order(code: string, scene: 'ask' | 'fix') {
+        const section = blockOf(code).querySelector(`[data-scene="${scene}"]`)!;
+        const run = section.querySelector('[data-terminal][data-at]')!;
+        return [
+          section.querySelector('[data-beat="prompt"]')!,
+          ...section.querySelectorAll('[data-beat="check"]'),
+          ...section.querySelector('[data-code][data-at]')!.querySelectorAll('[data-line]'),
+          section.querySelector('[data-beat="reply"]')!,
+          run.querySelector('[data-command]')!,
+          ...run.querySelectorAll('[data-output]'),
+        ];
+      },
+      shown: (code: string) => blockOf(code).querySelectorAll(PARTS).filter((part) => part.hasAttribute('data-shown')),
+      active: (code: string) => blockOf(code).querySelectorAll('[data-scene]').filter((scene) => scene.hasAttribute('data-active')).map((scene) => scene.getAttribute('data-scene')),
+      current: (code: string) => blockOf(code).querySelectorAll('[data-moment-button]').filter((button) => button.getAttribute('aria-current') === 'step').map((button) => button.getAttribute('data-moment-button')),
+      press: (code: string, moment: string) => blockOf(code).querySelector(`[data-moment-button="${moment}"]`)!.fire('click'),
+      pick(code: string) {
+        api.select.value = code;
+        api.select.fire('change');
+      },
+      set(which: 'wide' | 'reduce', matches: boolean) {
+        queries[which].matches = matches;
+        for (const listener of queries[which].listeners) listener();
+      },
+      see(isIntersecting: boolean) { seen([{ isIntersecting }]); },
+      /** Lets the clock run until a part has come in; fails if it never does. */
+      until(part: StandIn, limit = 120_000) {
+        for (let waited = 0; !part.hasAttribute('data-shown'); waited += 10) {
+          if (waited > limit) throw new Error('The part never came in.');
+          vi.advanceTimersByTime(10);
+        }
+      },
+    };
+    return api;
+  }
+  const first = LANGUAGES[0];
+  const whole = (one: ReturnType<typeof page>) => [...one.typed].every(([element, text]) => element.textContent === text);
+
+  it.each([['a narrow screen', { wide: false }], ['reduced motion', { reduce: true }]] as const)('on %s it leaves the window as the HTML has it, with a working menu', (_, options) => {
+    const one = page(options);
+    vi.advanceTimersByTime(60_000);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown], [data-active]')).toHaveLength(0);
+    expect(whole(one)).toBe(true);
+    expect(one.toggle.hasAttribute('data-ready'), 'no pause button for a window that does not move').toBe(false);
+    expect(one.select.hasAttribute('data-ready')).toBe(true);
+    expect(one.win.querySelector('[data-language-tag]')!.hasAttribute('data-ready')).toBe(true);
+    one.pick(LANGUAGES[1]);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== LANGUAGES[1]));
+  });
+
+  it.each(each)('%s: plays both exchanges in order, then starts again', (_, code) => {
+    const one = page();
+    if (code !== first) one.pick(code);
+    expect(one.win.hasAttribute('data-playing')).toBe(true);
+    expect(one.toggle.hasAttribute('data-ready')).toBe(true);
+    const expected = [...one.order(code, 'ask'), ...one.order(code, 'fix')];
+    expect(expected).toHaveLength(one.blockOf(code).querySelectorAll(PARTS).length);
+    const came: StandIn[] = [];
+    const moments: string[] = [];
+    const last = expected.at(-1)!;
+    for (let waited = 0; !last.hasAttribute('data-shown'); waited += 10) {
+      if (waited > 120_000) throw new Error('The conversation never finished.');
+      vi.advanceTimersByTime(10);
+      for (const part of one.shown(code)) if (!came.includes(part)) came.push(part);
+      const [moment] = one.current(code);
+      if (moment && moments.at(-1) !== moment) moments.push(moment);
+      // What is being typed is always all there for a screen reader.
+      expect(whole(one)).toBe(true);
+    }
+    expect(came.map((part) => expected.indexOf(part))).toEqual(expected.map((_, index) => index));
+    expect(moments).toEqual(['ask', 'check', 'run', 'fix']);
+    expect(one.active(code)).toEqual(['fix']);
+    expect(one.blockOf(code).querySelectorAll('[data-moment]').filter((moment) => moment.hasAttribute('data-active')).map((moment) => moment.getAttribute('data-moment'))).toEqual(['fix']);
+    // It holds on the finished conversation, then starts again from the top.
+    vi.advanceTimersByTime(1000);
+    expect(one.shown(code)).toHaveLength(expected.length);
+    vi.advanceTimersByTime(6000);
+    expect(one.active(code)).toEqual(['ask']);
+    expect(one.shown(code).length).toBeLessThan(3);
+  });
+
+  it.each(each)('%s: types whole letters, a mark never apart from its letter', (_, code) => {
+    const one = page();
+    if (code !== first) one.pick(code);
+    const prompt = one.order(code, 'ask')[0].querySelector('[data-typed]')!;
+    const text = one.typed.get(prompt)!;
+    const ends = new Set([0]);
+    let length = 0;
+    for (const { segment } of new Intl.Segmenter(code, { granularity: 'grapheme' }).segment(text)) ends.add((length += segment.length));
+    const seen = new Set<number>();
+    for (let waited = 0; waited < 3000; waited += 10) {
+      vi.advanceTimersByTime(10);
+      const done = (prompt.children[0] as StandIn).textContent;
+      expect(text.startsWith(done)).toBe(true);
+      expect(ends.has(done.length), `typed up to "${done.slice(-3)}", in the middle of a letter`).toBe(true);
+      seen.add(done.length);
+    }
+    expect(seen.size, 'it types letter by letter').toBeGreaterThan(20);
+  });
+
+  it('rests while the window is off screen, and goes on when it is back', () => {
+    const one = page({ onScreen: false });
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(0);
+    one.see(true);
+    one.until(one.order(first, 'ask')[1]);
+    const before = one.shown(first).length;
+    one.see(false);
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(before);
+  });
+
+  it('pauses where it is, and play goes on from there', () => {
+    const one = page();
+    const parts = one.order(first, 'ask');
+    one.until(parts[1]);
+    one.toggle.fire('click');
+    expect(one.toggle.getAttribute('aria-pressed')).toBe('true');
+    const before = one.shown(first).length;
+    vi.advanceTimersByTime(60_000);
+    expect(one.shown(first)).toHaveLength(before);
+    one.toggle.fire('click');
+    expect(one.toggle.getAttribute('aria-pressed')).toBe('false');
+    one.until(parts.at(-1)!);
+    expect(one.shown(first)).toHaveLength(parts.length);
+  });
+
+  it('a moment button plays from its moment; in a paused window it shows the moment finished', () => {
+    const one = page();
+    const ask = one.order(first, 'ask');
+    const command = ask.findIndex((part) => part.hasAttribute('data-command'));
+    one.press(first, 'run');
+    expect(one.current(first)).toEqual(['run']);
+    expect(ask.map((part) => part.hasAttribute('data-shown')), 'everything before the run, and an empty command line').toEqual(ask.map((_, index) => index <= command));
+    expect((ask[command].querySelector('[data-typed]')!.children[0] as StandIn).textContent, 'the command is still to be typed').toBe('');
+    one.until(ask.at(-1)!);
+    one.toggle.fire('click');
+    one.press(first, 'check');
+    expect(one.current(first)).toEqual(['check']);
+    expect(ask.map((part) => part.hasAttribute('data-shown')), 'the checks, the program and the reply, finished').toEqual(ask.map((_, index) => index < command));
+    expect(whole(one)).toBe(true);
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(command);
+    one.press(first, 'fix');
+    expect(one.active(first)).toEqual(['fix']);
+    expect(one.shown(first)).toHaveLength(ask.length + one.order(first, 'fix').length);
+  });
+
+  it('a paused window given a new language, or back on a wide screen, shows the first exchange finished', () => {
+    const one = page();
+    one.until(one.order(first, 'ask')[1]);
+    one.toggle.fire('click');
+    const other = LANGUAGES[2];
+    const finished = () => {
+      const parts = one.order(other, 'ask');
+      expect(parts.filter((part) => !part.hasAttribute('data-shown')), 'the first exchange, whole').toHaveLength(0);
+      expect(one.shown(other), 'and nothing of the second').toHaveLength(parts.length);
+      expect(one.active(other)).toEqual(['ask']);
+      expect(one.order(other, 'ask')[0].querySelector('[data-typed]')!.textContent).toBe(CONVERSATIONS[2].ask.prompt);
+    };
+    one.pick(other);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== other));
+    finished();
+    vi.advanceTimersByTime(30_000);
+    finished();
+    one.set('wide', false);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown]')).toHaveLength(0);
+    one.set('wide', true);
+    finished();
+    // Play goes on with the second exchange.
+    one.toggle.fire('click');
+    one.until(one.order(other, 'fix')[1]);
+    expect(one.active(other)).toEqual(['fix']);
+  });
+
+  it('leaving playing mode puts every word back and clears every mark', () => {
+    const one = page();
+    vi.advanceTimersByTime(1500);
+    expect(whole(one)).toBe(true);
+    expect(one.root.querySelectorAll('[class="cw-rest"]').some((rest) => rest.textContent !== ''), 'it was caught in the middle of typing').toBe(true);
+    one.set('reduce', true);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.toggle.hasAttribute('data-ready')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown], [data-active]')).toHaveLength(0);
+    expect(one.root.querySelectorAll('[aria-current]')).toHaveLength(0);
+    expect(one.root.querySelectorAll('[class="cw-rest"]').filter((rest) => rest.parent), 'no half of a word left in the page').toHaveLength(0);
+    for (const [element, text] of one.typed) expect(element.children.map((child) => (child instanceof StandInText ? child.data : '<span>')), 'the words are plain text again').toEqual([text]);
+    vi.advanceTimersByTime(60_000);
+    expect(one.root.querySelectorAll('[data-shown]')).toHaveLength(0);
+  });
+
+  it('picking a language while it plays starts that conversation from the top', () => {
+    const one = page();
+    one.until(one.order(first, 'ask')[2]);
+    one.pick(LANGUAGES[1]);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== LANGUAGES[1]));
+    expect(one.shown(LANGUAGES[1]).length).toBeLessThan(2);
+    expect(one.active(LANGUAGES[1])).toEqual(['ask']);
+    one.until(one.order(LANGUAGES[1], 'ask').at(-1)!);
+  });
+});
