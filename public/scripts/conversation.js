@@ -11,8 +11,10 @@
 // Claude's reply appear, the program is written line by line, and the command
 // is typed and prints its output. Then it starts again. The pause button
 // stops and restarts it, the four moment buttons jump to a moment, and it
-// rests while it is off screen. A part that has not come in is only made
-// see-through, so a screen reader reads the whole conversation at any time.
+// rests while it is off screen. A paused window that is given a new language,
+// or comes back to a wide screen, shows the first exchange finished. A part
+// that has not come in is only made see-through, so a screen reader reads the
+// whole conversation at any time.
 (function () {
   var windows = document.querySelectorAll('[data-conversation-window]');
   if (!windows.length) return;
@@ -170,11 +172,17 @@
       timer = setTimeout(run, at >= actions.length ? HOLD_MS : action.wait);
     }
 
+    // From the top. A paused window does not move, so it opens on the first
+    // exchange finished: there is something to read, and play goes on from
+    // the second.
     function start() {
       var code = block.getAttribute('data-conversation');
       actions = plays[code] || (plays[code] = actionsOf(block));
       at = 0;
-      showUpTo(0);
+      if (paused) {
+        while (at < actions.length && actions[at].scene === actions[0].scene) at += 1;
+      }
+      showUpTo(at);
       run();
     }
 
@@ -185,6 +193,9 @@
         conversation.querySelectorAll('[data-shown], [data-active]').forEach(function (element) {
           element.removeAttribute('data-shown');
           element.removeAttribute('data-active');
+        });
+        conversation.querySelectorAll('[data-moment-button]').forEach(function (button) {
+          button.removeAttribute('aria-current');
         });
       });
     }

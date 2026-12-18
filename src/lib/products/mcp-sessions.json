@@ -6,7 +6,7 @@
     "command": "uvx legesher-mcp",
     "python": "3.13.13",
     "platform": "macOS",
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "script": "scripts/record-mcp-sessions.mjs"
   },
   "clients": [

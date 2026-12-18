@@ -99,8 +99,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  26 passed (26)` then `      Tests  1094 passed | 1 expected fail (1095)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  22 passed | 4 skipped (26)` then `      Tests  877 passed | 1 expected fail | 154 skipped (1032)`
+- `npm test`: ` Test Files  26 passed (26)` then `      Tests  1124 passed | 1 expected fail (1125)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  22 passed | 4 skipped (26)` then `      Tests  886 passed | 1 expected fail | 175 skipped (1062)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -256,15 +256,20 @@ Facts behind those commands:
   fails when a recording differs from the spec, names a folder of the recording machine or lost a
   character, when a sentence the page writes about an answer is not true of it (a new kind of answer
   stops the build with `The page does not say what "..." does`), when the install button's address is
-  not the recorded VS Code setup, and when the built page lacks any part of any conversation. Edited
-  replies and program output are caught only by recording again.
+  not the recorded VS Code setup, and when the built page lacks any part of any conversation. Of an
+  edited reply, the tests catch a changed program or amount; other edits, and edited program output,
+  are caught only by recording again.
 - The conversation window on `/products/mcp` plays only on a screen at least 1024 pixels wide whose
   visitor has not asked for reduced motion (`public/scripts/conversation.js`); everywhere else, and
   without the script, it shows the first language's two exchanges one under the other. While it
   plays, a part that has not come in is made see-through and nothing is taken out of the page, so a
   screen reader reads the whole conversation; the styles that do it are in the component, under
-  `.cw[data-playing]`. A full-page screenshot resizes the screen and restarts the window, so capture
-  a playing window with a tall screen or by element.
+  `.cw[data-playing]`, inside `@media screen` so a printed page is the HTML in full. A paused window
+  that is given a new language, or comes back to a wide screen, shows the first exchange finished.
+  `src/lib/mcp-page.test.ts` runs the script against the built window through a stand-in page tree
+  with its own clock, screen and motion setting (no browser), so a change to how the window plays is
+  made with its test there. A full-page screenshot resizes the screen and restarts the window, so
+  capture a playing window with a tall screen or by element.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

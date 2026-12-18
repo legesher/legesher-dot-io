@@ -21,7 +21,7 @@
 // again and runs every program.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -35,6 +35,13 @@ if (from && !/^\d{4}-\d{2}-\d{2}$/.test(values.date ?? '')) throw new Error('--f
 const date = values.date ?? new Date().toISOString().slice(0, 10);
 
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'legesher-record-')));
+// Stopped from the keyboard, the script still takes its throwaway folder with it.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    rmSync(scratch, { recursive: true, force: true });
+    process.exit(130);
+  });
+}
 const uvx = (args, options = {}) => execFileSync('uvx', ['--quiet', '--python', PYTHON, ...args], { cwd: scratch, encoding: 'utf-8', ...options });
 
 /** What the broken program prints when the published CLI runs it, without the throwaway folder in front of the file's name. */
@@ -69,8 +76,14 @@ function converse(prompt) {
 /** What was said and what the server answered, out of a stream of Claude Code's messages. */
 function distilled(stream, prompt, heading) {
   const messages = stream.split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  const model = messages.find((message) => message.subtype === 'init')?.model ?? '';
+  const init = messages.find((message) => message.subtype === 'init') ?? {};
+  const model = init.model ?? '';
   if (!model.startsWith(MODEL)) throw new Error(`The conversation was with ${model}, not ${MODEL}`);
+  // What the assistant was given to work with: the server, connected, and its tools alone.
+  const servers = (init.mcp_servers ?? []).map((server) => `${server.name} ${server.status}`);
+  if (servers.join() !== 'legesher connected') throw new Error(`The assistant had these servers, not the Legesher one alone: ${servers.join(', ') || 'none'}`);
+  const others = (init.tools ?? []).filter((name) => !name.startsWith('mcp__legesher__'));
+  if (!init.tools?.length || others.length) throw new Error(`The assistant had tools that are not the server's: ${others.join(', ') || 'none listed'}`);
   const parts = (type) => messages.filter((message) => message.type === type).flatMap((message) => message.message.content);
   const answers = new Map(
     parts('user').filter((part) => part.type === 'tool_result').map((part) => [part.tool_use_id, part]),
@@ -106,7 +119,8 @@ try {
     chats: Object.fromEntries(LANGUAGES.filter((code) => all[code]).map((code) => [code, all[code]])),
   };
   const text = `${JSON.stringify(record, null, 2)}\n`;
-  for (const trace of [scratch, tmpdir(), process.env.HOME, 'legesher-record-']) if (text.includes(trace)) throw new Error(`The conversation holds a path of this machine (${trace})`);
+  const traces = [scratch, tmpdir(), realpathSync(tmpdir()), homedir(), 'legesher-record-', ...(userInfo().username.length > 3 ? [userInfo().username] : [])];
+  for (const trace of traces) if (text.includes(trace)) throw new Error(`The conversation holds a path or a name of this machine (${trace})`);
   writeFileSync(outPath, text);
   console.log(`Wrote ${outPath}: ${Object.entries(chats).map(([id, chat]) => `${id}, ${chat.calls.length} requests to the server`).join('; ')}. Read it before committing it.`);
 } finally {

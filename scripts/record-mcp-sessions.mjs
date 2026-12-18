@@ -24,7 +24,7 @@
 // unless the server still gives the answer that was recorded.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -57,8 +57,16 @@ const CLOSE_TIMEOUT_MS = 5_000;
 const LOST_CHARACTER = String.fromCodePoint(0xfffd);
 
 const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'legesher-record-')));
-// Every spelling of the throwaway folder that could reach a reply.
-const LEAKS = [scratch, tmpdir(), realpathSync(tmpdir()), 'legesher-record-'];
+// Every spelling of the throwaway folder that could reach a reply, and this
+// machine's home folder and user, which a tool's own message could name.
+const LEAKS = [scratch, tmpdir(), realpathSync(tmpdir()), 'legesher-record-', homedir(), ...(userInfo().username.length > 3 ? [userInfo().username] : [])];
+// Stopped from the keyboard, the script still takes its throwaway folder with it.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    rmSync(scratch, { recursive: true, force: true });
+    process.exit(130);
+  });
+}
 
 // uv itself, and the folder its Python installs live in, come from this
 // machine; everything else the server sees is the throwaway folder.
@@ -300,7 +308,7 @@ try {
   const text = `${JSON.stringify(record, null, 2)}\n`;
   if (text.includes(LOST_CHARACTER)) throw new Error(`A character was lost while it was read:\n${text}`);
   const leak = LEAKS.find((trace) => text.includes(trace));
-  if (leak) throw new Error(`The recording holds a throwaway path (${leak}):\n${text}`);
+  if (leak) throw new Error(`The recording holds a path or a name of this machine (${leak}):\n${text}`);
   writeFileSync(outPath, text);
   const requests = Object.values(chats).flatMap((conversation) => Object.values(conversation)).flatMap((chat) => chat.calls).length;
   console.log(

@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as spec from '../../scripts/mcp-sessions.spec.mjs';
+import { stripTags } from './html-text';
 import { LINKS } from './links';
 import { PACK_LANGUAGES } from './pricing';
 import { CHATS, SESSIONS, checkOf, conversationIn, replyParts, type Call, type Conversation, type Scene } from './products/conversation';
@@ -90,6 +91,18 @@ describe('the conversations /products/mcp shows', () => {
       expect([programs.ask.exit, programs.fix.exit], 'the programs in the replies run').toEqual([0, 0]);
     });
 
+    // An amount is a figure of two digits or more, or one with a decimal
+    // point. A reply reasons with single digits ("0 / 0", "line 3") in words
+    // of its own, and those are not held to the program.
+    it('states no amount in a reply that its program does not hold or print', () => {
+      for (const [chat, ran] of [[chats.ask, [programs.ask]], [chats.fix, [programs.broken, programs.fix]]] as const) {
+        const known = ran.map((program) => `${program.code}\n${program.output}`).join('\n');
+        const amounts = [...chat.reply.matchAll(/\d+[.,]\d+|\d{2,}/g)].map((match) => match[0]);
+        for (const amount of amounts) expect(known, `the reply says ${amount}`).toContain(amount);
+        if (ran[0] === programs.ask) expect(amounts.length, 'the first reply states amounts').toBeGreaterThan(2);
+      }
+    });
+
     it('used only the server\'s tools, and asked about code in this language', () => {
       for (const call of [...chats.ask.calls, ...chats.fix.calls]) {
         expect(['translate_to_native', 'translate_to_source', 'explain_in_language', 'lookup_keyword_mapping']).toContain(call.tool);
@@ -143,6 +156,38 @@ describe('the conversations /products/mcp shows', () => {
       }
     });
 
+    it('names its own language, and no other, in every sentence about it', () => {
+      const { english } = conversation.language;
+      const others = LANGUAGES.map((other) => languageOf(other).english).filter((name) => name !== english);
+      const sentences = [...conversation.moments.flatMap((moment) => [moment.title, moment.caption]), ...conversation.ask.checks.map((check) => check.text), ...conversation.fix.checks.map((check) => check.text)];
+      for (const sentence of sentences) for (const other of others) expect(sentence, `a ${english} sentence names ${other}`).not.toContain(other);
+      expect(conversation.moments[0].title).toBe(`Ask in ${english}`);
+      for (const moment of conversation.moments) expect(moment.caption, `the "${moment.title}" caption names ${english}`).toContain(english);
+      for (const [chat, scene] of [[chats.ask, conversation.ask], [chats.fix, conversation.fix]] as const) {
+        chat.calls.forEach((call, index) => {
+          const { text } = scene.checks[index];
+          if (call.tool === 'translate_to_native' && call.answer.round_trip?.round_trips) expect(text).toBe(`Put the code into ${english} and back again. It came back the same.`);
+          if (call.tool === 'translate_to_source' && call.answer.round_trip?.round_trips) expect(text).toBe("Put the code into Python's English words and back again. It came back the same.");
+          if (call.tool === 'explain_in_language') expect(text).toContain(`Looked up the ${english} word for each of`);
+          if (call.tool === 'lookup_keyword_mapping') expect(text).toContain(`Looked up Python's words in ${english}:`);
+          if (call.tool !== 'explain_in_language' || index > 0 || !call.answer.valid) expect(text, 'only a first answer that says so is called valid').not.toContain('valid Python');
+        });
+      }
+    });
+
+    it('claims in its second moment only what an answer says', () => {
+      const answers = chats.ask.calls.map((call) => call.answer);
+      const caption = conversation.moments[1].caption;
+      if (/valid Python/.test(caption)) expect(answers.some((answer) => answer.valid === true), 'an answer said the code is valid').toBe(true);
+      if (/back|same|round/.test(caption)) expect(answers.some((answer) => answer.round_trip?.round_trips), 'an answer made the round trip').toBe(true);
+      if (/checks again/.test(caption)) {
+        const clashAt = answers.findIndex((answer) => answer.round_trip?.round_trips === false);
+        expect(clashAt).toBeGreaterThanOrEqual(0);
+        expect(answers.slice(clashAt + 1).some((answer) => answer.round_trip?.round_trips), 'the code was checked again after the clash, and passed').toBe(true);
+      }
+      if (/word for each Python word/.test(caption)) expect(chats.ask.calls.some((call) => call.tool === 'explain_in_language')).toBe(true);
+    });
+
     it('names in its second moment what Legesher found', () => {
       const clash = conversation.ask.checks.find((check) => !check.ok);
       const caption = conversation.moments[1].caption;
@@ -175,6 +220,11 @@ describe('the conversations /products/mcp shows', () => {
   });
 });
 
+// Editors the site does not name, spelled from their letters so this file
+// does not name them either.
+const UNNAMED = [[99, 117, 114, 115, 111, 114], [119, 105, 110, 100, 115, 117, 114, 102]].map((letters) => String.fromCodePoint(...letters));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 describe('what /products/mcp says', () => {
   const sentences = [
     ...Object.values(MCP.meta),
@@ -198,16 +248,18 @@ describe('what /products/mcp says', () => {
   it.each(sentences.map((sentence) => [sentence]))('%s', (sentence) => {
     expect([0x2013, 0x2014].some((dash) => sentence.includes(String.fromCodePoint(dash))), 'no long dash').toBe(false);
     expect(sentence, 'no price').not.toMatch(/[$€£]\s?\d|\bUSD\b|per month|a month|\/mo\b/i);
-    expect(sentence, 'no editor the site does not name, and no listing that is not live').not.toMatch(/cursor|windsurf|registry|marketplace|extension/i);
+    expect(sentence, 'no listing that is not live').not.toMatch(/registry|marketplace|extension/i);
+    expect(UNNAMED.some((editor) => sentence.toLowerCase().includes(editor)), 'no editor the site does not name').toBe(false);
   });
 
   it('dates the conversations from the recording', () => {
-    const days = Object.values(CHATS.chats).flatMap((chat) => [chat.ask.date, chat.fix.date]);
-    for (const day of days) {
-      expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(RECORDED_ON, `${day} is named`).toContain(String(Number(day.slice(8))));
-      expect(RECORDED_ON).toContain(day.slice(0, 4));
-    }
+    const days = [...new Set(Object.values(CHATS.chats).flatMap((chat) => [chat.ask.date, chat.fix.date]))].sort();
+    for (const day of days) expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // The recordings so far fall in one month; said here a second way, day by day.
+    expect(new Set(days.map((day) => day.slice(0, 7))).size).toBe(1);
+    const numbers = days.map((day) => String(Number(day.slice(8))));
+    const listed = numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers[0];
+    expect(RECORDED_ON).toBe(`${listed} ${MONTHS[Number(days[0].slice(5, 7)) - 1]} ${days[0].slice(0, 4)}`);
     expect(MCP.window.note).toContain(RECORDED_ON);
     expect(MCP.window.note).toContain(spec.ASSISTANT);
     expect(MCP.window.note).toContain(`${spec.PACKAGE} ${spec.VERSION}`);
@@ -225,8 +277,13 @@ describe('what /products/mcp says', () => {
     expect(write.length).toBeGreaterThan(1);
     expect(fail).toEqual([spanish.broken.output.split('\n').at(-1)]);
     expect(teammate.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
-    // The card says changing the file back gives the same file.
+    // The card says Legesher checks that changing the file back gives the same
+    // file: the request asked for that check, and here it passed. It does not
+    // say every file comes back the same, because a name that clashes does not.
+    expect((spec.REQUESTS as Record<string, { arguments: Record<string, unknown> }>).teammate.arguments.verify_round_trip).toBe(true);
     expect(SESSIONS.answers.teammate.round_trip?.round_trips).toBe(true);
+    expect(MCP.asks.items[2].does).toContain('checks that changing it back gives the same file');
+    expect(MCP.asks.items.map((ask) => ask.does).join(' ')).not.toMatch(/always|every file|gives the same file\.$/);
     expect(word).toEqual(LANGUAGES.map((code) => SESSIONS.answers[`word-${code}`].words!.len));
     expect(MCP.asks.items[3].example.map((line) => line.label)).toEqual(LANGUAGES.map((code) => languageOf(code).english));
   });
@@ -302,15 +359,28 @@ describe('the script and the styles that play the conversation', () => {
     expect(script).not.toMatch(/innerHTML|\.remove\(\)|removeChild|style\./);
   });
 
-  it('hides a part only while the window plays, and only by making it see-through', () => {
-    const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.replace(/\/\*[\s\S]*?\*\//g, '').trim(), body }));
+  it('hides a part only while the window plays, on a screen, and only by making it see-through', () => {
+    const screen = styles.slice(styles.indexOf('@media screen {'));
+    const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim(), body }));
+    const rules = rulesOf(styles);
     expect(rules.length).toBeGreaterThan(10);
-    for (const { selector, body } of rules) {
-      if (/visibility:|display:\s*none/.test(body)) expect(['.cw-moment-button', '.cw[data-playing] .cw-moment-static'], `${selector} takes something out of the page`).toContain(selector);
-      if (/opacity:\s*0\b/.test(body) && selector !== '.cw-rest') {
-        for (const one of selector.split(',')) expect(one.trim(), 'hidden only while playing').toMatch(/^\.cw\[data-playing\] /);
-      }
-    }
+    const having = (pattern: RegExp) => rules.filter((rule) => pattern.test(rule.body)).map((rule) => rule.selector);
+    // Nothing is taken out of the page but the moment's heading or button, whichever is not in use.
+    expect(having(/visibility:|display:\s*none/)).toEqual(['.cw-moment-button', '.cw[data-playing] .cw-moment-static']);
+    // Each see-through rule is undone by an attribute the script sets (data-shown,
+    // data-active) or by the end of typing, and by nothing else.
+    expect(having(/opacity:\s*0\b/)).toEqual([
+      '.cw[data-playing] .cw-caption',
+      '.cw[data-playing] .cw-scene:not([data-active])',
+      '.cw[data-playing] .cw-beat:not([data-shown])',
+      '.cw[data-playing] [data-line]:not([data-shown]), .cw[data-playing] [data-command]:not([data-shown]), .cw[data-playing] [data-output]:not([data-shown])',
+      '.cw[data-playing] .cw-rest',
+    ]);
+    expect(having(/opacity:\s*1\b/)).toEqual(['.cw[data-playing] .cw-moment[data-active] .cw-caption']);
+    expect(having(/display:\s*inline-flex/)).toEqual(['.cw[data-playing] .cw-moment-button']);
+    // Every rule for the playing window is inside the screen block, so a printed page is the HTML as it is.
+    for (const { selector } of rules.filter((rule) => rule.selector.includes('[data-playing]'))) expect(rulesOf(screen).map((rule) => rule.selector)).toContain(selector);
+    expect(styles.slice(0, styles.indexOf('@media screen {'))).not.toContain('[data-playing]');
   });
 });
 
@@ -326,18 +396,8 @@ const decode = (text: string) =>
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&amp;/g, '&');
-// The text of a piece of the built page: everything outside its tags. Read
-// character by character; this compares text and cleans nothing for display.
-const textOf = (html: string) => {
-  let text = '';
-  let inTag = false;
-  for (const character of html) {
-    if (character === '<') inTag = true;
-    else if (inTag) inTag = character !== '>';
-    else text += character;
-  }
-  return decode(text);
-};
+// The text of a piece of the built page: everything outside its tags.
+const textOf = (html: string) => decode(stripTags(html));
 const between = (html: string, from: string, to: string) => {
   const start = html.indexOf(from);
   const end = html.indexOf(to, start + from.length);
@@ -378,6 +438,18 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(figure).not.toMatch(/data-playing|data-shown|data-active|cw-rest|aria-current/);
   });
 
+  it('hides nothing but the other languages, and what waits for the script', () => {
+    const tags = [...figure.matchAll(/<[a-z][^>]*>/g)].map((match) => match[0]);
+    const hidden = tags.filter((tag) => /\shidden(?=[\s>=/])/.test(tag.replace(/"[^"]*"/g, '""')));
+    expect(hidden.map((tag) => tag.match(/data-conversation="([\w-]+)"/)?.[1])).toEqual(LANGUAGES.slice(1));
+    // A class that hides: the menu and the pause button until the script is ready, the
+    // button's second icon, and the window's three dots on a narrow screen.
+    const classed = tags.filter((tag) => /class="[^"]*(?<![\w:-])(hidden|invisible|opacity-0|sr-only)(?![\w-])/.test(tag));
+    for (const tag of classed.filter((one) => !/class="[^"]*sr-only/.test(one))) expect(tag, 'hidden by a class').toMatch(/data-conversation-language|data-conversation-toggle|<svg|aria-hidden="true"/);
+    // Text only a screen reader gets is extra words, never a part of the conversation.
+    for (const tag of classed.filter((one) => /class="[^"]*sr-only/.test(one))) expect(tag).not.toMatch(/data-(beat|line|command|output|reply|typed|code|terminal)/);
+  });
+
   describe.each(each)('%s', (_, code) => {
     const conversation = CONVERSATIONS.find((entry) => entry.language.code === code)!;
     const block = blockOf(code);
@@ -407,6 +479,21 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
       expect([...section.matchAll(/data-beat="(\w+)"/g)].map((match) => match[1])).toEqual(['prompt', ...scene.checks.map(() => 'check'), 'reply']);
       expect(section.match(/data-line/g) ?? []).toHaveLength(scene.program.lines.length);
       expect(section.match(/data-output/g) ?? []).toHaveLength(scene.program.output.length);
+    });
+
+    it('labels each program with this language, and sets every terminal line left to right', () => {
+      const { native } = conversation.language;
+      const chips = [...block.matchAll(/<span lang="([\w-]+)" dir="(ltr|rtl)">([^<]*)<\/span><span class="sr-only"> \(([^)]*)\)<\/span>/g)];
+      expect(chips.map((chip) => [chip[1], chip[2], decode(chip[3]), chip[4]])).toEqual(Array.from({ length: 3 }, () => [code, conversation.language.dir, native, conversation.language.english]));
+      // A terminal line is a line that keeps its spaces and names a direction; a line of code takes its program's.
+      const terminal = [...block.matchAll(/<div[^>]*whitespace-pre-wrap[^>]*\bdir="(\w+)"[^>]*>/g)].map((match) => match[1]);
+      const programs = [conversation.ask.program, conversation.fix.sent!, conversation.fix.program];
+      expect(terminal, 'a command and each line of output, in each program').toEqual(programs.flatMap((program) => ['ltr', ...program.output.map(() => 'ltr')]));
+    });
+
+    it('draws the last line of the error, and no other line, in the error colour', () => {
+      const coral = [...block.matchAll(/<div class="[^"]*text-brand-light-coral[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
+      expect(coral).toEqual([conversation.fix.sent!.output.at(-1)]);
     });
 
     it('sets the person\'s words, the reply and the code in the language and its direction', () => {
@@ -457,5 +544,342 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
 
   it('lost no character on the way', () => {
     expect(html).not.toContain(String.fromCodePoint(0xfffd));
+  });
+});
+
+// conversation.js, run against the built window: a small stand-in for the
+// page's tree, read from the HTML a visitor receives, with a stand-in screen,
+// motion setting, clock and "is it on screen". These hold the script to what
+// its comment says it does.
+type Listener = () => void;
+class StandInText {
+  parent: StandIn | null = null;
+  constructor(public data: string) {}
+}
+class StandIn {
+  attrs = new Map<string, string>();
+  children: (StandIn | StandInText)[] = [];
+  parent: StandIn | null = null;
+  listeners: Record<string, Listener[]> = {};
+  value = '';
+  constructor(public tag: string) {}
+  getAttribute(name: string) { return this.attrs.get(name) ?? null; }
+  setAttribute(name: string, value: string) { this.attrs.set(name, String(value)); }
+  removeAttribute(name: string) { this.attrs.delete(name); }
+  hasAttribute(name: string) { return this.attrs.has(name); }
+  toggleAttribute(name: string, force?: boolean) {
+    const on = force ?? !this.attrs.has(name);
+    if (on) this.attrs.set(name, '');
+    else this.attrs.delete(name);
+    return on;
+  }
+  get hidden() { return this.attrs.has('hidden'); }
+  set hidden(value: boolean) { this.toggleAttribute('hidden', Boolean(value)); }
+  set className(value: string) { this.attrs.set('class', value); }
+  get firstChild() { return this.children[0] ?? null; }
+  appendChild<T extends StandIn | StandInText>(child: T) {
+    if (child.parent) child.parent.children = child.parent.children.filter((one) => one !== child);
+    child.parent = this;
+    this.children.push(child);
+    return child;
+  }
+  get textContent(): string { return this.children.map((child) => (child instanceof StandInText ? child.data : child.textContent)).join(''); }
+  set textContent(value: string) {
+    for (const child of this.children) child.parent = null;
+    this.children = [];
+    if (value !== '') this.appendChild(new StandInText(value));
+  }
+  matches(selector: string): boolean {
+    return selector.split(',').some((one) => {
+      const compounds = one.trim().split(/\s+/).map((compound) => {
+        const tests = [...compound.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
+        if (tests.map((test) => test[0]).join('') !== compound) throw new Error(`The stand-in page cannot read the selector "${one.trim()}"`);
+        return (element: StandIn) => tests.every(([, name, value]) => element.attrs.has(name) && (value === undefined || element.attrs.get(name) === value));
+      });
+      if (!compounds.pop()!(this)) return false;
+      let ancestor = this.parent;
+      for (const test of compounds.reverse()) {
+        while (ancestor && !test(ancestor)) ancestor = ancestor.parent;
+        if (!ancestor) return false;
+        ancestor = ancestor.parent;
+      }
+      return true;
+    });
+  }
+  closest(selector: string): StandIn | null {
+    for (let element: StandIn | null = this; element; element = element.parent) if (element.matches(selector)) return element;
+    return null;
+  }
+  querySelectorAll(selector: string): StandIn[] {
+    const found: StandIn[] = [];
+    const walk = (element: StandIn) => {
+      for (const child of element.children) {
+        if (!(child instanceof StandIn)) continue;
+        if (child.matches(selector)) found.push(child);
+        walk(child);
+      }
+    };
+    walk(this);
+    return found;
+  }
+  querySelector(selector: string) { return this.querySelectorAll(selector)[0] ?? null; }
+  addEventListener(type: string, listener: Listener) { (this.listeners[type] ??= []).push(listener); }
+  fire(type: string) { for (const listener of this.listeners[type] ?? []) listener(); }
+}
+
+function treeOf(html: string): StandIn {
+  const root = new StandIn('#root');
+  let current = root;
+  for (const [, closing, tag, attributes, text] of html.matchAll(/<\/([\w-]+)>|<([\w-]+)((?:\s+[\w:.-]+(?:="[^"]*")?)*)\s*>|([^<]+)/g)) {
+    if (closing) {
+      while (current.tag !== closing && current.parent) current = current.parent;
+      current = current.parent ?? root;
+    } else if (tag) {
+      const element = current.appendChild(new StandIn(tag));
+      for (const [, name, value] of attributes.matchAll(/([\w:.-]+)(?:="([^"]*)")?/g)) element.attrs.set(name, decode(value ?? ''));
+      current = element;
+    } else if (text) current.appendChild(new StandInText(decode(text)));
+  }
+  for (const select of root.querySelectorAll('[data-conversation-language]')) select.value = select.children.find((option): option is StandIn => option instanceof StandIn && option.attrs.has('selected'))?.getAttribute('value') ?? '';
+  return root;
+}
+
+builtSuite('conversation.js, run against the built window (needs npm run build)', () => {
+  const source = read('public/scripts/conversation.js');
+  const html = existsSync(built) ? readFileSync(built, 'utf-8') : '';
+  const from = html.indexOf('<figure', html.indexOf('<main'));
+  const figureHtml = html.slice(from, html.indexOf('</figure>', from) + '</figure>'.length);
+  const PARTS = '[data-beat], [data-line], [data-command], [data-output]';
+
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  function page({ wide = true, reduce = false, onScreen = true } = {}) {
+    const root = treeOf(figureHtml);
+    const setting = (matches: boolean) => {
+      const query = { matches, listeners: [] as Listener[], addEventListener: (_type: string, listener: Listener) => void query.listeners.push(listener) };
+      return query;
+    };
+    const queries = { wide: setting(wide), reduce: setting(reduce) };
+    let seen: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    class Observer {
+      constructor(callback: typeof seen) { seen = callback; }
+      observe() { seen([{ isIntersecting: onScreen }]); }
+    }
+    const window = { matchMedia: (query: string) => (query.includes('reduced-motion') ? queries.reduce : queries.wide), Intl, IntersectionObserver: Observer };
+    const document = { querySelectorAll: (selector: string) => root.querySelectorAll(selector), createElement: (tag: string) => new StandIn(tag) };
+    const typed = new Map(root.querySelectorAll('[data-scene] [data-typed]').map((element) => [element, element.textContent]));
+    new Function('window', 'document', 'IntersectionObserver', source)(window, document, Observer);
+    const win = root.querySelector('[data-conversation-window]')!;
+    const blockOf = (code: string) => win.querySelector(`[data-conversation="${code}"]`)!;
+    const api = {
+      root,
+      win,
+      typed,
+      blockOf,
+      toggle: win.querySelector('[data-conversation-toggle]')!,
+      select: win.querySelector('[data-conversation-language]')!,
+      /** The parts of one exchange, in the order they should come in. */
+      order(code: string, scene: 'ask' | 'fix') {
+        const section = blockOf(code).querySelector(`[data-scene="${scene}"]`)!;
+        const run = section.querySelector('[data-terminal][data-at]')!;
+        return [
+          section.querySelector('[data-beat="prompt"]')!,
+          ...section.querySelectorAll('[data-beat="check"]'),
+          ...section.querySelector('[data-code][data-at]')!.querySelectorAll('[data-line]'),
+          section.querySelector('[data-beat="reply"]')!,
+          run.querySelector('[data-command]')!,
+          ...run.querySelectorAll('[data-output]'),
+        ];
+      },
+      shown: (code: string) => blockOf(code).querySelectorAll(PARTS).filter((part) => part.hasAttribute('data-shown')),
+      active: (code: string) => blockOf(code).querySelectorAll('[data-scene]').filter((scene) => scene.hasAttribute('data-active')).map((scene) => scene.getAttribute('data-scene')),
+      current: (code: string) => blockOf(code).querySelectorAll('[data-moment-button]').filter((button) => button.getAttribute('aria-current') === 'step').map((button) => button.getAttribute('data-moment-button')),
+      press: (code: string, moment: string) => blockOf(code).querySelector(`[data-moment-button="${moment}"]`)!.fire('click'),
+      pick(code: string) {
+        api.select.value = code;
+        api.select.fire('change');
+      },
+      set(which: 'wide' | 'reduce', matches: boolean) {
+        queries[which].matches = matches;
+        for (const listener of queries[which].listeners) listener();
+      },
+      see(isIntersecting: boolean) { seen([{ isIntersecting }]); },
+      /** Lets the clock run until a part has come in; fails if it never does. */
+      until(part: StandIn, limit = 120_000) {
+        for (let waited = 0; !part.hasAttribute('data-shown'); waited += 10) {
+          if (waited > limit) throw new Error('The part never came in.');
+          vi.advanceTimersByTime(10);
+        }
+      },
+    };
+    return api;
+  }
+  const first = LANGUAGES[0];
+  const whole = (one: ReturnType<typeof page>) => [...one.typed].every(([element, text]) => element.textContent === text);
+
+  it.each([['a narrow screen', { wide: false }], ['reduced motion', { reduce: true }]] as const)('on %s it leaves the window as the HTML has it, with a working menu', (_, options) => {
+    const one = page(options);
+    vi.advanceTimersByTime(60_000);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown], [data-active]')).toHaveLength(0);
+    expect(whole(one)).toBe(true);
+    expect(one.toggle.hasAttribute('data-ready'), 'no pause button for a window that does not move').toBe(false);
+    expect(one.select.hasAttribute('data-ready')).toBe(true);
+    expect(one.win.querySelector('[data-language-tag]')!.hasAttribute('data-ready')).toBe(true);
+    one.pick(LANGUAGES[1]);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== LANGUAGES[1]));
+  });
+
+  it.each(each)('%s: plays both exchanges in order, then starts again', (_, code) => {
+    const one = page();
+    if (code !== first) one.pick(code);
+    expect(one.win.hasAttribute('data-playing')).toBe(true);
+    expect(one.toggle.hasAttribute('data-ready')).toBe(true);
+    const expected = [...one.order(code, 'ask'), ...one.order(code, 'fix')];
+    expect(expected).toHaveLength(one.blockOf(code).querySelectorAll(PARTS).length);
+    const came: StandIn[] = [];
+    const moments: string[] = [];
+    const last = expected.at(-1)!;
+    for (let waited = 0; !last.hasAttribute('data-shown'); waited += 10) {
+      if (waited > 120_000) throw new Error('The conversation never finished.');
+      vi.advanceTimersByTime(10);
+      for (const part of one.shown(code)) if (!came.includes(part)) came.push(part);
+      const [moment] = one.current(code);
+      if (moment && moments.at(-1) !== moment) moments.push(moment);
+      // What is being typed is always all there for a screen reader.
+      expect(whole(one)).toBe(true);
+    }
+    expect(came.map((part) => expected.indexOf(part))).toEqual(expected.map((_, index) => index));
+    expect(moments).toEqual(['ask', 'check', 'run', 'fix']);
+    expect(one.active(code)).toEqual(['fix']);
+    expect(one.blockOf(code).querySelectorAll('[data-moment]').filter((moment) => moment.hasAttribute('data-active')).map((moment) => moment.getAttribute('data-moment'))).toEqual(['fix']);
+    // It holds on the finished conversation, then starts again from the top.
+    vi.advanceTimersByTime(1000);
+    expect(one.shown(code)).toHaveLength(expected.length);
+    vi.advanceTimersByTime(6000);
+    expect(one.active(code)).toEqual(['ask']);
+    expect(one.shown(code).length).toBeLessThan(3);
+  });
+
+  it.each(each)('%s: types whole letters, a mark never apart from its letter', (_, code) => {
+    const one = page();
+    if (code !== first) one.pick(code);
+    const prompt = one.order(code, 'ask')[0].querySelector('[data-typed]')!;
+    const text = one.typed.get(prompt)!;
+    const ends = new Set([0]);
+    let length = 0;
+    for (const { segment } of new Intl.Segmenter(code, { granularity: 'grapheme' }).segment(text)) ends.add((length += segment.length));
+    const seen = new Set<number>();
+    for (let waited = 0; waited < 3000; waited += 10) {
+      vi.advanceTimersByTime(10);
+      const done = (prompt.children[0] as StandIn).textContent;
+      expect(text.startsWith(done)).toBe(true);
+      expect(ends.has(done.length), `typed up to "${done.slice(-3)}", in the middle of a letter`).toBe(true);
+      seen.add(done.length);
+    }
+    expect(seen.size, 'it types letter by letter').toBeGreaterThan(20);
+  });
+
+  it('rests while the window is off screen, and goes on when it is back', () => {
+    const one = page({ onScreen: false });
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(0);
+    one.see(true);
+    one.until(one.order(first, 'ask')[1]);
+    const before = one.shown(first).length;
+    one.see(false);
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(before);
+  });
+
+  it('pauses where it is, and play goes on from there', () => {
+    const one = page();
+    const parts = one.order(first, 'ask');
+    one.until(parts[1]);
+    one.toggle.fire('click');
+    expect(one.toggle.getAttribute('aria-pressed')).toBe('true');
+    const before = one.shown(first).length;
+    vi.advanceTimersByTime(60_000);
+    expect(one.shown(first)).toHaveLength(before);
+    one.toggle.fire('click');
+    expect(one.toggle.getAttribute('aria-pressed')).toBe('false');
+    one.until(parts.at(-1)!);
+    expect(one.shown(first)).toHaveLength(parts.length);
+  });
+
+  it('a moment button plays from its moment; in a paused window it shows the moment finished', () => {
+    const one = page();
+    const ask = one.order(first, 'ask');
+    const command = ask.findIndex((part) => part.hasAttribute('data-command'));
+    one.press(first, 'run');
+    expect(one.current(first)).toEqual(['run']);
+    expect(ask.map((part) => part.hasAttribute('data-shown')), 'everything before the run, and an empty command line').toEqual(ask.map((_, index) => index <= command));
+    expect((ask[command].querySelector('[data-typed]')!.children[0] as StandIn).textContent, 'the command is still to be typed').toBe('');
+    one.until(ask.at(-1)!);
+    one.toggle.fire('click');
+    one.press(first, 'check');
+    expect(one.current(first)).toEqual(['check']);
+    expect(ask.map((part) => part.hasAttribute('data-shown')), 'the checks, the program and the reply, finished').toEqual(ask.map((_, index) => index < command));
+    expect(whole(one)).toBe(true);
+    vi.advanceTimersByTime(30_000);
+    expect(one.shown(first)).toHaveLength(command);
+    one.press(first, 'fix');
+    expect(one.active(first)).toEqual(['fix']);
+    expect(one.shown(first)).toHaveLength(ask.length + one.order(first, 'fix').length);
+  });
+
+  it('a paused window given a new language, or back on a wide screen, shows the first exchange finished', () => {
+    const one = page();
+    one.until(one.order(first, 'ask')[1]);
+    one.toggle.fire('click');
+    const other = LANGUAGES[2];
+    const finished = () => {
+      const parts = one.order(other, 'ask');
+      expect(parts.filter((part) => !part.hasAttribute('data-shown')), 'the first exchange, whole').toHaveLength(0);
+      expect(one.shown(other), 'and nothing of the second').toHaveLength(parts.length);
+      expect(one.active(other)).toEqual(['ask']);
+      expect(one.order(other, 'ask')[0].querySelector('[data-typed]')!.textContent).toBe(CONVERSATIONS[2].ask.prompt);
+    };
+    one.pick(other);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== other));
+    finished();
+    vi.advanceTimersByTime(30_000);
+    finished();
+    one.set('wide', false);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown]')).toHaveLength(0);
+    one.set('wide', true);
+    finished();
+    // Play goes on with the second exchange.
+    one.toggle.fire('click');
+    one.until(one.order(other, 'fix')[1]);
+    expect(one.active(other)).toEqual(['fix']);
+  });
+
+  it('leaving playing mode puts every word back and clears every mark', () => {
+    const one = page();
+    vi.advanceTimersByTime(1500);
+    expect(whole(one)).toBe(true);
+    expect(one.root.querySelectorAll('[class="cw-rest"]').some((rest) => rest.textContent !== ''), 'it was caught in the middle of typing').toBe(true);
+    one.set('reduce', true);
+    expect(one.win.hasAttribute('data-playing')).toBe(false);
+    expect(one.toggle.hasAttribute('data-ready')).toBe(false);
+    expect(one.root.querySelectorAll('[data-shown], [data-active]')).toHaveLength(0);
+    expect(one.root.querySelectorAll('[aria-current]')).toHaveLength(0);
+    expect(one.root.querySelectorAll('[class="cw-rest"]').filter((rest) => rest.parent), 'no half of a word left in the page').toHaveLength(0);
+    for (const [element, text] of one.typed) expect(element.children.map((child) => (child instanceof StandInText ? child.data : '<span>')), 'the words are plain text again').toEqual([text]);
+    vi.advanceTimersByTime(60_000);
+    expect(one.root.querySelectorAll('[data-shown]')).toHaveLength(0);
+  });
+
+  it('picking a language while it plays starts that conversation from the top', () => {
+    const one = page();
+    one.until(one.order(first, 'ask')[2]);
+    one.pick(LANGUAGES[1]);
+    expect(LANGUAGES.map((code) => one.blockOf(code).hidden)).toEqual(LANGUAGES.map((code) => code !== LANGUAGES[1]));
+    expect(one.shown(LANGUAGES[1]).length).toBeLessThan(2);
+    expect(one.active(LANGUAGES[1])).toEqual(['ask']);
+    one.until(one.order(LANGUAGES[1], 'ask').at(-1)!);
   });
 });

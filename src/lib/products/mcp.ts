@@ -120,7 +120,7 @@ export const MCP = {
       },
       {
         say: "Put my teammate's file in my language.",
-        does: "Legesher changes Python's words and leaves every name as your teammate wrote it. Changing it back gives the same file.",
+        does: "Legesher changes Python's words, leaves every name as your teammate wrote it, and checks that changing it back gives the same file.",
         example: codeLines(teammate.translated_source ?? '', TEAMMATE_FILE as string, teammate.target_lang ?? 'en'),
         from: 'An English file, put into Hindi by the server',
       },
