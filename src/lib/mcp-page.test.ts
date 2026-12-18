@@ -326,7 +326,18 @@ const decode = (text: string) =>
     .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&amp;/g, '&');
-const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, ''));
+// The text of a piece of the built page: everything outside its tags. Read
+// character by character; this compares text and cleans nothing for display.
+const textOf = (html: string) => {
+  let text = '';
+  let inTag = false;
+  for (const character of html) {
+    if (character === '<') inTag = true;
+    else if (inTag) inTag = character !== '>';
+    else text += character;
+  }
+  return decode(text);
+};
 const between = (html: string, from: string, to: string) => {
   const start = html.indexOf(from);
   const end = html.indexOf(to, start + from.length);
