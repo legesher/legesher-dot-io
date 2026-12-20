@@ -3,10 +3,17 @@
 // phone unless it can wrap or stack: a flex row that does neither runs past
 // the screen's edge and the page scrolls sideways (the home page's Join our
 // Newsletter and View on GitHub row did, from 320 to 377px).
+//
+// What this checks is narrow: a <div> whose only children are two or more
+// <a> links carrying whitespace-nowrap must carry an unprefixed flex-wrap or
+// flex-col. It does not prove a row fits (one very long label still can't),
+// and it does not see buttons wrapped in another element, <button>s, or rows
+// built from <ul>/<li>. A browser sweep at 320 to 767px is the evidence that
+// a page does not scroll sideways.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { stripTags } from './html-text';
+import { stripHtmlComments, stripTags } from './html-text';
 
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
@@ -21,7 +28,9 @@ const pages = existsSync(output) ? htmlFiles(output).map((path) => relative(outp
 const built = pages.length > 0 || process.env.CI ? describe : describe.skip;
 
 // A one-line button link: an <a> whose classes keep its label on one line.
-const BUTTON = String.raw`<a\b[^>]*\bclass="[^"]*\bwhitespace-nowrap\b[^"]*"[^>]*>[\s\S]*?<\/a>`;
+// Its contents may not open or close another <a> or <div>, so a match ends at
+// its own </a> and never runs on into later markup.
+const BUTTON = String.raw`<a\b[^>]*\bclass="[^"]*\bwhitespace-nowrap\b[^"]*"[^>]*>(?:(?!<\/?(?:a|div)\b)[\s\S])*?<\/a>`;
 // A <div> whose only children are two or more such buttons.
 const ROW = new RegExp(String.raw`<div\b[^>]*\bclass="([^"]*)"[^>]*>\s*(?:${BUTTON}\s*){2,}<\/div>`, 'g');
 
@@ -29,12 +38,22 @@ const label = (row: string) =>
   [...row.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]).replace(/\s+/g, ' ').trim()).join(' + ');
 
 built('rows of button links on the built pages (needs npm run build)', () => {
+  // Comments removed first: Astro ships them, and one inside a row would
+  // otherwise hide the row from the pattern.
   const rows = pages.flatMap((file) =>
-    [...readFileSync(join(output, file), 'utf-8').matchAll(ROW)].map((m) => ({ file, classes: m[1].split(/\s+/), buttons: label(m[0]) })),
+    [...stripHtmlComments(readFileSync(join(output, file), 'utf-8')).matchAll(ROW)].map((m) => ({
+      file,
+      classes: m[1].split(/\s+/),
+      buttons: label(m[0]),
+    })),
   );
 
-  it('finds the rows, so the check below is not vacuous', () => {
-    expect(rows.map((r) => r.file)).toContain('index.html');
+  // The row this guard was written for. If the pattern stops seeing it (a
+  // wrapper around each button, a change of element), this fails instead of
+  // the row quietly dropping out of the check below.
+  it("finds the home page hero's Join our Newsletter row, so the check below is not vacuous", () => {
+    const found = rows.filter((r) => r.file === 'index.html').map((r) => r.buttons);
+    expect(found.some((buttons) => buttons.startsWith('Join our Newsletter')), `rows found on index.html: ${found.join(' | ') || 'none'}`).toBe(true);
   });
 
   // Unprefixed flex-wrap or flex-col: the row wraps or stacks on the

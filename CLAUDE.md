@@ -91,10 +91,10 @@ npm run build              # astro build
 ```
 
 Summary lines to expect (counts as of 2026-12-20). They grow with new tests and shrink only when a
-page or a source file is removed: four built-page guards run once per built page (the analytics
-one once per page and Vercel product), the legal-page
-guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
-under `src/`.
+page, a source file or a row of button links is removed: four built-page guards run once per built
+page (the analytics one once per page and Vercel product), the legal-page
+guards once per document in `src/content/legal`, the runtime-secret guard once per source file
+under `src/`, and the button-row guard once per row it finds.
 
 - `npm test`: ` Test Files  28 passed (28)` then `      Tests  1194 passed (1194)` after `npm run build`; without build output the built-page guards skip by name and the lines read
   ` Test Files  23 passed | 5 skipped (28)` then `      Tests  808 passed | 137 skipped (945)`
@@ -163,9 +163,12 @@ Facts behind those commands:
   `styleDirective` drops the hashes), and `compressHTML` must stay `true` in `astro.config.mjs`
   (Astro 7's default `'jsx'` rules drop the space between text and an inline element; no page
   shows that shape today, so the setting itself is asserted).
-- `src/lib/button-rows.test.ts` reads every built page and holds each row of two or more one-line
-  button links (`whitespace-nowrap`) to an unprefixed `flex-wrap` or `flex-col`, so the row wraps or
-  stacks on a 320px phone instead of running past the screen's edge and scrolling the page sideways.
+- `src/lib/button-rows.test.ts` reads every built page (comments removed) and holds each `<div>`
+  whose only children are two or more `<a>` links carrying `whitespace-nowrap` to an unprefixed
+  `flex-wrap` or `flex-col`, so the row can wrap or stack on a 320px phone; it fails if it stops
+  finding the home page hero's Join our Newsletter row. It does not prove a row fits (one very long
+  label still overflows) and does not see buttons wrapped in another element, `<button>`s or
+  `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in
   `<body>` after the content, and that a build without the key names PostHog nowhere, in a script or
