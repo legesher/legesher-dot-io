@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments } from './html-text';
 import { LINKS } from './links';
+import { CLI } from './products/cli';
 import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_NAV, groupLinks, headerLinks, isMenu, liveHeader, isSubgroup, liveFooter, pageAddresses } from './site-nav';
 
 // The site header and footer (Header.astro, Footer.astro, public/scripts/header.js)
@@ -168,18 +169,21 @@ built('every built page with the site header (needs npm run build)', () => {
     expect(withHeader.length).toBeGreaterThan(4);
   });
 
-  // The lists drop a link whose page is missing, so without this a build that
-  // lost the CLI page would also lose its menu link and every check above
-  // would still pass.
-  it('builds the CLI page, so the Products menu links it', () => {
-    expect(addresses).toContain('/products/cli');
-    const products = expectedNav.filter(isMenu).find((m) => m.id === 'menu-products');
-    expect(products?.links.map((l) => l.href)).toContain('/products/cli');
-  });
-
   // The header this build should draw: the lists, less any link to a page
   // the build does not have.
   const expectedNav = liveHeader(addresses);
+
+  // The lists drop a link whose page is missing, so without this a build that
+  // lost the CLI page would also lose its menu link and every other check here
+  // would still pass. The link takes the page's own address and product name,
+  // so renaming either in src/lib/products/cli.ts fails here until the menu
+  // follows.
+  it('builds the CLI page, so the Products menu links it by its own name', () => {
+    const address = `/products/${CLI.slug}`;
+    expect(addresses).toContain(address);
+    const products = expectedNav.filter(isMenu).find((m) => m.id === 'menu-products');
+    expect(products?.links.find((l) => l.href === address)?.label).toBe(CLI.name);
+  });
 
   describe.each(withHeader)('%s', (file) => {
     const header = section(html(file), 'header');
