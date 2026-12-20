@@ -42,7 +42,7 @@ export const HEADER_NAV: readonly HeaderItem[] = [
     // here.
     links: [
       { href: '/for/developers', label: 'For developers' },
-      { href: '/legesher-for-education', label: 'For Education' },
+      { href: '/for/education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
     ],
   },
@@ -80,15 +80,28 @@ export const isSubgroup = (item: FooterItem): item is FooterSubgroup => 'links' 
 export const groupLinks = (group: FooterGroup): NavLink[] =>
   group.items.flatMap((item) => (isSubgroup(item) ? [...item.links] : [item]));
 
-// The footer's groups, in the order they are drawn.
+// The footer's groups, in the order they are drawn. Each header menu's links
+// appear in the footer group of the same name, and Pricing under Solutions;
+// site-nav.test.ts holds the two together.
 export const FOOTER_GROUPS: readonly FooterGroup[] = [
   {
     id: 'footer-products',
     label: 'Products',
+    // The tools, then the features overview.
     items: [
+      { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/features', label: 'Features' },
+    ],
+  },
+  {
+    id: 'footer-solutions',
+    label: 'Solutions',
+    // Who it is for, then what it costs: the plans follow the audiences.
+    items: [
+      { href: '/for/developers', label: 'For developers' },
+      { href: '/for/education', label: 'For Education' },
+      { href: '/for/teams', label: 'For teams' },
       { href: '/pricing', label: 'Pricing' },
-      { href: '/legesher-for-education', label: 'Education' },
     ],
   },
   {
@@ -97,6 +110,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
     items: [
       { href: LINKS.playground, label: 'Playground' },
       { href: LINKS.docs, label: 'Documentation', track: 'docs_visited' },
+      { href: '/research', label: 'Research' },
       { href: '/blog', label: 'Blog' },
     ],
   },

@@ -453,7 +453,7 @@ describe('ThemeSwitch.astro has its accessible names and states', () => {
 
   it.each([
     ['src/components/Footer.astro', "import ThemeSwitch from './ThemeSwitch.astro';"],
-    ['src/pages/legesher-for-education.astro', "import ThemeSwitch from '../components/ThemeSwitch.astro';"],
+    ['src/pages/for/education.astro', "import ThemeSwitch from '@/components/ThemeSwitch.astro';"],
   ])('sits in the footer of %s', (file, line) => {
     const text = read(file);
     expect(text).toContain(line);
@@ -469,7 +469,7 @@ built('every built page with a footer carries the theme control (needs npm run b
 
   it('finds the pages with a footer', () => {
     expect(withFooter.length).toBeGreaterThan(0);
-    expect(withFooter).toContain('legesher-for-education/index.html');
+    expect(withFooter).toContain('for/education/index.html');
   });
 
   it.each(withFooter)('%s', (file) => {
@@ -487,7 +487,7 @@ built('every built page with a footer carries the theme control (needs npm run b
 // Some partner logos are dark artwork drawn for a white ground, so in dark
 // they sit on a light chip. The chip is dark-only, so light is unchanged.
 describe('the education page keeps the partner logos readable in dark', () => {
-  const source = read('src', 'pages', 'legesher-for-education.astro');
+  const source = read('src', 'pages', 'for', 'education.astro');
   const chip = /const LOGO_CHIP = '([^']*)';/.exec(source)?.[1] ?? '';
   // The partner data names each logo once: a partner's own, then the
   // organizations it works with.
@@ -503,7 +503,7 @@ describe('the education page keeps the partner logos readable in dark', () => {
     expect(logos.length).toBeGreaterThan(0);
   });
 
-  const builtPage = join(output, 'legesher-for-education', 'index.html');
+  const builtPage = join(output, 'for', 'education', 'index.html');
   (existsSync(builtPage) || process.env.CI ? it.each(logos) : it.skip.each(logos))('%s sits on the chip in the built page (needs npm run build)', (logo) => {
     const html = readFileSync(builtPage, 'utf-8');
     const at = html.indexOf(`<img src="${logo}"`);

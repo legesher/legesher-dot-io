@@ -42,10 +42,25 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Features', 'Pricing', 'Education']],
-      ['Resources', ['Playground', 'Documentation', 'Blog']],
+      ['Products', ['Legesher CLI', 'Features']],
+      ['Solutions', ['For developers', 'For Education', 'For teams', 'Pricing']],
+      ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
     ]);
+  });
+
+  // The footer repeats the header: a header menu's links sit in the footer
+  // group of the same name, and every other header link in some group.
+  it.each(HEADER_NAV.filter(isMenu))('carries the header $label menu in the footer group of the same name', (menu) => {
+    const group = FOOTER_GROUPS.find((g) => g.label === menu.label);
+    expect(group, `a footer group named ${menu.label}`).toBeDefined();
+    const links = groupLinks(group!).map((l) => [l.href, l.label]);
+    for (const link of menu.links) expect(links, `${menu.label}: ${link.label}`).toContainEqual([link.href, link.label]);
+  });
+
+  it('carries every other header link in some footer group', () => {
+    const footer = FOOTER_GROUPS.flatMap(groupLinks).map((l) => [l.href, l.label]);
+    for (const link of headerLinks(HEADER_NAV.filter((i) => !isMenu(i)))) expect(footer, link.label).toContainEqual([link.href, link.label]);
   });
 
   it('gives each footer group and subgroup a unique id', () => {
@@ -72,7 +87,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/products/cli', '/legesher-for-education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -104,7 +119,7 @@ describe('liveFooter', () => {
     expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
   });
 
-  it.each(['/features', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
     const without = new Set([...all].filter((a) => a !== address));
     const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
     expect(links).not.toContain(address);
@@ -356,6 +371,20 @@ built('every built page with the site footer (needs npm run build)', () => {
       const id = legalMenu.match(/<summary\b[^>]*>\s*<span\b[^>]*id="([^"]+)"[^>]*>Legal<\/span>/)?.[1];
       expect(id).toBeDefined();
       expect(legalMenu).toMatch(new RegExp(`<ul\\b[^>]*aria-labelledby="${id}"`));
+    });
+
+    // On phones the groups run two to a row. With an even number of them
+    // Support is the right-hand column, narrower than the Legal panel, which
+    // therefore opens from its end; an odd number would put Support on the
+    // left, where that panel runs off a 320px screen. From 768px Support is
+    // the last column at the window's edge, so the panel aligns to its end
+    // again.
+    it("draws an even number of groups, which the Legal panel's phone alignment needs", () => {
+      expect(groups.length % 2, `${groups.length} groups put Support in the left column on phones: align the Legal panel to its start below 640px`).toBe(0);
+      const panel = (legalMenu.match(/<\/summary>(?:\s*<!--[\s\S]*?-->)?\s*<div\b[^>]*class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+      expect(panel, 'the panel below 640px aligns to the end of its column').toContain('end-0');
+      expect(panel).not.toContain('start-0');
+      expect(panel, 'from 768px the panel aligns to the end of Support, the last column').toEqual(expect.arrayContaining(['md:start-auto', 'md:end-0']));
     });
 
     it.each(legal)('lists %s in the Legal menu under Support', (address) => {

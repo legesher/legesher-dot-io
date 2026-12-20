@@ -23,7 +23,8 @@ const columns = [
 <!-- The space picture is the footer's background: a box the picture's shape,
      drawn by the stylesheet below, at the footer's foot. Its blue ground line
      is the baseline: the words end just above it, with Peggy standing between
-     the brand and Products on one side and Resources and Support on the other
+     the brand and Products on one side and Solutions, Resources and Support on
+     the other
      (on phones the words end above her head). Legal is a menu: a <details>
      that opens on a click, from the keyboard, or while a mouse is over it
      (public/scripts/header.js). The copyright row sits at the
@@ -86,11 +87,16 @@ const columns = [
                           <span id={item.id}>{item.label}</span>
                           <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
                         </summary>
-                        <!-- The panel opens below Legal. On wider screens Support
-                             is the last column, so the panel aligns to Legal's end
-                             and stays on screen. The padding bridges the gap, so a
-                             mouse moving down to the panel stays over the menu. -->
-                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
+                        <!-- The panel opens below Legal and stays on screen. On
+                             phones the groups run two to a row, so with four of them
+                             Support is the right-hand column, narrower than the
+                             panel, and the panel aligns to its end (site-nav.test.ts
+                             fails if the number of groups turns odd). From 640 to
+                             767px a column is wider than the panel, so it sits under
+                             Legal; from 768px Support is the last column, so it
+                             aligns to the end again. The padding bridges the gap, so
+                             a mouse moving down to the panel stays over the menu. -->
+                        <div class="absolute end-0 top-full z-20 pt-2 sm:start-0 sm:end-auto md:start-auto md:end-0">
                           <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
                             {item.links.map((link) => (
                               <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
@@ -155,11 +161,14 @@ const columns = [
       grid-template-columns: 40% 16% minmax(0, 1fr);
       column-gap: 0;
     }
+    /* The groups spread out across each half; the gap is only the least
+       space between them, which the three groups beside Peggy need near
+       768px. */
     .footer-start,
     .footer-end {
       display: flex;
       justify-content: space-between;
-      gap: 2rem;
+      gap: 1rem;
     }
     /* The outer edges line up with the page container: 1rem in, plus the
        margin beside the 1400px container on wider screens. */

@@ -7,7 +7,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 ## Layout
 
-- `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
+- `src/pages/`: `index.astro`, `for/education.astro` (the education page; its old address
+  `/legesher-for-education` redirects to it in `vercel.json`), `pricing.astro` (renders
   `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
   `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
@@ -73,7 +74,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
   `build.format: 'file'`.
 - `tailwind.config.ts`, `postcss.config.js`, `components.json`, `vitest.config.ts`.
-- `vercel.json`: the `/go/*` redirects, the apex to `www` redirect, and `/refunds` to `/terms#payments`.
+- `vercel.json`: the `/go/*` redirects, the apex to `www` redirect, `/refunds` to `/terms#payments`,
+  and `/legesher-for-education` to `/for/education` (permanent; the old address was shared).
+  `src/lib/page-redirects.test.ts` checks the redirects within the site.
 - `.github/`: `workflows/` (`ci.yml`, `security-audit.yml`, bot workflows), `dependabot.yml`,
   `PULL_REQUEST_TEMPLATE.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates.
 
@@ -93,8 +96,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  26 passed (26)` then `      Tests  1148 passed (1148)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  22 passed | 4 skipped (26)` then `      Tests  785 passed | 133 skipped (918)`
+- `npm test`: ` Test Files  27 passed (27)` then `      Tests  1189 passed (1189)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  23 passed | 4 skipped (27)` then `      Tests  808 passed | 136 skipped (944)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
