@@ -96,8 +96,8 @@ one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  27 passed (27)` then `      Tests  1189 passed (1189)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  23 passed | 4 skipped (27)` then `      Tests  808 passed | 136 skipped (944)`
+- `npm test`: ` Test Files  28 passed (28)` then `      Tests  1194 passed (1194)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  23 passed | 5 skipped (28)` then `      Tests  808 passed | 137 skipped (945)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -163,6 +163,9 @@ Facts behind those commands:
   `styleDirective` drops the hashes), and `compressHTML` must stay `true` in `astro.config.mjs`
   (Astro 7's default `'jsx'` rules drop the space between text and an inline element; no page
   shows that shape today, so the setting itself is asserted).
+- `src/lib/button-rows.test.ts` reads every built page and holds each row of two or more one-line
+  button links (`whitespace-nowrap`) to an unprefixed `flex-wrap` or `flex-col`, so the row wraps or
+  stacks on a 320px phone instead of running past the screen's edge and scrolling the page sideways.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in
   `<body>` after the content, and that a build without the key names PostHog nowhere, in a script or
