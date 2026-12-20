@@ -7,6 +7,8 @@
 // font, and a .gitignore edit that stops ignoring .env. This suite fails the
 // build when any part of that shape is tracked by git again. It inspects only
 // tracked files, so a local, untracked editor configuration never trips it.
+// It also fails on a raw bidirectional control character in any tracked text
+// file, the Trojan Source shape (CVE-2021-42574).
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -32,6 +34,11 @@ const FONT_SIGNATURES = new Set([
   "4f54544f",
 ]);
 const BYTE_ORDER_MARK = /^\uFEFF/;
+// The bidirectional embedding, override and isolate controls (U+202A to
+// U+202E, U+2066 to U+2069): text that carries them can read one way and run
+// another (Trojan Source, CVE-2021-42574). A file that needs one, such as a
+// test fixture, writes it as an escape.
+const BIDI_CONTROL = /[\u202A-\u202E\u2066-\u2069]/g;
 const JSON_STRING_OR_COMMENT =
   /("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
 const JSON_STRING_OR_TRAILING_COMMA = /("(?:[^"\\]|\\.)*")|,(\s*[}\]])/g;
@@ -150,6 +157,23 @@ function ignoresEnv(gitignore: string): boolean {
   });
 }
 
+function bidiControls(repo: Repo, path: string): string[] {
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(
+      readFileSync(join(repo.root, path))
+    );
+  } catch {
+    return []; // not UTF-8 text: fonts, images, PDFs
+  }
+  return text.split("\n").flatMap((line, index) =>
+    [...line.matchAll(BIDI_CONTROL)].map(
+      ([character]) =>
+        `${path}:${index + 1} U+${character.codePointAt(0)!.toString(16).toUpperCase()}`
+    )
+  );
+}
+
 const repo = readRepo();
 
 if (repo === undefined) {
@@ -173,6 +197,9 @@ if (repo === undefined) {
     .map((path) => ({ path, signature: fileSignature(repo, path) }))
     .filter(({ signature }) => !FONT_SIGNATURES.has(signature))
     .map(({ path, signature }) => `${path} (first bytes ${signature})`);
+  const filesWithBidiControls = repo.files.flatMap((path) =>
+    bidiControls(repo, path)
+  );
   const trackedEnvFiles = repo.files.filter(
     (path) => basename(path) === ".env"
   );
@@ -197,6 +224,11 @@ if (repo === undefined) {
     describe("tracked font files", () => {
       it("begin with a font signature", () =>
         expect(filesWithoutFontSignature).toEqual([]));
+    });
+
+    describe("tracked text files", () => {
+      it("carry no raw bidirectional control character", () =>
+        expect(filesWithBidiControls.join("\n")).toBe(""));
     });
 
     describe(".env", () => {
