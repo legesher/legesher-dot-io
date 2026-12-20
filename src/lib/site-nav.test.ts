@@ -42,10 +42,25 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Features', 'Pricing', 'Education']],
-      ['Resources', ['Playground', 'Documentation', 'Blog']],
+      ['Products', ['Legesher CLI', 'Features', 'Pricing']],
+      ['Solutions', ['For developers', 'For Education', 'For teams']],
+      ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
     ]);
+  });
+
+  // The footer repeats the header: a header menu's links sit in the footer
+  // group of the same name, and every other header link in some group.
+  it.each(HEADER_NAV.filter(isMenu))('carries the header $label menu in the footer group of the same name', (menu) => {
+    const group = FOOTER_GROUPS.find((g) => g.label === menu.label);
+    expect(group, `a footer group named ${menu.label}`).toBeDefined();
+    const links = groupLinks(group!).map((l) => [l.href, l.label]);
+    for (const link of menu.links) expect(links, `${menu.label}: ${link.label}`).toContainEqual([link.href, link.label]);
+  });
+
+  it('carries every other header link in some footer group', () => {
+    const footer = FOOTER_GROUPS.flatMap(groupLinks).map((l) => [l.href, l.label]);
+    for (const link of headerLinks(HEADER_NAV.filter((i) => !isMenu(i)))) expect(footer, link.label).toContainEqual([link.href, link.label]);
   });
 
   it('gives each footer group and subgroup a unique id', () => {
@@ -104,7 +119,7 @@ describe('liveFooter', () => {
     expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
   });
 
-  it.each(['/features', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/features', '/legesher-for-education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
     const without = new Set([...all].filter((a) => a !== address));
     const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
     expect(links).not.toContain(address);
