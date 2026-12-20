@@ -875,15 +875,16 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(main).toMatch(/<span class="font-semibold text-tone-coral-deep"[^>]*data-save[^>]*>Save 20%<\/span>/);
   });
 
-  // The header links Pricing, and so does the footer's Products group (12 Dec
-  // 2026; until then the footer did not).
-  it('links the pricing page from the header and from the footer\'s Products group', () => {
+  // The header links Pricing, and so does the footer's Solutions group, after
+  // the audiences the plans follow (20 Dec 2026; from 12 Dec it sat under
+  // Products).
+  it('links the pricing page from the header and from the footer\'s Solutions group', () => {
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
     expect(footer).not.toBe('');
     expect(header).toMatch(/href="\/pricing"/);
-    const products = footer.match(/<h2\b[^>]*>Products<\/h2>[\s\S]*?<\/ul>/)?.[0] ?? '';
-    expect(products).toMatch(/<a\b[^>]*href="\/pricing"[^>]*>Pricing<\/a>/);
+    const solutions = footer.match(/<h2\b[^>]*>Solutions<\/h2>[\s\S]*?<\/ul>/)?.[0] ?? '';
+    expect(solutions).toMatch(/<a\b[^>]*href="\/pricing"[^>]*>Pricing<\/a>/);
     expect(footer.match(/href="\/pricing"/g)).toHaveLength(1);
   });
 

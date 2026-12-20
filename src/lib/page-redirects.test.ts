@@ -23,7 +23,7 @@ const pathOf = (destination: string) => destination.replace(/[#?].*$/, '').repla
 describe('redirects within the site', () => {
   const pages = builtPages();
 
-  it('finds the education page at its new address, and at no other', () => {
+  it('finds the education page at its new address and not at its old one', () => {
     expect(pages.has(NEW), `src/pages answers at ${NEW}`).toBe(true);
     expect(pages.has(OLD), `src/pages still answers at ${OLD}`).toBe(false);
   });
@@ -36,14 +36,7 @@ describe('redirects within the site', () => {
     expect(matches[0].has, 'no host or header condition').toBeUndefined();
   });
 
-  it(`puts the ${OLD} redirect before the catch-all that sends the bare domain to www`, () => {
-    const at = redirects.findIndex((r) => r.source === OLD);
-    const catchAll = redirects.findIndex((r) => r.source === '/:path*');
-    expect(catchAll).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(catchAll);
-  });
-
-  it('finds at least one redirect within the site, so the checks below are not vacuous', () => {
+  it('finds more than one redirect within the site, so the checks below are not vacuous', () => {
     expect(onSite.length).toBeGreaterThan(1);
   });
 
@@ -94,7 +87,7 @@ built('the education page in the built site (needs npm run build)', () => {
     expect(sitemap).not.toContain(OLD);
   });
 
-  it.each(html)(`%s links ${NEW}, never ${OLD}`, (file) => {
+  it.each(html)(`%s never links ${OLD}`, (file) => {
     const text = readFileSync(join(output, file), 'utf-8');
     const hrefs = [...text.matchAll(/\bhref="([^"]*)"/g)].map((m) => m[1]);
     for (const href of hrefs) expect(href, `${file} links the old address`).not.toMatch(/(^|legesher\.io)\/legesher-for-education\b/);

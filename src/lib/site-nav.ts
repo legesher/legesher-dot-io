@@ -81,26 +81,27 @@ export const groupLinks = (group: FooterGroup): NavLink[] =>
   group.items.flatMap((item) => (isSubgroup(item) ? [...item.links] : [item]));
 
 // The footer's groups, in the order they are drawn. Each header menu's links
-// appear in the footer group of the same name, and Pricing under Products;
+// appear in the footer group of the same name, and Pricing under Solutions;
 // site-nav.test.ts holds the two together.
 export const FOOTER_GROUPS: readonly FooterGroup[] = [
   {
     id: 'footer-products',
     label: 'Products',
-    // The tools, then the features overview and pricing.
+    // The tools, then the features overview.
     items: [
       { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/features', label: 'Features' },
-      { href: '/pricing', label: 'Pricing' },
     ],
   },
   {
     id: 'footer-solutions',
     label: 'Solutions',
+    // Who it is for, then what it costs: the plans follow the audiences.
     items: [
       { href: '/for/developers', label: 'For developers' },
       { href: '/for/education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
+      { href: '/pricing', label: 'Pricing' },
     ],
   },
   {
