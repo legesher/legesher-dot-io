@@ -22,7 +22,7 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Education', 'Research']],
+      ['Products', ['Legesher CLI', 'Education', 'Research']],
       ['Solutions', ['For developers', 'For educators', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation']],
@@ -71,7 +71,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -166,6 +166,15 @@ built('every built page with the site header (needs npm run build)', () => {
   it('finds the pages with the site header', () => {
     expect(withHeader).toContain('index.html');
     expect(withHeader.length).toBeGreaterThan(4);
+  });
+
+  // The lists drop a link whose page is missing, so without this a build that
+  // lost the CLI page would also lose its menu link and every check above
+  // would still pass.
+  it('builds the CLI page, so the Products menu links it', () => {
+    expect(addresses).toContain('/products/cli');
+    const products = expectedNav.filter(isMenu).find((m) => m.id === 'menu-products');
+    expect(products?.links.map((l) => l.href)).toContain('/products/cli');
   });
 
   // The header this build should draw: the lists, less any link to a page

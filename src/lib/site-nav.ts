@@ -32,6 +32,7 @@ export const HEADER_NAV: readonly HeaderItem[] = [
     id: 'menu-products',
     label: 'Products',
     links: [
+      { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/legesher-for-education', label: 'Education' },
       { href: '/research', label: 'Research' },
     ],
