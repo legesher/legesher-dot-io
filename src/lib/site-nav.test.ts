@@ -238,6 +238,11 @@ built('every built page with the site header (needs npm run build)', () => {
       expect(tag(HEADER_ACCOUNT[0].href)).not.toMatch(/\bfrom-brand-coral\b/);
     });
 
+    // With all four menu items, at 768px "Get Started" broke onto two lines.
+    it('keeps each account button on one line', () => {
+      for (const link of HEADER_ACCOUNT) expect(linkTag(wide, link.href), link.label).toMatch(/\bwhitespace-nowrap\b/);
+    });
+
     // Get Started's text is the action ink, which in dark is the bar's own
     // colour: a ring in the text colour would vanish against the bar.
     it("rings Get Started's focus in the ink, never in its own text colour", () => {

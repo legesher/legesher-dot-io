@@ -1,7 +1,7 @@
 // The site header's and footer's links, in one place, so the wide header, the
 // phone menu and the footer cannot drift apart. Some of the site's own pages
-// they name have not shipped (Research, the audience pages under Solutions,
-// the features overview, Blog): liveHeader() and liveFooter() leave out any link to a page
+// they name have not shipped (Research, the developer and team pages under
+// Solutions, the features overview, Blog): liveHeader() and liveFooter() leave out any link to a page
 // the build does not have, so each appears when its page is built, never
 // before, and a menu with no link left is not drawn.
 // src/lib/site-nav.test.ts holds the built pages to these lists.
