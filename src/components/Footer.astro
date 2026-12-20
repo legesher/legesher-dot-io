@@ -1,94 +1,217 @@
 ---
 import { LINKS } from '@/lib/links';
+import { builtPages, isSubgroup, liveFooter } from '@/lib/site-nav';
+import { ChevronDown } from 'lucide-react';
 import ThemeSwitch from './ThemeSwitch.astro';
 
 const currentYear = new Date().getFullYear();
+// The page a link points at, so it can say it is the current one.
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
+// The site's own pages, read from src/pages when the site builds: a footer
+// link to one of them appears only once its page exists.
+const groups = liveFooter(builtPages());
+const linkClass = 'footer-link text-ink-subtle transition-colors duration-300 hover:text-ink';
+// Two columns either side of Peggy: the brand and the first group, then the
+// rest. One renderer draws the groups in both.
+const columns = [
+  { className: 'footer-start', brand: true, groups: groups.slice(0, 1) },
+  { className: 'footer-end', brand: false, groups: groups.slice(1) },
+];
 ---
 
-<!-- The words sit on the page in normal flow; the space picture is its own
-     block below them, never behind text, and fades in from the page at its
-     top. In dark only its space half shows. -->
-<footer>
-  <div class="container mx-auto px-4">
-    <div class="border-t border-rule mb-8"></div>
-    <div class="flex flex-col md:flex-row items-center justify-between">
-      <div class="flex items-center space-x-2 mb-4 md:mb-0">
-        <img src="/Peggy-Headshot.svg" alt="Legesher Logo" class="h-8 w-8">
-        <span class="font-bold text-xl">Legesher</span>
-      </div>
-      <div class="flex items-center space-x-6 mb-4 md:mb-0">
-        <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
-          <span class="sr-only">GitHub</span>
-        </a>
-        <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-          <span class="sr-only">LinkedIn</span>
-        </a>
-        <a href={LINKS.slack} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-            <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"></path>
-            <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path>
-            <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"></path>
-            <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"></path>
-            <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"></path>
-            <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"></path>
-            <path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"></path>
-            <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"></path>
-          </svg>
-          <span class="sr-only">Slack</span>
-        </a>
-        <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer" class="footer-social-link">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
-            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
-          </svg>
-          <span class="sr-only">Instagram</span>
-        </a>
-      </div>
-      <div class="text-sm text-ink-faint flex flex-col items-center text-center md:items-end md:text-right gap-1">
-        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:flex-nowrap md:justify-end">
-          <a href="/privacy" class="hover:text-tone-cyan transition-colors duration-300">Privacy Policy</a>
-          <a href="/terms" class="hover:text-tone-cyan transition-colors duration-300">Terms of Service</a>
-          <a href="/usage-policy" class="hover:text-tone-cyan transition-colors duration-300">Usage Policy</a>
-          <a href="/cookies" class="hover:text-tone-cyan transition-colors duration-300">Cookie Policy</a>
+<!-- The space picture is the footer's background: a box the picture's shape,
+     drawn by the stylesheet below, at the footer's foot. Its blue ground line
+     is the baseline: the words end just above it, with Peggy standing between
+     the brand and Products on one side and Resources and Support on the other
+     (on phones the words end above her head). Legal is a menu: a <details>
+     that opens on a click, from the keyboard, or while a mouse is over it
+     (public/scripts/header.js). The copyright row sits at the
+     very bottom, over the space. The picture, the words and the bottom row
+     share one grid cell, each aligned to its foot. -->
+<footer class="site-footer grid">
+  <div class="footer-art col-start-1 row-start-1 self-end"></div>
+  <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
+      {columns.map((column) => (
+        <div class={column.className}>
+          {column.brand && (
+            <div class="footer-brand flex flex-col items-start gap-5">
+              <div class="flex items-center gap-2">
+                <img src="/Peggy-Headshot.svg" alt="" class="h-8 w-8">
+                <span class="font-bold text-xl">Legesher</span>
+              </div>
+              <div class="flex items-center gap-6">
+                <a href={LINKS.github} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+                  <span class="sr-only">GitHub</span>
+                </a>
+                <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                  <span class="sr-only">LinkedIn</span>
+                </a>
+                <a href={LINKS.slack} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                    <path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"></path>
+                    <path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"></path>
+                    <path d="M9.5 14c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5S8 21.33 8 20.5v-5c0-.83.67-1.5 1.5-1.5z"></path>
+                    <path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"></path>
+                    <path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"></path>
+                    <path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"></path>
+                    <path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"></path>
+                    <path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"></path>
+                  </svg>
+                  <span class="sr-only">Slack</span>
+                </a>
+                <a href={LINKS.instagram} target="_blank" rel="noopener noreferrer" class="footer-social-link">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                  </svg>
+                  <span class="sr-only">Instagram</span>
+                </a>
+              </div>
+            </div>
+          )}
+          {column.groups.map((group) => (
+            <div>
+              <h2 id={group.id} class="text-sm font-semibold text-ink">{group.label}</h2>
+              <ul aria-labelledby={group.id} class="mt-3 flex flex-col gap-2 text-sm">
+                {group.items.map((item) =>
+                  isSubgroup(item) ? (
+                    <li>
+                      <details class="group/legal relative" data-nav-menu data-hover-open>
+                        <summary class={`inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden ${linkClass}`}>
+                          <span id={item.id}>{item.label}</span>
+                          <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-open/legal:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <!-- The panel opens below Legal. On wider screens Support
+                             is the last column, so the panel aligns to Legal's end
+                             and stays on screen. The padding bridges the gap, so a
+                             mouse moving down to the panel stays over the menu. -->
+                        <div class="absolute start-0 top-full z-20 pt-2 md:start-auto md:end-0">
+                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                            {item.links.map((link) => (
+                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </details>
+                    </li>
+                  ) : (
+                    <li><a href={item.href} aria-current={current(item.href)} data-track={item.track} class={linkClass}>{item.label}</a></li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:justify-end">
-          <div>© {currentYear} Legesher. All rights reserved.</div>
-          <ThemeSwitch />
-        </div>
-      </div>
+      ))}
+    </nav>
+  </div>
+  <div class="footer-base relative col-start-1 row-start-1 self-end">
+    <div class="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 pb-5 pt-12 text-sm text-band-ink">
+      <p>© {currentYear} Legesher. All rights reserved.</p>
+      <ThemeSwitch />
     </div>
   </div>
-  <img src="/Space-Wide.svg" alt="Space background" class="footer-art mt-6 block h-auto w-full" />
 </footer>
 
 <style>
-  /* The sky meets the page without an edge. */
+  /* The picture is 1920 by 1080. Measured from its foot, as a share of its
+     width: the top of the blue ground line is at 30.3% (y 499 of 1080), and
+     Peggy's head at 42.9% (y 256). Her body spans 43.7% to 52.4% of the
+     width. A padding in % is a share of the footer's width, the same as the
+     picture's, so these hold at every width. */
+  .site-footer {
+    container-type: inline-size;
+  }
   .footer-art {
+    aspect-ratio: 1920 / 1080;
+    background: url('/Space-Wide-No-Sky.svg') center bottom / 100% auto no-repeat rgb(var(--brand-background-cyan));
+    /* The sky meets the page without an edge. */
     -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
     mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
   }
-  /* Dark: only the space half of the picture, fading in over a longer run.
-     The same rule as the colour tokens: the device's dark unless Light is
-     pinned, or a pinned Dark. */
+  /* Phones: the words end above Peggy's head. */
+  .footer-words {
+    padding-bottom: calc(42.9% + 1.5rem);
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-start,
+  .footer-end {
+    display: contents;
+  }
+  /* Wider: the words end on the ground line, in two halves either side of
+     Peggy: 0 to 40% and 56% to the end. */
+  @media (min-width: 768px) {
+    .footer-words {
+      padding-bottom: calc(30.3% + 1.25rem);
+    }
+    .footer-words nav {
+      grid-template-columns: 40% 16% minmax(0, 1fr);
+      column-gap: 0;
+    }
+    .footer-start,
+    .footer-end {
+      display: flex;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    /* The outer edges line up with the page container: 1rem in, plus the
+       margin beside the 1400px container on wider screens. */
+    .footer-start {
+      grid-column: 1;
+      padding-inline-start: max(1rem, calc(50cqw - 700px + 1rem));
+    }
+    .footer-end {
+      grid-column: 3;
+      padding-inline-end: max(1rem, calc(50cqw - 700px + 1rem));
+    }
+  }
+  /* The copyright row: white over the space, on a shade that deepens towards
+     the foot so the words stay clear of the planets behind them. */
+  .footer-base {
+    background: linear-gradient(to bottom, rgb(var(--band) / 0), rgb(var(--band) / 0.9) 3rem);
+  }
+  .footer-base :global(.theme-trigger) {
+    color: rgb(var(--band-ink-soft));
+  }
+  .footer-base :global(.theme-trigger:hover) {
+    color: rgb(var(--band-ink));
+  }
+  .footer-base :global(.theme-trigger:focus-visible) {
+    outline-color: rgb(var(--band-ink));
+  }
+  /* The social icons sit over the sky, where the brand coral is 2.9:1; the
+     deeper coral keeps them above 3:1 (in dark the two are the same). */
+  .footer-social-link {
+    color: rgb(var(--tone-coral-deep));
+  }
+  .footer-link:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+  /* Right to left, the picture mirrors so Peggy keeps her place between the
+     halves. */
+  :global([dir='rtl']) .footer-art {
+    transform: scaleX(-1);
+  }
+  /* Dark: no sky, so the page shows behind the words and Peggy. The same rule
+     as the colour tokens: the device's dark unless Light is pinned, or a
+     pinned Dark. */
   @media screen and (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .footer-art {
-      aspect-ratio: 1920 / 560;
-      object-fit: cover;
-      object-position: bottom;
-      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+      background-color: transparent;
     }
   }
   @media screen {
     :global(:root[data-theme='dark']) .footer-art {
-      aspect-ratio: 1920 / 560;
-      object-fit: cover;
-      object-position: bottom;
-      -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
-      mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 40%);
+      background-color: transparent;
     }
   }
 </style>

@@ -39,7 +39,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
   site's other code windows, showing the example file in every language with a language menu and the
   pricing editor's syntax colours) and `ui/`, the shadcn-style React primitives.
-- `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
+- `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
+  lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
   stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
@@ -86,14 +87,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-17). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-20). They grow with new tests and shrink only when a
 page or a source file is removed: four built-page guards run once per built page (the analytics
 one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
 under `src/`.
 
-- `npm test`: ` Test Files  25 passed (25)` then `      Tests  926 passed | 1 expected fail (927)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  21 passed | 4 skipped (25)` then `      Tests  741 passed | 1 expected fail | 129 skipped (871)`
+- `npm test`: ` Test Files  26 passed (26)` then `      Tests  1128 passed (1128)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  22 passed | 4 skipped (26)` then `      Tests  782 passed | 132 skipped (914)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
