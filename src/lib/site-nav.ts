@@ -37,12 +37,12 @@ export const HEADER_NAV: readonly HeaderItem[] = [
   {
     id: 'menu-solutions',
     label: 'Solutions',
-    // One page for each audience; educators have the education page. The
+    // One page for each audience; For Education is the education page. The
     // feature pages are linked from the footer's Features overview, not from
     // here.
     links: [
       { href: '/for/developers', label: 'For developers' },
-      { href: '/legesher-for-education', label: 'For educators' },
+      { href: '/legesher-for-education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
     ],
   },

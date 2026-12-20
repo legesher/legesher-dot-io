@@ -24,7 +24,7 @@ describe('site-nav.ts', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
       ['Products', ['Legesher CLI']],
-      ['Solutions', ['For developers', 'For educators', 'For teams']],
+      ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation', 'Research']],
     ]);
