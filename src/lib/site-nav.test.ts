@@ -376,12 +376,15 @@ built('every built page with the site footer (needs npm run build)', () => {
     // On phones the groups run two to a row. With an even number of them
     // Support is the right-hand column, narrower than the Legal panel, which
     // therefore opens from its end; an odd number would put Support on the
-    // left, where that panel runs off a 320px screen.
+    // left, where that panel runs off a 320px screen. From 768px Support is
+    // the last column at the window's edge, so the panel aligns to its end
+    // again.
     it("draws an even number of groups, which the Legal panel's phone alignment needs", () => {
       expect(groups.length % 2, `${groups.length} groups put Support in the left column on phones: align the Legal panel to its start below 640px`).toBe(0);
-      const panel = legalMenu.match(/<\/summary>(?:\s*<!--[\s\S]*?-->)?\s*<div\b[^>]*class="([^"]*)"/)?.[1] ?? '';
-      expect(panel.split(/\s+/), 'the panel below 640px aligns to the end of its column').toContain('end-0');
-      expect(panel.split(/\s+/)).not.toContain('start-0');
+      const panel = (legalMenu.match(/<\/summary>(?:\s*<!--[\s\S]*?-->)?\s*<div\b[^>]*class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+      expect(panel, 'the panel below 640px aligns to the end of its column').toContain('end-0');
+      expect(panel).not.toContain('start-0');
+      expect(panel, 'from 768px the panel aligns to the end of Support, the last column').toEqual(expect.arrayContaining(['md:start-auto', 'md:end-0']));
     });
 
     it.each(legal)('lists %s in the Legal menu under Support', (address) => {
