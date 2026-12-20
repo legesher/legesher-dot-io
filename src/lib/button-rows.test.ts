@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { stripTags } from './html-text';
 
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
@@ -25,7 +26,7 @@ const BUTTON = String.raw`<a\b[^>]*\bclass="[^"]*\bwhitespace-nowrap\b[^"]*"[^>]
 const ROW = new RegExp(String.raw`<div\b[^>]*\bclass="([^"]*)"[^>]*>\s*(?:${BUTTON}\s*){2,}<\/div>`, 'g');
 
 const label = (row: string) =>
-  [...row.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).join(' + ');
+  [...row.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map((m) => stripTags(m[1]).replace(/\s+/g, ' ').trim()).join(' + ');
 
 built('rows of button links on the built pages (needs npm run build)', () => {
   const rows = pages.flatMap((file) =>
