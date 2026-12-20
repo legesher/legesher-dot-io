@@ -154,6 +154,11 @@ const section = (text: string, tag: 'header' | 'footer') => {
 };
 const hrefs = (text: string) => [...text.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
 const decode = (s: string) => s.replace(/&amp;/g, '&');
+// The opening tag of the link to exactly this address. The address is
+// compared as text, never built into a pattern, where its dots would match
+// any character and a lookalike host would pass.
+const linkTag = (text: string, href: string) =>
+  [...text.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]).find((a) => decode(a.match(/\bhref="([^"]*)"/)?.[1] ?? '') === href) ?? '';
 
 built('every built page with the site header (needs npm run build)', () => {
   const withHeader = pages.filter((file) => html(file).includes('id="main-header"'));
@@ -200,7 +205,7 @@ built('every built page with the site header (needs npm run build)', () => {
     });
 
     it('draws Get Started filled in coral and Login outlined', () => {
-      const tag = (href: string) => wide.match(new RegExp(`<a\\b[^>]*href="${href}"[^>]*>`))?.[0] ?? '';
+      const tag = (href: string) => linkTag(wide, href);
       expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\bfrom-brand-coral\b/);
       expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\btext-on-action\b/);
       expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/\bborder-current\b/);
@@ -211,7 +216,7 @@ built('every built page with the site header (needs npm run build)', () => {
     // colour: a ring in the text colour would vanish against the bar.
     it("rings Get Started's focus in the ink, never in its own text colour", () => {
       for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
-        const tag = nav.match(new RegExp(`<a\\b[^>]*href="${HEADER_ACCOUNT[1].href}"[^>]*>`))?.[0] ?? '';
+        const tag = linkTag(nav, HEADER_ACCOUNT[1].href);
         expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-ink\b/);
         expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
       }
