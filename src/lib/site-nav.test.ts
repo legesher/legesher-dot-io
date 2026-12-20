@@ -87,7 +87,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/products/cli', '/legesher-for-education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -119,7 +119,7 @@ describe('liveFooter', () => {
     expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
   });
 
-  it.each(['/products/cli', '/features', '/legesher-for-education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
     const without = new Set([...all].filter((a) => a !== address));
     const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
     expect(links).not.toContain(address);

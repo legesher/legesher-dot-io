@@ -42,7 +42,7 @@ export const HEADER_NAV: readonly HeaderItem[] = [
     // here.
     links: [
       { href: '/for/developers', label: 'For developers' },
-      { href: '/legesher-for-education', label: 'For Education' },
+      { href: '/for/education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
     ],
   },
@@ -99,7 +99,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
     label: 'Solutions',
     items: [
       { href: '/for/developers', label: 'For developers' },
-      { href: '/legesher-for-education', label: 'For Education' },
+      { href: '/for/education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
     ],
   },
