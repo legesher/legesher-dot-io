@@ -1,7 +1,7 @@
 // The site header's and footer's links, in one place, so the wide header, the
 // phone menu and the footer cannot drift apart. Some of the site's own pages
-// they name have not shipped (Research, the audience pages under Solutions,
-// the features overview, Blog): liveHeader() and liveFooter() leave out any link to a page
+// they name have not shipped (Research, the developer and team pages under
+// Solutions, the features overview, Blog): liveHeader() and liveFooter() leave out any link to a page
 // the build does not have, so each appears when its page is built, never
 // before, and a menu with no link left is not drawn.
 // src/lib/site-nav.test.ts holds the built pages to these lists.
@@ -31,19 +31,18 @@ export const HEADER_NAV: readonly HeaderItem[] = [
   {
     id: 'menu-products',
     label: 'Products',
-    links: [
-      { href: '/legesher-for-education', label: 'Education' },
-      { href: '/research', label: 'Research' },
-    ],
+    // The tools themselves, one product page each under /products/.
+    links: [{ href: '/products/cli', label: 'Legesher CLI' }],
   },
   {
     id: 'menu-solutions',
     label: 'Solutions',
-    // One page for each audience. The feature pages are linked from the
-    // footer's Features overview, not from here.
+    // One page for each audience; For Education is the education page. The
+    // feature pages are linked from the footer's Features overview, not from
+    // here.
     links: [
       { href: '/for/developers', label: 'For developers' },
-      { href: '/for/educators', label: 'For educators' },
+      { href: '/legesher-for-education', label: 'For Education' },
       { href: '/for/teams', label: 'For teams' },
     ],
   },
@@ -51,7 +50,11 @@ export const HEADER_NAV: readonly HeaderItem[] = [
   {
     id: 'menu-resources',
     label: 'Resources',
-    links: [{ href: LINKS.docs, label: 'Documentation', track: 'docs_visited' }],
+    // Things to read.
+    links: [
+      { href: LINKS.docs, label: 'Documentation', track: 'docs_visited' },
+      { href: '/research', label: 'Research' },
+    ],
   },
 ];
 

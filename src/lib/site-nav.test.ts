@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments } from './html-text';
 import { LINKS } from './links';
+import { CLI } from './products/cli';
 import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_NAV, groupLinks, headerLinks, isMenu, liveHeader, isSubgroup, liveFooter, pageAddresses } from './site-nav';
 
 // The site header and footer (Header.astro, Footer.astro, public/scripts/header.js)
@@ -22,10 +23,10 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Education', 'Research']],
-      ['Solutions', ['For developers', 'For educators', 'For teams']],
+      ['Products', ['Legesher CLI']],
+      ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
-      ['Resources', ['Documentation']],
+      ['Resources', ['Documentation', 'Research']],
     ]);
     expect(HEADER_ACCOUNT.map((l) => [l.label, l.button])).toEqual([
       ['Login', 'outlined'],
@@ -71,15 +72,28 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/legesher-for-education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
   });
 
-  it('draws no Solutions menu while no audience page exists', () => {
-    const without = new Set([...all].filter((a) => !a.startsWith('/for/')));
+  it('draws no Solutions menu while none of its pages exists', () => {
+    const solutions = new Set(HEADER_NAV.filter(isMenu).find((m) => m.id === 'menu-solutions')?.links.map((l) => l.href));
+    expect(solutions.size).toBeGreaterThan(0);
+    const without = new Set([...all].filter((a) => !solutions.has(a)));
     expect(liveHeader(without).map((i) => i.label)).toEqual(['Products', 'Pricing', 'Resources']);
+  });
+});
+
+// Products holds the tools themselves; who a page is for goes under Solutions,
+// and things to read under Resources.
+describe('the Products menu', () => {
+  const products = HEADER_NAV.filter(isMenu).find((m) => m.id === 'menu-products');
+
+  it('links only product pages under /products/', () => {
+    expect(products?.links.length).toBeGreaterThan(0);
+    for (const link of products?.links ?? []) expect(link.href, link.label).toMatch(/^\/products\/[^/]+$/);
   });
 });
 
@@ -172,6 +186,18 @@ built('every built page with the site header (needs npm run build)', () => {
   // the build does not have.
   const expectedNav = liveHeader(addresses);
 
+  // The lists drop a link whose page is missing, so without this a build that
+  // lost the CLI page would also lose its menu link and every other check here
+  // would still pass. The link takes the page's own address and product name,
+  // so renaming either in src/lib/products/cli.ts fails here until the menu
+  // follows.
+  it('builds the CLI page, so the Products menu links it by its own name', () => {
+    const address = `/products/${CLI.slug}`;
+    expect(addresses).toContain(address);
+    const products = expectedNav.filter(isMenu).find((m) => m.id === 'menu-products');
+    expect(products?.links.find((l) => l.href === address)?.label).toBe(CLI.name);
+  });
+
   describe.each(withHeader)('%s', (file) => {
     const header = section(html(file), 'header');
     const wide = header.match(/<nav\b[^>]*aria-label="Main"[\s\S]*?<\/nav>/)?.[0] ?? '';
@@ -210,6 +236,11 @@ built('every built page with the site header (needs npm run build)', () => {
       expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\btext-on-action\b/);
       expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/\bborder-current\b/);
       expect(tag(HEADER_ACCOUNT[0].href)).not.toMatch(/\bfrom-brand-coral\b/);
+    });
+
+    // With all four menu items, at 768px "Get Started" broke onto two lines.
+    it('keeps each account button on one line', () => {
+      for (const link of HEADER_ACCOUNT) expect(linkTag(wide, link.href), link.label).toMatch(/\bwhitespace-nowrap\b/);
     });
 
     // Get Started's text is the action ink, which in dark is the bar's own

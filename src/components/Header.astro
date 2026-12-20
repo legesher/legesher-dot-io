@@ -2,8 +2,9 @@
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 
-// The header, on every page: the Products and Solutions menus, Pricing, the
-// Resources menu, Login and Get Started; a link to a page this build does not
+// The header, on every page: the Products menu (the tools), the Solutions menu
+// (who it is for), Pricing, the Resources menu (things to read), Login and
+// Get Started; a link to a page this build does not
 // have is left out, and a menu left empty is not drawn (src/lib/site-nav.ts holds the lists, so the wide
 // header and the phone menu cannot drift apart). The menus and the phone
 // menu are <details> elements:
@@ -26,8 +27,9 @@ const current = (href: string): 'page' | undefined => (href === here ? 'page' : 
 // The two account buttons. The filled one (Get Started) is the site's coral
 // with the dark action text (about 6:1); its focus ring is drawn in the ink,
 // not its own text colour, which matches the dark bar. The outlined one
-// (Login) takes the bar's text colour.
-const pill = 'inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-300';
+// (Login) takes the bar's text colour. Neither wraps: at 768px, with all four
+// menu items, the wide header's gaps close to 1rem instead.
+const pill = 'inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-300';
 const buttonClass = {
   filled: `${pill} border border-transparent bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action shadow-sm hover:shadow-md ${inkRing}`,
   outlined: `${pill} border border-current hover:text-primary ${ring}`,
@@ -42,7 +44,7 @@ const buttonClass = {
         <span class="font-bold text-xl">Legesher</span>
       </a>
       <nav class="hidden md:block" aria-label="Main">
-        <ul class="flex items-center gap-6">
+        <ul class="flex items-center gap-4 lg:gap-6">
           {nav.map((item) => isMenu(item) ? (
             <li>
               <details class="group relative" data-nav-menu>
