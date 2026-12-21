@@ -80,7 +80,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   pause button; still under reduced motion), `copy-command.js` (the install command's copy button)
   and `file-language.js` (the file window's language menu), and the features page's `features.js` (one
   state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
-  a time as the block scrolls, and the sign-up picture, which holds still under reduced motion).
+  a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
+  movement under reduced motion).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -226,7 +227,9 @@ Facts behind those commands:
   and that a pause keeps the time left so the line under the step being shown stays with the steps.
   The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
   live reaches a page. A switch goes on when its feature works for a customer on production: change
-  `PLAN_STEP_FLAGS` and the pin in the test together.
+  `PLAN_STEP_FLAGS` and the pin in the test together. `/features` does not mount the plan steps and
+  does not read the switches: it shows every plan's features from `STEPS`, built or not, and marks
+  none of them as unreleased.
 
 ## Gotchas
 

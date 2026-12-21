@@ -38,7 +38,7 @@ export type TermSegment = { text: string; word: boolean; marked?: boolean; sente
 export type TermLine = readonly TermSegment[];
 
 /** Letters of the scripts that read right to left (Hebrew, Arabic, Syriac, Thaana, NKo and their forms). */
-export const RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
+export const RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
 
 /** A line as tokens: words (letters, marks, digits and underscores), runs of spaces, and single other characters. */
 const tokensOf = (line: string): string[] => [...(line.match(/[\p{L}\p{M}\p{N}_]+|\s+|[^\p{L}\p{M}\p{N}_\s]/gu) ?? [])];

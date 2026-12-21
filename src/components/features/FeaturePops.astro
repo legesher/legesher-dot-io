@@ -1,6 +1,6 @@
 ---
 // One pop-up for each feature: its plan, its name and what it does. A word's
-// button fills in the word as written and its note.
+// button fills in the word as written.
 import { FEATURE_GROUPS, planName, planOfGroup } from '@/lib/features/model';
 ---
 
@@ -13,6 +13,5 @@ import { FEATURE_GROUPS, planName, planOfGroup } from '@/lib/features/model';
     <p class="mt-2 font-display text-lg font-bold leading-tight text-ink-strong">{group.name}</p>
     <p class="mt-1 text-sm leading-relaxed text-ink-subtle">{group.text}</p>
     <p class="mt-2 text-sm text-ink-subtle" data-pop-written-line>As written: <code class="ft-mono text-ink-strong" data-pop-written></code></p>
-    <p class="mt-2 text-sm font-semibold text-ink-strong" data-pop-note></p>
   </div>
 ))}

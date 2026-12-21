@@ -5,14 +5,15 @@ import { LANGUAGES } from '@/lib/features/model';
 ---
 
 <span class="ft-langwrap" data-menu-root>
-  <button type="button" class="ft-langbtn" aria-haspopup="true" aria-expanded="false" aria-label="Choose the language of the code on this page" data-menu>
+  <button type="button" class="ft-langbtn" aria-expanded="false" aria-controls="ft-langs" aria-describedby="ft-langs-hint" data-menu>
     <span class="ft-langword" data-when="chose:no">your language</span>
     {LANGUAGES.map((language) => (
       <bdi class="ft-langword ft-langnative" lang={language.code} data-when={`chose:yes lang:${language.code}`} hidden>{language.native}</bdi>
     ))}
     <svg class="ft-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </button>
-  <span class="ft-menu" role="group" aria-label="Languages" data-menu-list hidden>
+  <span id="ft-langs-hint" hidden>Choose the language of the code on this page</span>
+  <span class="ft-menu" id="ft-langs" role="group" aria-label="Languages" data-menu-list hidden>
     {LANGUAGES.map((language) => (
       <button type="button" class="ft-menuitem" data-set={`lang:${language.code}`} aria-pressed="false">
         <bdi class="ft-menunative" lang={language.code}>{language.native}</bdi>

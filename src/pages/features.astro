@@ -18,7 +18,7 @@ import PlanFeatures from '@/components/features/PlanFeatures.astro';
 import PlanTabs from '@/components/features/PlanTabs.astro';
 import CodeWindow from '@/components/features/CodeWindow.astro';
 import CodeLines from '@/components/features/CodeLines.astro';
-import { LANGUAGES, OPENING_LANGUAGE, PLAN_ORDER, elementsOf, fileAt } from '@/lib/features/model';
+import { LANGUAGES, OPENING_LANGUAGE, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
 import type { PlanKey } from '@/lib/plan-steps';
 
 /** The paragraph under the heading, and the page's description. */
@@ -77,6 +77,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
             const count = groups.reduce((m, group) => m + group.elements.length, 0);
             return (
               <div class="ft-planblock ft-plan" id={`plan-${plan}`} data-plan-block={plan} data-plan={plan}>
+                <h2 class="sr-only">{planName(plan)}</h2>
                 <div class="ft-track" data-track data-n={count}>
                   <div class="ft-pin" data-pin>
                     <div class="ft-pinrow">
@@ -118,8 +119,8 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
         <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
           <div class="ft-cycle grid" data-cycle role="group" aria-label="A part of invoice.py, in each language in turn">
             {CYCLE.map((code, index) => (
-              <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} aria-hidden={index === 0 ? undefined : 'true'}>
-                <CodeWindow language={code}>
+              <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
+                <CodeWindow language={code} toggle>
                   <CodeLines lines={fileAt('community', code)} only={CUT} language={code} mode="focus" focus={[]} class="ft-tight px-4 pb-4 pt-3 text-[13px] sm:px-[22px]" />
                 </CodeWindow>
               </div>

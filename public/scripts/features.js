@@ -34,26 +34,34 @@
     setters.forEach(function (button) {
       var kv = button.getAttribute('data-set').split(':');
       var on = state[kv[0]] === kv[1] ? 'true' : 'false';
-      button.setAttribute(button.getAttribute('role') === 'tab' ? 'aria-selected' : 'aria-pressed', on);
+      // A plan tab marks the plan in view; every other switch says whether it is on.
+      button.setAttribute(button.hasAttribute('data-current') ? 'aria-current' : 'aria-pressed', on);
     });
     Object.keys(state).forEach(function (key) { root.setAttribute('data-s-' + key, state[key]); });
     var english = state.en === 'on';
     slice(root.querySelectorAll('[data-local]')).filter(function (word) { return !word.closest('[data-cycle]'); }).forEach(function (word) {
+      if (!word.hasAttribute('data-lang')) word.setAttribute('data-lang', word.getAttribute('lang') || '');
       word.textContent = english ? word.getAttribute('data-en') : word.getAttribute('data-local');
+      word.setAttribute('lang', english ? 'en' : word.getAttribute('data-lang'));
     });
+    // Another language shows other windows: outline the open feature's words in the ones now on show.
+    slice(root.querySelectorAll('[data-pin]')).forEach(outline);
     if (quiet) return;
     hidePop();
   }
 
   // Pop-ups.
   var current = null;
+  var currentWord = null;
   var pinned = false;
   var timer = 0;
   function popOf(button) { return document.getElementById('pop-' + button.getAttribute('data-group')); }
   function hidePop() {
     clearTimeout(timer);
     if (current) { try { current.hidePopover(); } catch (e) { /* already closed */ } }
+    if (currentWord) currentWord.setAttribute('aria-expanded', 'false');
     current = null;
+    currentWord = null;
     pinned = false;
   }
   function showPop(button) {
@@ -64,12 +72,11 @@
     var written = button.getAttribute('data-written') || '';
     pop.querySelector('[data-pop-written]').textContent = written;
     pop.querySelector('[data-pop-written-line]').hidden = !written;
-    var note = button.getAttribute('data-note') || '';
-    var noteEl = pop.querySelector('[data-pop-note]');
-    noteEl.textContent = note;
-    noteEl.hidden = !note;
     if (!pop.matches(':popover-open')) pop.showPopover();
+    if (currentWord && currentWord !== button) currentWord.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-expanded', 'true');
     current = pop;
+    currentWord = button;
     var rect = button.getBoundingClientRect();
     var width = pop.offsetWidth;
     var height = pop.offsetHeight;
@@ -114,7 +121,9 @@
   var blocks = slice(root.querySelectorAll('[data-plan-block]'));
   var desk = window.matchMedia('(min-width: 1024px)');
   var workspace = root.querySelector('.ft-sheet');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // 'auto' would take the page's own smooth scrolling, so reduced motion asks for an instant jump.
+  function scrolling() { return reduce.matches ? 'instant' : 'smooth'; }
   var locked = false;
   var lockTimer = 0;
   var spying = false;
@@ -135,14 +144,14 @@
     state.plan = plan;
     render();
     if (!desk.matches) {
-      if (workspace && bar && workspace.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) workspace.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (workspace && bar && workspace.getBoundingClientRect().top < bar.getBoundingClientRect().bottom) workspace.scrollIntoView({ behavior: scrolling(), block: 'start' });
       return true;
     }
     locked = true;
     clearTimeout(lockTimer);
     lockTimer = setTimeout(unlock, 1400);
     if ('onscrollend' in window) window.addEventListener('scrollend', unlock, { once: true });
-    block.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    block.scrollIntoView({ behavior: scrolling(), block: 'start' });
     return true;
   }
   window.addEventListener('scroll', function () { if (!spying) { spying = true; requestAnimationFrame(spy); } }, { passive: true });
@@ -198,7 +207,13 @@
     hidePop();
   });
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') hidePop(); });
-  window.addEventListener('scroll', function () { if (!pinned) hidePop(); }, { passive: true });
+  window.addEventListener('scroll', function () {
+    if (!current) return;
+    if (!pinned) { hidePop(); return; }
+    // A pinned pop-up stays while its word is on screen.
+    var rect = currentWord.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) hidePop();
+  }, { passive: true });
   if (hover) {
     root.addEventListener('mouseover', function (event) {
       var word = event.target.closest('[data-pop]');
@@ -209,10 +224,16 @@
       if (word && !pinned) { timer = setTimeout(hidePop, 180); }
     });
     document.addEventListener('mouseover', function (event) { if (event.target.closest('.ft-pop')) clearTimeout(timer); });
+    document.addEventListener('mouseout', function (event) {
+      if (!pinned && event.target.closest('.ft-pop') && !(event.relatedTarget && event.relatedTarget.closest && event.relatedTarget.closest('.ft-pop'))) timer = setTimeout(hidePop, 180);
+    });
   }
   root.addEventListener('focusin', function (event) {
     var word = event.target.closest('[data-pop]');
     if (word && !pinned && event.target.matches(':focus-visible')) showPop(word);
+  });
+  root.addEventListener('focusout', function (event) {
+    if (!pinned && event.target === currentWord && !(event.relatedTarget && current && current.contains(event.relatedTarget))) hidePop();
   });
   // A word of a right-to-left file is a span with the role of a button (a <button> would break the line's order),
   // so Enter and Space open its pop-up as a click does.
@@ -237,15 +258,22 @@
       var on = other === item;
       if (on) other.setAttribute('data-open', ''); else other.removeAttribute('data-open');
       other.querySelector('[data-acc-head]').setAttribute('aria-expanded', on ? 'true' : 'false');
+      // A closed feature's body is only clipped, so it is made inert to leave the accessibility tree too.
+      other.querySelector('.ft-accbody').inert = !on;
     });
     var pin = list.closest('[data-pin]');
-    if (!pin) return;
+    if (pin) outline(pin);
+  }
+  // The open feature of a block outlines its words in the windows on show and dims the rest. A feature with no
+  // word there (native digits in a language written with 0 to 9) dims nothing.
+  function outline(pin) {
+    var item = pin.querySelector('[data-acc][data-open]');
     var kv = item ? item.getAttribute('data-hl').split(':') : null;
     // An error's feature outlines its words in the terminal only (both windows are on screen together).
     var scope = item && item.getAttribute('data-hl-in') === 'term' ? pin.querySelector('.ft-pinterm') : null;
     var any = false;
     slice(pin.querySelectorAll('[data-pop]')).forEach(function (word) {
-      var on = !!kv && word.getAttribute('data-' + kv[0]) === kv[1] && (!scope || scope.contains(word));
+      var on = !!kv && word.getAttribute('data-' + kv[0]) === kv[1] && (!scope || scope.contains(word)) && !word.closest('[hidden]');
       word.classList.toggle('is-hl', on);
       if (on) any = true;
     });
@@ -284,7 +312,7 @@
         var release = function () { clearTimeout(trackTimer); trackLock = false; spyTracks(); };
         trackTimer = setTimeout(release, 1400);
         if ('onscrollend' in window) window.addEventListener('scrollend', release, { once: true });
-        window.scrollTo({ top: window.scrollY + share.rect.top - share.top + ((at + 0.5) / items.length) * share.range, behavior: reduce ? 'auto' : 'smooth' });
+        window.scrollTo({ top: window.scrollY + share.rect.top - share.top + ((at + 0.5) / items.length) * share.range, behavior: scrolling() });
         return;
       }
     }
@@ -295,19 +323,36 @@
     openIn(scope, scope.querySelector('[data-acc][data-open]'));
   });
 
-  // The sign-up picture: a cut of the file, shifting from language to language. It holds still for a
-  // visitor who asks for reduced motion, and while the tab is in the background.
+  // The sign-up picture: a cut of the file, shifting from language to language. The pause button in its title
+  // bar stops it (WCAG 2.2.2). It also holds still while the pointer is on it, while keyboard focus is in it
+  // (except on the pause button), while the tab is in the background, and whenever the visitor asks for reduced
+  // motion. The versions not on show are inert, so the keyboard never lands on one.
   slice(root.querySelectorAll('[data-cycle]')).forEach(function (cycle) {
     var items = slice(cycle.querySelectorAll('[data-cycle-item]'));
-    if (items.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (items.length < 2) return;
+    var toggles = slice(cycle.querySelectorAll('[data-cycle-toggle]'));
     var at = 0;
+    var paused = false;
+    function ready() { toggles.forEach(function (toggle) { toggle.toggleAttribute('data-ready', !reduce.matches); }); }
+    ready();
+    if (reduce.addEventListener) reduce.addEventListener('change', ready);
+    toggles.forEach(function (toggle) {
+      toggle.addEventListener('click', function () {
+        paused = !paused;
+        toggles.forEach(function (other) { other.setAttribute('aria-pressed', paused ? 'true' : 'false'); });
+      });
+    });
     setInterval(function () {
-      if (document.hidden) return;
+      var focus = document.activeElement;
+      var onToggle = !!focus && toggles.indexOf(focus) > -1;
+      if (paused || document.hidden || reduce.matches || cycle.matches(':hover') || (cycle.contains(focus) && !onToggle)) return;
       items[at].removeAttribute('data-on');
-      items[at].setAttribute('aria-hidden', 'true');
+      items[at].inert = true;
       at = (at + 1) % items.length;
       items[at].setAttribute('data-on', '');
-      items[at].removeAttribute('aria-hidden');
+      items[at].inert = false;
+      // The pause button moves with the picture, so keyboard focus follows it.
+      if (onToggle) { var next = items[at].querySelector('[data-cycle-toggle]'); if (next) next.focus(); }
     }, 2600);
   });
 

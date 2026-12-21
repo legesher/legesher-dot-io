@@ -6,9 +6,9 @@
 import { PLANS } from '@/lib/features/model';
 ---
 
-<div class="ft-switch" role="tablist" aria-label="Plans">
+<div class="ft-switch" role="group" aria-label="Plans">
   {PLANS.map((plan) => (
-    <button type="button" role="tab" class="ft-switchopt ft-plan" data-plan={plan.key} data-set={`plan:${plan.key}`} aria-selected={plan.key === 'community' ? 'true' : 'false'}>
+    <button type="button" class="ft-switchopt ft-plan" data-plan={plan.key} data-set={`plan:${plan.key}`} data-current aria-controls={`plan-${plan.key}`} aria-current={plan.key === 'community' ? 'true' : 'false'}>
       <span class="ft-switchtext">{plan.name}</span>
     </button>
   ))}

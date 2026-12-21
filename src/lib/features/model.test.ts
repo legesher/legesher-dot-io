@@ -5,7 +5,7 @@ import { stripTags } from '../html-text';
 import type { Category, PlanKey } from '../plan-steps';
 import { RECORDING, SOURCE_LANGUAGE } from './example';
 import { NATIVE_DIGITS, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
-import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PLAN_ORDER, digitsInto, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
+import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PLAN_ORDER, digitsInto, elementsOf, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
 
 // Guards for /features (src/pages/features.astro). The page shows one Python
 // file on each plan, in each of its languages, and the error the published CLI
@@ -85,11 +85,14 @@ describe('the example file on every plan, in every page language', () => {
     }
   });
 
-  it.each(PLAN_ORDER.flatMap((plan) => OTHER_LANGUAGES.map((code) => [plan, code] as const)))(
-    '%s in %s: lists each word its features localize once, as the file shows it',
+  it.each(PLAN_ORDER.flatMap((plan) => PAGE_LANGUAGES.map((code) => [plan, code] as const)))(
+    '%s in %s: lists words for each of its features, each word once, as the file shows it',
     (plan, code) => {
-      for (const category of onAt(plan).filter((cat) => cat !== 'dg')) {
+      const listed = elementsOf(plan).flatMap((entry) => entry.elements.map((element) => element.category)).filter((category): category is Category => !!category && category !== 'dg');
+      expect(listed.length, `${plan} lists features with words`).toBeGreaterThan(0);
+      for (const category of listed) {
         const pairs = wordsOf(category, plan, code);
+        expect(pairs.length, `${plan} in ${code}: ${category} lists no words`).toBeGreaterThan(0);
         expect(new Set(pairs.map((pair) => pair.from)).size, `${category}: each word once`).toBe(pairs.length);
         const shown = new Map(fileAt(plan, code).flat().filter((seg) => seg.token?.cat === category).map((seg) => [seg.token!.written, seg.text]));
         for (const pair of pairs) expect(pair.to, `${category}: "${pair.from}"`).toBe(shown.get(pair.from));
@@ -225,6 +228,22 @@ builtSuite('the built /features page (needs npm run build)', () => {
     const named = [...html.matchAll(/data-hl="cat:([a-z]+)"/g)].map((match) => match[1]);
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((category) => !categories.has(category))).toEqual([]);
+  });
+
+  // The block's scroll length is set per number of features in the stylesheet; a count without its rule
+  // would fall back to one feature's length.
+  it('gives every plan block a scroll length for its number of features', () => {
+    const styles = read('src', 'components', 'features', 'FeaturesStyles.astro');
+    const counts = [...html.matchAll(/data-track data-n="(\d+)"/g)].map((match) => match[1]);
+    expect(counts.length).toBe(PLAN_ORDER.length);
+    for (const n of counts) expect(styles, `no .ft-track[data-n='${n}'] rule`).toContain(`.ft-track[data-n='${n}'] { --ft-n: ${n}; }`);
+  });
+
+  it('points every aria-controls and aria-describedby at an element of the page', () => {
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
+    const named = [...html.matchAll(/aria-(?:controls|describedby)="([^"]+)"/g)].map((match) => match[1]);
+    expect(named.length).toBeGreaterThan(10);
+    expect([...new Set(named)].filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it('marks no feature or plan as a preview', () => {

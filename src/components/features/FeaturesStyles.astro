@@ -15,7 +15,7 @@
   .ft-mono {
     font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
   }
-  /* The plans' colours: Community coral, Pro blue, Team yellow. --ft-tint is how strong a plan's tint is on
+  /* The plans' colours: Community coral, Pro cyan, Team yellow. --ft-tint is how strong a plan's tint is on
      a word of the dark editor (a number, not a colour). */
   .ft-plan[data-plan='community'] {
     --ft-plan: var(--brand-coral);
@@ -300,14 +300,14 @@
     text-align: center;
     text-wrap: balance;
   }
-  .ft-switchopt[aria-selected='true'] {
+  .ft-switchopt[aria-current='true'] {
     border-color: rgb(var(--band-deep));
     background-color: rgb(var(--ft-plan));
     color: rgb(var(--band-deep));
     box-shadow: 0 0 0 1px rgb(var(--band-deep)), 0 8px 18px -8px rgb(var(--shade) / 0.45);
   }
   @media (hover: hover) {
-    .ft-switchopt[aria-selected='false']:hover {
+    .ft-switchopt:not([aria-current='true']):hover {
       background-color: rgb(var(--surface));
       color: rgb(var(--ink-strong));
     }
@@ -344,7 +344,7 @@
       transform: rotate(180deg);
       white-space: nowrap;
     }
-    .ft-switchopt[aria-selected='true'] {
+    .ft-switchopt[aria-current='true'] {
       transform: translateX(8px);
     }
   }
@@ -409,7 +409,7 @@
     .ft-sheet { border-radius: 0 0 18px 18px; scroll-margin-top: calc(var(--ft-head) + 60px); }
   }
   .ft-switchopt,
-  .ft-switchopt[aria-selected='true'] {
+  .ft-switchopt[aria-current='true'] {
     border: 0;
     border-radius: 12px 12px 0 0;
     background-color: color-mix(in srgb, rgb(var(--ft-plan)) 42%, rgb(var(--bg)));
@@ -417,12 +417,12 @@
     color: rgb(var(--band-deep));
     transform: none;
   }
-  .ft-switchopt[aria-selected='true'] {
+  .ft-switchopt[aria-current='true'] {
     background-color: var(--ft-sheetc);
     box-shadow: none;
   }
   @media (hover: hover) {
-    .ft-switchopt[aria-selected='false']:hover {
+    .ft-switchopt:not([aria-current='true']):hover {
       background-color: color-mix(in srgb, rgb(var(--ft-plan)) 62%, rgb(var(--bg)));
       color: rgb(var(--band-deep));
     }
@@ -433,19 +433,19 @@
     font-weight: 400;
     color: rgb(var(--band-deep));
   }
-  .ft-switchopt[aria-selected='false'] .ft-switchtext { color: rgb(var(--band-deep) / 0.78); }
+  .ft-switchopt:not([aria-current='true']) .ft-switchtext { color: rgb(var(--band-deep) / 0.78); }
   /* A phone: the tabs stand along the sheet's top edge; the stuck bar takes the page's ground. */
   @media (max-width: 1023.98px) {
     .ft-switch { gap: 4px; }
     .ft-switchbar { padding-bottom: 0; }
     .ft-switchopt { margin-top: 6px; }
-    .ft-switchopt[aria-selected='true'] { margin-top: 0; }
+    .ft-switchopt[aria-current='true'] { margin-top: 0; }
   }
   /* A laptop up: the tabs stand off the sheet's left edge. Those of the other plans sit a step back. */
   @media (min-width: 1024px) {
     .ft-switch { grid-template-columns: 56px; gap: 6px; }
     .ft-switchopt,
-    .ft-switchopt[aria-selected='true'] {
+    .ft-switchopt[aria-current='true'] {
       border-radius: 12px 0 0 12px;
       padding: 18px 0;
       font-size: 17px;
@@ -454,7 +454,7 @@
       margin-left: 9px;
       box-shadow: inset -7px 0 9px -7px rgb(var(--shade) / 0.3);
     }
-    .ft-switchopt[aria-selected='true'] {
+    .ft-switchopt[aria-current='true'] {
       margin-left: 0;
       box-shadow: -6px 8px 16px -10px rgb(var(--shade) / 0.35);
     }
@@ -478,11 +478,11 @@
     :root:not([data-theme='light']) .ft-switchopt .ft-switchtext {
       color: rgb(var(--ft-plan));
     }
-    :root:not([data-theme='light']) .ft-switchopt[aria-selected='true'] {
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] {
       background-color: rgb(var(--ft-plan));
       box-shadow: none;
     }
-    :root:not([data-theme='light']) .ft-switchopt[aria-selected='true'] .ft-switchtext {
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] .ft-switchtext {
       color: rgb(var(--band-deep));
     }
   }
@@ -501,11 +501,11 @@
   :root[data-theme='dark'] .ft-switchopt .ft-switchtext {
     color: rgb(var(--ft-plan));
   }
-  :root[data-theme='dark'] .ft-switchopt[aria-selected='true'] {
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] {
     background-color: rgb(var(--ft-plan));
     box-shadow: none;
   }
-  :root[data-theme='dark'] .ft-switchopt[aria-selected='true'] .ft-switchtext {
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] .ft-switchtext {
     color: rgb(var(--band-deep));
   }
   /* The opening ("Python in your language") is centred. As you scroll, it drifts up
@@ -787,9 +787,9 @@
     .ft-sheet { border-radius: 0 24px 24px 0; }
     .ft-switch { gap: 12px; }
     .ft-switchopt { overflow: visible; }
-    .ft-switchopt[aria-selected='true'] { --ft-tabfill: var(--ft-sheetc); margin-right: -1px; }
-    .ft-switchopt[aria-selected='true']::before,
-    .ft-switchopt[aria-selected='true']::after {
+    .ft-switchopt[aria-current='true'] { --ft-tabfill: var(--ft-sheetc); margin-right: -1px; }
+    .ft-switchopt[aria-current='true']::before,
+    .ft-switchopt[aria-current='true']::after {
       content: '';
       position: absolute;
       right: 0;
@@ -797,11 +797,11 @@
       height: 12px;
       pointer-events: none;
     }
-    .ft-switchopt[aria-selected='true']::before {
+    .ft-switchopt[aria-current='true']::before {
       top: -12px;
       background: radial-gradient(circle at 0 0, transparent 11.5px, var(--ft-tabfill) 12px);
     }
-    .ft-switchopt[aria-selected='true']::after {
+    .ft-switchopt[aria-current='true']::after {
       bottom: -12px;
       background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--ft-tabfill) 12px);
     }
@@ -811,7 +811,7 @@
     }
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) .ft-switchopt[aria-selected='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
   }
-  :root[data-theme='dark'] .ft-switchopt[aria-selected='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
 </style>
