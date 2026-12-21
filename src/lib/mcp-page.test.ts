@@ -563,7 +563,8 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
 
   it("draws every control as one of the site's controls: one main action in each block, the rest quieter", () => {
     const classes = (tag: string | undefined) => (tag?.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/);
-    const tagWith = (within: string, mark: string) => within.match(new RegExp(`<[a-z]+\\b[^>]*${mark}[^>]*>`))?.[0];
+    // The first tag that carries the mark, found by its text: an address is never made into a pattern.
+    const tagWith = (within: string, mark: string) => [...within.matchAll(/<[a-z]+\b[^>]*>/g)].map((match) => match[0]).find((tag) => tag.includes(mark));
     // Under the headline: the install button is the main action, the way to the other assistants the secondary one.
     expect(classes(tagWith(main, 'data-install="vscode"'))).toEqual(expect.arrayContaining(['btn', 'btn-main']));
     expect(classes(tagWith(main, 'href="#install"'))).toEqual(expect.arrayContaining(['btn', 'btn-secondary']));
