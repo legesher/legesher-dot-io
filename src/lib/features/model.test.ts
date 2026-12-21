@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stripTags } from '../html-text';
 import type { Category, PlanKey } from '../plan-steps';
+import PLAN_STEPS_RECORDING from '../plan-steps.recorded.json';
 import { RECORDING, SOURCE_LANGUAGE } from './example';
-import { NATIVE_DIGITS, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
+import { NATIVE_DIGITS, PACKAGES, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
 import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PLAN_ORDER, digitsInto, elementsOf, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
 
 // Guards for /features (src/pages/features.astro). The page shows one Python
@@ -38,8 +39,16 @@ const SCRIPT: Record<string, RegExp> = {
 describe('the recording (npm run record:features)', () => {
   it('was made from the pinned CLI and Python, by the recorder', () => {
     expect(RECORDING.recorded.cli).toBe(`legesher ${VERSION}`);
+    // The Language Packs and the other packages the CLI brings, at the pinned releases and no others.
+    expect(RECORDING.recorded.packages).toEqual({ legesher: VERSION, ...PACKAGES });
+    expect(Object.keys(PACKAGES)).toContain('legesher-i18n');
     expect(RECORDING.recorded.python.startsWith(`${PYTHON}.`), RECORDING.recorded.python).toBe(true);
     expect(RECORDING.recorded.script).toBe('scripts/record-feature-example.mjs');
+  });
+
+  it('was made from the same CLI and packages as the plan steps on /pricing, which play the same file', () => {
+    expect(PLAN_STEPS_RECORDING.recorded.cli).toBe(RECORDING.recorded.cli);
+    expect(PLAN_STEPS_RECORDING.recorded.packages).toEqual(RECORDING.recorded.packages);
   });
 
   it('holds every recorded language and no other, each with its digits run only where its script has digits', () => {

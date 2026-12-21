@@ -13,6 +13,12 @@ import { FILE_NAME, LINES, TRACEBACK_LINES } from '../plan-steps-file.mjs';
 /** The published CLI the recording is made from. Raise it with scripts/record-plan-steps.mjs, then record both. */
 export const VERSION = '0.28.3';
 export const PYTHON = '3.12';
+/**
+ * The packages the CLI brings with it, among them the Language Packs (legesher-i18n), at the releases the
+ * recording is made from: the same pins as scripts/record-plan-steps.mjs, raised with VERSION. Without
+ * them a later run would take newer pack words without the recording saying so.
+ */
+export const PACKAGES = { 'legesher-core': '0.31.1', 'legesher-i18n': '0.31.1', 'legesher-runtime': '0.1.0' };
 
 /** The languages the recording localizes the file into. English is the file as written. */
 export const RECORDED_LANGUAGES = ['hi', 'es', 'ar', 'am'];

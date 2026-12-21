@@ -28,7 +28,17 @@ export type RecordedRun = { file: string; command: string; output: string; exit:
  */
 export type RecordedLanguage = { localize: RecordedRun; digits?: RecordedRun; mistake?: RecordedRun };
 export type Recording = {
-  recorded: { cli: string; python: string; platform: string; date: string; script: string; standIn: string; folder: string };
+  recorded: {
+    cli: string;
+    /** Every Legesher package the run used, by name and release: the CLI and the packages it brings. */
+    packages: Record<string, string>;
+    python: string;
+    platform: string;
+    date: string;
+    script: string;
+    standIn: string;
+    folder: string;
+  };
   /** The file as written, with the same mistake, run by plain Python. */
   english: { mistake: RecordedRun };
   languages: Record<string, RecordedLanguage>;

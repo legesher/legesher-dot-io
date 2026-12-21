@@ -109,8 +109,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  29 passed (29)` then `      Tests  1332 passed (1332)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  24 passed | 5 skipped (29)` then `      Tests  905 passed | 146 skipped (1051)`
+- `npm test`: ` Test Files  29 passed (29)` then `      Tests  1333 passed (1333)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  24 passed | 5 skipped (29)` then `      Tests  906 passed | 146 skipped (1052)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -292,11 +292,14 @@ Facts behind those commands:
   not `https://` or `mailto:`.
 - `src/lib/plan-steps.recorded.json` is generated: `npm run record:plan-steps`
   (`scripts/record-plan-steps.mjs`) installs the published Legesher CLI with `uv`, runs it on the
-  example file of the plan steps, and writes what it printed. Raise `VERSION` in the script and run
-  it again at each CLI release; never edit the file by hand. A word of the example that the CLI
+  example file of the plan steps, and writes what it printed. `PACKAGES` pins the packages the CLI
+  brings (the Language Packs among them, which the CLI accepts at any release below 1.0), and the
+  file names every Legesher package the run used. Raise `VERSION` and `PACKAGES` in the script, and the
+  same pins in `src/lib/features/example-recording.mjs`, then run both recorders at each release;
+  never edit the file by hand. A word of the example that the CLI
   writes differently then fails `plan-steps.test.ts` until `plan-steps-file.mjs` follows.
 - `src/lib/features/example.recorded.json` is generated: `npm run record:features`
-  (`scripts/record-feature-example.mjs`) installs the CLI version pinned in
+  (`scripts/record-feature-example.mjs`) installs the CLI and the package releases pinned in
   `src/lib/features/example-recording.mjs` with `uv`, localizes the plan steps' example file into each
   recorded language, runs it with native digits where the script has them, and runs it with the
   mistake of the error steps, which must fail as the page says (its numbers typed in the script's own

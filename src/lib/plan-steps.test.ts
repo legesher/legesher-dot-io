@@ -253,6 +253,10 @@ describe('the plan steps and the recorded CLI output', () => {
 
   it('records which CLI the words came from', () => {
     expect(recorded.recorded.cli).toMatch(/^legesher \d+\.\d+\.\d+$/);
+    // And the release of every Legesher package the run used, the Language Packs among them.
+    const packages: Record<string, string> = recorded.recorded.packages;
+    expect(`legesher ${packages.legesher}`).toBe(recorded.recorded.cli);
+    expect(packages['legesher-i18n'], JSON.stringify(packages)).toMatch(/^\d+\.\d+\.\d+$/);
     expect(recorded.recorded.script).toBe('scripts/record-plan-steps.mjs');
     expect(existsSync(join(root, recorded.recorded.script))).toBe(true);
     // Every step says where its words come from; a run it names is in the recording.

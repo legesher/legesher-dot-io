@@ -1,6 +1,12 @@
 {
   "recorded": {
     "cli": "legesher 0.28.3",
+    "packages": {
+      "legesher": "0.28.3",
+      "legesher-core": "0.31.1",
+      "legesher-i18n": "0.31.1",
+      "legesher-runtime": "0.1.0"
+    },
     "python": "3.12.13",
     "platform": "macOS",
     "date": "2026-12-21",
