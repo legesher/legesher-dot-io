@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, SEE_FEATURES, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
@@ -562,6 +562,32 @@ suite('the built /pricing page (needs npm run build)', () => {
     const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
     expect(tag).toMatch(/href="#features"/);
     expect(textOf(tag)).toBe('See All Features');
+  });
+
+  // 21 Dec 2026: the plan steps lead on to /features, where each plan's
+  // features play on the same file. It is the page's one link there.
+  it('links from under the plan steps to /features', () => {
+    const at = main.indexOf('data-see-features');
+    // Under the last step row itself, not only the paragraph that opens the steps.
+    const lastStep = main.lastIndexOf('class="ps-step ');
+    expect(lastStep, 'the plan steps render').toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(lastStep);
+    expect(at).toBeLessThan(main.indexOf('id="lead-in"'));
+    const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
+    expect(tag).toMatch(/href="\/features"/);
+    expect(SEE_FEATURES.label.trim(), 'the link has words').not.toBe('');
+    expect(textOf(tag)).toBe(SEE_FEATURES.label);
+    // The words before the last end in a space, so they never join it; the last
+    // word and the arrow share one unbreakable run, so the arrow never wraps
+    // alone. Compared as text, never built into a pattern.
+    const words = SEE_FEATURES.label.split(' ');
+    const last = words.pop() ?? '';
+    const run = tag.indexOf('<span class="whitespace-nowrap"');
+    expect(run, 'the unbreakable run').toBeGreaterThan(-1);
+    expect(tag.slice(0, run).endsWith(`${words.join(' ')} `), 'the words before the run end in a space').toBe(true);
+    expect(tag.slice(tag.indexOf('>', run) + 1).startsWith(`${last}<svg`), 'the last word, then the arrow').toBe(true);
+    expect(main.match(/href="\/features"/g)).toHaveLength(1);
+    expect(['features/index.html', 'features.html'].some((path) => existsSync(join(output, path)))).toBe(true);
   });
 
   // 30 Nov 2026: the offer is a Founding Member patch on the
