@@ -1,0 +1,18 @@
+---
+/* The faint keyboard behind a band: the Legesher for Education page's problem
+   statement and the home page's newsletter. Place it first inside a
+   `relative overflow-hidden` section with a background colour, add the band's
+   own overlay after it, and give the content `relative` so it sits on top. */
+---
+
+<div class="keyboard-backdrop absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+<style>
+  /* A keyboard drawn after the pitch deck's keyboard photo, as a seamless
+     tile (every row fills the tile exactly), so it repeats at a small key
+     size with no visible edges. */
+  .keyboard-backdrop {
+    background: url('/education/keyboard.svg') 0 0 / 368px auto repeat;
+    opacity: 0.16;
+  }
+</style>
