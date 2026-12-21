@@ -36,20 +36,21 @@ export default {
         'noto-mono': ['Noto Sans Mono Variable', 'monospace'],
       },
       // Every colour is a token from src/styles/globals.css, so
-      // the templates follow the theme. The shadcn names stay for the ui/
-      // primitives; primary is the ink because the scaffold's primary has
-      // always rendered at the text colour on this site.
+      // the templates follow the theme. The shadcn names are the controls'
+      // theme (CORE-3258): primary is the main action's brand cyan,
+      // destructive the delete coral, ring the focus, input a field's edge,
+      // accent the surface a quiet control takes under the pointer.
       colors: {
-        border: tok('hairline'),
-        input: tok('hairline-strong'),
-        ring: tok('focus'),
+        border: tok('border'),
+        input: tok('input'),
+        ring: tok('ring'),
         background: tok('bg'),
         foreground: tok('ink'),
-        primary: { DEFAULT: tok('ink'), foreground: tok('on-action') },
-        secondary: { DEFAULT: tok('surface-muted'), foreground: tok('ink') },
-        destructive: { DEFAULT: tok('status-danger'), foreground: tok('on-inverse') },
+        primary: { DEFAULT: tok('primary'), foreground: tok('primary-foreground') },
+        secondary: { DEFAULT: tok('secondary'), foreground: tok('secondary-foreground') },
+        destructive: { DEFAULT: tok('destructive'), foreground: tok('destructive-foreground') },
         muted: { DEFAULT: tok('surface-sunk'), foreground: tok('muted-ink') },
-        accent: { DEFAULT: tok('surface-muted'), foreground: tok('ink') },
+        accent: { DEFAULT: tok('accent'), foreground: tok('accent-foreground') },
         popover: { DEFAULT: tok('surface'), foreground: tok('ink') },
         card: { DEFAULT: tok('surface'), foreground: tok('ink'), edge: tok('card-edge') },
 

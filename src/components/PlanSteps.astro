@@ -108,7 +108,7 @@ const CHECK = 'M20 6 9 17l-5-5';
   {/* Beside the list the editor stays in view while the list scrolls past it. */}
   <figure class="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:col-start-1 lg:row-start-1 lg:self-start" data-steps-editor>
     <figcaption class="sr-only">{DESCRIPTION}</figcaption>
-    <div class="overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl">
+    <div class="on-band overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl">
       <div class="relative flex h-[42px] items-center gap-2 bg-band-bar px-3">
         {/* The editor's look is silent to screen readers; the pause beside it is not. */}
         <div class="flex min-w-0 flex-1 items-center gap-2" aria-hidden="true" data-steps-chrome>
@@ -123,11 +123,12 @@ const CHECK = 'M20 6 9 17l-5-5';
             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
           </span>
         </div>
-        {/* The one control. Pressed means paused. Shown only once the script runs, and never
-            under reduced motion, where nothing plays. */}
+        {/* The one control, the site's small quiet icon button (globals.css; the editor is dark in
+            both themes, so it takes the dark control tokens). Pressed means paused. Shown only once
+            the script runs, and never under reduced motion, where nothing plays. */}
         <button
           type="button"
-          class="ps-toggle group/toggle h-6 w-6 shrink-0 items-center justify-center rounded text-band-muted hover:bg-band-chip hover:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral"
+          class="ps-toggle group/toggle btn btn-quiet btn-icon btn-sm shrink-0"
           aria-label={CONTROLS.pause}
           aria-pressed="false"
           data-steps-toggle
@@ -220,7 +221,7 @@ const CHECK = 'M20 6 9 17l-5-5';
             <li>
               <button
                 type="button"
-                class="ps-step flex w-full items-start gap-3 rounded-[10px] px-3 py-2 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-deep"
+                class="ps-step flex w-full items-start gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 disabled
                 data-step-button={step.id}
                 data-step-plan={step.plan}

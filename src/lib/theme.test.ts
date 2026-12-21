@@ -442,12 +442,16 @@ describe('ThemeSwitch.astro has its accessible names and states', () => {
     expect(markup).toMatch(/class="invisible[^"]*group-aria-checked\/item:visible[^"]*"[^>]*data-theme-check/);
   });
 
-  it('opens upward on a surface card with an edge', () => {
-    for (const cls of ['bottom-full', 'bg-surface', 'border-hairline', 'rounded-lg', 'shadow-lg']) expect(menuTag, cls).toMatch(new RegExp(`\\b${cls}\\b`));
+  // 21 Dec 2026 (CORE-3258): the site's glass menu with an edge, and its
+  // rows; the trigger is the site's small quiet icon button, whose focus ring
+  // is in globals.css (src/styles/controls.test.ts holds it).
+  it('opens upward as the site menu, with an edge', () => {
+    for (const cls of ['bottom-full', 'menu']) expect(menuTag, cls).toMatch(new RegExp(`(?<![\\w-])${cls}(?![\\w-])`));
+    expect(markup).toMatch(/role="menuitemradio"[\s\S]*?class="[^"]*\bmenu-item\b/);
   });
 
   it('shows keyboard focus and stays visible in forced colours', () => {
-    expect(trigger).toMatch(/focus-visible:outline-2/);
+    expect(trigger).toMatch(/class="[^"]*\bbtn btn-quiet\b/);
     expect(component).toMatch(/@media \(forced-colors: active\)[\s\S]*\.theme-trigger,\s*\.theme-menu\s*{\s*border-color: CanvasText[\s\S]*aria-checked='true'[\s\S]*Highlight[\s\S]*HighlightText/);
   });
 

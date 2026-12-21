@@ -527,23 +527,27 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(buttons).toEqual(BILLING.options.map((option) => ({ ...option, pressed: option.id === BILLING.initial })));
     expect(text).toContain(`${BILLING.save.lead} ${BILLING.save.rest}`);
     expect(html).toContain('<script src="/scripts/pricing-billing.js"');
-    // An unchosen label must still reach AA on the track: ink-subtle (gray-600 in light), not ink-muted.
+    // The site's segmented control (CORE-3258): the chosen option takes the
+    // brand cyan, and an unchosen label is the control ink, which reaches AA
+    // on the track in both themes (globals.css, .seg-option).
+    expect(main).toMatch(/<div\b[^>]*class="seg"[^>]*role="group"[^>]*aria-label="Billing period"/);
     const buttonClasses = [...main.matchAll(/<button[^>]*class="([^"]*)"[^>]*data-billing-option=/g)].map(([, cls]) => cls);
     expect(buttonClasses).toHaveLength(BILLING.options.length);
-    for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)text-ink-subtle(?:\s|$)/);
+    for (const cls of buttonClasses) expect(cls).toMatch(/(?:^|\s)seg-option(?:\s|$)/);
     // Without the script the switch stays invisible, so the card names the monthly rate in a noscript line.
     const individual = PLANS.find((plan) => plan.id === 'individual');
     const noscript = main.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
     expect(textOf(noscript)).toBe(`Or ${individual?.monthly?.amount} a month when billed monthly.`);
   });
 
-  // The switch moves the price, the small print and the pill through classes
-  // keyed on data-billing. Tailwind only emits a class it finds written out
-  // whole, so a class built from pieces would leave the switch doing nothing.
+  // The switch moves the price and the small print through classes keyed on
+  // data-billing (the chosen option is marked by aria-pressed). Tailwind only
+  // emits a class it finds written out whole, so a class built from pieces
+  // would leave the switch doing nothing.
   it('ships a style rule for every billing class the page uses', () => {
     const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
     const used = new Set(main.match(/group-data-\[billing=[a-z]+\]\/billing:[^\s"]+/g) ?? []);
-    expect(used.size).toBeGreaterThanOrEqual(7);
+    expect(used.size).toBeGreaterThanOrEqual(6);
     const escaped = (name: string) => name.replace(/[\\[\]=/:.%(),+]/g, '\\$&');
     expect([...used].filter((name) => !sheets.includes(`.${escaped(name)}`))).toEqual([]);
   });
@@ -831,17 +835,17 @@ suite('the built /pricing page (needs npm run build)', () => {
     expect(pageText).not.toMatch(/\b(?:Cursor|Windsurf|Devin|VSCodium)\b/);
   });
 
-  // 2 Dec 2026: Community's button is grey, Pro's the brand blue,
-  // Team and Enterprise's black, and none scales on hover any more.
-  it('colours each plan button by plan, with a gentle hover', () => {
-    const colours = { free: /\bbg-control\b/, individual: /\bfrom-brand-cyan\b/, team: /\bbg-inverse\b/ };
+  // 21 Dec 2026 (CORE-3258): the plan buttons are the site's buttons. Pro's
+  // is the main action, brand cyan; Community's and Team's are the secondary.
+  // The lift under the pointer, and its absence under reduced motion, are in
+  // globals.css (src/styles/controls.test.ts holds them).
+  it('makes Pro the main action and the other plan buttons secondary', () => {
+    const variants = { free: 'btn-secondary', individual: 'btn-main', team: 'btn-secondary' };
     for (const plan of PLANS) {
       const tag = main.match(new RegExp(`<a\\b[^>]*data-plan-cta="${plan.id}"[^>]*>`))?.[0] ?? '';
-      expect(tag, plan.name).toMatch(colours[plan.id]);
-      expect(tag, plan.name).not.toMatch(/\b(?:primary|secondary)-button\b|\bscale-|\bborder-2\b/);
-      expect(tag, plan.name).toMatch(/\bhover:-translate-y-0\.5\b/);
-      expect(tag, plan.name).toMatch(/\bduration-200\b/);
-      expect(tag, plan.name).toMatch(/\bmotion-reduce:transform-none\b/);
+      const classes = (tag.match(/class="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+      expect(classes, plan.name).toEqual(expect.arrayContaining(['btn', variants[plan.id], 'w-full']));
+      expect(tag, plan.name).not.toMatch(/\b(?:primary|secondary)-button\b|\bscale-|\bbg-gradient|\bcoral\b|\brounded-/);
     }
   });
 

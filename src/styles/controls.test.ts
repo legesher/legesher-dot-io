@@ -1,0 +1,320 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import { stripHtmlComments } from '../lib/html-text';
+
+// The site's controls (CORE-3258): buttons, fields, the select, menus, chips
+// and the segmented control. Two rules are held here, in the stylesheet and on
+// every built page:
+// - corners: every control has 8px corners (--radius) and a piece inside one
+//   (a menu row, a segment, a floating label) 4px. Never square, never a pill.
+// - colour: the main action is the brand cyan with dark text, in both themes
+//   and on the dark bands; coral is only for Delete.
+// The rest of the look (glass, the top light, lift and sink, the focus edge
+// and ring, the fallbacks) is held to the stylesheet as written.
+
+const root = join(import.meta.dirname, '..', '..');
+const css = readFileSync(join(root, 'src', 'styles', 'globals.css'), 'utf-8');
+const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// ------------------------------------------------------------------ the CSS
+
+// Every innermost rule: its selectors (split at top-level commas) and its
+// declarations as a name-to-value map.
+interface Rule {
+  selectors: string[];
+  declarations: Map<string, string>;
+}
+
+function splitTop(text: string, separator: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '(' || c === '[') depth += 1;
+    else if (c === ')' || c === ']') depth -= 1;
+    else if (c === separator && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+const rules: Rule[] = Array.from(code.matchAll(/([^{}]+)\{([^{}]*)\}/g), (match) => ({
+  selectors: splitTop(match[1].replace(/\s+/g, ' '), ','),
+  declarations: new Map(
+    splitTop(match[2], ';')
+      .filter((d) => d.includes(':') && !d.startsWith('@'))
+      .map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()] as [string, string]),
+  ),
+}));
+
+// The declarations of every rule whose selector list is exactly `selector`,
+// in source order, so a later rule's value wins as it would in the cascade.
+function rule(selector: string): Map<string, string> {
+  const found = rules.filter((r) => r.selectors.length === 1 && r.selectors[0] === selector);
+  if (found.length === 0) throw new Error(`no rule for ${selector} in globals.css`);
+  return new Map(found.flatMap((r) => [...r.declarations]));
+}
+
+// A token block's declarations, from the block that opens at `at`.
+function declarationsAt(at: number): Map<string, string> {
+  const body = code.slice(code.indexOf('{', at) + 1, code.indexOf('}', at));
+  return new Map(
+    body
+      .split(';')
+      .map((d) => d.trim())
+      .filter(Boolean)
+      .map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()] as [string, string]),
+  );
+}
+// The first block that opens with `selector {`.
+function block(selector: string): Map<string, string> {
+  const at = code.indexOf(`${selector} {`);
+  if (at < 0) throw new Error(`${selector} not found in globals.css`);
+  return declarationsAt(at);
+}
+
+// The brand and control constants are the first :root block; the light
+// tokens are the :root block that sets color-scheme: light.
+const fixed = block(':root');
+const lightBlock = declarationsAt(code.lastIndexOf(':root {', code.indexOf('color-scheme: light')));
+const deviceDark = block(":root:not([data-theme='light'])");
+const pinnedDark = block(":root[data-theme='dark']");
+const onBand = block('.on-band');
+const THEMES = { light: lightBlock, 'device dark': deviceDark, 'pinned dark': pinnedDark, 'on a band': onBand } as const;
+
+// Each control's own class, and the corner it must keep.
+const OUTER = ['btn', 'field-input', 'select', 'menu', 'seg', 'chip'];
+const INNER = ['menu-item', 'seg-option', 'field-label'];
+const CONTROL_CLASSES = [...OUTER, ...INNER];
+
+// A selector names a control class when it carries it as a whole class.
+const names = (selector: string, cls: string) => new RegExp(`\\.${cls}(?![\\w-])`).test(selector);
+
+describe('globals.css: control corners', () => {
+  it('sets the corner tokens: 8px for a control, 4px for a piece inside one', () => {
+    expect(fixed.get('--radius')).toBe('0.5rem');
+    expect(fixed.get('--radius-inner')).toBe('4px');
+  });
+
+  it.each(OUTER)('.%s has 8px corners (--radius)', (cls) => {
+    expect(rule(`.${cls}`).get('border-radius')).toBe('var(--radius)');
+  });
+
+  it.each(INNER)('.%s has 4px corners (--radius-inner)', (cls) => {
+    expect(rule(`.${cls}`).get('border-radius')).toBe('var(--radius-inner)');
+  });
+
+  // No other rule that names a control may give it another corner: a
+  // 9999px, 50% or 0 anywhere would bring back the pill or the square.
+  it.each(CONTROL_CLASSES)('no rule gives .%s any other corner', (cls) => {
+    const expected = OUTER.includes(cls) ? 'var(--radius)' : 'var(--radius-inner)';
+    const corners = rules
+      .filter((r) => r.selectors.some((s) => names(s, cls)))
+      .flatMap((r) => [...r.declarations].filter(([name]) => /^border(?:-[a-z]+)*-radius$/.test(name)).map(([name, value]) => `${r.selectors.join(', ')} { ${name}: ${value} }`))
+      .filter((d) => !d.endsWith(`border-radius: ${expected} }`));
+    expect(corners).toEqual([]);
+  });
+});
+
+describe('globals.css: the main action is the brand cyan', () => {
+  const brandCyan = fixed.get('--brand-cyan');
+  const brandLightCyan = fixed.get('--brand-light-cyan');
+
+  it('knows the brand cyan', () => {
+    expect(brandCyan).toBe('108 197 224');
+    expect(brandLightCyan).toBe('144 215 235');
+  });
+
+  it.each(Object.entries(THEMES))('--primary is the brand cyan with dark text (%s)', (theme, tokens) => {
+    expect(tokens.get('--primary'), theme).toBe(brandCyan);
+    const hover = theme === 'light' ? brandCyan : brandLightCyan;
+    expect(tokens.get('--primary-hover'), theme).toBe(hover);
+    expect(tokens.get('--primary-active'), theme).toBe('74 174 208');
+    // Dark text: every channel under 32.
+    const ink = (tokens.get('--primary-foreground') ?? '').split(' ').map(Number);
+    expect(ink, theme).toHaveLength(3);
+    for (const channel of ink) expect(channel, theme).toBeLessThan(32);
+  });
+
+  it('paints the main button, and the chosen segment, from --primary', () => {
+    expect(rule('.btn-main').get('background-color')).toBe('rgb(var(--primary))');
+    expect(rule('.btn-main').get('color')).toBe('rgb(var(--primary-foreground))');
+    expect(rule('.btn-main:not(:disabled):hover').get('background-color')).toBe('rgb(var(--primary-hover))');
+    expect(rule('.btn-main:not(:disabled):active').get('background-color')).toBe('rgb(var(--primary-active))');
+    expect(rule(".seg-option[aria-pressed='true']").get('background-color')).toBe('rgb(var(--primary))');
+  });
+
+  // Coral is for Delete and alerts: no rule that styles a control other than
+  // .btn-danger names a coral or destructive token.
+  it('keeps coral to Delete', () => {
+    const coral = rules
+      .filter((r) => r.selectors.some((s) => CONTROL_CLASSES.some((cls) => names(s, cls)) || /\.btn-(?:main|secondary|quiet|link)(?![\w-])/.test(s)))
+      .filter((r) => !r.selectors.every((s) => names(s, 'btn-danger')))
+      .flatMap((r) => [...r.declarations.values()].filter((value) => /coral|--destructive/.test(value)).map((value) => `${r.selectors.join(', ')}: ${value}`));
+    expect(coral).toEqual([]);
+    expect(rule('.btn-danger').get('background-color')).toBe('rgb(var(--destructive))');
+  });
+
+  it("shows a main button's keyboard focus as its own deep cyan edge, and rings the others", () => {
+    expect(fixed.get('--brand-deep-cyan')).toBe('11 115 150');
+    expect(rule('.btn-main:focus-visible').get('border-color')).toBe('rgb(var(--brand-deep-cyan))');
+    const ring = rules.find((r) => r.selectors.includes('.btn-secondary:focus-visible'));
+    expect(ring?.selectors).toEqual(expect.arrayContaining(['.btn-danger:focus-visible', '.btn-quiet:focus-visible']));
+    expect(ring?.declarations.get('outline')).toBe('2px solid rgb(var(--ring))');
+    expect(ring?.declarations.get('outline-offset')).toBe('2px');
+  });
+});
+
+describe('globals.css: the controls on a band', () => {
+  // The bands are dark in both themes, so a control on one takes the dark
+  // control tokens; the copy must say what the dark blocks say.
+  it('copies the dark control tokens exactly', () => {
+    const first = [...lightBlock.keys()].indexOf('--primary');
+    const last = [...lightBlock.keys()].indexOf('--menu-line');
+    expect(first).toBeGreaterThan(-1);
+    expect(last).toBeGreaterThan(first);
+    const controlTokens = [...lightBlock.keys()].slice(first, last + 1);
+    const banded = [...onBand].filter(([name]) => name !== 'color-scheme');
+    expect(banded.map(([name]) => name)).toEqual(controlTokens);
+    for (const [name, value] of banded) expect(value, name).toBe(deviceDark.get(name));
+    expect(onBand.get('color-scheme')).toBe('dark');
+  });
+});
+
+describe('globals.css: motion and the fallbacks', () => {
+  // .menu and .seg have no transition of their own.
+  it('turns every control transition, and the lift and sink, off under reduced motion', () => {
+    const start = code.indexOf('@media (prefers-reduced-motion: reduce)');
+    expect(start).toBeGreaterThan(-1);
+    const media = code.slice(start).replace(/\s+/g, ' ');
+    const off = rules.find((r) => r.declarations.get('transition') === 'none !important' && r.selectors.includes('.btn'));
+    expect(off, 'a reduced-motion rule for the controls').toBeDefined();
+    expect(media).toContain(off!.selectors.join(', '));
+    for (const cls of CONTROL_CLASSES.filter((c) => c !== 'menu' && c !== 'seg')) expect(off!.selectors, cls).toContain(`.${cls}`);
+    expect(off!.selectors).toContain('.tick path');
+    expect(rules.some((r) => r.selectors.join() === '.btn' && r.declarations.get('transform') === 'none !important')).toBe(true);
+  });
+
+  it.each([
+    ['less transparency', '@media (prefers-reduced-transparency: reduce)'],
+    ['no backdrop blur', '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'],
+  ])('turns the glass solid for %s, in every theme and on the bands', (_, at) => {
+    const start = code.indexOf(at);
+    expect(start).toBeGreaterThan(-1);
+    const body = code.slice(start, code.indexOf('}', start));
+    for (const selector of [':root', ":root:not([data-theme='light'])", ":root[data-theme='dark']", '.on-band']) expect(body).toContain(selector);
+    for (const line of ['--glass: rgb(var(--secondary))', '--field-line: rgb(var(--input))', '--chip-line: rgb(var(--chip-edge))', '--glass-blur: none', '--menu-blur: none']) expect(body).toContain(line);
+  });
+
+  it('drops the top light on buttons under more contrast', () => {
+    const start = code.indexOf('@media (prefers-contrast: more)');
+    expect(code.slice(start, code.indexOf('}', start))).toContain('--top-light: none');
+  });
+});
+
+describe('ui/button.tsx: the default button is the main action', () => {
+  const source = readFileSync(join(root, 'src', 'components', 'ui', 'button.tsx'), 'utf-8');
+  it('maps the default variant to .btn-main and makes it the default', () => {
+    expect(source).toMatch(/cva\("btn whitespace-nowrap"/);
+    expect(source).toMatch(/\n\s*default: "btn-main",/);
+    expect(source).toMatch(/destructive: "btn-danger"/);
+    expect(source).toMatch(/defaultVariants: \{\s*variant: "default",/);
+  });
+});
+
+// ---------------------------------------------------------- the built pages
+
+const output = join(root, '.vercel', 'output', 'static');
+function htmlFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return htmlFiles(path);
+    return entry.name.endsWith('.html') ? [path] : [];
+  });
+}
+const pages = existsSync(output) ? htmlFiles(output).map((path) => relative(output, path)) : [];
+const built = pages.length > 0 || process.env.CI ? describe : describe.skip;
+
+const classesOf = (tag: string) => (tag.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean);
+// A Tailwind corner utility, with or without ! and a variant prefix.
+const CORNER = /^(?:[\w-]+:)*!?rounded(?:-|$)/;
+
+// Interactive elements that are not one of the site's controls, each with the
+// reason. Every entry must still be found, so none goes stale.
+const LEDGER: { name: string; match: RegExp; why: string }[] = [
+  { name: 'feature tips', match: /\bdata-feature-name\b/, why: "the pricing table's feature names: dotted-underline text that opens a tip" },
+  { name: 'plan steps', match: /\bps-step\b/, why: "the plan steps list: each row is a step, with the control's 8px corners (rounded-lg)" },
+  { name: 'founding patch', match: /\bdata-patch-toggle\b/, why: "the Founding Member patch: round artwork that is its own pause control" },
+  { name: 'honeypot', match: /\bname="website"[^>]*\btabindex="-1"/, why: 'the newsletter honeypot: hidden from people and from the keyboard' },
+];
+
+built('controls on every built page (needs npm run build)', () => {
+  const html = (file: string) => stripHtmlComments(readFileSync(join(output, file), 'utf-8'));
+  const sheets = (text: string) =>
+    [...text.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(output, href), 'utf-8')).join('\n');
+
+  // Every <button>, <select> and visible <input>, and every element carrying
+  // a control class.
+  const controls = (text: string) => {
+    const interactive = [...text.matchAll(/<(?:button|select|input)\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/\stype="hidden"/.test(tag));
+    const classed = [...text.matchAll(/<(?!button|select|input)[a-z]+\b[^>]*\sclass="[^"]*"[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((tag) => classesOf(tag).some((cls) => CONTROL_CLASSES.includes(cls)));
+    return [...interactive, ...classed];
+  };
+
+  it('finds controls on every page, so the checks below are not vacuous', () => {
+    expect(pages.length).toBeGreaterThanOrEqual(8);
+    for (const file of pages) expect(controls(html(file)).length, file).toBeGreaterThan(0);
+  });
+
+  it.each(pages)('%s: every control is one of the site controls, with no corner of its own', (file) => {
+    const problems = controls(html(file)).flatMap((tag) => {
+      const classes = classesOf(tag);
+      const own = classes.filter((cls) => CONTROL_CLASSES.includes(cls));
+      if (own.length === 0 && !LEDGER.some((entry) => entry.match.test(tag))) return [`not a site control: ${tag}`];
+      if (own.length === 0) return [];
+      const corners = classes.filter((cls) => CORNER.test(cls));
+      return corners.length ? [`${corners.join(' ')} on ${tag}`] : [];
+    });
+    expect(problems).toEqual([]);
+  });
+
+  it('still finds every ledger entry', () => {
+    const all = pages.map(html).join('\n');
+    for (const entry of LEDGER) expect(all, `${entry.name}: ${entry.why}`).toMatch(entry.match);
+  });
+
+  // The plan steps keep their row corners at the control's 8px.
+  it('gives the plan steps rows 8px corners', () => {
+    const steps = pages.flatMap((file) => [...html(file).matchAll(/<button\b[^>]*\bps-step\b[^>]*>/g)].map((m) => m[0]));
+    expect(steps.length).toBeGreaterThan(0);
+    for (const tag of steps) expect(classesOf(tag).filter((cls) => CORNER.test(cls))).toEqual(['rounded-lg']);
+  });
+
+  it.each(pages)('%s: has a main action, and no button in coral or a gradient', (file) => {
+    const text = html(file);
+    const buttons = [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(buttons.filter((tag) => classesOf(tag).includes('btn-main')).length, file).toBeGreaterThan(0);
+    expect(buttons.filter((tag) => classesOf(tag).some((cls) => /coral|gradient|^(?:[\w-]+:)*!?(?:from|via|to)-/.test(cls)))).toEqual([]);
+    expect(text).not.toMatch(/\b(?:primary|secondary|yellow|outline)-button\b/);
+  });
+
+  // Tailwind ships a component class only when it finds it in a template; a
+  // class used on a page with no rule in its stylesheet would draw nothing.
+  it.each(pages)('%s: ships a rule for every control class it uses', (file) => {
+    const text = html(file);
+    const used = new Set(
+      [...text.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((cls) => /^(?:btn(?:-[a-z]+)?|field(?:-[a-z]+)?|select(?:-chevron)?|menu(?:-item)?|seg(?:-option)?|chip|tick|on-band)$/.test(cls)),
+    );
+    const css = sheets(text);
+    expect([...used].filter((cls) => !new RegExp(`\\.${cls}(?![\\w-])`).test(css))).toEqual([]);
+    expect(css).toMatch(/\.btn-main\{background-color:rgb\(var\(--primary\)\)/);
+  });
+});

@@ -97,9 +97,9 @@ const columns = [
                              aligns to the end again. The padding bridges the gap, so
                              a mouse moving down to the panel stays over the menu. -->
                         <div class="absolute end-0 top-full z-20 pt-2 sm:start-0 sm:end-auto md:start-auto md:end-0">
-                          <ul aria-labelledby={item.id} class="min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                          <ul aria-labelledby={item.id} class="menu min-w-44 whitespace-nowrap">
                             {item.links.map((link) => (
-                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a></li>
+                              <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class="menu-item">{link.label}</a></li>
                             ))}
                           </ul>
                         </div>
@@ -116,7 +116,7 @@ const columns = [
       ))}
     </nav>
   </div>
-  <div class="footer-base relative col-start-1 row-start-1 self-end">
+  <div class="footer-base on-band relative col-start-1 row-start-1 self-end">
     <div class="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 pb-5 pt-12 text-sm text-band-ink">
       <p>© {currentYear} Legesher. All rights reserved.</p>
       <ThemeSwitch />
@@ -182,18 +182,11 @@ const columns = [
     }
   }
   /* The copyright row: white over the space, on a shade that deepens towards
-     the foot so the words stay clear of the planets behind them. */
+     the foot so the words stay clear of the planets behind them. It is dark in
+     both themes, so its controls (the theme switch) take the dark control
+     tokens (on-band, globals.css). */
   .footer-base {
     background: linear-gradient(to bottom, rgb(var(--band) / 0), rgb(var(--band) / 0.9) 3rem);
-  }
-  .footer-base :global(.theme-trigger) {
-    color: rgb(var(--band-ink-soft));
-  }
-  .footer-base :global(.theme-trigger:hover) {
-    color: rgb(var(--band-ink));
-  }
-  .footer-base :global(.theme-trigger:focus-visible) {
-    outline-color: rgb(var(--band-ink));
   }
   /* The social icons sit over the sky, where the brand coral is 2.9:1; the
      deeper coral keeps them above 3:1 (in dark the two are the same). */

@@ -21,32 +21,36 @@ import { Button } from "@/components/ui/button";
         Legesher will be hatching beta soon. Subscribe to our newsletter for updates on when Legesher will be welcomed into this world - and how you can help!
       </p>
       <form id="newsletter-form" class="flex flex-col gap-4 max-w-md mx-auto text-left">
+        <!-- The site's fields (globals.css, CORE-3258): each label sits inside
+             its field until the field has focus or a value, then moves onto
+             the top edge. placeholder=" " (one space) is what tells the label
+             the field is empty. -->
         <div class="flex flex-col sm:flex-row gap-4">
-          <div class="flex-1">
-            <label for="firstName" class="block text-sm font-medium text-ink-soft mb-2">
+          <div class="field flex-1">
+            <label for="firstName" class="field-label">
               First Name <span class="text-mark-danger">*</span>
             </label>
             <input
               id="firstName"
               type="text"
               name="firstName"
-              placeholder="Enter your first name"
-              class="newsletter-input w-full"
+              placeholder=" "
+              class="field-input"
               maxlength="150"
               required
               aria-required="true"
             />
           </div>
-          <div class="flex-1">
-            <label for="email" class="block text-sm font-medium text-ink-soft mb-2">
+          <div class="field flex-1">
+            <label for="email" class="field-label">
               Email Address <span class="text-mark-danger">*</span>
             </label>
             <input
               id="email"
               type="email"
               name="email"
-              placeholder="you@example.com"
-              class="newsletter-input w-full"
+              placeholder=" "
+              class="field-input"
               maxlength="150"
               required
               aria-required="true"
@@ -67,7 +71,7 @@ import { Button } from "@/components/ui/button";
 
         <Button
           type="submit"
-          className="yellow-button mt-2"
+          className="mt-2"
         >
           Subscribe
         </Button>
@@ -78,33 +82,5 @@ import { Button } from "@/components/ui/button";
     </div>
   </div>
 </section>
-
-<style>
-  /* Disabled button styling */
-  button[type="submit"]:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-
-  /* Ensure smooth transitions */
-  button[type="submit"] {
-    transition: opacity 0.2s ease-in-out;
-  }
-
-  /* Input validation states */
-  .newsletter-input:focus {
-    outline: none;
-    border-color: rgb(var(--field-focus));
-  }
-
-  /* Show validation states only after user interaction */
-  .newsletter-input:invalid:not(:placeholder-shown) {
-    border-color: rgb(var(--mark-danger));
-  }
-
-  .newsletter-input:valid:not(:placeholder-shown) {
-    border-color: rgb(var(--mark-success));
-  }
-</style>
 
 <script src="/scripts/newsletter.js" is:inline></script> 

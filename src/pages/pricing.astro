@@ -21,25 +21,23 @@ import { INTRO as PLAN_STEPS_INTRO } from '@/lib/plan-steps';
 const linkClass =
   'text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 font-semibold hover:text-tone-coral-deep transition-colors duration-300';
 
-// The plan buttons (2 Dec 2026): Community grey, Pro the brand blue,
-// Team and Enterprise black. On hover a button lifts two pixels and its
-// shadow deepens over 200 ms, in place of the site buttons' 5% scale, which
-// read as abrupt; under reduced motion only the colour changes.
-const planButton =
-  'w-full !rounded-none font-semibold shadow-sm transition-[background-color,box-shadow,transform,filter] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm motion-reduce:transform-none motion-reduce:transition-colors';
-const planButtonColour = {
-  free: 'bg-control text-ink-emphasis hover:bg-control-hover',
-  individual: 'bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-on-brand hover:brightness-95',
-  team: 'bg-inverse text-on-inverse hover:bg-inverse-hover',
+// The plan buttons are the site's buttons (globals.css, CORE-3258): Pro's is
+// the main action, brand cyan; Community's and Team's are the secondary.
+// Under the pointer each lifts 1px; under reduced motion only the colour
+// changes.
+const planVariant = {
+  free: 'secondary',
+  individual: 'default',
+  team: 'secondary',
 } as const;
 
 // "/month" reads well on screen, but a screen reader says "slash month", so
 // it hears "per month" instead.
 const spoken = (per: string) => (per.startsWith('/') ? ` per ${per.slice(1)}` : ` ${per}`);
 
-// The billing switch sets data-billing on the plans section, and CSS moves
-// everything from it: the pill slides and the
-// labels change colour over 500 ms; the price rolls over 500 ms, a lower price
+// The billing switch sets data-billing on the plans section and marks the
+// chosen option pressed, which takes the brand cyan; CSS moves the rest from
+// data-billing: the price rolls over 500 ms, a lower price
 // dropping in from above and a higher one rising from below; the small print
 // crossfades over 150 ms. What is not shown is also invisible, so a screen
 // reader reads only the chosen billing.
@@ -57,7 +55,6 @@ const fade = {
     'col-start-1 row-start-1 opacity-0 invisible transition-[opacity,visibility] duration-150 ease-in-out motion-reduce:transition-none group-data-[billing=monthly]/billing:opacity-100 group-data-[billing=monthly]/billing:visible',
 };
 
-const ctaClass = (plan: (typeof PLANS)[number]) => `${planButton} ${planButtonColour[plan.id]}`;
 
 // One check mark for the cards and the feature table (30 Nov 2026):
 // a soft green disc with a dark green tick, quieter than a solid green.
@@ -94,23 +91,19 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
             do nothing, and the card names the monthly rate in a noscript line. */}
         <div class="invisible mb-10" data-billing-switch>
           <div class="flex flex-col items-center gap-2">
-            <div class="rounded-xl bg-surface-muted p-0.5" role="group" aria-label="Billing period">
-              <div class="relative grid grid-cols-2 gap-x-0.5">
-                <span
-                  class="absolute left-0 top-0 h-full w-[calc((100%-2px)/2)] rounded-[10px] bg-surface-raised shadow-[0_4px_4px_-2px_rgb(var(--shade-navy)/0.06),0_2px_4px_-2px_rgb(var(--shade-navy)/0.02),0_0_2px_0_rgb(var(--knob-edge))] transition-transform duration-500 ease-in-out motion-reduce:transition-none group-data-[billing=annual]/billing:translate-x-[calc(100%+2px)]"
-                  aria-hidden="true"
-                ></span>
-                {BILLING.options.map((option) => (
-                  <button
-                    type="button"
-                    class="isolate rounded-[10px] px-6 py-2 text-base font-medium text-ink-subtle transition-colors duration-500 ease-[cubic-bezier(0.2,0,0,1)] aria-pressed:text-ink-emphasis hover:text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral"
-                    aria-pressed={option.id === BILLING.initial ? 'true' : 'false'}
-                    data-billing-option={option.id}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+            {/* The site's segmented control (globals.css, CORE-3258): the chosen
+                period takes the brand cyan. */}
+            <div class="seg" role="group" aria-label="Billing period">
+              {BILLING.options.map((option) => (
+                <button
+                  type="button"
+                  class="seg-option"
+                  aria-pressed={option.id === BILLING.initial ? 'true' : 'false'}
+                  data-billing-option={option.id}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
             <p class="text-sm text-ink-subtle"><span class="font-semibold text-tone-coral-deep" data-save>{BILLING.save.lead}</span> {BILLING.save.rest}</p>
           </div>
@@ -192,7 +185,7 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
                 {plan.qualifier && <p>{plan.qualifier}</p>}
               </div>
               <div class="mt-6">
-                <ButtonLink href={plan.cta.href} size="lg" class={ctaClass(plan)} data-plan-cta={plan.id}>
+                <ButtonLink href={plan.cta.href} size="lg" variant={planVariant[plan.id]} class="w-full" data-plan-cta={plan.id}>
                   {plan.cta.label}
                 </ButtonLink>
               </div>
