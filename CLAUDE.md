@@ -292,11 +292,11 @@ Facts behind those commands:
   not `https://` or `mailto:`.
 - `src/lib/plan-steps.recorded.json` is generated: `npm run record:plan-steps`
   (`scripts/record-plan-steps.mjs`) installs the published Legesher CLI with `uv`, runs it on the
-  example file of the plan steps, and writes what it printed. `PACKAGES` pins the packages the CLI
-  brings (the Language Packs among them, which the CLI accepts at any release below 1.0), and the
-  file names every Legesher package the run used. Raise `VERSION` and `PACKAGES` in the script, and the
-  same pins in `src/lib/features/example-recording.mjs`, then run both recorders at each release;
-  never edit the file by hand. A word of the example that the CLI
+  example file of the plan steps, and writes what it printed. It reads the CLI version, the Python
+  version and `PACKAGES` (the packages the CLI brings, the Language Packs among them, which the CLI
+  accepts at any release below 1.0) from `src/lib/features/example-recording.mjs`, the one place both
+  recorders take them from, and the file names every Legesher package the run used. Raise them there and
+  run both recorders at each release; never edit the file by hand. A word of the example that the CLI
   writes differently then fails `plan-steps.test.ts` until `plan-steps-file.mjs` follows.
 - `src/lib/features/example.recorded.json` is generated: `npm run record:features`
   (`scripts/record-feature-example.mjs`) installs the CLI and the package releases pinned in

@@ -7,7 +7,8 @@
 //     npm run record:plan-steps
 //
 // Needs uv (https://docs.astral.sh/uv/). It installs `legesher==VERSION`, with
-// the packages it brings pinned to PACKAGES, into a throwaway virtual
+// the packages it brings pinned to PACKAGES (both in
+// src/lib/features/example-recording.mjs), into a throwaway virtual
 // environment, sets HOME to an empty folder, and runs each command with
 // /bin/sh in a fresh working folder that holds invoice.py. Standard error is
 // merged into standard output, as a terminal shows them. The output file names
@@ -24,18 +25,12 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PACKAGES, PYTHON, VERSION } from '../src/lib/features/example-recording.mjs';
 import { FILE_NAME, PACKAGE, fileText } from '../src/lib/plan-steps-file.mjs';
 
-/** The published CLI the recording is made from. Raise it at each release, then run this script. */
-export const VERSION = '0.28.3';
-export const PYTHON = '3.12';
-/**
- * The packages the CLI brings with it, among them the Language Packs (legesher-i18n), at the releases the
- * recording is made from. The CLI accepts any release of them below 1.0, so without a pin a later run would
- * take newer pack words without saying so. Raise them with VERSION; src/lib/features/example-recording.mjs
- * pins the same releases.
- */
-export const PACKAGES = { 'legesher-core': '0.31.1', 'legesher-i18n': '0.31.1', 'legesher-runtime': '0.1.0' };
+// The published CLI, the Python it runs on and the packages it brings (PACKAGES, the Language Packs among
+// them) are pinned once, in src/lib/features/example-recording.mjs, for this recording and the one /features
+// plays (scripts/record-feature-example.mjs). Raise them there at each release, then run both recorders.
 
 const root = join(import.meta.dirname, '..');
 const outPath = join(root, 'src', 'lib', 'plan-steps.recorded.json');
@@ -82,7 +77,7 @@ try {
   // Every Legesher package the install holds, by name and release: exactly the pinned ones.
   const packages = JSON.parse(
     sh(
-      'python -c "import importlib.metadata as m, json; names = {d.metadata[\'Name\'].lower().replace(\'_\', \'-\'): d.version for d in m.distributions()}; '
+      'python -c "import importlib.metadata as m, json, re; names = {re.sub(\'[-_.]+\', \'-\', d.metadata[\'Name\']).lower(): d.version for d in m.distributions()}; '
         + 'print(json.dumps({n: v for n, v in sorted(names.items()) if n.startswith(\'legesher\')}))"',
       scratch,
     ).output,

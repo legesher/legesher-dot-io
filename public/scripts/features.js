@@ -248,8 +248,8 @@
   // feature's words are outlined in the window beside it.
   var tracks = slice(root.querySelectorAll('[data-track]'));
   // The row stays in place only where the window is tall enough for the editor and the terminal together
-  // (the same query as the styles); elsewhere a feature opens on a tap, as on a phone.
-  var stick = window.matchMedia('(min-width: 1024px) and (min-height: 760px)');
+  // under the header (the same query as the styles); elsewhere a feature opens on a tap, as on a phone.
+  var stick = window.matchMedia('(min-width: 1024px) and (min-height: 840px)');
   var trackLock = false;
   var trackTimer = 0;
   function itemsOf(list) { return slice(list.querySelectorAll('[data-acc]')); }

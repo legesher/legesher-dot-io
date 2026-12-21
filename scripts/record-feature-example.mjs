@@ -88,7 +88,7 @@ try {
   // Every Legesher package the install holds, by name and release: exactly the pinned ones.
   const packages = JSON.parse(
     sh(
-      'python -c "import importlib.metadata as m, json; names = {d.metadata[\'Name\'].lower().replace(\'_\', \'-\'): d.version for d in m.distributions()}; '
+      'python -c "import importlib.metadata as m, json, re; names = {re.sub(\'[-_.]+\', \'-\', d.metadata[\'Name\']).lower(): d.version for d in m.distributions()}; '
         + 'print(json.dumps({n: v for n, v in sorted(names.items()) if n.startswith(\'legesher\')}))"',
       scratch,
     ).output,

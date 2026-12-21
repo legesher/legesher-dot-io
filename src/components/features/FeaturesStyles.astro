@@ -388,7 +388,6 @@
     .ft-planblock + .ft-planblock {
       margin-top: 0;
       border-top: 0;
-      padding-top: 0;
     }
   }
   /* Tabbed dividers: the windows and the features sit on one sheet, the divider of the plan in view, in that
@@ -634,12 +633,14 @@
   /* Each plan in one block with both windows on screen together, in two rows: the editor on the left with its
      features on the right, then the error's features on the left with the terminal on the right. From a laptop up, the block stays in place (its "pin") while the page
      scrolls through its track, and the track is one slot longer for each feature after the first, so each
-     feature has its turn to open. A window too short to hold both windows scrolls the block as usual instead. */
+     feature has its turn to open. A window too short to hold both windows scrolls the block as usual instead:
+     the block is 716px tall with the English traceback and 672px in the other languages, under a 124px header. */
   .ft-planblock { --ft-slot: 34vh; }
   .ft-pin, .ft-pinrow { display: flex; flex-direction: column; gap: 1.5rem; }
   @media (max-width: 1023.98px) {
-    /* As much room above the editor as below the terminal. */
-    .ft-planblock { padding-block: 1.25rem; }
+    /* As much room above the editor as below the terminal, on every plan's block. */
+    .ft-planblock,
+    .ft-planblock + .ft-planblock { padding-block: 1.25rem; }
     /* On a phone the two lists meet: one line between them, as within a list. */
     .ft-pin { gap: 0; }
     .ft-pinrow-term .ft-acc:first-child { border-top: 0; }
@@ -655,10 +656,11 @@
     }
     .ft-pinrow-term { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   }
-  /* The block that stays in place fills the window under the header and stands in its middle, so there is as
-     much room above the editor as below the terminal. That room parts the plans too, so the line between two
-     plans needs little more, and a tab lands its plan where it stays. */
-  @media (min-width: 1024px) and (min-height: 760px) {
+  /* The block that stays in place fills the window under the header and stands in its middle, so in a window
+     tall enough to hold it (840px and up) there is as much room above the editor as below the terminal. That
+     room parts the plans too, so the line between two plans needs little more, and a tab lands its plan where
+     it stays. */
+  @media (min-width: 1024px) and (min-height: 840px) {
     .ft-plans { --ft-sep: 1rem; }
     .ft-pin {
       position: sticky;
