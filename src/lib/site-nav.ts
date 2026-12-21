@@ -32,7 +32,10 @@ export const HEADER_NAV: readonly HeaderItem[] = [
     id: 'menu-products',
     label: 'Products',
     // The tools themselves, one product page each under /products/.
-    links: [{ href: '/products/cli', label: 'Legesher CLI' }],
+    links: [
+      { href: '/products/cli', label: 'Legesher CLI' },
+      { href: '/products/api', label: 'Legesher Bridge API' },
+    ],
   },
   {
     id: 'menu-solutions',
@@ -90,6 +93,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
     // The tools, then the features overview.
     items: [
       { href: '/products/cli', label: 'Legesher CLI' },
+      { href: '/products/api', label: 'Legesher Bridge API' },
       { href: '/features', label: 'Features' },
     ],
   },

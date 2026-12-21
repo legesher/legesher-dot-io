@@ -11,8 +11,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `/legesher-for-education` redirects to it in `vercel.json`), `pricing.astro` (renders
   `src/lib/pricing.ts`), `features.astro` (one block per plan: the example file in each page language
   beside the list of what the plan localizes, then the error the CLI printed beside its list; renders
-  `src/lib/features/`), `products/cli.astro` (a product page: one line that renders
-  `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
+  line that renders `src/components/product/ProductPage.astro` with its content file,
+  `src/lib/products/cli.ts` or `src/lib/products/api.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -43,9 +44,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
   whose own variables are `--ft-*`),
   `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
-  types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
+  types out one recorded session; `FileWindow`, a still code window, dark in both themes like the
   site's other code windows, showing the example file in every language with a language menu and the
-  pricing editor's syntax colours) and `ui/`, the shadcn-style React primitives.
+  pricing editor's syntax colours; and `RequestWindow`, a still window that sets out one recorded
+  request to the Legesher Bridge API and its reply field by field, code as code and a list of rows
+  as a table, with no script) and `ui/`, the shadcn-style React primitives.
 - `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
   lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -61,7 +64,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
   replays and its example file in every language, `highlight.ts`, which colours each version by lining
   it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
-  holds every product page to its recording), `features/` (the features page: `index.ts`, the six
+  holds every page that replays a terminal to its recording; `api-requests.json`, the requests
+  `/products/api` shows and the replies production gave, `request-view.ts`, which sets one of them
+  out for `RequestWindow`, and `products-requests.test.ts`, which holds every page that shows
+  requests to its recording), `features/` (the features page: `index.ts`, the six
   features and what each says; `example.ts`, the plan steps' example file in every page language,
   with the own-code words in Arabic, Amharic and one Spanish name written by hand; `model.ts`, what
   each plan shows in each language, its error and its words; `traceback.ts`, the error laid out line
@@ -105,14 +111,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-21). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-22). They grow with new tests and shrink only when a
 page, a source file or a row of button links is removed: four built-page guards run once per built
 page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  30 passed (30)` then `      Tests  1425 passed (1425)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  25 passed | 5 skipped (30)` then `      Tests  957 passed | 151 skipped (1108)`
+- `npm test`: ` Test Files  31 passed (31)` then `      Tests  1556 passed (1556)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  26 passed | 5 skipped (31)` then `      Tests  1034 passed | 168 skipped (1202)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -267,6 +273,26 @@ Facts behind those commands:
   Python does not allow in a name) fails with `The file has N tokens and its English version M, so they
   cannot be lined up` (or `Token N (...) does not line up` when the count matches but a token differs).
   Fix the tokenizer or the pack, never the recording.
+- The windows on `/products/api` come from `src/lib/products/api-requests.json`, which
+  `npm run record:api` (`scripts/record-api-requests.mjs`) writes by sending each request to the
+  Legesher Bridge API in production and keeping the reply; it needs the network and nothing else.
+  The recorder sends no key and reads no environment variable, and it records no headers, so no key
+  can reach the file. The requests, their order, how each body is built (the checked file is the
+  translated file from the reply before it, without its first colon) and what each reply must show
+  are in `scripts/api-requests.spec.mjs`; the recorder stops instead of recording a status or a
+  reply that differs from what its step says. Rerun it when the API or a Language Pack changes, and
+  never edit the JSON by hand: `src/lib/products-requests.test.ts` fails when the requests, labels,
+  addresses, statuses or bodies differ from the spec, a reply no longer shows what its step says, a
+  field other than the request and its reply is present, or anything reads as a key; an edited word
+  inside a reply is caught only where a later request is built from it, so record again. The command
+  in the copy box is written from the recorded first request (`curlFor` in `src/lib/products/api.ts`)
+  with the key as the variable the docs use. The page names usage in the pricing page's words, read
+  from `PLANS`, and says no price, no limit and no paid mode. The same test file holds its own
+  sentences, its title and its descriptions to that: a list of words they may not use, no number but
+  the count of languages, and the word "usage" only in the pricing page's phrases. A claim worded
+  around all three still needs a reader.
+  Code in a window is coloured by lining it up with its English text (`highlight.ts`), so a reply
+  whose words split differently stops the build, as on `/products/cli`.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

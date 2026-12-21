@@ -1,29 +1,36 @@
 ---
-// The product page template: a hero with the install command and
-// a recorded terminal on the right, numbered getting-started steps read top to
+// The product page template: a hero with one command to copy and
+// a recorded window on the right, numbered getting-started steps read top to
 // bottom (one per row, the text and its window switching sides each row on
-// wide screens; a window is a recorded terminal or the example file in every
-// language), and a hand-off to the docs and the account.
+// wide screens), and a hand-off to the docs and the account. A window is a
+// recorded terminal or the example file in every language, on a page for a
+// tool run in a terminal; on the Legesher Bridge API's page it is a recorded
+// request and its reply.
 // Each product fills in a ProductPage (src/lib/products/); this file only lays
 // it out. It has no inline style attributes or handlers, so it sits inside
-// the site's Content Security Policy; its three scripts are external files.
+// the site's Content Security Policy; its scripts are external files.
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import TerminalReplay from './TerminalReplay.astro';
 import FileWindow from './FileWindow.astro';
+import RequestWindow from './RequestWindow.astro';
 import { PACK_LANGUAGES } from '@/lib/pricing';
-import type { ProductPage } from '@/lib/products/types';
+import { showsRequests, type ProductPage, type ProductStep, type RequestStep } from '@/lib/products/types';
 
 interface Props {
   product: ProductPage;
 }
 
 const { product } = Astro.props;
-const { recording } = product;
-const recordedWith = recording.recorded.cli;
+// Said to screen readers with each terminal and file window: "legesher 0.31.1".
+const recordedWith = showsRequests(product) ? '' : product.recording.recorded.cli;
 const commandId = `install-${product.slug}`;
+// One list of either kind of step, so each step below is checked as what it is.
+const steps: readonly (ProductStep | RequestStep)[] = product.steps;
+// Without a heading above the steps, each step's title is the next heading under the page's own.
+const StepTitle = product.stepsHeading ? 'h3' : 'h2';
 
 const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
@@ -45,11 +52,16 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
               <span class="block text-ink-muted">{product.headline[1]}</span>
             </h1>
             <div class="mt-8 flex items-center gap-2 rounded-lg bg-surface-muted py-2 pl-4 pr-2">
-              <code id={commandId} class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-ink-emphasis" tabindex="0">{product.install.command}</code>
+              {/* A request is too long for one line: it wraps, so the whole command, key header and body, can be read. A short install command stays on one line and scrolls sideways on a narrow screen. */}
+              {showsRequests(product) ? (
+                <code id={commandId} class="min-w-0 flex-1 whitespace-pre-wrap break-words py-2 font-mono text-[13px] leading-relaxed text-ink-emphasis" data-wraps>{product.install.command}</code>
+              ) : (
+                <code id={commandId} class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-ink-emphasis" tabindex="0">{product.install.command}</code>
+              )}
               <button
                 type="button"
                 class="group/copy btn btn-secondary btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
-                aria-label="Copy the install command"
+                aria-label={product.install.copyLabel ?? 'Copy the install command'}
                 data-copy={commandId}
               >
                 <svg viewBox="0 0 24 24" class="h-4 w-4 group-data-[copied]/copy:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
@@ -62,31 +74,39 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
             </p>
           </div>
           <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
-            <TerminalReplay session={recording.sessions[product.hero.session]} window={product.hero.window} recordedWith={recordedWith} size="hero" />
+            {showsRequests(product) ? (
+              <RequestWindow id={product.hero.request} exchange={product.requests.exchanges[product.hero.request]} drawing={product.drawings[product.hero.request]} size="hero" />
+            ) : (
+              <TerminalReplay session={product.recording.sessions[product.hero.session]} window={product.hero.window} recordedWith={recordedWith} size="hero" />
+            )}
           </div>
         </div>
       </div>
     </section>
 
-    <section class="pb-20 md:pb-28" aria-labelledby="product-steps-heading">
+    <section class="pb-20 md:pb-28" aria-labelledby={product.stepsHeading ? 'product-steps-heading' : undefined} aria-label={product.stepsHeading ? undefined : 'Steps'}>
       <div class="container mx-auto px-4">
-        <h2 id="product-steps-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{product.stepsHeading}</h2>
-        <ol class="mt-12 space-y-16 md:mt-16 md:space-y-24">
-          {product.steps.map((step, index) => (
+        {product.stepsHeading && <h2 id="product-steps-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{product.stepsHeading}</h2>}
+        <ol class:list={['space-y-16 md:space-y-24', product.stepsHeading && 'mt-12 md:mt-16']}>
+          {steps.map((step, index) => (
             <li class="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14" data-step-row>
               {/* Every other row puts its window on the left; on narrow screens the text comes first. */}
               <div class:list={['min-w-0', index % 2 === 1 && 'lg:order-2']}>
                 <p class="font-display text-4xl font-bold text-brand-coral" aria-hidden="true">{index + 1}</p>
-                <h3 class="mt-3 text-2xl font-semibold text-ink-emphasis"><span class="sr-only">Step {index + 1}: </span>{step.title}</h3>
+                <StepTitle class="mt-3 text-2xl font-semibold text-ink-emphasis"><span class="sr-only">Step {index + 1}: </span>{step.title}</StepTitle>
                 <p class="mt-3 max-w-md text-base leading-relaxed text-ink-subtle">
                   {parts(step.text).map(({ part, code }) => (code ? <code class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink-emphasis">{part}</code> : part))}
                 </p>
               </div>
               <div class:list={['min-w-0', index % 2 === 1 && 'lg:order-1']}>
-                {step.kind === 'file' ? (
-                  recording.file && <FileWindow file={recording.file} languages={PACK_LANGUAGES} recordedWith={recordedWith} id={`${product.slug}-file-language-${index + 1}`} />
+                {step.kind === 'request' ? (
+                  showsRequests(product) && <RequestWindow id={step.request} exchange={product.requests.exchanges[step.request]} drawing={product.drawings[step.request]} />
+                ) : step.kind === 'file' ? (
+                  !showsRequests(product) && product.recording.file && (
+                    <FileWindow file={product.recording.file} languages={PACK_LANGUAGES} recordedWith={recordedWith} id={`${product.slug}-file-language-${index + 1}`} />
+                  )
                 ) : (
-                  <TerminalReplay session={recording.sessions[step.session]} window={step.window} recordedWith={recordedWith} />
+                  !showsRequests(product) && <TerminalReplay session={product.recording.sessions[step.session]} window={step.window} recordedWith={recordedWith} />
                 )}
               </div>
             </li>
@@ -99,7 +119,9 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl rounded-2xl border border-hairline bg-surface px-6 py-10 text-center md:px-12">
           <h2 id="product-handoff-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{product.handoff.heading}</h2>
-          <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">{product.handoff.text}</p>
+          <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">
+            {product.handoff.text}{product.handoff.more && <Fragment>{' '}<a href={product.handoff.more.href} class={linkClass}>{product.handoff.more.label}</a>.</Fragment>}
+          </p>
           <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <ButtonLink href={product.handoff.learn.href} size="lg" variant="secondary" class="w-full sm:w-auto">{product.handoff.learn.label}</ButtonLink>
             <ButtonLink href={product.handoff.start.href} size="lg" variant="default" class="w-full sm:w-auto">{product.handoff.start.label}</ButtonLink>
@@ -109,7 +131,7 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
     </section>
   </main>
   <Footer />
-  <script src="/scripts/terminal-replay.js" is:inline></script>
+  {!showsRequests(product) && <script src="/scripts/terminal-replay.js" is:inline></script>}
   <script src="/scripts/copy-command.js" is:inline></script>
-  <script src="/scripts/file-language.js" is:inline></script>
+  {!showsRequests(product) && <script src="/scripts/file-language.js" is:inline></script>}
 </Layout>

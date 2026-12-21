@@ -1,0 +1,147 @@
+{
+  "recorded": {
+    "api": "https://api.legesher.io",
+    "service": "0.1.0",
+    "engine": "0.25.1",
+    "languages": 56,
+    "date": "2026-12-21",
+    "script": "scripts/record-api-requests.mjs"
+  },
+  "exchanges": {
+    "snippet": {
+      "label": "One line of Python sent to the Legesher Bridge API, and the same line sent back with its Python words in Arabic",
+      "request": {
+        "method": "POST",
+        "path": "/v1/translate/snippet",
+        "body": {
+          "source": "print(sum(scores) / len(scores))",
+          "source_lang": "en",
+          "target_lang": "ar"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "translated_source": "طَبْع(المجموع(scores) / الطول(scores))",
+          "source_lang": "en",
+          "target_lang": "ar",
+          "python_version": "3.13",
+          "pivoted": false,
+          "mode_used": "standard",
+          "mode_fallback": false,
+          "fallback_reason": null,
+          "metadata": null
+        }
+      }
+    },
+    "translate": {
+      "label": "average.py sent to the Legesher Bridge API in English, and the same file sent back with its Python words in Arabic",
+      "request": {
+        "method": "POST",
+        "path": "/v1/translate",
+        "body": {
+          "source": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\nprint(\"Average:\", average([]))\n",
+          "source_lang": "en",
+          "target_lang": "ar"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "translated_source": "تعريف average(scores):\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(\"Average:\", average([90, 85, 77]))\nطَبْع(\"Average:\", average([]))\n",
+          "source_lang": "en",
+          "target_lang": "ar",
+          "python_version": "3.13",
+          "pivoted": false,
+          "mode_used": "standard",
+          "mode_fallback": false,
+          "fallback_reason": null,
+          "metadata": null
+        }
+      }
+    },
+    "validate": {
+      "label": "The Arabic average.py, missing the colon on its first line, sent to be checked: the reply says it is not valid and names line 1",
+      "request": {
+        "method": "POST",
+        "path": "/v1/validate",
+        "body": {
+          "source": "تعريف average(scores)\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(\"Average:\", average([90, 85, 77]))\nطَبْع(\"Average:\", average([]))\n",
+          "language": "ar"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "valid": false,
+          "language": "ar",
+          "python_version": "3.13",
+          "grammar_used": "3.13",
+          "issue": {
+            "message": "expected ':'",
+            "line": 1,
+            "offset": 20
+          }
+        }
+      }
+    },
+    "explain": {
+      "label": "The Arabic average.py sent with a request to explain it in Hindi: the reply lists each Python word in the file, in Arabic and in Hindi",
+      "request": {
+        "method": "POST",
+        "path": "/v1/explain",
+        "body": {
+          "source": "تعريف average(scores):\n    إرجاع المجموع(scores) / الطول(scores)\n\nطَبْع(\"Average:\", average([90, 85, 77]))\nطَبْع(\"Average:\", average([]))\n",
+          "code_lang": "ar",
+          "explain_in": "hi"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "code_lang": "ar",
+          "explain_in": "hi",
+          "python_version": "3.13",
+          "constructs": [
+            {
+              "construct": "def",
+              "in_code_lang": "تعريف",
+              "in_explain_lang": "परिभाषितकरना",
+              "category": "keywords"
+            },
+            {
+              "construct": "return",
+              "in_code_lang": "إرجاع",
+              "in_explain_lang": "वापसी",
+              "category": "keywords"
+            },
+            {
+              "construct": "sum",
+              "in_code_lang": "المجموع",
+              "in_explain_lang": "जोड़ना",
+              "category": "builtins"
+            },
+            {
+              "construct": "len",
+              "in_code_lang": "الطول",
+              "in_explain_lang": "लंबाई",
+              "category": "builtins"
+            },
+            {
+              "construct": "print",
+              "in_code_lang": "طَبْع",
+              "in_explain_lang": "प्रिंटकरना",
+              "category": "builtins"
+            }
+          ],
+          "validation": {
+            "valid": true,
+            "grammar_used": "3.13",
+            "issue": null
+          },
+          "translated_source": null
+        }
+      }
+    }
+  }
+}

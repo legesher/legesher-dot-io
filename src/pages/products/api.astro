@@ -1,0 +1,9 @@
+---
+// legesher.io/products/api: the Legesher Bridge API's product page. The words
+// are in src/lib/products/api.ts and the windows show
+// src/lib/products/api-requests.json.
+import ProductPage from '@/components/product/ProductPage.astro';
+import { API } from '@/lib/products/api';
+---
+
+<ProductPage product={API} />
