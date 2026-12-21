@@ -97,7 +97,7 @@ export const MCP = {
       'Add Legesher to your AI assistant: ask for Python in your own language, have every Python word checked, and get errors explained in the language you asked in. Free, open source, and it runs on your computer.',
   },
   headline: ['Build with AI', 'without the constant code-switching.'] as const,
-  lead: "The Legesher MCP server gives your AI assistant Python's words in your language, and a way to check the code it writes.",
+  lead: 'Connect the Legesher MCP server with any AI tool to help the conversation stay in context.',
   install: {
     label: 'Add to VS Code',
     href: vscodeInstallLink(client('vscode').text),
