@@ -7,8 +7,8 @@ import { stripTags } from './html-text';
 import { LINKS } from './links';
 import { PACK_LANGUAGES } from './pricing';
 import { CHATS, SESSIONS, checkOf, conversationIn, replyParts, type Call, type Conversation, type Scene } from './products/conversation';
-import { highlightJson, linesOf } from './products/highlight';
-import { CONVERSATIONS, MCP, MCP_PYPI, RECORDED_ON, UV_INSTALL, vscodeInstallLink } from './products/mcp';
+import { linesOf } from './products/highlight';
+import { CONVERSATIONS, MCP, MCP_PYPI, UV_INSTALL, vscodeInstallLink } from './products/mcp';
 
 // /products/mcp shows real conversations with an AI assistant that has the
 // Legesher MCP server, and the programs in them run by the published CLI.
@@ -223,7 +223,6 @@ describe('the conversations /products/mcp shows', () => {
 // Editors the site does not name, spelled from their letters so this file
 // does not name them either.
 const UNNAMED = [[99, 117, 114, 115, 111, 114], [119, 105, 110, 100, 115, 117, 114, 102]].map((letters) => String.fromCodePoint(...letters));
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 describe('what /products/mcp says', () => {
   const sentences = [
@@ -234,12 +233,12 @@ describe('what /products/mcp says', () => {
     MCP.install.note,
     MCP.install.others.label,
     ...Object.values(MCP.window).flatMap((value) => (typeof value === 'string' ? [value] : Object.values(value))),
-    MCP.asks.heading,
-    MCP.asks.lead,
-    ...MCP.asks.items.flatMap((ask) => [ask.say, ask.does, ask.from]),
-    MCP.add.heading,
-    ...MCP.add.lead,
-    ...MCP.add.clients.map((client) => client.how),
+    MCP.why.heading,
+    MCP.why.lead,
+    ...MCP.why.items.flatMap((reason) => [reason.title, reason.text, reason.from]),
+    MCP.setup.heading,
+    MCP.setup.lead,
+    ...[MCP.setup.vscode, MCP.setup.other, MCP.setup.uv, MCP.setup.readme].flatMap((part) => Object.values(part)),
     MCP.handoff.heading,
     MCP.handoff.text,
     ...CONVERSATIONS.flatMap((conversation) => [...conversation.moments.flatMap((moment) => [moment.title, moment.caption]), ...conversation.ask.checks.map((check) => check.text), ...conversation.fix.checks.map((check) => check.text)]),
@@ -252,52 +251,61 @@ describe('what /products/mcp says', () => {
     expect(UNNAMED.some((editor) => sentence.toLowerCase().includes(editor)), 'no editor the site does not name').toBe(false);
   });
 
-  it('dates the conversations from the recording', () => {
-    const days = [...new Set(Object.values(CHATS.chats).flatMap((chat) => [chat.ask.date, chat.fix.date]))].sort();
-    for (const day of days) expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    // The recordings so far fall in one month; said here a second way, day by day.
-    expect(new Set(days.map((day) => day.slice(0, 7))).size).toBe(1);
-    const numbers = days.map((day) => String(Number(day.slice(8))));
-    const listed = numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}` : numbers[0];
-    expect(RECORDED_ON).toBe(`${listed} ${MONTHS[Number(days[0].slice(5, 7)) - 1]} ${days[0].slice(0, 4)}`);
-    expect(MCP.window.note).toContain(RECORDED_ON);
-    expect(MCP.window.note).toContain(spec.ASSISTANT);
-    expect(MCP.window.note).toContain(`${spec.PACKAGE} ${spec.VERSION}`);
-    expect(MCP.window.note).toContain(`legesher ${spec.CLI_VERSION}`);
+  it('says nothing under the window about when, or with which versions, the conversations were recorded', () => {
+    const said = sentences.join(' ');
+    for (const stated of [spec.VERSION, spec.CLI_VERSION, spec.ASSISTANT]) expect(said).not.toContain(stated);
+    expect(said).not.toMatch(/\b20\d\d\b|recorded on/i);
+    expect(Object.keys(MCP.window).sort()).toEqual(['excerptNote', 'label', 'languageLabel', 'pauseLabel', 'scenes', 'title']);
   });
 
   it('counts the languages from the Language Packs', () => {
-    expect(MCP.asks.lead).toContain(`any of ${PACK_LANGUAGES.length} languages`);
+    expect(MCP.why.lead).toContain(`any of ${PACK_LANGUAGES.length} languages`);
   });
 
-  it('shows only recorded examples under what a person can ask for', () => {
-    const [write, fail, teammate, word] = MCP.asks.items.map((ask) => ask.example.map((line) => line.parts.map((part) => part.text).join('')));
+  it('shows only recorded examples under what building in your language changes', () => {
+    const [ideas, errors, foreign, runs] = MCP.why.items.map((reason) => reason.example.map((line) => line.parts.map((part) => part.text).join('')));
     const spanish = SESSIONS.programs.es;
-    expect(spanish.ask.code, 'the lines are consecutive lines of the Spanish program').toContain(write.join('\n'));
-    expect(write.length).toBeGreaterThan(1);
-    expect(fail).toEqual([spanish.broken.output.split('\n').at(-1)]);
-    expect(teammate.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
-    // The card says Legesher checks that changing the file back gives the same
-    // file: the request asked for that check, and here it passed. It does not
-    // say every file comes back the same, because a name that clashes does not.
+    expect(spanish.ask.code, 'the lines are consecutive lines of the Spanish program').toContain(ideas.join('\n'));
+    expect(ideas.length).toBeGreaterThan(1);
+    expect(errors).toEqual([spanish.broken.output.split('\n').at(-1)]);
+    expect(foreign.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
+    for (const reason of MCP.why.items) for (const line of reason.example) expect(line.dir).toBe('ltr');
+    // The run: the command a person types, then every line it printed.
+    expect(runs).toEqual([spanish.ask.command, ...spanish.ask.output.split('\n')]);
+    expect(MCP.why.items.map((reason) => reason.example.map((line) => Boolean(line.command)))).toEqual([ideas.map(() => false), [false], foreign.map(() => false), runs.map((_, index) => index === 0)]);
+  });
+
+  it('says of each example only what its recording shows', () => {
+    const [, , foreign, runs] = MCP.why.items;
+    // "Leaves every name as it was written": no word in Latin letters is in the
+    // Hindi file that was not in the English one, and the file came back the same.
+    const latin = (text: string) => text.match(/[A-Za-z_]\w*/g) ?? [];
+    const kept = latin(SESSIONS.answers.teammate.translated_source!);
+    expect(kept.length).toBeGreaterThan(1);
+    for (const name of kept) expect(latin(spec.TEAMMATE_FILE as string)).toContain(name);
+    expect(SESSIONS.answers.teammate.translated_source).not.toBe(spec.TEAMMATE_FILE);
     expect((spec.REQUESTS as Record<string, { arguments: Record<string, unknown> }>).teammate.arguments.verify_round_trip).toBe(true);
     expect(SESSIONS.answers.teammate.round_trip?.round_trips).toBe(true);
-    expect(MCP.asks.items[2].does).toContain('checks that changing it back gives the same file');
-    expect(MCP.asks.items.map((ask) => ask.does).join(' ')).not.toMatch(/always|every file|gives the same file\.$/);
-    expect(word).toEqual(LANGUAGES.map((code) => SESSIONS.answers[`word-${code}`].words!.len));
-    expect(MCP.asks.items[3].example.map((line) => line.label)).toEqual(LANGUAGES.map((code) => languageOf(code).english));
+    expect(foreign.text).toContain('leaves every name as it was written');
+    // "Fully executable": every program a reply holds ran, in every language.
+    expect(runs.text).toContain('fully executable');
+    for (const code of LANGUAGES) expect([SESSIONS.programs[code].ask.exit, SESSIONS.programs[code].fix.exit], languageOf(code).english).toEqual([0, 0]);
+    // No card promises what a name clash breaks.
+    expect(MCP.why.items.map((reason) => reason.text).join(' ')).not.toMatch(/always|every file|never fails/i);
   });
 
-  it('offers each assistant the spec lists, with the setup the recorder read from the README', () => {
-    expect(MCP.add.clients.map((client) => [client.id, client.client, client.file])).toEqual(CLIENTS.map((client) => [client.id, client.client, client.file]));
+  it('gives one way to install: the command every recorded setup runs', () => {
     expect(SESSIONS.clients.map((client) => client.id)).toEqual(CLIENTS.map((client) => client.id));
     for (const client of CLIENTS) {
-      const shown = MCP.add.clients.find((entry) => entry.id === client.id)!;
-      expect(spec.launchOf(client, shown.text), `${client.client} starts the server with the page's command`).toEqual({ command: 'uvx', args: [spec.PACKAGE] });
-      expect(shown.text, 'the optional entry is left out').not.toContain(`"${spec.OPTIONAL_KEY}"`);
+      const recorded = SESSIONS.clients.find((entry) => entry.id === client.id)!;
+      expect(spec.launchOf(client, recorded.text), `${client.client} starts the server with the page's command`).toEqual({ command: 'uvx', args: [spec.PACKAGE] });
+      expect(recorded.text, 'the optional entry is left out').not.toContain(`"${spec.OPTIONAL_KEY}"`);
     }
-    expect(MCP.add.command).toBe(`uvx ${spec.PACKAGE}`);
-    expect(MCP.add.clients.filter((client) => client.button).map((client) => client.id)).toEqual(['vscode']);
+    expect(MCP.setup.command).toBe(`uvx ${spec.PACKAGE}`);
+    expect(MCP.setup.command).toBe(SESSIONS.recorded.command);
+    // The page names no settings file of its own: those are in the package's README.
+    const said = sentences.join(' ');
+    for (const client of CLIENTS.filter((entry) => entry.file)) expect(said).not.toContain(client.file!);
   });
 
   it('opens VS Code on the server exactly as the recorded VS Code setup names it', () => {
@@ -311,30 +319,18 @@ describe('what /products/mcp says', () => {
     expect(vscodeInstallLink('{"servers":{"x":{"command":"y","args":["a b"]}}}')).toBe(`vscode:mcp/install?${encodeURIComponent('{"name":"x","command":"y","args":["a b"]}')}`);
   });
 
-  it('links only to the package, uv, the CLI page and the account', () => {
+  it('links only to the package, uv and the account', () => {
     expect(MCP_PYPI).toBe(`https://pypi.org/project/${spec.PACKAGE}/`);
     expect(UV_INSTALL).toMatch(/^https:\/\/docs\.astral\.sh\/uv\//);
     expect(MCP.handoff.learn.href).toBe(MCP_PYPI);
     expect(MCP.handoff.start.href).toBe(LINKS.appSignup);
-    expect(MCP.window.cli.href).toBe('/products/cli');
-    expect(MCP.install.others.href).toBe('#add');
+    expect(MCP.setup.readme.href).toBe(MCP_PYPI);
+    expect(MCP.setup.uv.href).toBe(UV_INSTALL);
+    expect(MCP.install.others.href).toBe('#install');
   });
 });
 
-describe('the colours of a config file', () => {
-  it('keeps the file unchanged, and tells a name from a value', () => {
-    for (const client of SESSIONS.clients) expect(highlightJson(client.text).map((part) => part.text).join(''), client.id).toBe(client.text);
-    const parts = highlightJson('{ "a": ["b"] }');
-    expect(parts.filter((part) => part.role !== 'plain')).toEqual([
-      { text: '{', role: 'number' },
-      { text: '"a"', role: 'fn' },
-      { text: '[', role: 'number' },
-      { text: '"b"', role: 'string' },
-      { text: ']', role: 'number' },
-      { text: '}', role: 'number' },
-    ]);
-  });
-
+describe('the lines of a coloured program', () => {
   it('cuts coloured parts into lines without losing a blank line', () => {
     expect(linesOf([{ text: 'a\n\nb', role: 'plain' }, { text: 'c\n', role: 'string' }])).toEqual([[{ text: 'a', role: 'plain' }], [], [{ text: 'b', role: 'plain' }, { text: 'c', role: 'string' }], []]);
   });
@@ -508,25 +504,40 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
   it('offers the install button on the recorded address, and a way to the other assistants', () => {
     const buttons = [...main.matchAll(/<a[^>]*href="([^"]*)"[^>]*data-install="vscode"|<a[^>]*data-install="vscode"[^>]*href="([^"]*)"/g)].map((match) => decode(match[1] ?? match[2]));
     expect(buttons).toEqual([MCP.install.href, MCP.install.href]);
-    expect(main).toContain('href="#add"');
-    expect(main).toMatch(/<section[^>]*id="add"/);
+    expect(main).toContain('href="#install"');
+    expect(main).toMatch(/<section[^>]*id="install"/);
   });
 
-  it.each(MCP.add.clients.map((client) => [client.client, client] as const))('%s: the recorded setup, whole, with a copy button', (_, client) => {
-    const card = between(main, `data-client="${client.id}"`, '</li>');
-    expect(textOf(between(card, `id="setup-${client.id}"`, '</pre>')).replace(/^[^>]*>/, '')).toBe(client.text);
-    expect(card).toContain(`data-copy="setup-${client.id}"`);
-    expect(card).toContain('data-copy-status');
-    expect(textOf(card)).toContain(client.client);
-    if (client.file) expect(textOf(card)).toContain(client.file);
+  it('has one place to install: the button, and the command, whole, with a copy button', () => {
+    expect(main.split('data-setup>').length, 'one install card').toBe(2);
+    const section = between(main, 'id="install"', '</section>');
+    expect(textOf(between(section, 'id="setup-command"', '</pre>')).replace(/^[^>]*>/, '')).toBe(MCP.setup.command);
+    expect(section).toContain('data-copy="setup-command"');
+    expect(section).toContain('data-copy-status');
+    expect(section).toContain('data-install="vscode"');
+    for (const words of [MCP.setup.heading, MCP.setup.lead, MCP.setup.vscode.title, MCP.setup.vscode.text, MCP.setup.other.title, MCP.setup.other.text, MCP.setup.uv.label, MCP.setup.readme.label]) expect(textOf(section)).toContain(words);
+    expect(main.match(/<pre/g), 'no setup file on the page').toHaveLength(1);
+    for (const client of SESSIONS.clients.filter((entry) => entry.id !== 'claude-code')) expect(textOf(main)).not.toContain(Object.keys(JSON.parse(client.text))[0]);
   });
 
-  it('shows what a person can ask for, each with its recorded example', () => {
-    const cards = main.split('data-ask>').slice(1).map((card) => textOf(card.slice(0, card.indexOf('</li>'))));
-    expect(cards).toHaveLength(MCP.asks.items.length);
-    MCP.asks.items.forEach((ask, index) => {
-      for (const words of [ask.say, ask.does, ask.from, ...ask.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(cards[index]).toContain(words);
+  it('shows what building in your language changes, each with its recorded example', () => {
+    const cards = main.split('data-reason>').slice(1).map((card) => card.slice(0, card.indexOf('</li>')));
+    expect(cards).toHaveLength(MCP.why.items.length);
+    MCP.why.items.forEach((reason, index) => {
+      for (const words of [reason.title, reason.text, reason.from, ...reason.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(textOf(cards[index])).toContain(words);
+      // Each line is tagged with its language and reads left to right, as code and a terminal do.
+      expect([...cards[index].matchAll(/<div[^>]*\blang="([\w-]+)"[^>]*\bdir="(\w+)"/g)].map((match) => [match[1], match[2]])).toEqual(reason.example.map((line) => [line.lang, 'ltr']));
+      // A line a person types carries the terminal's mark; no other line does.
+      expect(cards[index].split('aria-hidden="true">\u25b6 ').length - 1).toBe(reason.example.filter((line) => line.command).length);
     });
+    expect(textOf(between(main, 'product-why-heading', '</h2>'))).toContain(MCP.why.heading);
+  });
+
+  it('carries no note about the recording under the window', () => {
+    const text = textOf(main);
+    expect(main).not.toContain('data-recorded-note');
+    for (const stated of [`${spec.PACKAGE} ${spec.VERSION}`, `legesher ${spec.CLI_VERSION}`, spec.ASSISTANT, 'Real conversations']) expect(text).not.toContain(stated);
+    expect(text).not.toMatch(/recorded on|\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/);
   });
 
   it('loads its two scripts from the site, and carries no inline style or handler', () => {
@@ -539,7 +550,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
 
   it('links nowhere the page\'s words do not name', () => {
     const links = [...new Set([...main.matchAll(/<a[^>]*href="([^"]*)"/g)].map((match) => decode(match[1])))];
-    expect(links.sort()).toEqual([MCP.install.href, '#add', '/products/cli', UV_INSTALL, MCP_PYPI, LINKS.appSignup].sort());
+    expect(links.sort()).toEqual([MCP.install.href, '#install', UV_INSTALL, MCP_PYPI, LINKS.appSignup].sort());
   });
 
   it('lost no character on the way', () => {

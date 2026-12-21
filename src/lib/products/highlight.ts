@@ -131,23 +131,6 @@ export function highlightLike(text: string, english: string): HighlightedPart[] 
   });
 }
 
-// In order: a string; a brace or bracket; anything else up to the next one.
-const JSON_TOKEN = /("(?:[^"\\\n]|\\.)*")|([{}[\]])|([^"{}[\]]+)/g;
-
-/**
- * A JSON file split into coloured parts, for a config file: a name before a
- * colon takes the colour a called function has in code, any other string the
- * string colour, and braces and brackets the number colour. Joined, the parts
- * are the file unchanged.
- */
-export function highlightJson(text: string): HighlightedPart[] {
-  const tokens = [...text.matchAll(JSON_TOKEN)];
-  return tokens.map((match, index): HighlightedPart => {
-    if (match[1]) return { text: match[0], role: /^\s*:/.test(tokens[index + 1]?.[0] ?? '') ? 'fn' : 'string' };
-    return { text: match[0], role: match[2] ? 'number' : 'plain' };
-  });
-}
-
 /** Coloured parts as lines: a part that holds a line break is cut at it. */
 export function linesOf(parts: HighlightedPart[]): HighlightedPart[][] {
   const lines: HighlightedPart[][] = [[]];

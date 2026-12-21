@@ -2,11 +2,12 @@
 // legesher.io/products/mcp: the Legesher MCP server. The page leads with a
 // conversation: what a person asks their AI assistant, what Legesher checks,
 // and the program that comes back in their language, beside it. Below it,
-// what a person can ask for, and how to add the server to an assistant.
+// what building in your own language changes, each with a recorded example,
+// and one way to install the server.
 //
 // The words are in src/lib/products/mcp.ts. The conversations are recordings
-// (src/lib/products/mcp-chats.json), and the programs, their output and each
-// assistant's setup are recorded from the published packages
+// (src/lib/products/mcp-chats.json), and the programs, their output and the
+// command that starts the server are recorded from the published packages
 // (src/lib/products/mcp-sessions.json). No inline style attributes or
 // handlers: the two scripts are external files.
 import Layout from '@/layouts/Layout.astro';
@@ -14,10 +15,10 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import ConversationWindow from '@/components/product/ConversationWindow.astro';
-import { SYNTAX_CLASSES, highlightJson } from '@/lib/products/highlight';
+import { SYNTAX_CLASSES } from '@/lib/products/highlight';
 import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 
-const { install, window, asks, add, handoff } = MCP;
+const { install, window, why, setup, handoff } = MCP;
 const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
 const primaryButton = 'w-full !rounded-none bg-gradient-to-r from-brand-cyan to-brand-light-cyan font-semibold text-on-brand hover:brightness-95 sm:w-auto';
@@ -46,31 +47,25 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
         <div class="mt-12 rounded-3xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-3 sm:p-6 md:mt-16 lg:p-10">
           <ConversationWindow conversations={CONVERSATIONS} words={window} id="mcp-conversation-language" />
         </div>
-        <p class="mx-auto mt-4 max-w-3xl text-center text-sm text-ink-subtle" data-recorded-note>
-          {window.note} {window.cli.before}<a href={window.cli.href} class={linkClass}>{window.cli.label}</a>{window.cli.after}
-        </p>
       </div>
     </section>
 
-    <section class="pb-20 md:pb-28" aria-labelledby="product-asks-heading">
+    <section class="pb-20 md:pb-28" aria-labelledby="product-why-heading">
       <div class="container mx-auto px-4">
-        <h2 id="product-asks-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{asks.heading}</h2>
-        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">{asks.lead}</p>
+        <h2 id="product-why-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{why.heading}</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">{why.lead}</p>
         <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
-          {asks.items.map((ask) => (
-            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-ask>
-              <h3 class="self-start rounded-2xl rounded-bl-sm bg-wash-cyan px-4 py-2.5 text-lg font-semibold leading-snug text-ink-emphasis">{ask.say}</h3>
-              <p class="mt-4 flex-1 text-base leading-relaxed text-ink-subtle">{ask.does}</p>
+          {why.items.map((reason) => (
+            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-reason>
+              <h3 class="text-xl font-semibold leading-snug text-ink-emphasis">{reason.title}</h3>
+              <p class="mt-3 flex-1 text-base leading-relaxed text-ink-subtle">{reason.text}</p>
               <figure class="mt-6">
-                <div class="cw-code overflow-hidden rounded-lg bg-band px-4 py-3 text-[13px] leading-relaxed text-band-code" data-ask-example>
-                  {ask.example.map((line) => (
-                    <div class="flex min-h-[1lh] gap-4">
-                      {line.label && <span class="w-20 shrink-0 text-band-muted">{line.label}</span>}
-                      <span class="min-w-0 flex-1 whitespace-pre-wrap break-words" lang={line.lang} dir={line.dir}>{line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</span>
-                    </div>
+                <div class="cw-code overflow-hidden rounded-lg bg-band-deep px-4 py-3 text-[13px] leading-relaxed text-band-code" data-reason-example>
+                  {reason.example.map((line) => (
+                    <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.command && 'font-medium text-band-ink']} lang={line.lang} dir={line.dir}>{line.command && <span class="select-none text-brand-yellow" aria-hidden="true">▶ </span>}{line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
                   ))}
                 </div>
-                <figcaption class="mt-2 text-xs text-ink-muted">{ask.from}</figcaption>
+                <figcaption class="mt-2 text-xs text-ink-muted">{reason.from}</figcaption>
               </figure>
             </li>
           ))}
@@ -78,40 +73,43 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
       </div>
     </section>
 
-    <section id="add" class="scroll-mt-24 pb-20 md:pb-28" aria-labelledby="product-add-heading">
+    <section id="install" class="scroll-mt-24 pb-20 md:pb-28" aria-labelledby="product-install-heading">
       <div class="container mx-auto px-4">
-        <h2 id="product-add-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{add.heading}</h2>
-        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">
-          {add.lead[0]}<code class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink-emphasis">{add.command}</code>{add.lead[1]} <a href={add.uv.href} class={linkClass}>{add.uv.label}</a>
-        </p>
-        <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
-          {add.clients.map((client) => (
-            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-client={client.id}>
-              <h3 class="text-xl font-semibold text-ink-emphasis">{client.client}</h3>
-              <p class="mt-2 text-base leading-relaxed text-ink-subtle">
-                {client.how}{client.file ? <Fragment>{' '}<code class="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[0.9em] text-ink-emphasis">{client.file}</code></Fragment> : null}.
-              </p>
-              {client.button && (
-                <div class="mt-4">
-                  <ButtonLink href={install.href} class={primaryButton} data-install="vscode">{install.label}</ButtonLink>
-                </div>
-              )}
-              <div class="mt-5 flex items-start gap-2 rounded-lg bg-band py-2 pl-4 pr-2">
-                <pre id={`setup-${client.id}`} class="cw-code min-w-0 flex-1 overflow-x-auto py-2 text-[13px] leading-relaxed text-band-code" tabindex="0" data-setup>{highlightJson(client.text).map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</pre>
+        <div class="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+          <div>
+            <h2 id="product-install-heading" class="text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{setup.heading}</h2>
+            <p class="mt-4 text-lg leading-relaxed text-ink-subtle">{setup.lead}</p>
+          </div>
+          <div class="min-w-0 rounded-2xl border border-hairline bg-surface" data-setup>
+            <div class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+              <div>
+                <h3 class="text-xl font-semibold text-ink-emphasis">{setup.vscode.title}</h3>
+                <p class="mt-1 text-base leading-relaxed text-ink-subtle">{setup.vscode.text}</p>
+              </div>
+              <ButtonLink href={install.href} class={`${primaryButton} shrink-0`} data-install="vscode">{install.label}</ButtonLink>
+            </div>
+            <div class="border-t border-hairline p-6 md:p-8">
+              <h3 class="text-xl font-semibold text-ink-emphasis">{setup.other.title}</h3>
+              <p class="mt-1 text-base leading-relaxed text-ink-subtle">{setup.other.text}</p>
+              <div class="mt-4 flex items-center gap-2 rounded-lg bg-band-deep py-2 pl-4 pr-2">
+                <pre id="setup-command" class="cw-code min-w-0 flex-1 overflow-x-auto py-2 text-sm leading-relaxed text-band-ink" tabindex="0" data-setup-command>{setup.command}</pre>
                 <button
                   type="button"
                   class="group/copy hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-band-chip text-band-ink hover:bg-band-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral transition-colors duration-200 data-[ready]:inline-flex"
-                  aria-label={`Copy the ${client.client} setup`}
-                  data-copy={`setup-${client.id}`}
+                  aria-label={setup.other.copyLabel}
+                  data-copy="setup-command"
                 >
                   <svg viewBox="0 0 24 24" class="h-4 w-4 group-data-[copied]/copy:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
                   <svg viewBox="0 0 24 24" class="hidden h-4 w-4 group-data-[copied]/copy:block" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
                 </button>
                 <span class="sr-only" role="status" data-copy-status></span>
               </div>
-            </li>
-          ))}
-        </ul>
+              <p class="mt-4 text-sm leading-relaxed text-ink-subtle">
+                {setup.uv.before}<a href={setup.uv.href} class={linkClass}>{setup.uv.label}</a>{setup.uv.after} {setup.readme.before}<a href={setup.readme.href} class={linkClass}>{setup.readme.label}</a>{setup.readme.after}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

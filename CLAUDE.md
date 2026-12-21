@@ -12,8 +12,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
   `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
-  `src/components/product/ConversationWindow.astro`, what a person can ask for, and each assistant's
-  setup, with its words in `src/lib/products/mcp.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/components/product/ConversationWindow.astro`, what building in your own language changes, and
+  one install section, with its words in `src/lib/products/mcp.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -97,14 +97,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-20). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-21). They grow with new tests and shrink only when a
 page, a source file or a row of button links is removed: four built-page guards run once per built
 page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  28 passed (28)` then `      Tests  1194 passed (1194)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  23 passed | 5 skipped (28)` then `      Tests  808 passed | 137 skipped (945)`
+- `npm test`: ` Test Files  29 passed (29)` then `      Tests  1420 passed (1420)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  24 passed | 5 skipped (29)` then `      Tests  956 passed | 181 skipped (1137)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -254,7 +254,8 @@ Facts behind those commands:
   time, so a new recording is new content: read it before it is committed.
   `src/lib/products/mcp-sessions.json` comes from `npm run record:mcp`
   (`scripts/record-mcp-sessions.mjs`), which needs no account: it reads each assistant's setup from
-  the README of the pinned package and proves each one starts the server, sends every request in
+  the README of the pinned package and proves each one starts the server (the page shows only VS
+  Code's button and the one command they all run), sends every request in
   the conversations to the server again and stops unless each answer is the recorded one, asks the
   two requests behind the page's examples, and runs every program in the conversations with the
   pinned CLI. Languages, prompts, the failing programs, the paragraph of each reply the window shows
