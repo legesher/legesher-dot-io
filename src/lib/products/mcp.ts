@@ -126,11 +126,11 @@ export const MCP = {
   setup: {
     heading: 'Install it',
     lead: 'Your assistant starts the server itself, on your computer.',
-    vscode: { title: 'VS Code', text: 'One button adds the server.' },
+    vscode: { title: 'VS Code', text: 'One button opens the server in VS Code, where you choose to install it.' },
     other: { title: 'Any other assistant', text: 'Add an MCP server that runs this command.', copyLabel: 'Copy the command' },
     command: recorded.command,
     uv: { before: 'The command needs uv. ', label: 'Install uv', href: UV_INSTALL, after: '.' },
-    readme: { before: "Each assistant's settings file is in ", label: "the package's README", href: MCP_PYPI, after: '.' },
+    readme: { before: 'Where the command goes in each assistant it covers is in ', label: "the package's README", href: MCP_PYPI, after: '.' },
   },
   handoff: {
     heading: 'Start in your language',

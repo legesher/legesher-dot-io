@@ -270,6 +270,14 @@ describe('what /products/mcp says', () => {
     expect(errors).toEqual([spanish.broken.output.split('\n').at(-1)]);
     expect(foreign.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
     for (const reason of MCP.why.items) for (const line of reason.example) expect(line.dir).toBe('ltr');
+    // Each line is tagged with the language it is in, and each caption names that language and no other.
+    const teammateIn = SESSIONS.answers.teammate.target_lang!;
+    expect(MCP.why.items.map((reason) => reason.example.map((line) => line.lang))).toEqual([ideas.map(() => 'es'), ['es'], foreign.map(() => teammateIn), runs.map((_, index) => (index === 0 ? 'en' : 'es'))]);
+    expect(LANGUAGES).toContain(teammateIn);
+    MCP.why.items.forEach((reason, index) => {
+      const named = index === 2 ? teammateIn : 'es';
+      for (const code of LANGUAGES) expect(reason.from.includes(languageOf(code).english), `"${reason.from}" and ${languageOf(code).english}`).toBe(code === named);
+    });
     // The run: the command a person types, then every line it printed.
     expect(runs).toEqual([spanish.ask.command, ...spanish.ask.output.split('\n')]);
     expect(MCP.why.items.map((reason) => reason.example.map((line) => Boolean(line.command)))).toEqual([ideas.map(() => false), [false], foreign.map(() => false), runs.map((_, index) => index === 0)]);
@@ -505,7 +513,12 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     const buttons = [...main.matchAll(/<a[^>]*href="([^"]*)"[^>]*data-install="vscode"|<a[^>]*data-install="vscode"[^>]*href="([^"]*)"/g)].map((match) => decode(match[1] ?? match[2]));
     expect(buttons).toEqual([MCP.install.href, MCP.install.href]);
     expect(main).toContain('href="#install"');
-    expect(main).toMatch(/<section[^>]*id="install"/);
+    // The jump lands below the fixed header, not under it.
+    expect(main.match(/<section[^>]*id="install"[^>]*>/)?.[0]).toMatch(/class="[^"]*\bscroll-mt-\d+/);
+    // Every section is named by a heading that is on the page.
+    const named = [...main.matchAll(/aria-labelledby="([\w-]+)"/g)].map((match) => match[1]);
+    expect(named.length).toBeGreaterThanOrEqual(4);
+    for (const id of named) expect(main, `a heading with id ${id}`).toMatch(new RegExp(`<h[1-3][^>]*\\bid="${id}"`));
   });
 
   it('has one place to install: the button, and the command, whole, with a copy button', () => {
@@ -513,6 +526,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     const section = between(main, 'id="install"', '</section>');
     expect(textOf(between(section, 'id="setup-command"', '</pre>')).replace(/^[^>]*>/, '')).toBe(MCP.setup.command);
     expect(section).toContain('data-copy="setup-command"');
+    expect(between(section, '<button', '>'), 'the copy button says what it copies').toContain(`aria-label="${MCP.setup.other.copyLabel}"`);
     expect(section).toContain('data-copy-status');
     expect(section).toContain('data-install="vscode"');
     for (const words of [MCP.setup.heading, MCP.setup.lead, MCP.setup.vscode.title, MCP.setup.vscode.text, MCP.setup.other.title, MCP.setup.other.text, MCP.setup.uv.label, MCP.setup.readme.label]) expect(textOf(section)).toContain(words);
@@ -563,6 +577,28 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
 // motion setting, clock and "is it on screen". These hold the script to what
 // its comment says it does.
 type Listener = () => void;
+type Test = (element: StandIn) => boolean;
+// A selector, read once: for each alternative, the test of the element itself
+// and then of each ancestor it names, nearest first.
+const selectors = new Map<string, Test[][]>();
+function readSelector(selector: string): Test[][] {
+  let read = selectors.get(selector);
+  if (!read) {
+    read = selector.split(',').map((one) =>
+      one
+        .trim()
+        .split(/\s+/)
+        .map((compound): Test => {
+          const tests = [...compound.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
+          if (tests.map((test) => test[0]).join('') !== compound) throw new Error(`The stand-in page cannot read the selector "${one.trim()}"`);
+          return (element) => tests.every(([, name, value]) => element.attrs.has(name) && (value === undefined || element.attrs.get(name) === value));
+        })
+        .reverse(),
+    );
+    selectors.set(selector, read);
+  }
+  return read;
+}
 class StandInText {
   parent: StandIn | null = null;
   constructor(public data: string) {}
@@ -601,15 +637,10 @@ class StandIn {
     if (value !== '') this.appendChild(new StandInText(value));
   }
   matches(selector: string): boolean {
-    return selector.split(',').some((one) => {
-      const compounds = one.trim().split(/\s+/).map((compound) => {
-        const tests = [...compound.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)];
-        if (tests.map((test) => test[0]).join('') !== compound) throw new Error(`The stand-in page cannot read the selector "${one.trim()}"`);
-        return (element: StandIn) => tests.every(([, name, value]) => element.attrs.has(name) && (value === undefined || element.attrs.get(name) === value));
-      });
-      if (!compounds.pop()!(this)) return false;
+    return readSelector(selector).some(([last, ...before]) => {
+      if (!last(this)) return false;
       let ancestor = this.parent;
-      for (const test of compounds.reverse()) {
+      for (const test of before) {
         while (ancestor && !test(ancestor)) ancestor = ancestor.parent;
         if (!ancestor) return false;
         ancestor = ancestor.parent;
@@ -716,11 +747,11 @@ builtSuite('conversation.js, run against the built window (needs npm run build)'
         for (const listener of queries[which].listeners) listener();
       },
       see(isIntersecting: boolean) { seen([{ isIntersecting }]); },
-      /** Lets the clock run until a part has come in; fails if it never does. */
-      until(part: StandIn, limit = 120_000) {
-        for (let waited = 0; !part.hasAttribute('data-shown'); waited += 10) {
-          if (waited > limit) throw new Error('The part never came in.');
-          vi.advanceTimersByTime(10);
+      /** Lets the script take one step at a time until a part has come in; fails if it never does. */
+      until(part: StandIn) {
+        for (let steps = 0; !part.hasAttribute('data-shown'); steps += 1) {
+          if (steps > 5000) throw new Error('The part never came in.');
+          vi.advanceTimersToNextTimer();
         }
       },
     };
@@ -752,9 +783,10 @@ builtSuite('conversation.js, run against the built window (needs npm run build)'
     const came: StandIn[] = [];
     const moments: string[] = [];
     const last = expected.at(-1)!;
-    for (let waited = 0; !last.hasAttribute('data-shown'); waited += 10) {
-      if (waited > 120_000) throw new Error('The conversation never finished.');
-      vi.advanceTimersByTime(10);
+    // One step of the script at a time, so every state it passes through is looked at once.
+    for (let steps = 0; !last.hasAttribute('data-shown'); steps += 1) {
+      if (steps > 5000) throw new Error('The conversation never finished.');
+      vi.advanceTimersToNextTimer();
       for (const part of one.shown(code)) if (!came.includes(part)) came.push(part);
       const [moment] = one.current(code);
       if (moment && moments.at(-1) !== moment) moments.push(moment);
