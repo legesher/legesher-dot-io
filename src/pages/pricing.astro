@@ -14,7 +14,7 @@ import Footer from '../components/Footer.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import FoundingPatch from '../components/FoundingPatch.astro';
 import PlanSteps from '../components/PlanSteps.astro';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_LINES, PLANS, PRICE_TERMS } from '@/lib/pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN_LINES, PLANS, PRICE_TERMS, SEE_FEATURES } from '@/lib/pricing';
 import { INTRO as PLAN_STEPS_INTRO } from '@/lib/plan-steps';
 
 
@@ -228,6 +228,15 @@ const CHECK_PATH = 'm7 12.5 3.2 3.2L17 9';
         <div class="mt-10">
           <PlanSteps />
         </div>
+        {/* 21 Dec 2026: the way on to /features, where each plan's features play on the same
+            file, in the style of the feature table's category headings (small, semibold,
+            capitals, wide tracking) and their dark coral. */}
+        <p class="mt-10 text-center">
+          <a href={SEE_FEATURES.href} class="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-tone-coral-deep underline decoration-tone-coral-deep decoration-2 underline-offset-4 hover:text-ink-strong hover:decoration-ink-strong focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-deep transition-colors duration-300" data-see-features>
+            {SEE_FEATURES.label}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </p>
       </div>
     </section>
 

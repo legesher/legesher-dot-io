@@ -1,7 +1,7 @@
 // The site header's and footer's links, in one place, so the wide header, the
 // phone menu and the footer cannot drift apart. Some of the site's own pages
 // they name have not shipped (Research, the developer and team pages under
-// Solutions, the features overview, Blog): liveHeader() and liveFooter() leave out any link to a page
+// Solutions, Blog): liveHeader() and liveFooter() leave out any link to a page
 // the build does not have, so each appears when its page is built, never
 // before, and a menu with no link left is not drawn.
 // src/lib/site-nav.test.ts holds the built pages to these lists.
@@ -31,18 +31,18 @@ export const HEADER_NAV: readonly HeaderItem[] = [
   {
     id: 'menu-products',
     label: 'Products',
-    // The tools themselves, one product page each under /products/.
+    // The tools themselves, one product page each under /products/, then the
+    // features overview, as in the footer's Products group.
     links: [
       { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/products/api', label: 'Legesher Bridge API' },
+      { href: '/features', label: 'Features' },
     ],
   },
   {
     id: 'menu-solutions',
     label: 'Solutions',
-    // One page for each audience; For Education is the education page. The
-    // feature pages are linked from the footer's Features overview, not from
-    // here.
+    // One page for each audience; For Education is the education page.
     links: [
       { href: '/for/developers', label: 'For developers' },
       { href: '/for/education', label: 'For Education' },

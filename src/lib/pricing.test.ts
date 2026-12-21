@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
-import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
+import { BILLING, COMPARE, FAQ, FOUNDING, INVITATION, LEAD_IN, LEAD_IN_LINES, PLANS, PRICE_TERMS, REQUESTS_PER_MINUTE, SEE_FEATURES, TEAM_ADDS, TEAM_LINE_IN_TABLE, TECH_LAYER_PARTS, NATURAL_LANGUAGE_COUNT, type Cell } from './pricing';
 import packSamples from './pack-samples.json';
 import { runInNewContext } from 'node:vm';
 
@@ -562,6 +562,19 @@ suite('the built /pricing page (needs npm run build)', () => {
     const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
     expect(tag).toMatch(/href="#features"/);
     expect(textOf(tag)).toBe('See All Features');
+  });
+
+  // 21 Dec 2026: the plan steps lead on to /features, where each plan's
+  // features play on the same file. It is the page's one link there.
+  it('links from under the plan steps to /features', () => {
+    const at = main.indexOf('data-see-features');
+    expect(at).toBeGreaterThan(main.indexOf('data-plan-steps'));
+    expect(at).toBeLessThan(main.indexOf('id="lead-in"'));
+    const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
+    expect(tag).toMatch(/href="\/features"/);
+    expect(textOf(tag)).toBe(SEE_FEATURES.label);
+    expect(main.match(/href="\/features"/g)).toHaveLength(1);
+    expect(['features/index.html', 'features.html'].some((path) => existsSync(join(output, path)))).toBe(true);
   });
 
   // 30 Nov 2026: the offer is a Founding Member patch on the

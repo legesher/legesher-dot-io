@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   prints beside the plan's error features. The visitor reads it in English, Hindi, Spanish, Arabic
   (right to left) or Amharic, and can switch any window back to English. The Language Packs' words,
   native digits and errors are recorded from the published CLI (`npm run record:features`), and
-  `src/lib/features/model.test.ts` holds the page to that recording. The footer's Features link now
-  shows. The plan steps on `/pricing` pass the tax rate by name on their last line.
+  `src/lib/features/model.test.ts` holds the page to that recording. The header's Products menu and
+  the footer's Products group list Features after the Legesher CLI, and `/pricing` links to it under
+  the plan steps. The plan steps on `/pricing` pass the tax rate by name on their last line.
 - **Pricing page.** A page at `/pricing` with the Community, Pro, and Team and Enterprise plans,
   monthly and annual billing (annual saves 20%), the Founding Member offer as a badge on Pro, a
   feature table by category with a short note on each feature, and an FAQ. Every
