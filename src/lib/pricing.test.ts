@@ -568,13 +568,24 @@ suite('the built /pricing page (needs npm run build)', () => {
   // features play on the same file. It is the page's one link there.
   it('links from under the plan steps to /features', () => {
     const at = main.indexOf('data-see-features');
-    expect(at).toBeGreaterThan(main.indexOf('data-plan-steps'));
+    // Under the last step row itself, not only the paragraph that opens the steps.
+    const lastStep = main.lastIndexOf('class="ps-step ');
+    expect(lastStep, 'the plan steps render').toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(lastStep);
     expect(at).toBeLessThan(main.indexOf('id="lead-in"'));
     const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
     expect(tag).toMatch(/href="\/features"/);
+    expect(SEE_FEATURES.label.trim(), 'the link has words').not.toBe('');
     expect(textOf(tag)).toBe(SEE_FEATURES.label);
-    // The last word and the arrow share one unbreakable run, so the arrow never wraps alone.
-    expect(tag).toMatch(new RegExp(`<span class="whitespace-nowrap"[^>]*>${SEE_FEATURES.label.split(' ').at(-1)}<svg\\b`));
+    // The words before the last end in a space, so they never join it; the last
+    // word and the arrow share one unbreakable run, so the arrow never wraps
+    // alone. Compared as text, never built into a pattern.
+    const words = SEE_FEATURES.label.split(' ');
+    const last = words.pop() ?? '';
+    const run = tag.indexOf('<span class="whitespace-nowrap"');
+    expect(run, 'the unbreakable run').toBeGreaterThan(-1);
+    expect(tag.slice(0, run).endsWith(`${words.join(' ')} `), 'the words before the run end in a space').toBe(true);
+    expect(tag.slice(tag.indexOf('>', run) + 1).startsWith(`${last}<svg`), 'the last word, then the arrow').toBe(true);
     expect(main.match(/href="\/features"/g)).toHaveLength(1);
     expect(['features/index.html', 'features.html'].some((path) => existsSync(join(output, path)))).toBe(true);
   });
