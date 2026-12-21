@@ -253,6 +253,7 @@
   [data-s-plan='team'] { --ft-planc: var(--brand-yellow); --ft-bolda: 0.7; }
   .ft-plans {
     --ft-head: calc(64px + var(--ft-dockh, 0px));
+    --ft-sep: 4.5rem;
     position: relative;
     transition: background-color 500ms;
   }
@@ -361,19 +362,19 @@
     .ft-planblock { scroll-margin-top: calc(var(--ft-head) + 80px); }
   }
   .ft-planblock + .ft-planblock {
-    margin-top: 4.5rem;
+    margin-top: var(--ft-sep);
     border-top: 1px solid rgb(var(--ink-strong) / 0.16);
-    padding-top: 4.5rem;
+    padding-top: var(--ft-sep);
     /* Land on the plan's first line, not on the space above it. */
-    scroll-margin-top: calc(var(--ft-head) + 24px - 4.5rem);
+    scroll-margin-top: calc(var(--ft-head) + 24px - var(--ft-sep));
   }
   @media (max-width: 1023.98px) {
-    .ft-planblock + .ft-planblock { scroll-margin-top: calc(var(--ft-head) + 80px - 4.5rem); }
+    .ft-planblock + .ft-planblock { scroll-margin-top: calc(var(--ft-head) + 80px - var(--ft-sep)); }
   }
   @media (min-width: 1024px) {
     /* The last plan is as tall as the tabs, so the tabs and the editor stay whole while you read it. */
     .ft-planblock:last-child {
-      min-height: calc(max(540px, calc(100vh - var(--ft-head) - 48px)) + 4.5rem);
+      min-height: calc(max(540px, calc(100vh - var(--ft-head) - 48px)) + var(--ft-sep));
     }
   }
   /* A phone has no room to keep the editor in view beside the features, so its tabs switch the plan: the editor,
@@ -637,7 +638,8 @@
   .ft-planblock { --ft-slot: 34vh; }
   .ft-pin, .ft-pinrow { display: flex; flex-direction: column; gap: 1.5rem; }
   @media (max-width: 1023.98px) {
-    .ft-planblock { padding-top: 1.25rem; }
+    /* As much room above the editor as below the terminal. */
+    .ft-planblock { padding-block: 1.25rem; }
     /* On a phone the two lists meet: one line between them, as within a list. */
     .ft-pin { gap: 0; }
     .ft-pinrow-term .ft-acc:first-child { border-top: 0; }
@@ -653,11 +655,19 @@
     }
     .ft-pinrow-term { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   }
+  /* The block that stays in place fills the window under the header and stands in its middle, so there is as
+     much room above the editor as below the terminal. That room parts the plans too, so the line between two
+     plans needs little more, and a tab lands its plan where it stays. */
   @media (min-width: 1024px) and (min-height: 760px) {
+    .ft-plans { --ft-sep: 1rem; }
     .ft-pin {
       position: sticky;
-      top: calc(var(--ft-head) + 16px);
+      top: var(--ft-head);
+      min-height: calc(100vh - var(--ft-head));
+      justify-content: center;
     }
+    .ft-planblock { scroll-margin-top: var(--ft-head); }
+    .ft-planblock + .ft-planblock { scroll-margin-top: calc(var(--ft-head) - var(--ft-sep) - 1px); }
     /* The extra length is a spacer inside the track: a sticky row cannot move into its track's padding. */
     .ft-track::after { content: ''; display: block; height: calc((var(--ft-n, 1) - 1) * var(--ft-slot)); }
     .ft-track[data-n='2'] { --ft-n: 2; }
