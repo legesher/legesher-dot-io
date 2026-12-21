@@ -8,7 +8,7 @@
 // visitor has not asked for reduced motion; elsewhere it stays as the HTML
 // has it. While it plays, the two exchanges share one frame and each part
 // comes in at its turn: the person's words are typed, Legesher's answers and
-// Claude's reply appear, the program is written line by line, and the command
+// the assistant's reply appear, the program is written line by line, and the command
 // is typed and prints its output. Then it starts again. The pause button
 // stops and restarts it, the four moment buttons jump to a moment, and it
 // rests while it is off screen. A paused window that is given a new language,
@@ -87,7 +87,7 @@
 
     // Every step of one conversation, in the order it plays: in each
     // exchange the person's words, Legesher's answers, the program line by
-    // line, Claude's reply, then the run. Each step names its exchange and
+    // line, the assistant's reply, then the run. Each step names its exchange and
     // the moment it belongs to.
     function actionsOf(conversation) {
       var list = [];

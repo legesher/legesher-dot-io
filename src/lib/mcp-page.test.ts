@@ -625,8 +625,9 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     const text = textOf(main);
     expect(main).not.toContain('data-recorded-note');
     for (const stated of [`${spec.PACKAGE} ${spec.VERSION}`, `legesher ${spec.CLI_VERSION}`, spec.ASSISTANT, 'Real conversations']) expect(text).not.toContain(stated);
-    // Nor does any of it, heard or seen, name the assistant.
+    // Nor does any of it, heard or seen, name the assistant; nor does either script the page serves.
     expect(main.toLowerCase()).not.toContain(ASSISTANT_NAME);
+    for (const served of ['conversation.js', 'copy-command.js']) expect(read(`public/scripts/${served}`).toLowerCase(), served).not.toContain(ASSISTANT_NAME);
     expect(text).not.toMatch(/recorded on|\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d/);
   });
 

@@ -91,7 +91,7 @@ export interface Scene {
   /** The program and the error the person sent with it, when they asked about one. */
   sent?: Program;
   checks: Check[];
-  /** The paragraph of Claude's reply the window shows. */
+  /** The paragraph of the assistant's reply the window shows. */
   excerpt: ReplyPart[];
   /** The program in the reply, and what running it printed. */
   program: Program;
