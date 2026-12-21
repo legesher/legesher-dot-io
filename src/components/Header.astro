@@ -2,6 +2,14 @@
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 
+interface Props {
+  // The home page: the bar sits over the hero's cyan gradient, where a cyan
+  // main button blends into the background, so Get Started is drawn as a
+  // secondary button there, in the wide header and the phone menu alike.
+  overHero?: boolean;
+}
+const { overHero = false } = Astro.props;
+
 // The header, on every page: the Products menu (the tools), the Solutions menu
 // (who it is for), Pricing, the Resources menu (things to read), Login and
 // Get Started; a link to a page this build does not
@@ -28,11 +36,13 @@ const current = (href: string): 'page' | undefined => (href === here ? 'page' : 
 // with dark text, and shows keyboard focus as its own deep cyan edge. The
 // outlined one (Login) is the secondary; its ring is drawn in its text
 // colour, like every ring on the bar. Neither wraps: at 768px, with all four
-// menu items, the wide header's gaps close to 1rem instead.
+// menu items, the wide header's gaps close to 1rem instead. On the home page
+// both are secondary (overHero, above).
 const buttonClass = {
   filled: 'btn btn-main btn-sm whitespace-nowrap',
   outlined: `btn btn-secondary btn-sm whitespace-nowrap ${ring}`,
 } as const;
+const accountButton = (button: keyof typeof buttonClass = 'outlined') => buttonClass[overHero ? 'outlined' : button];
 // The menus' lists and rows (globals.css): glass, 8px corners, 4px rows.
 ---
 
@@ -66,7 +76,7 @@ const buttonClass = {
           ))}
           {HEADER_ACCOUNT.map((link) => (
             <li>
-              <a href={link.href} aria-current={current(link.href)} data-track={link.track} class={link.button ? buttonClass[link.button] : `nav-link ${navText} ${focusRing}`}>{link.label}</a>
+              <a href={link.href} aria-current={current(link.href)} data-track={link.track} class={link.button ? accountButton(link.button) : `nav-link ${navText} ${focusRing}`}>{link.label}</a>
             </li>
           ))}
         </ul>
@@ -101,7 +111,7 @@ const buttonClass = {
             ))}
             <ul class="flex flex-wrap items-center gap-3 py-3">
               {HEADER_ACCOUNT.map((link) => (
-                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={buttonClass[link.button ?? 'outlined']}>{link.label}</a></li>
+                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={accountButton(link.button)}>{link.label}</a></li>
               ))}
             </ul>
           </div>
