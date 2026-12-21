@@ -21,8 +21,9 @@
 //
 // For the terminal of each plan it then puts the mistake of the
 // error steps into the file (the number src/lib/plan-steps-file.mjs marks
-// `mistake`, given as a string), and records `legesher run invoice.py --lang
-// <language>` of each language's file, and `python invoice.py` of the file as
+// `mistake`, given as a string; in a script with its own digits, every number
+// typed in them, as the editor shows the file), and records `legesher run
+// invoice.py --lang <language>` of each language's file, and `python invoice.py` of the file as
 // written. Each must fail the way the error steps say (checkMistake in
 // src/lib/features/example-recording.mjs: exit code 1, a traceback through
 // lines 17 and 9, a message about adding an int and a str), or the script

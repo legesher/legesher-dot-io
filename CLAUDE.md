@@ -299,7 +299,8 @@ Facts behind those commands:
   (`scripts/record-feature-example.mjs`) installs the CLI version pinned in
   `src/lib/features/example-recording.mjs` with `uv`, localizes the plan steps' example file into each
   recorded language, runs it with native digits where the script has them, and runs it with the
-  mistake of the error steps, which must fail as the page says. Never edit it by hand. A change to
+  mistake of the error steps, which must fail as the page says (its numbers typed in the script's own
+  digits too, so the quoted line matches the editor). Never edit it by hand. A change to
   `plan-steps-file.mjs` needs both recordings run again (`record:plan-steps`, then `record:features`).
   `src/lib/features/model.test.ts` fails until every word of your own code a plan localizes reads in
   every page language, so a new recorded language needs its words in `example.ts` first.

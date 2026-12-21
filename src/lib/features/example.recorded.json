@@ -31,9 +31,9 @@
         "exit": 0
       },
       "mistake": {
-        "file": "से huggingface_hub इंपोर्ट snapshot_download\n\nक्लास Invoice:\n    परिभाषितकरना total(स्वयं, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        अगर tax_rate < 0:\n            उठाना ग़लतमान\n        # add tax to the base amount\n        base = जोड़ना(prices)\n        वापसी गोलाकार(base * (1 + tax_rate), 2)\n\n    @क्लासविथमेथड\n    परिभाषितकरना new(स्वयंवर्ग):\n        वापसी स्वयंवर्ग()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nप्रिंटकरना(Invoice.new().total([40, \"60\"], tax_rate=0.18))\n",
+        "file": "से huggingface_hub इंपोर्ट snapshot_download\n\nक्लास Invoice:\n    परिभाषितकरना total(स्वयं, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        अगर tax_rate < ०:\n            उठाना ग़लतमान\n        # add tax to the base amount\n        base = जोड़ना(prices)\n        वापसी गोलाकार(base * (१ + tax_rate), २)\n\n    @क्लासविथमेथड\n    परिभाषितकरना new(स्वयंवर्ग):\n        वापसी स्वयंवर्ग()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nप्रिंटकरना(Invoice.new().total([४०, \"६०\"], tax_rate=०.१८))\n",
         "command": "legesher run invoice.py --lang hi",
-        "output": "Traceback (most recent call last):\n  File \"~/demo/invoice.py\", line 17, in <module>\n    प्रिंटकरना(Invoice.new().total([40, \"60\"], tax_rate=0.18))\n  File \"~/demo/invoice.py\", line 9, in total\n    base = जोड़ना(prices)\nत्रुटिप्रकार: unsupported operand type(s) for +: 'int' and 'str'",
+        "output": "Traceback (most recent call last):\n  File \"~/demo/invoice.py\", line 17, in <module>\n    प्रिंटकरना(Invoice.new().total([४०, \"६०\"], tax_rate=०.१८))\n  File \"~/demo/invoice.py\", line 9, in total\n    base = जोड़ना(prices)\nत्रुटिप्रकार: unsupported operand type(s) for +: 'int' and 'str'",
         "exit": 1
       }
     },
@@ -65,9 +65,9 @@
         "exit": 0
       },
       "mistake": {
-        "file": "من huggingface_hub استيراد snapshot_download\n\nالصف Invoice:\n    تعريف total(نفس, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        إذا tax_rate < 0:\n            إثارة خطأالقيمة\n        # add tax to the base amount\n        base = المجموع(prices)\n        إرجاع التقريب(base * (1 + tax_rate), 2)\n\n    @الطريقة_التصنيفية\n    تعريف new(الصفنفسه):\n        إرجاع الصفنفسه()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nطَبْع(Invoice.new().total([40, \"60\"], tax_rate=0.18))\n",
+        "file": "من huggingface_hub استيراد snapshot_download\n\nالصف Invoice:\n    تعريف total(نفس, prices, tax_rate):\n        \"\"\"Return the total with tax.\"\"\"\n        إذا tax_rate < ٠:\n            إثارة خطأالقيمة\n        # add tax to the base amount\n        base = المجموع(prices)\n        إرجاع التقريب(base * (١ + tax_rate), ٢)\n\n    @الطريقة_التصنيفية\n    تعريف new(الصفنفسه):\n        إرجاع الصفنفسه()\n\nrates = snapshot_download(repo_id=\"acme/rates\")\nطَبْع(Invoice.new().total([٤٠, \"٦٠\"], tax_rate=٠.١٨))\n",
         "command": "legesher run invoice.py --lang ar",
-        "output": "التتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/invoice.py\"، السطر 17، في <module>\n    طَبْع(Invoice.new().total([40, \"60\"], tax_rate=0.18))\n  الملف \"~/demo/invoice.py\"، السطر 9، في total\n    base = المجموع(prices)\nخطأ_نوع: نوع (أنواع) معاملات غير مدعومة للعملية +: 'int' و'str'",
+        "output": "التتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/invoice.py\"، السطر 17، في <module>\n    طَبْع(Invoice.new().total([٤٠, \"٦٠\"], tax_rate=٠.١٨))\n  الملف \"~/demo/invoice.py\"، السطر 9، في total\n    base = المجموع(prices)\nخطأ_نوع: نوع (أنواع) معاملات غير مدعومة للعملية +: 'int' و'str'",
         "exit": 1
       }
     },

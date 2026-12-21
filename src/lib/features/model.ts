@@ -234,9 +234,9 @@ function proSwaps(code: string, kind: string): Swap[] {
 
 /**
  * The recorded error on a plan. Its heading, frames and message are the recording's own, marked on Community
- * (where the packs localize them). The lines of code it quotes are the file's own lines as that plan shows them
- * (digits as the run typed them): on Community exactly what the run printed (checked), on Pro and Team with the
- * plan's words in them, as a run of the localized file quotes it.
+ * (where the packs localize them). The lines of code it quotes are the file's own lines as that plan shows them,
+ * numbers in the script's own digits where the run typed them so: on Community exactly what the run printed
+ * (checked), on Pro and Team with the plan's words in them, as a run of the localized file quotes it.
  */
 export function traceAt(plan: PlanKey, code: string, { full = false }: { full?: boolean } = {}): { command: string; lines: TraceLine[]; failing: number } | undefined {
   const run = code === SOURCE_LANGUAGE ? RECORDING.english.mistake : RECORDING.languages[code]?.mistake;
@@ -246,7 +246,7 @@ export function traceAt(plan: PlanKey, code: string, { full = false }: { full?: 
   const englishKinds = parseTraceback(RECORDING.english.mistake.output).lines.map((line) => line.kind);
   const englishWorded = english.lines.filter((_, at) => englishKinds[at] !== 'caret');
   const parsed = parseTraceback(run.output);
-  const file = fileAt(plan, code, { mistake: true, only: onAt(plan).filter((category) => category !== 'dg') });
+  const file = fileAt(plan, code, { mistake: true });
   let frame = -1;
   let worded = -1;
   const lines = parsed.lines.map((line, at): TraceLine => {

@@ -93,11 +93,13 @@ export function localizedFile(printed, code, options) {
 /**
  * The file with the mistake of the error steps in it, as src/lib/plan-steps-file.mjs
  * marks it (`mistake`: the number 60 given as the string "60"): in English with
- * `printed` left out, or in a language as `legesher translate` printed it.
- * Nothing is typed again: the quotes go round the token the example file marks.
+ * `printed` left out, or in a language as `legesher translate` printed it, with
+ * its numbers typed in the script's own digits where NATIVE_DIGITS has them, as
+ * the editor beside the error shows it. Nothing else is typed again: the quotes
+ * go round the token the example file marks.
  */
 export function mistakeFile(printed, code) {
-  const segments = printed === undefined ? LINES.map((line) => line.map(written)) : localizedSegments(printed, code);
+  const segments = printed === undefined ? LINES.map((line) => line.map(written)) : localizedSegments(printed, code, { digits: true });
   return `${LINES.map((line, at) => line.map((segment, i) => (isToken(segment) && segment.mistake ? `"${segments[at][i]}"` : segments[at][i])).join('')).join('\n')}\n`;
 }
 
