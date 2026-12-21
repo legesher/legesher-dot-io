@@ -354,10 +354,10 @@ const linkClass =
               Educating the digital future through localized pathways
             </p>
             <div class="flex flex-col sm:flex-row items-start gap-4">
-              <ButtonLink href="#partners" variant="default" size="lg" class="primary-button">
+              <ButtonLink href="#partners" variant="default" size="lg">
                 Learn in your language
               </ButtonLink>
-              <ButtonLink href="#contact" variant="default" size="lg" class="secondary-button">
+              <ButtonLink href="#contact" variant="secondary" size="lg">
                 Localize your curriculum
               </ButtonLink>
             </div>
@@ -369,7 +369,7 @@ const linkClass =
               <!-- Every language's window sits in the same grid cell, so the
                    figure keeps the height of the tallest and nothing jumps as
                    they cross-fade. The page script below steps through them. -->
-              <figure class="relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator>
+              <figure class="on-band relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator>
                 {rotation.map((s, i) => (
                   <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
                     <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
@@ -379,7 +379,7 @@ const linkClass =
                         <span class="w-3 h-3 rounded-full bg-band-dot-open"></span>
                       </div>
                       <span class="px-3 py-1 rounded font-mono text-xs text-band-label bg-band-ink/5 border border-band-edge-soft" lang={s.code}>{s.file}</span>
-                      <span class="ml-auto px-2 py-1 rounded-md font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
+                      <span class="ml-auto px-2 py-1 rounded font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
                     </div>
                     <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code>{s.ident} = <span class="text-brand-light-cyan">{s.fn.input}</span>(<span class="text-brand-light-coral">{s.ask}</span>)
 
@@ -389,7 +389,7 @@ const linkClass =
     <span class="text-brand-light-cyan">{s.fn.print}</span>(<span class="text-brand-light-coral">{s.fallback}</span>)</code></pre>
                   </div>
                 ))}
-                <button type="button" class="rotator-toggle" data-rotator-toggle hidden>Pause</button>
+                <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
                 <figcaption class="sr-only">The same short Python program, which asks for your name and greets you, written in {rotation.map((s) => s.english).join(', ')}.</figcaption>
               </figure>
             </div>
@@ -506,7 +506,7 @@ const linkClass =
                 <p class="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">Languages served</p>
                 <ul class="mt-2 flex flex-wrap gap-2">
                   {p.languages.map((l) => (
-                    <li class="rounded-full border border-hairline-strong bg-chip px-3 py-1 text-sm">
+                    <li class="rounded-lg border border-hairline-strong bg-chip px-3 py-1 text-sm">
                       <span class="font-semibold" lang={l.code}>{l.name}</span>
                       <span class="text-muted-foreground"> · {l.english}</span>
                     </li>
@@ -524,7 +524,7 @@ const linkClass =
                 <ul class="flex flex-wrap gap-2">
                   {p.notable.map((n) => (
                     <li>
-                      <a href={n.href} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl sm:rounded-full border border-brand-coral bg-wash-coral/40 px-3 py-1 text-sm hover:bg-wash-coral">
+                      <a href={n.href} target="_blank" rel="noopener noreferrer" class="chip py-1.5">
                         <span aria-hidden="true">{n.icon}</span>
                         <span><span class="font-semibold">{n.label}</span><span class="text-muted-foreground"> · {n.meta}</span> →</span>
                       </a>
@@ -543,7 +543,7 @@ const linkClass =
               Tell us which language you want to learn to code in. Every request shows us, and our partners, where the next course is needed.
             </p>
           </div>
-          <ButtonLink href={COURSE_REQUEST_EMAIL} variant="default" size="lg" class="primary-button whitespace-nowrap">
+          <ButtonLink href={COURSE_REQUEST_EMAIL} variant="default" size="lg">
             Request a course
           </ButtonLink>
         </div>
@@ -583,7 +583,7 @@ const linkClass =
               Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
             </p>
           </div>
-          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator data-interval="2200">
+          <figure id="pack-rotator" class="on-band relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator data-interval="2200">
             {packSamples.map((s, i) => (
               <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
                 <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
@@ -598,7 +598,7 @@ const linkClass =
         <span class="text-brand-light-cyan">{s.words.print}</span>(n, <span class="text-brand-light-coral">{s.words.false}</span>)</code></pre>
               </div>
             ))}
-            <button type="button" class="rotator-toggle" data-rotator-toggle hidden>Pause</button>
+            <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
             <figcaption class="sr-only">The same short Python program, a loop that prints whether each number is even, written in each of {packSamples.length} languages.</figcaption>
           </figure>
         </div>
@@ -608,7 +608,7 @@ const linkClass =
             <li>
               <button
                 type="button"
-                class="language-pill rounded-full border border-hairline bg-chip px-3 py-1 text-sm transition-colors hover:border-brand-coral"
+                class="language-pill chip"
                 lang={s.code}
                 title={s.english}
                 aria-controls="pack-rotator"
@@ -633,14 +633,14 @@ const linkClass =
       </div>
     </section>
 
-    <section id="contact" class="py-24 bg-band-panel text-band-ink border-t-4 border-brand-coral scroll-mt-20">
+    <section id="contact" class="on-band py-24 bg-band-panel text-band-ink border-t-4 border-brand-coral scroll-mt-20">
       <div class="container mx-auto px-4 grid lg:grid-cols-5 gap-12 items-center">
         <div class="lg:col-span-3 space-y-6">
           <h2 class="text-3xl md:text-5xl font-bold text-band-ink">Localize your curriculum</h2>
           <p class="text-lg text-band-ink-soft">
             Education providers, schools and organizations: tell us about your learners, your courses and the languages your learners speak. We'll show you how your curriculum can run in their language.
           </p>
-          <ButtonLink href={CURRICULUM_EMAIL} variant="default" size="lg" class="primary-button text-band-ink">
+          <ButtonLink href={CURRICULUM_EMAIL} variant="default" size="lg">
             Contact us
           </ButtonLink>
         </div>
@@ -648,7 +648,7 @@ const linkClass =
           <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-yellow">One-pager</p>
           <p class="mt-3 text-2xl font-bold">Legesher for Education, on one page</p>
           <p class="mt-2 text-band-ink-soft">The partners, the pathway and how localization works, ready to share with your team.</p>
-          <ButtonLink href={ONE_PAGER_REQUEST} variant="default" size="lg" class="yellow-button !text-on-brand mt-6">
+          <ButtonLink href={ONE_PAGER_REQUEST} variant="secondary" size="lg" class="mt-6">
             Get the one-pager
           </ButtonLink>
         </div>
@@ -694,28 +694,14 @@ const linkClass =
     visibility: visible;
     transition: opacity 0.35s ease 0.25s, visibility 0s linear 0.25s;
   }
+  /* The pause is the site's small secondary button (globals.css); the window
+     is dark in both themes, so it takes the dark control tokens (on-band).
+     Only its place is set here. */
   .rotator-toggle {
     position: absolute;
-    right: 0.75rem;
+    inset-inline-end: 0.75rem;
     bottom: 0.75rem;
     z-index: 1;
-    padding: 0.25rem 0.75rem;
-    border: 1px solid rgb(var(--band-ink) / 0.2);
-    border-radius: 9999px;
-    background: rgb(var(--shade) / 0.4);
-    color: rgb(var(--band-label));
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-  }
-  .language-pill[aria-pressed='true'] {
-    border-color: rgb(var(--brand-coral));
-    background: rgb(var(--brand-coral));
-    color: rgb(var(--on-coral));
-  }
-  .rotator-toggle:hover,
-  .rotator-toggle:focus-visible {
-    color: rgb(var(--band-ink));
-    border-color: rgb(var(--band-ink) / 0.5);
   }
 
   /* The light bulb above "think". */

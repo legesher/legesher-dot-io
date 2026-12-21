@@ -245,12 +245,17 @@ built('every built page with the site header (needs npm run build)', () => {
       }
     });
 
-    it('draws Get Started filled in coral and Login outlined', () => {
+    // 21 Dec 2026 (CORE-3258): the site's small buttons. Get Started is the
+    // main action in brand cyan, Login the secondary; neither is coral. On the
+    // home page the bar sits over the hero's cyan gradient, where a cyan
+    // button blends in, so Get Started is secondary there too.
+    const home = file === 'index.html';
+    const getStarted = home ? 'btn-secondary' : 'btn-main';
+    it(`draws Get Started as ${home ? 'a secondary button, as on the home hero' : 'the main action'} and Login as the secondary`, () => {
       const tag = (href: string) => linkTag(wide, href);
-      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\bfrom-brand-coral\b/);
-      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(/\btext-on-action\b/);
-      expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/\bborder-current\b/);
-      expect(tag(HEADER_ACCOUNT[0].href)).not.toMatch(/\bfrom-brand-coral\b/);
+      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(new RegExp(`class="btn ${getStarted} btn-sm\\b`));
+      expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/class="btn btn-secondary btn-sm\b/);
+      for (const link of HEADER_ACCOUNT) expect(tag(link.href), link.label).not.toMatch(/coral|\brounded-/);
     });
 
     // With all four menu items, at 768px "Get Started" broke onto two lines.
@@ -258,13 +263,18 @@ built('every built page with the site header (needs npm run build)', () => {
       for (const link of HEADER_ACCOUNT) expect(linkTag(wide, link.href), link.label).toMatch(/\bwhitespace-nowrap\b/);
     });
 
-    // Get Started's text is the action ink, which in dark is the bar's own
-    // colour: a ring in the text colour would vanish against the bar.
-    it("rings Get Started's focus in the ink, never in its own text colour", () => {
+    // Get Started's text is the dark ink on the cyan, which in dark is the
+    // bar's own colour: a ring in the text colour would vanish against the bar.
+    // A main button shows focus as its own deep cyan edge instead (globals.css,
+    // .btn-main:focus-visible), so it carries no ring of its own. On the home
+    // page it is a secondary button, whose ring is drawn in its text colour
+    // like Login's.
+    it(home ? "rings Get Started in its text colour, like Login" : "shows Get Started's focus as its own edge, never a ring in its text colour", () => {
       for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
         const tag = linkTag(nav, HEADER_ACCOUNT[1].href);
-        expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-ink\b/);
-        expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
+        expect(tag, `Get Started in the ${where}`).toMatch(new RegExp(`\\b${getStarted}\\b`));
+        if (home) expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-current\b/);
+        else expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
       }
     });
 
