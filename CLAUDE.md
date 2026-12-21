@@ -111,8 +111,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  30 passed (30)` then `      Tests  1415 passed (1415)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  25 passed | 5 skipped (30)` then `      Tests  957 passed | 150 skipped (1107)`
+- `npm test`: ` Test Files  30 passed (30)` then `      Tests  1425 passed (1425)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  25 passed | 5 skipped (30)` then `      Tests  957 passed | 151 skipped (1108)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -191,7 +191,8 @@ Facts behind those commands:
   cyan edge, a transparent outline for forced colours, and the ring on a dark band), and the
   reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
   each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named
-  ledger, and no control may carry a `rounded*` utility. In every template, no pill, square or 6px
+  ledger, no control may carry a `rounded*` utility, and a button that paints its own face over a
+  variant (`bg-*`) pins that face on hover and press (`hover:!bg-*`, `active:!bg-*`). In every template, no pill, square or 6px
   corner utility, with or without a variant prefix, except the round artwork it names. A page in
   its pending ledger (each entry cites a ticket) is left out until it moves, and the entry fails once
   it is no longer needed. It reads

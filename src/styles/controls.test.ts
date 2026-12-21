@@ -459,6 +459,34 @@ built('controls on every built page (needs npm run build)', () => {
     expect(text).not.toMatch(/\b(?:primary|secondary|yellow|outline)-button\b/);
   });
 
+  // A button that paints its own face over a variant (a bg-* utility) keeps
+  // that face under the pointer and when pressed. Otherwise the variant's
+  // hover and press colours, which outrank a plain utility, show through:
+  // a black button turns cyan with white text.
+  const ownFace = (tag: string): string[] => {
+    const classes = classesOf(tag);
+    if (!classes.some((cls) => /^btn-(?:main|secondary|danger)$/.test(cls))) return [];
+    return classes
+      .filter((cls) => /^!?bg-(?!none$)[a-z]/.test(cls))
+      .map((cls) => cls.replace(/^!/, ''))
+      .flatMap((face) => ['hover', 'active'].filter((state) => !classes.includes(`${state}:!${face}`)).map((state) => `${state}:!${face} missing on ${tag}`));
+  };
+
+  it('names the button faces it guards', () => {
+    expect(ownFace('<a class="btn btn-main bg-inverse">')).toEqual([
+      'hover:!bg-inverse missing on <a class="btn btn-main bg-inverse">',
+      'active:!bg-inverse missing on <a class="btn btn-main bg-inverse">',
+    ]);
+    expect(ownFace('<a class="btn btn-main bg-inverse hover:!bg-inverse active:!bg-inverse">')).toEqual([]);
+    expect(ownFace('<a class="btn btn-main bg-none">')).toEqual([]);
+    expect(ownFace('<a class="btn btn-quiet bg-inverse">')).toEqual([]);
+  });
+
+  it.each(pages)('%s: a button that paints its own face keeps it under the pointer and when pressed', (file) => {
+    const buttons = [...html(file).matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(buttons.flatMap(ownFace)).toEqual([]);
+  });
+
   // Tailwind ships a component class only when it finds it in a template; a
   // class used on a page with no rule in its stylesheet would draw nothing.
   it.each(pages)('%s: ships a rule for every control class it uses', (file) => {
