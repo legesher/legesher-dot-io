@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Legesher Bridge API page.** A page at `/products/api`, built from the product page template: a
+  request to copy, then three steps (translate a file, check it, explain it), each beside a window
+  that sets out the request and the reply field by field, with the code in its own language and
+  direction. Every request and reply is recorded from the API in production
+  (`npm run record:api`), without a key, and `src/lib/products-requests.test.ts` holds the page to
+  that recording. The page names usage in the pricing page's words and links the API guide, sign-up
+  and `/pricing`. The header's and footer's Products lists now link it.
 - **Features page.** A page at `/features` that shows what each plan localizes in one Python file,
   Community, Pro, then Team: the file beside the list of the plan's features, then the error the file
   prints beside the plan's error features. The visitor reads it in English, Hindi, Spanish, Arabic
@@ -64,6 +71,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The home page says only what is live.** The hero's small line reads "Code in your language", and
+  its buttons are "Get Started", which opens the account sign-up, and "View Pricing"; GitHub stays
+  on the lower block's button. The feature cards drop features that do not exist and the word
+  "translation" for what Legesher does to code, Innovation names the Legesher Bridge API, and a
+  Research card joins them, three to a row on wide screens. Each card carries a number and a line
+  drawing in place of its emoji. The newsletter no longer promises a beta, and its hatching egg
+  gives way to a card on a band with the faint keyboard from the Legesher for Education page: light
+  cyan in the light theme, dark in the dark theme.
 - **Links to the contribution repository use its new address.** The pricing FAQ and the Legesher
   for Education page link to `legesher/in-your-language`, renamed from `legesher/language-packs`.
   The words on both pages are unchanged, and the old address redirects.

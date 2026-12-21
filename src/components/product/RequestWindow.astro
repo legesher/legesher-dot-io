@@ -1,0 +1,129 @@
+---
+// A window that shows one recorded request to the Legesher Bridge API and the
+// reply it got. Nothing moves, so it needs no script and reads the same under
+// reduced motion, and screen readers read the window itself: every field by
+// name, in the order the request sent it and the reply held it.
+//
+// The request and the reply are set out field by field, not as raw JSON, so a
+// file reads as code and not as one long line: a field that holds code is
+// drawn as code, in its language and direction, with the site's syntax
+// colours; a list of rows is a table. Every field of the request is shown.
+// Of the reply, the window shows the fields the page names and says how many
+// it leaves out (src/lib/products/request-view.ts).
+//
+// The window is the site's code window: dark in both themes, like the file
+// window on /products/cli.
+import { SYNTAX_CLASSES } from '@/lib/products/highlight';
+import { requestView, type FieldView } from '@/lib/products/request-view';
+import type { Exchange, RequestDrawing } from '@/lib/products/types';
+
+interface Props {
+  /** The exchange's key in the recording. */
+  id: string;
+  exchange: Exchange;
+  drawing: RequestDrawing;
+  size?: 'hero' | 'step';
+}
+
+const { id, exchange, drawing, size = 'step' } = Astro.props;
+const view = requestView(exchange, drawing);
+const { method, path } = exchange.request;
+const { status } = exchange.response;
+const textSize = size === 'hero' ? 'text-[13px] md:text-sm' : 'text-xs sm:text-[13px]';
+const sections: { key: 'request' | 'response'; title: string; fields: FieldView[] }[] = [
+  { key: 'request', title: 'Request', fields: view.request },
+  { key: 'response', title: 'Response', fields: view.response },
+];
+const VALUE_CLASSES = {
+  string: 'text-syntax-string',
+  number: 'text-syntax-brace',
+  boolean: 'text-syntax-keyword',
+  null: 'text-band-muted',
+  list: 'text-band-code',
+} as const;
+---
+
+<figure
+  class="on-band flex flex-col overflow-hidden rounded-xl border border-band-edge bg-band shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
+  data-window="request"
+  data-request={id}
+>
+  <figcaption class="sr-only">{exchange.label}. Recorded from the Legesher Bridge API.</figcaption>
+  <div class="flex items-center gap-3 bg-band-bar px-4 py-2">
+    <span class="flex shrink-0 gap-1.5" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-band-dot-close"></span>
+      <span class="h-3 w-3 rounded-full bg-brand-yellow"></span>
+      <span class="h-3 w-3 rounded-full bg-band-dot-open"></span>
+    </span>
+    <p class="min-w-0 flex-1 font-mono text-xs text-band-ink-soft [overflow-wrap:anywhere]" dir="ltr" data-request-line><span class="font-semibold text-brand-yellow">{method}</span> {path}</p>
+  </div>
+  {sections.map((section) => (
+    <div class:list={['px-5 py-4', section.key === 'response' && 'border-t border-band-edge-soft bg-band-panel']} role="group" aria-label={section.title} data-part={section.key}>
+      <p class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-band-muted">
+        {section.title}
+        {section.key === 'response' && (
+          <span class="rounded bg-band-chip px-2 py-0.5 font-mono text-[11px] tracking-normal text-band-dot-open" data-status><span class="sr-only">status </span>{status}</span>
+        )}
+      </p>
+      <dl class:list={['request-window-code mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-3 leading-relaxed', textSize]}>
+        {section.fields.map((field) => (
+          <div class:list={['min-w-0', field.kind === 'value' ? 'flex items-baseline gap-2' : 'basis-full']} data-field={field.name} data-kind={field.kind}>
+            <dt class="shrink-0 text-band-muted" dir="ltr">{field.name}</dt>
+            {field.kind === 'value' && <dd class:list={['min-w-0 break-words', VALUE_CLASSES[field.type]]} dir="ltr">{field.text}</dd>}
+            {field.kind === 'code' && (
+              <dd class="mt-1.5 overflow-hidden rounded-lg border border-band-edge-soft bg-band-deep px-4 py-3 text-band-code" lang={field.lang} dir={field.dir} data-code>
+                {field.lines.map((line, index) => (
+                  <div
+                    class:list={[
+                      'min-h-[1lh] whitespace-pre-wrap break-words',
+                      index === field.marked && '-mx-4 border-s-2 border-brand-light-coral bg-brand-light-coral/15 pe-4 ps-[calc(1rem-2px)]',
+                    ]}
+                    data-line
+                    data-marked={index === field.marked ? '' : undefined}
+                  >{index === field.marked && <span class="sr-only" dir="ltr" lang="en">Line {index + 1}, the line the reply names: </span>}{line.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
+                ))}
+              </dd>
+            )}
+            {field.kind === 'rows' && (
+              <dd class="mt-1.5 overflow-hidden rounded-lg border border-band-edge-soft bg-band-deep">
+                {/* On a narrow screen the table scrolls sideways inside this box, which takes focus so the keyboard can scroll it and is named for screen readers, like the legal pages' tables. */}
+                <div
+                  class="overflow-x-auto px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-coral"
+                  tabindex="0"
+                  role="region"
+                  aria-label={field.name}
+                  data-rows
+                >
+                {/* Every cell starts at its column's left edge, whatever its script, so a column reads as one. */}
+                <table class="w-full border-collapse text-left text-band-code">
+                  <thead>
+                    <tr>{field.columns.map((column) => <th scope="col" class="whitespace-nowrap pb-1.5 pr-5 text-left font-normal text-band-muted last:pr-0" dir="ltr">{column.name}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {field.rows.map((row) => (
+                      <tr>{row.map((cell, index) => <td class="whitespace-nowrap py-0.5 pr-5 text-left last:pr-0" lang={field.columns[index].lang} dir={field.columns[index].dir ?? 'ltr'}>{cell}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+                </div>
+              </dd>
+            )}
+          </div>
+        ))}
+      </dl>
+      {section.key === 'response' && view.left > 0 && (
+        <p class="mt-3 text-xs text-band-muted" data-left={view.left}>and {view.left} more {view.left === 1 ? 'field' : 'fields'}</p>
+      )}
+    </div>
+  ))}
+</figure>
+
+<style is:global>
+  /* Noto Sans Mono has no Arabic letters; the site's own Noto Sans Arabic draws
+     them. Scripts the site serves no font for use the visitor's system font.
+     Global, under its own class: a scoped style would add an attribute to
+     every coloured word. */
+  .request-window-code {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
+  }
+</style>

@@ -7,10 +7,12 @@ import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
 import { SYNTAX_CLASSES, highlightLike } from './products/highlight';
 import { TONE_CLASSES } from './products/tones';
-import type { ProductPage, Session, TerminalStep } from './products/types';
+import { showsRequests, type ProductPage, type Session, type TerminalPage, type TerminalStep } from './products/types';
 
-// The product pages show what the published CLI printed, recorded
-// by scripts/record-cli-sessions.mjs. These guards keep four promises: every
+// The product pages for tools run in a terminal show what the published CLI
+// printed, recorded by scripts/record-cli-sessions.mjs. (The Legesher Bridge
+// API's page shows recorded requests; src/lib/products-requests.test.ts holds
+// it.) These guards keep four promises: every
 // terminal shows a recorded session and only that; the recording matches what
 // the recorder runs (its spec module), for the version it pins, with no trace
 // of the throwaway folder; the example file is written in every language with
@@ -40,10 +42,13 @@ const SPECS: Record<string, Spec> = {
 const root = join(import.meta.dirname, '..', '..');
 const output = join(root, '.vercel', 'output', 'static');
 
-const terminalSteps = (product: ProductPage) => product.steps.filter((step): step is TerminalStep => step.kind !== 'file');
-const usedSessions = (product: ProductPage) => [product.hero.session, ...terminalSteps(product).map((step) => step.session)];
+// The pages whose windows replay a recording of the CLI.
+const TERMINAL_PAGES = PRODUCTS.filter((product): product is TerminalPage => !showsRequests(product));
+
+const terminalSteps = (product: TerminalPage) => product.steps.filter((step): step is TerminalStep => step.kind !== 'file');
+const usedSessions = (product: TerminalPage) => [product.hero.session, ...terminalSteps(product).map((step) => step.session)];
 // The kind of window each step shows, the hero's terminal first, in page order.
-const usedKinds = (product: ProductPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
+const usedKinds = (product: TerminalPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 
 const decode = (text: string) =>
@@ -55,7 +60,13 @@ const decode = (text: string) =>
     .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
     .replace(/&amp;/g, '&');
 
-describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('product page %s', (_, product) => {
+describe('the product pages', () => {
+  it('finds the CLI page among them', () => {
+    expect(TERMINAL_PAGES.map((product) => product.slug)).toContain('cli');
+  });
+});
+
+describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))('product page %s', (_, product) => {
   const { sessions, recorded, file } = product.recording;
   const spec = SPECS[product.slug];
 
@@ -128,7 +139,7 @@ describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('prod
 // The example file: one version per language with a Language Pack, read from
 // the generated pack samples, each written with that language's names and
 // run by the CLI to the same result.
-describe.each(PRODUCTS.filter((product) => product.recording.file).map((product) => [product.slug, product] as const))(
+describe.each(TERMINAL_PAGES.filter((product) => product.recording.file).map((product) => [product.slug, product] as const))(
   'the example file on product page %s',
   (_, product) => {
     const file = product.recording.file!;
@@ -225,7 +236,7 @@ const SCRIPT_SAMPLES: Record<string, { where: string; text: string; what: string
   ],
 };
 
-const recordedText = (product: ProductPage, where: string) =>
+const recordedText = (product: TerminalPage, where: string) =>
   where.startsWith('file:')
     ? product.recording.file?.languages[where.slice(5)]?.text
     : product.recording.sessions[where] && transcript(product.recording.sessions[where]);
@@ -235,7 +246,7 @@ const haveBuild = PRODUCTS.every((product) => existsSync(built(product)));
 const builtSuite = haveBuild || process.env.CI ? describe : describe.skip;
 
 builtSuite('each built product page holds its sessions finished and readable (needs npm run build)', () => {
-  describe.each(PRODUCTS.map((product) => [product.slug, product] as const))('%s', (_, product) => {
+  describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))('%s', (_, product) => {
     // Read only when the page was built: a skipped suite still collects. In CI
     // a missing page reads as empty, and the first check below fails by name.
     const html = existsSync(built(product)) ? readFileSync(built(product), 'utf-8') : '';
@@ -261,6 +272,9 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(rows[index], `step ${index + 1}`).toContain(`Step ${index + 1}: </span>${step.title}`);
       });
       expect(html, 'the steps are an ordered list').toMatch(/<ol\b[^>]*>\s*<li\b[^>]*data-step-row/);
+      // The heading above the steps is the page's second level, and each step's title sits under it.
+      expect(decode(html.match(/<h2\b[^>]*id="product-steps-heading"[^>]*>([^<]*)<\/h2>/)?.[1] ?? ''), 'the heading above the steps').toBe(product.stepsHeading);
+      for (const row of rows) expect(row, 'each step title is a third-level heading').toMatch(/<h3\b[^>]*>.*Step \d+: <\/span>[^<]+<\/h3>/);
     });
 
     it.each(shown.map((session, index) => [session.label, index] as const))('terminal: %s', (_, index) => {

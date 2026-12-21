@@ -12,6 +12,7 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
+import KeyboardBackdrop from '@/components/KeyboardBackdrop.astro';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
@@ -402,7 +403,7 @@ const linkClass =
          deck's key photo in front of a faint keyboard, framed by the two
          numbers. The keyboard tile is generated to match the deck's photo. -->
     <section id="problem" class="relative overflow-hidden py-24 md:py-32 bg-band-deep text-band-ink scroll-mt-20">
-      <div class="keyboard-backdrop absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      <KeyboardBackdrop />
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--band-deep)/0.2),rgb(var(--band-deep)/0.85)_75%)]" aria-hidden="true"></div>
 
       <div class="relative container mx-auto px-4">
@@ -715,14 +716,6 @@ const linkClass =
   @keyframes bulb-glow {
     0%, 100% { filter: drop-shadow(0 0 0 rgb(var(--brand-yellow) / 0)); }
     50% { filter: drop-shadow(0 0 0.3em rgb(var(--brand-yellow) / 0.9)); }
-  }
-
-  /* Problem statement: a keyboard drawn after the deck's keyboard photo, as
-     a seamless tile (every row fills the tile exactly), so it repeats at a
-     small key size with no visible edges. */
-  .keyboard-backdrop {
-    background: url('/education/keyboard.svg') 0 0 / 368px auto repeat;
-    opacity: 0.16;
   }
 
   /* The deck's Ctrl key photo with its coral glow. */

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments } from './html-text';
 import { LINKS } from './links';
+import { API } from './products/api';
 import { CLI } from './products/cli';
 import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_NAV, groupLinks, headerLinks, isMenu, liveHeader, isSubgroup, liveFooter, pageAddresses } from './site-nav';
 
@@ -23,7 +24,7 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API']],
       ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation', 'Research']],
@@ -42,7 +43,7 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams', 'Pricing']],
       ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
@@ -87,7 +88,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/products/cli', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/products/api', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -119,7 +120,7 @@ describe('liveFooter', () => {
     expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
   });
 
-  it.each(['/products/cli', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/products/api', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
     const without = new Set([...all].filter((a) => a !== address));
     const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
     expect(links).not.toContain(address);
@@ -202,15 +203,18 @@ built('every built page with the site header (needs npm run build)', () => {
   const expectedNav = liveHeader(addresses);
 
   // The lists drop a link whose page is missing, so without this a build that
-  // lost the CLI page would also lose its menu link and every other check here
-  // would still pass. The link takes the page's own address and product name,
-  // so renaming either in src/lib/products/cli.ts fails here until the menu
-  // follows.
-  it('builds the CLI page, so the Products menu links it by its own name', () => {
-    const address = `/products/${CLI.slug}`;
+  // lost a product page would also lose its menu link and every other check
+  // here would still pass. The link takes the page's own address and product
+  // name, so renaming either in the page's file under src/lib/products/ fails
+  // here until the menu follows.
+  it.each([
+    ['CLI', CLI],
+    ['Legesher Bridge API', API],
+  ])('builds the %s page, so the Products menu links it by its own name', (_, product) => {
+    const address = `/products/${product.slug}`;
     expect(addresses).toContain(address);
     const products = expectedNav.filter(isMenu).find((m) => m.id === 'menu-products');
-    expect(products?.links.find((l) => l.href === address)?.label).toBe(CLI.name);
+    expect(products?.links.find((l) => l.href === address)?.label).toBe(product.name);
   });
 
   describe.each(withHeader)('%s', (file) => {

@@ -1,24 +1,20 @@
 ---
 import { Button } from "@/components/ui/button";
+import KeyboardBackdrop from "@/components/KeyboardBackdrop.astro";
 ---
 
-<section class="py-24 newsletter-section" id="newsletter">
-  <div class="container mx-auto px-4">
-    <div class="max-w-2xl mx-auto text-center">
-      <div class="relative">
-        <div class="absolute inset-0 flex items-center justify-center">
-          <div class="w-64 h-64 rounded-full bg-brand-yellow/10 blur-2xl"></div>
-        </div>
-        <img 
-          src="/EggPeggyGrey.38a3d5dc.png" 
-          alt="Hatching egg" 
-          class="mx-auto mb-8 w-40 md:w-48 lg:w-56 relative newsletter-float" 
-        />
-      </div>
+<!-- The Legesher for Education page's keyboard on a band: light cyan in light,
+     the deep band in dark. The overlay is even across the whole band, with no
+     fade towards the edges. The text and the form sit on a card over it. -->
+<section class="relative overflow-hidden py-24 bg-newsletter-band" id="newsletter">
+  <KeyboardBackdrop />
+  <div class="absolute inset-0 bg-newsletter-band/20" aria-hidden="true"></div>
+  <div class="relative container mx-auto px-4">
+    <div class="max-w-2xl mx-auto text-center rounded-2xl border border-hairline bg-surface text-ink shadow-xl px-5 py-10 sm:px-10 md:py-12">
       <h2 class="text-3xl md:text-4xl font-bold mb-4">Stay In The Know</h2>
       <p class="text-lg text-muted-foreground mb-8">
-        Here's your invitation to participate in shaping our digital future—not just consuming it.
-        Legesher will be hatching beta soon. Subscribe to our newsletter for updates on when Legesher will be welcomed into this world - and how you can help!
+        Here's your invitation to participate in shaping our digital future, not just consuming it.
+        Subscribe to our newsletter for updates on Legesher and how you can help!
       </p>
       <form id="newsletter-form" class="flex flex-col gap-4 max-w-md mx-auto text-left">
         <!-- The site's fields (globals.css, CORE-3258): each label sits inside

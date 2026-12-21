@@ -196,6 +196,9 @@
   --field-line: rgb(var(--glint) / 0.78);
   --chip-line: rgb(var(--glint) / 0.78);
   --menu-line: rgb(var(--glint) / 0.78);
+  /* The home page's newsletter band: the brand light cyan in light; in dark
+     the deep band, the same as the Legesher for Education page's. */
+  --newsletter-band: 144 215 235;
 }
 
 /* Dark: the same names, flipped. Applied when the device asks for it, unless
@@ -290,6 +293,7 @@
     --field-line: rgb(var(--glint) / 0.16);
     --chip-line: rgb(var(--glint) / 0.16);
     --menu-line: rgb(var(--glint) / 0.16);
+    --newsletter-band: 17 17 17;
   }
 }
 
@@ -381,6 +385,7 @@
     --field-line: rgb(var(--glint) / 0.16);
     --chip-line: rgb(var(--glint) / 0.16);
     --menu-line: rgb(var(--glint) / 0.16);
+    --newsletter-band: 17 17 17;
   }
 }
 
@@ -617,38 +622,6 @@ pre, code {
     direction: ltr;
   }
 }
-
-/* Newsletter Styles */
-.newsletter-section {
-  background: linear-gradient(to bottom, rgb(var(--bg)), rgb(var(--bg) / 0.8));
-}
-
-@keyframes newsletter-float {
-  0% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-2px) rotate(1deg);
-  }
-  50% {
-    transform: translateY(0px) rotate(-1deg);
-  }
-  75% {
-    transform: translateY(-1px) rotate(0.5deg);
-  }
-  85% {
-    transform: translateY(-3px) rotate(-0.5deg);
-  }
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-}
-
-.newsletter-float {
-  animation: newsletter-float 4s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
 
 /* The site header (Header.astro): transparent over the top of the page, the
    page ground once the page scrolls (public/scripts/header.js sets
