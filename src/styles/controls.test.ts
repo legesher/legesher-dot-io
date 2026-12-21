@@ -296,6 +296,7 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
   { name: 'window dots', match: /\b(?:h-3 w-3|w-3 h-3|h-\[11px\] w-\[11px\])(?![\w-])/, why: "a code window's three dots" },
   { name: 'glows', match: /\bblur-(?:2xl|3xl)\b/, why: 'soft colour glows behind a section' },
   { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
+  { name: 'card numbers', match: /\bw-8 h-8 rounded-full bg-surface-sunk\b/, why: "the round number badges on the home page's feature cards" },
   { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
 ];
 
