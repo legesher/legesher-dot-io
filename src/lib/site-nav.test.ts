@@ -24,7 +24,7 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation', 'Research']],
@@ -43,7 +43,7 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams', 'Pricing']],
       ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
@@ -88,7 +88,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/products/cli', '/products/api', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/products/api', '/features', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -102,14 +102,22 @@ describe('liveHeader', () => {
   });
 });
 
-// Products holds the tools themselves; who a page is for goes under Solutions,
+// Products holds the tools themselves, then the features overview last, as
+// the footer's Products group does; who a page is for goes under Solutions,
 // and things to read under Resources.
 describe('the Products menu', () => {
   const products = HEADER_NAV.filter(isMenu).find((m) => m.id === 'menu-products');
+  const links = products?.links ?? [];
 
-  it('links only product pages under /products/', () => {
-    expect(products?.links.length).toBeGreaterThan(0);
-    for (const link of products?.links ?? []) expect(link.href, link.label).toMatch(/^\/products\/[^/]+$/);
+  it('links the product pages under /products/, then the features overview', () => {
+    expect(links.length).toBeGreaterThan(1);
+    for (const link of links.slice(0, -1)) expect(link.href, link.label).toMatch(/^\/products\/[^/]+$/);
+    expect(links.at(-1)).toEqual({ href: '/features', label: 'All Features' });
+  });
+
+  it('lists its links in the order of the footer\'s Products group', () => {
+    const footer = FOOTER_GROUPS.find((g) => g.id === 'footer-products');
+    expect(links).toEqual(groupLinks(footer!));
   });
 });
 
