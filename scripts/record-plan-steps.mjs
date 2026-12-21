@@ -6,10 +6,14 @@
 //
 //     npm run record:plan-steps
 //
-// Needs uv (https://docs.astral.sh/uv/). It installs `legesher==VERSION` into
-// a throwaway virtual environment, sets HOME to an empty folder, and runs each
-// command with /bin/sh in a fresh working folder that holds invoice.py.
-// Standard error is merged into standard output, as a terminal shows them.
+// Needs uv (https://docs.astral.sh/uv/). It installs `legesher==VERSION`, with
+// the packages it brings pinned to PACKAGES (both in
+// src/lib/features/example-recording.mjs), into a throwaway virtual
+// environment, sets HOME to an empty folder, and runs each command with
+// /bin/sh in a fresh working folder that holds invoice.py. Standard error is
+// merged into standard output, as a terminal shows them. The output file names
+// every Legesher package the run used, and the script stops if the install
+// holds one at another release or one PACKAGES does not pin.
 //
 // Two things differ from a visitor's own run, and both are recorded in the
 // output file:
@@ -21,11 +25,12 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PACKAGES, PYTHON, VERSION } from '../src/lib/features/example-recording.mjs';
 import { FILE_NAME, PACKAGE, fileText } from '../src/lib/plan-steps-file.mjs';
 
-/** The published CLI the recording is made from. Raise it at each release, then run this script. */
-export const VERSION = '0.28.3';
-export const PYTHON = '3.12';
+// The published CLI, the Python it runs on and the packages it brings (PACKAGES, the Language Packs among
+// them) are pinned once, in src/lib/features/example-recording.mjs, for this recording and the one /features
+// plays (scripts/record-feature-example.mjs). Raise them there at each release, then run both recorders.
 
 const root = join(import.meta.dirname, '..');
 const outPath = join(root, 'src', 'lib', 'plan-steps.recorded.json');
@@ -46,7 +51,8 @@ try {
   mkdirSync(home);
 
   execFileSync('uv', ['venv', '-q', '--python', PYTHON, venv], { stdio: 'inherit' });
-  execFileSync('uv', ['pip', 'install', '-q', '--python', join(venv, 'bin', 'python'), `legesher==${VERSION}`], { stdio: 'inherit' });
+  const pins = [`legesher==${VERSION}`, ...Object.entries(PACKAGES).map(([name, release]) => `${name}==${release}`)];
+  execFileSync('uv', ['pip', 'install', '-q', '--python', join(venv, 'bin', 'python'), ...pins], { stdio: 'inherit' });
 
   const sh = (command, cwd) => {
     const env = {
@@ -68,6 +74,18 @@ try {
   const python = sh('python --version', scratch).output.trim().replace(/^Python /, '');
   const cli = sh('legesher --version', scratch).output.trim();
   if (cli !== `legesher, version ${VERSION}`) throw new Error(`expected legesher ${VERSION}, got: ${cli}`);
+  // Every Legesher package the install holds, by name and release: exactly the pinned ones.
+  const packages = JSON.parse(
+    sh(
+      'python -c "import importlib.metadata as m, json, re; names = {re.sub(\'[-_.]+\', \'-\', d.metadata[\'Name\']).lower(): d.version for d in m.distributions()}; '
+        + 'print(json.dumps({n: v for n, v in sorted(names.items()) if n.startswith(\'legesher\')}))"',
+      scratch,
+    ).output,
+  );
+  const pinned = Object.fromEntries(Object.entries({ legesher: VERSION, ...PACKAGES }).sort(([a], [b]) => (a < b ? -1 : 1)));
+  if (JSON.stringify(packages) !== JSON.stringify(pinned)) {
+    throw new Error(`expected the Legesher packages ${JSON.stringify(pinned)}, got: ${JSON.stringify(packages)}`);
+  }
 
   /** Runs one command in a fresh folder holding invoice.py, and checks how it ended. */
   const run = (id, file, command, exit, includes, written) => {
@@ -107,6 +125,7 @@ try {
   const record = {
     recorded: {
       cli: `legesher ${VERSION}`,
+      packages,
       python,
       platform: process.platform === 'darwin' ? 'macOS' : process.platform,
       date: new Date().toISOString().slice(0, 10),

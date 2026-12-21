@@ -1,0 +1,37 @@
+---
+// An editor window: the title bar with the file's name in its language, and the
+// code passed in. With `toggle`, the title bar ends with the pause button of a
+// picture that moves on by itself (features.js shows it once it can run).
+import { FILE, languageOf } from '@/lib/features/model';
+
+interface Props {
+  language: string;
+  toggle?: boolean;
+  class?: string;
+}
+
+const { language, toggle = false, class: extra } = Astro.props;
+const lang = languageOf(language);
+---
+
+<div class:list={['overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl', extra]}>
+  <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
+    <span class="ft-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code sm:ml-2.5" aria-hidden="true">{FILE} · <bdi lang={language}>{lang.native}</bdi></span>
+    {toggle && (
+      <button
+        type="button"
+        class="group/toggle ml-auto hidden h-6 w-6 shrink-0 items-center justify-center rounded text-band-muted hover:bg-band-chip hover:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
+        aria-pressed="false"
+        aria-label="Pause the animation"
+        data-cycle-toggle
+      >
+        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
+    )}
+  </div>
+  <slot />
+</div>

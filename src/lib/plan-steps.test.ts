@@ -7,6 +7,7 @@ import { COMPARE, PLANS, type Cell } from './pricing';
 import { CONTROLS, DESCRIPTION, LANGUAGES, NOT_LIVE, PLAN_GROUPS, PLAN_STEP_FLAGS, STEPS, buildPlanSteps, isSaid, isToken, rowOf, type FlagId, type Flags, type PlanStepsModel } from './plan-steps';
 import { FILE_NAME, LINES, fileText } from './plan-steps-file.mjs';
 import recorded from './plan-steps.recorded.json';
+import { PACKAGES, VERSION } from './features/example-recording.mjs';
 
 // Guards for the plan steps on /pricing (CORE-3083, CORE-3084). The steps say
 // which plan localizes what, so they are held to three things: the feature
@@ -252,7 +253,10 @@ describe('the plan steps and the recorded CLI output', () => {
   const model = buildPlanSteps(PLAN_STEP_FLAGS);
 
   it('records which CLI the words came from', () => {
-    expect(recorded.recorded.cli).toMatch(/^legesher \d+\.\d+\.\d+$/);
+    // The pinned CLI, and every Legesher package the run used at its pinned release, the Language Packs
+    // among them (src/lib/features/example-recording.mjs pins them for both recorders).
+    expect(recorded.recorded.cli).toBe(`legesher ${VERSION}`);
+    expect(recorded.recorded.packages).toEqual({ legesher: VERSION, ...PACKAGES });
     expect(recorded.recorded.script).toBe('scripts/record-plan-steps.mjs');
     expect(existsSync(join(root, recorded.recorded.script))).toBe(true);
     // Every step says where its words come from; a run it names is in the recording.

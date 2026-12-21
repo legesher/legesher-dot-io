@@ -179,7 +179,9 @@ describe('no template names a raw colour', () => {
     const missing = [...used].filter(
       // --ps-* are the plan steps' own: the colour of the plan being shown, set from the brand
       // tokens, and the timing of the line under the step being shown, set by its script.
-      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && !name.startsWith('--ps-'),
+      // --ft-* are the features page's own, set in its stylesheet: a plan's colour from the same brand
+      // tokens, and the sizes and offsets of its sticky block (numbers and lengths, not colours).
+      (name) => !defined.has(name) && !name.startsWith('--tw-') && !name.startsWith('--radix-') && name !== '--drop' && name !== '--name' && !name.startsWith('--ps-') && !name.startsWith('--ft-'),
     );
     expect(missing).toEqual([]);
   });

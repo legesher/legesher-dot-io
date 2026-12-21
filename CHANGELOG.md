@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Features page.** A page at `/features` that shows what each plan localizes in one Python file,
+  Community, Pro, then Team: the file beside the list of the plan's features, then the error the file
+  prints beside the plan's error features. The visitor reads it in English, Hindi, Spanish, Arabic
+  (right to left) or Amharic, and can switch any window back to English. The Language Packs' words,
+  native digits and errors are recorded from the published CLI (`npm run record:features`), and
+  `src/lib/features/model.test.ts` holds the page to that recording. The footer's Features link now
+  shows. The plan steps on `/pricing` pass the tax rate by name on their last line.
 - **Pricing page.** A page at `/pricing` with the Community, Pro, and Team and Enterprise plans,
   monthly and annual billing (annual saves 20%), the Founding Member offer as a badge on Pro, a
   feature table by category with a short note on each feature, and an FAQ. Every

@@ -1,0 +1,102 @@
+---
+// A plan's features as a list that opens one element at a time. Each element's
+// head names it; its caret opens what it localizes, as pills in the chosen
+// language. A plan has two lists, the editor's beside the editor and the error's
+// beside the terminal, and one feature of the two is open at a time: in turn as
+// you scroll on a laptop (public/scripts/features.js), by tap on a phone.
+//
+// The reserved words carry no heading of their own, so native digits is one
+// more element of the list. In a language written with 0 to 9, native digits
+// shows code written in a language with digits of its own converting to them.
+import { LANGUAGES, OPENING_LANGUAGE, digitsInto, digitsSentence, languageOf, teammateOf, traceWords, wordsOf } from '@/lib/features/model';
+import type { Category, PlanKey } from '@/lib/plan-steps';
+
+type Element = { id: string; title: string; category?: Category; kind: string };
+type Group = { name: string; slug: string; elements: Element[] };
+
+interface Props {
+  plan: PlanKey;
+  groups: Group[];
+  /** Whether this list's first feature starts open (the first list of a plan's two). */
+  first?: boolean;
+  class?: string;
+}
+const { plan, groups, first = true, class: extra } = Astro.props;
+
+/** What the error messages do, in one sentence. */
+const ERRORS = "The errors themselves and debugging are localized in each language to match the program that's being run.";
+const Pair = 'inline-flex items-baseline gap-1.5 rounded-md bg-surface px-2 py-0.5 text-[13px] ring-1 ring-hairline';
+
+/** A group shows no heading of its own when it is the reserved words, native digits, or a group whose one element has its name. */
+const headless = (group: Group) => group.slug === 'reserved-words' || group.slug === 'native-digits' || (group.elements.length === 1 && group.elements[0].title === group.name);
+const firstId = first ? groups[0]?.elements[0]?.id : undefined;
+---
+
+<ul class:list={['flex flex-col', extra]} data-acc-list>
+  {groups.map((group) => (
+    <>
+      {!headless(group) && <li class="ft-accgroup font-display text-lg font-bold text-ink-strong">{group.name}</li>}
+      {group.elements.map((element) => {
+        const open = element.id === firstId;
+        const body = `acc-${plan}-${element.id}`;
+        const error = group.slug === 'error-messages';
+        return (
+          <li class="ft-acc" data-acc data-hl={element.category ? `cat:${element.category}` : element.kind === 'trace' ? `plan:${plan}` : `group:${group.slug}`} data-hl-in={error ? 'term' : undefined} data-open={open ? '' : undefined}>
+            <button type="button" class="ft-acchead" aria-expanded={open ? 'true' : 'false'} aria-controls={body} data-acc-head>
+              <span class="ft-acctitle">{element.title}</span>
+              <svg class="ft-acccaret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <div class="ft-accbody" id={body}>
+              <div class="ft-accinner">
+                {LANGUAGES.map((language) => {
+                  const code = language.code;
+                  const when = { 'data-when': `lang:${code}`, hidden: code !== OPENING_LANGUAGE };
+                  if (element.category === 'dg' && digitsInto(code).length) {
+                    return (
+                      <span class="block pb-3" {...when}>
+                        <span class="block text-[15px] leading-relaxed text-ink-body">{digitsSentence(code)}</span>
+                        {digitsInto(code).map((row) => (
+                          <span class="mt-2 flex flex-wrap items-center gap-1.5">
+                            <span class="w-16 shrink-0 text-sm text-ink-subtle">{row.name}</span>
+                            {row.pairs.map((pair) => <span class={Pair}><bdi class="ft-mono text-ink-subtle" lang={row.code}>{pair.from}</bdi><span aria-hidden="true" class="text-ink-faint">→</span><span class="ft-mono text-ink-strong">{pair.to}</span></span>)}
+                          </span>
+                        ))}
+                      </span>
+                    );
+                  }
+                  if (element.category) {
+                    const words = wordsOf(element.category, plan, code);
+                    if (!words.length) return null;
+                    return (
+                      <span class="flex flex-wrap gap-1.5 pb-3" {...when}>
+                        {words.map((pair) => (
+                          <span class={Pair}>{code === 'en' || pair.from === pair.to ? <bdi class="ft-mono" lang={code}>{pair.to}</bdi> : <><span class="ft-mono text-ink-subtle">{pair.from}</span><span aria-hidden="true" class="text-ink-faint">→</span><bdi class="ft-mono text-ink-strong" lang={code}>{pair.to}</bdi></>}</span>
+                        ))}
+                      </span>
+                    );
+                  }
+                  if (element.kind === 'error-messages') {
+                    return <span class="block pb-3 text-[15px] leading-relaxed text-ink-body" {...when}>{ERRORS}</span>;
+                  }
+                  if (element.kind === 'trace') {
+                    const pairs = traceWords(plan, code).filter((pair) => pair.from !== pair.to);
+                    if (code === 'en' || !pairs.length) return null;
+                    return (
+                      <span class="flex flex-wrap gap-1.5 pb-3" {...when}>
+                        {pairs.map((pair) => <span class={Pair}><span class="ft-mono text-ink-subtle">{pair.from}</span><span aria-hidden="true" class="text-ink-faint">→</span><bdi class="ft-mono text-ink-strong" lang={code}>{pair.to}</bdi></span>)}
+                      </span>
+                    );
+                  }
+                  if (element.id === 'shared-code-dictionary') {
+                    return <span class="block pb-3 text-sm text-ink-subtle" {...when}>A teammate opens this file in {languageOf(teammateOf(code)).english}, every name included.</span>;
+                  }
+                  return null;
+                })}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </>
+  ))}
+</ul>
