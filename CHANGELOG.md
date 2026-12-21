@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Legesher Bridge API page.** A page at `/products/api`, built from the product page template: a
+  request to copy, then three steps (translate a file, check it, explain it), each beside a window
+  that sets out the request and the reply field by field, with the code in its own language and
+  direction. Every request and reply is recorded from the API in production
+  (`npm run record:api`), without a key, and `src/lib/products-requests.test.ts` holds the page to
+  that recording. The page names usage in the pricing page's words and links the API guide, sign-up
+  and `/pricing`. The header's and footer's Products lists now link it.
 - **Features page.** A page at `/features` that shows what each plan localizes in one Python file,
   Community, Pro, then Team: the file beside the list of the plan's features, then the error the file
   prints beside the plan's error features. The visitor reads it in English, Hindi, Spanish, Arabic
