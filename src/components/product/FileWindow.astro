@@ -38,7 +38,7 @@ const parts = (code: string): HighlightedPart[] => {
 ---
 
 <figure
-  class="flex flex-col overflow-hidden rounded-xl border border-band-edge bg-band shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
+  class="on-band flex flex-col overflow-hidden rounded-xl border border-band-edge bg-band shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
   data-window="file"
   data-file-window
 >
@@ -53,20 +53,26 @@ const parts = (code: string): HighlightedPart[] => {
     </span>
     <span class="flex-1 shrink-0 font-mono text-xs text-band-muted" aria-hidden="true">{file.name}</span>
     {opening && (
-      <span class="min-w-0 truncate rounded-full bg-band-chip px-3 py-1 text-xs font-semibold text-band-ink data-[ready]:hidden" data-file-tag>
+      <span class="min-w-0 truncate rounded bg-band-chip px-3 py-1 text-xs font-semibold text-band-ink data-[ready]:hidden" data-file-tag>
         <span lang={opening.code} dir={opening.dir} data-file-tag-name>{opening.native}</span><span class="sr-only"> ({opening.english})</span>
       </span>
     )}
     <label for={id} class="sr-only">Show {file.name} written in</label>
-    <select
-      id={id}
-      class="hidden min-w-0 max-w-[11rem] cursor-pointer truncate sm:max-w-[13rem] rounded-full border border-band-edge-soft bg-band-chip py-1 pl-3 pr-8 text-xs font-semibold text-band-ink [color-scheme:dark] [&>option]:bg-band-chip [&>option]:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:block"
-      data-file-language
-    >
-      {languages.map((language) => (
-        <option value={language.code} selected={language.code === file.language}>{optionLabel(language)}</option>
-      ))}
-    </select>
+    {/* The site's select (globals.css, CORE-3258) with a Lucide chevron; the
+        window is dark in both themes, so it takes the dark control tokens
+        (on-band). The chevron shows once the menu does. */}
+    <span class="relative flex min-w-0 shrink items-center">
+      <select
+        id={id}
+        class="select peer hidden min-w-0 max-w-[11rem] truncate sm:max-w-[13rem] data-[ready]:block"
+        data-file-language
+      >
+        {languages.map((language) => (
+          <option value={language.code} selected={language.code === file.language}>{optionLabel(language)}</option>
+        ))}
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-chevron absolute end-2.5 hidden peer-data-[ready]:block" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </span>
   </div>
   {languages.map((language) => (
     <pre

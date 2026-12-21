@@ -7,9 +7,12 @@
 // menu (keyboard included), so a visitor without scripts never sees a control
 // that does nothing (the device setting still applies). The choice is kept in
 // this browser only; public/scripts/theme.js applies it before the page paints.
-// The button is 24px square, with negative margins so the footer row keeps its
-// height; the menu opens upward from the button's right edge, which keeps it on
-// screen whether the button sits centred (phones) or at the row's end.
+// The button is the site's small quiet icon button (36px square, globals.css,
+// CORE-3258), with negative margins so the footer row keeps its height; the
+// menu is the site's glass menu and opens upward from the button's end edge,
+// which keeps it on screen whether the button sits centred (phones) or at the
+// row's end. The chosen item's tick draws itself (its path has pathLength="1").
+// The footer draws the row it sits in on the charcoal band (on-band).
 // src/lib/theme.test.ts checks the names, the states and the hidden start.
 const CHOICES = [
   { id: 'system', label: 'System' },
@@ -29,7 +32,7 @@ const ICONS: Record<(typeof CHOICES)[number]['id'], string> = {
 <div class="theme-switch relative" data-theme-switch hidden>
   <button
     type="button"
-    class="theme-trigger -my-1 flex h-6 w-6 items-center justify-center rounded-md border border-transparent text-ink-muted transition-colors duration-200 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    class="theme-trigger btn btn-quiet btn-icon btn-sm -my-2"
     aria-haspopup="menu"
     aria-expanded="false"
     aria-controls="theme-menu"
@@ -46,7 +49,7 @@ const ICONS: Record<(typeof CHOICES)[number]['id'], string> = {
     id="theme-menu"
     role="menu"
     aria-label="Theme"
-    class="theme-menu absolute bottom-full right-0 z-50 mb-2 w-36 rounded-lg border border-hairline bg-surface p-1 text-left shadow-lg"
+    class="theme-menu menu absolute bottom-full end-0 z-50 mb-2 w-40 text-start"
     data-theme-menu
     hidden
   >
@@ -56,12 +59,12 @@ const ICONS: Record<(typeof CHOICES)[number]['id'], string> = {
         role="menuitemradio"
         aria-checked={choice.id === 'system' ? 'true' : 'false'}
         tabindex="-1"
-        class="theme-item group/item flex w-full items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-sm text-ink hover:bg-surface-muted focus:bg-surface-muted focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        class="theme-item menu-item group/item w-full border border-transparent"
         data-theme-choice={choice.id}
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true" set:html={ICONS[choice.id]}></svg>
         <span class="flex-1">{choice.label}</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invisible h-4 w-4 shrink-0 group-aria-checked/item:visible" aria-hidden="true" data-theme-check><path d="M20 6 9 17l-5-5"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="invisible tick h-4 w-4 shrink-0 group-aria-checked/item:visible" aria-hidden="true" data-theme-check><path d="M20 6 9 17l-5-5" pathLength="1"></path></svg>
       </button>
     ))}
   </div>

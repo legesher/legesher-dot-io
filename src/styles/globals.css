@@ -73,7 +73,21 @@
   --syntax-brace: 251 146 60;
   --syntax-var: 253 224 71;
 
+  /* ------------------------------------- controls (both themes) */
+  /* Buttons, fields, chips, menus and the segmented control (CORE-3258):
+     8px corners on every control, 4px on a piece inside one (a menu row, a
+     segment), never square and never a pill. --brand-deep-cyan is the focus
+     edge of a filled main button in both themes. */
   --radius: 0.5rem;
+  --radius-inner: 4px;
+  --brand-deep-cyan: 11 115 150;
+  --glint: 255 255 255;
+  --shade-ink: 26 26 26;
+  --shade-night: 20 20 20;
+  --control-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --glass-blur: blur(14px) saturate(1.6);
+  --menu-blur: blur(20px) saturate(1.7);
+  --menu-over: rgb(var(--brand-cyan) / 0.3);
 }
 
 /* Light: the default, and what the site has always shown. */
@@ -140,6 +154,48 @@
   /* The pricing page's speech-bubble band: charcoal in light; in dark it is
      the page itself, with no band. */
   --lead-band: 61 61 61;
+  /* controls (CORE-3258): shadcn's names, the brand's values. The main
+     action is the brand cyan with dark text; coral is for delete and alerts
+     only. --accent is the surface a quiet control takes under the pointer,
+     --input the edge of a solid field, --chip-edge a chip's solid edge. The
+     full values after them are the finish: the top light and rim on a
+     button, its lift under the pointer, and the glass on fields, chips,
+     the segmented control and menus. */
+  --primary: 108 197 224;
+  --primary-hover: 108 197 224;
+  --primary-active: 74 174 208;
+  --primary-foreground: 26 26 26;
+  --primary-edge: 11 115 150;
+  --secondary: 255 255 255;
+  --secondary-hover: 246 246 246;
+  --secondary-active: 236 236 236;
+  --secondary-foreground: 26 26 26;
+  --secondary-edge: 26 26 26;
+  --destructive: 194 58 40;
+  --destructive-hover: 194 58 40;
+  --destructive-active: 169 51 34;
+  --destructive-foreground: 255 255 255;
+  --error: 194 58 40;
+  --ring: 11 115 150;
+  --input: 138 138 138;
+  --border: 230 230 230;
+  --accent: 246 246 246;
+  --accent-foreground: 26 26 26;
+  --control-soft: 75 75 75;
+  --chip-edge: 201 201 201;
+  --chip-ink: 26 26 26;
+  --wash: rgb(var(--brand-background-cyan));
+  --halo: rgb(var(--brand-cyan) / 0.5);
+  --top-light: linear-gradient(rgb(var(--glint) / 0.2), rgb(var(--glint) / 0) 45%);
+  --rim: 0 1px 2px rgb(var(--shade-ink) / 0.16);
+  --lift-main: 0 6px 14px -5px rgb(var(--brand-deep-cyan) / 0.55), 0 1px 3px rgb(var(--shade-ink) / 0.1);
+  --lift: 0 6px 14px -6px rgb(var(--shade-ink) / 0.3);
+  --glass: rgb(var(--glint) / 0.42);
+  --glass-strong: rgb(var(--glint) / 0.52);
+  --glass-hi: inset 0 1px 0 rgb(var(--glint) / 0.85), 0 8px 24px -10px rgb(var(--shade-ink) / 0.3);
+  --field-line: rgb(var(--glint) / 0.78);
+  --chip-line: rgb(var(--glint) / 0.78);
+  --menu-line: rgb(var(--glint) / 0.78);
 }
 
 /* Dark: the same names, flipped. Applied when the device asks for it, unless
@@ -199,6 +255,41 @@
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
+    --primary: 108 197 224;
+    --primary-hover: 144 215 235;
+    --primary-active: 74 174 208;
+    --primary-foreground: 20 20 20;
+    --primary-edge: 108 197 224;
+    --secondary: 30 30 30;
+    --secondary-hover: 46 46 46;
+    --secondary-active: 38 38 38;
+    --secondary-foreground: 246 246 246;
+    --secondary-edge: 246 246 246;
+    --destructive: 236 103 86;
+    --destructive-hover: 245 139 120;
+    --destructive-active: 224 96 78;
+    --destructive-foreground: 20 20 20;
+    --error: 245 139 120;
+    --ring: 108 197 224;
+    --input: 115 115 115;
+    --border: 46 46 46;
+    --accent: 46 46 46;
+    --accent-foreground: 246 246 246;
+    --control-soft: 208 208 208;
+    --chip-edge: 74 74 74;
+    --chip-ink: 144 215 235;
+    --wash: rgb(var(--brand-cyan) / 0.16);
+    --halo: rgb(var(--brand-cyan) / 0.38);
+    --top-light: linear-gradient(rgb(var(--glint) / 0.14), rgb(var(--glint) / 0) 45%);
+    --rim: inset 0 1px 0 rgb(var(--glint) / 0.24), inset 0 -1px 0 rgb(var(--shade) / 0.3), 0 1px 2px rgb(var(--shade) / 0.55);
+    --lift-main: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+    --lift: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+    --glass: rgb(var(--shade-night) / 0.5);
+    --glass-strong: rgb(var(--shade-night) / 0.62);
+    --glass-hi: inset 0 1px 0 rgb(var(--glint) / 0.1), 0 10px 28px -10px rgb(var(--shade) / 0.7);
+    --field-line: rgb(var(--glint) / 0.16);
+    --chip-line: rgb(var(--glint) / 0.16);
+    --menu-line: rgb(var(--glint) / 0.16);
   }
 }
 
@@ -255,6 +346,131 @@
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
+    --primary: 108 197 224;
+    --primary-hover: 144 215 235;
+    --primary-active: 74 174 208;
+    --primary-foreground: 20 20 20;
+    --primary-edge: 108 197 224;
+    --secondary: 30 30 30;
+    --secondary-hover: 46 46 46;
+    --secondary-active: 38 38 38;
+    --secondary-foreground: 246 246 246;
+    --secondary-edge: 246 246 246;
+    --destructive: 236 103 86;
+    --destructive-hover: 245 139 120;
+    --destructive-active: 224 96 78;
+    --destructive-foreground: 20 20 20;
+    --error: 245 139 120;
+    --ring: 108 197 224;
+    --input: 115 115 115;
+    --border: 46 46 46;
+    --accent: 46 46 46;
+    --accent-foreground: 246 246 246;
+    --control-soft: 208 208 208;
+    --chip-edge: 74 74 74;
+    --chip-ink: 144 215 235;
+    --wash: rgb(var(--brand-cyan) / 0.16);
+    --halo: rgb(var(--brand-cyan) / 0.38);
+    --top-light: linear-gradient(rgb(var(--glint) / 0.14), rgb(var(--glint) / 0) 45%);
+    --rim: inset 0 1px 0 rgb(var(--glint) / 0.24), inset 0 -1px 0 rgb(var(--shade) / 0.3), 0 1px 2px rgb(var(--shade) / 0.55);
+    --lift-main: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+    --lift: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+    --glass: rgb(var(--shade-night) / 0.5);
+    --glass-strong: rgb(var(--shade-night) / 0.62);
+    --glass-hi: inset 0 1px 0 rgb(var(--glint) / 0.1), 0 10px 28px -10px rgb(var(--shade) / 0.7);
+    --field-line: rgb(var(--glint) / 0.16);
+    --chip-line: rgb(var(--glint) / 0.16);
+    --menu-line: rgb(var(--glint) / 0.16);
+  }
+}
+
+/* Controls on a band. The code windows and the charcoal bands are dark in
+   both themes, so a control on one takes the dark control tokens whatever the
+   theme: the same declarations as the dark blocks above, by contract
+   (src/styles/controls.test.ts). */
+.on-band {
+  color-scheme: dark;
+  --primary: 108 197 224;
+  --primary-hover: 144 215 235;
+  --primary-active: 74 174 208;
+  --primary-foreground: 20 20 20;
+  --primary-edge: 108 197 224;
+  --secondary: 30 30 30;
+  --secondary-hover: 46 46 46;
+  --secondary-active: 38 38 38;
+  --secondary-foreground: 246 246 246;
+  --secondary-edge: 246 246 246;
+  --destructive: 236 103 86;
+  --destructive-hover: 245 139 120;
+  --destructive-active: 224 96 78;
+  --destructive-foreground: 20 20 20;
+  --error: 245 139 120;
+  --ring: 108 197 224;
+  --input: 115 115 115;
+  --border: 46 46 46;
+  --accent: 46 46 46;
+  --accent-foreground: 246 246 246;
+  --control-soft: 208 208 208;
+  --chip-edge: 74 74 74;
+  --chip-ink: 144 215 235;
+  --wash: rgb(var(--brand-cyan) / 0.16);
+  --halo: rgb(var(--brand-cyan) / 0.38);
+  --top-light: linear-gradient(rgb(var(--glint) / 0.14), rgb(var(--glint) / 0) 45%);
+  --rim: inset 0 1px 0 rgb(var(--glint) / 0.24), inset 0 -1px 0 rgb(var(--shade) / 0.3), 0 1px 2px rgb(var(--shade) / 0.55);
+  --lift-main: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+  --lift: 0 8px 18px -6px rgb(var(--shade) / 0.85);
+  --glass: rgb(var(--shade-night) / 0.5);
+  --glass-strong: rgb(var(--shade-night) / 0.62);
+  --glass-hi: inset 0 1px 0 rgb(var(--glint) / 0.1), 0 10px 28px -10px rgb(var(--shade) / 0.7);
+  --field-line: rgb(var(--glint) / 0.16);
+  --chip-line: rgb(var(--glint) / 0.16);
+  --menu-line: rgb(var(--glint) / 0.16);
+}
+
+/* Glass gives way to the solid surface when the device asks for less
+   transparency or cannot blur what is behind it: fields take the field edge,
+   chips the chip edge and menus the hairline. The selectors match the
+   theme blocks above, so the fallback wins in every theme. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  :root:not([data-theme='light']),
+  :root[data-theme='dark'],
+  .on-band {
+    --glass: rgb(var(--secondary));
+    --glass-strong: rgb(var(--secondary));
+    --field-line: rgb(var(--input));
+    --chip-line: rgb(var(--chip-edge));
+    --menu-line: rgb(var(--border));
+    --glass-blur: none;
+    --menu-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root,
+  :root:not([data-theme='light']),
+  :root[data-theme='dark'],
+  .on-band {
+    --glass: rgb(var(--secondary));
+    --glass-strong: rgb(var(--secondary));
+    --field-line: rgb(var(--input));
+    --chip-line: rgb(var(--chip-edge));
+    --menu-line: rgb(var(--border));
+    --glass-blur: none;
+    --menu-blur: none;
+  }
+}
+/* More contrast: no top light on the buttons, and the glass edges of
+   fields, chips and menus take the solid field edge, 3:1 or more on the
+   surface in every theme. */
+@media (prefers-contrast: more) {
+  :root,
+  :root:not([data-theme='light']),
+  :root[data-theme='dark'],
+  .on-band {
+    --top-light: none;
+    --field-line: rgb(var(--input));
+    --chip-line: rgb(var(--input));
+    --menu-line: rgb(var(--input));
   }
 }
 
@@ -324,14 +540,7 @@ pre, code {
   background-clip: text;
 }
 
-/* Button styles */
 @layer components {
-  .primary-button {
-    @apply bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
-    transform-origin: center;
-    will-change: transform;
-  }
-
   /* Header Navigation Styles */
   .nav-link {
     @apply relative;
@@ -346,64 +555,6 @@ pre, code {
   .nav-link.scrolled:hover {
     @apply transform scale-105;
     text-shadow: 0 0 2px rgb(var(--brand-cyan));
-  }
-
-  .primary-button:hover {
-    @apply from-brand-coral to-brand-light-coral opacity-90;
-    transform: scale(1.05);
-  }
-
-  .primary-button:active {
-    @apply from-brand-coral to-brand-light-coral opacity-80;
-    transform: scale(0.95);
-  }
-
-  .secondary-button {
-    @apply bg-gradient-to-r from-brand-cyan to-brand-light-cyan text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
-    transform-origin: center;
-    will-change: transform;
-  }
-
-  .secondary-button:hover {
-    @apply from-brand-cyan to-brand-light-cyan opacity-90;
-    transform: scale(1.05);
-  }
-
-  .secondary-button:active {
-    @apply from-brand-cyan to-brand-light-cyan opacity-80;
-    transform: scale(0.95);
-  }
-
-  .yellow-button {
-    @apply bg-gradient-to-r from-brand-yellow to-brand-light-yellow text-on-action transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
-    transform-origin: center;
-    will-change: transform;
-  }
-
-  .yellow-button:hover {
-    @apply from-brand-yellow to-brand-light-yellow opacity-90;
-    transform: scale(1.05);
-  }
-
-  .yellow-button:active {
-    @apply from-brand-yellow to-brand-light-yellow opacity-80;
-    transform: scale(0.95);
-  }
-
-  .outline-button {
-    @apply border-2 border-outline-ink text-outline-ink bg-transparent transition-all duration-700 ease-in-out shadow-lg hover:shadow-xl font-semibold !rounded-none;
-    transform-origin: center;
-    will-change: transform;
-  }
-
-  .outline-button:hover {
-    @apply bg-outline-ink/5;
-    transform: scale(1.05);
-  }
-
-  .outline-button:active {
-    @apply bg-outline-ink/10;
-    transform: scale(0.95);
   }
 
   /* Footer Social Links */
@@ -442,11 +593,11 @@ pre, code {
   }
 
   .code-editor-file-tab {
-    @apply px-3 py-1 bg-band rounded-t-md border border-band-edge border-b-0 -mb-2;
+    @apply px-3 py-1 bg-band rounded-t border border-band-edge border-b-0 -mb-2;
   }
 
   .code-editor-language-indicator {
-    @apply px-2 py-1 bg-band-chip rounded-md;
+    @apply px-2 py-1 bg-band-chip rounded;
   }
 
   .code-editor-content {
@@ -498,9 +649,6 @@ pre, code {
   transform-origin: center bottom;
 }
 
-.newsletter-input {
-  @apply flex-1 px-4 py-2 rounded-lg border-2 border-field-edge bg-surface shadow-[0_2px_4px_rgb(var(--shade)/0.05)] hover:border-brand-yellow focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/20 focus:outline-none transition-all duration-200;
-}
 
 /* The site header (Header.astro): transparent over the top of the page, the
    page ground once the page scrolls (public/scripts/header.js sets
@@ -518,5 +666,445 @@ pre, code {
 @media screen {
   :root[data-theme='dark'] #main-header {
     background-color: rgb(var(--bg));
+  }
+}
+
+/* ------------------------------------------------------------- controls
+   The site's buttons, fields, menus, chips and the segmented control
+   (CORE-3258). Every control has 8px corners (--radius) and a piece inside
+   one (a menu row, a segment) 4px; none is square and none is a pill.
+   src/styles/controls.test.ts holds the shapes and the main colour. */
+@layer components {
+  /* Buttons: one recipe for the main action, the secondary and Delete; only
+     the colour changes. A solid face with a soft top light and a small drop
+     shadow; under the pointer it rises 1px, pressed it sinks 1px. The colour
+     reaches the outer edge (the border is the face's own colour), and the top
+     light starts at that edge and never repeats into the bottom border. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background-clip: border-box;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    transition:
+      background-color 0.15s var(--control-ease),
+      border-color 0.15s var(--control-ease),
+      box-shadow 0.15s var(--control-ease),
+      color 0.15s var(--control-ease),
+      transform 0.12s var(--control-ease);
+  }
+  .btn svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  .btn-icon {
+    width: 44px;
+    padding: 0;
+  }
+  .btn-icon.btn-sm {
+    width: 36px;
+  }
+  .btn-main,
+  .btn-danger {
+    border-width: 2px;
+  }
+  .btn-main,
+  .btn-secondary,
+  .btn-danger {
+    background-image: var(--top-light);
+    box-shadow: var(--rim);
+  }
+  .btn-main {
+    background-color: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
+  }
+  .btn-secondary {
+    border-color: rgb(var(--secondary-edge));
+    background-color: rgb(var(--secondary));
+    color: rgb(var(--secondary-foreground));
+  }
+  .btn-danger {
+    background-color: rgb(var(--destructive));
+    color: rgb(var(--destructive-foreground));
+  }
+  .btn-quiet {
+    background-color: transparent;
+    color: rgb(var(--accent-foreground));
+  }
+  .btn-link {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgb(var(--accent-foreground));
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Under the pointer: lift. */
+  .btn-main:not(:disabled, [aria-disabled='true']):hover {
+    background-color: rgb(var(--primary-hover));
+    transform: translateY(-1px);
+    box-shadow: var(--lift-main), var(--rim);
+  }
+  .btn-secondary:not(:disabled, [aria-disabled='true']):hover {
+    background-color: rgb(var(--secondary-hover));
+    transform: translateY(-1px);
+    box-shadow: var(--lift), var(--rim);
+  }
+  .btn-danger:not(:disabled, [aria-disabled='true']):hover {
+    background-color: rgb(var(--destructive-hover));
+    transform: translateY(-1px);
+    box-shadow: var(--lift), var(--rim);
+  }
+  .btn-quiet:not(:disabled, [aria-disabled='true']):hover {
+    background-color: rgb(var(--accent));
+  }
+
+  /* Pressed: sink. */
+  .btn-main:not(:disabled, [aria-disabled='true']):active {
+    background-color: rgb(var(--primary-active));
+    transform: translateY(1px);
+    box-shadow: var(--rim);
+  }
+  .btn-secondary:not(:disabled, [aria-disabled='true']):active {
+    background-color: rgb(var(--secondary-active));
+    transform: translateY(1px);
+    box-shadow: var(--rim);
+  }
+  .btn-danger:not(:disabled, [aria-disabled='true']):active {
+    background-color: rgb(var(--destructive-active));
+    transform: translateY(1px);
+    box-shadow: var(--rim);
+  }
+  .btn-quiet:not(:disabled, [aria-disabled='true']):active {
+    background-color: rgb(var(--accent));
+    transform: translateY(1px);
+  }
+
+  /* Keyboard focus: the filled main button shows its own deep cyan edge;
+     every other button a 2px ring, 2px out. */
+  .btn-main:focus-visible {
+    border-color: rgb(var(--brand-deep-cyan));
+    outline: 2px solid transparent;
+  }
+  /* On a dark band the deep cyan edge is under 3:1 against the band, so
+     there the main button takes the ring as well, in the band's light cyan. */
+  .on-band .btn-main:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+  .btn-secondary:focus-visible,
+  .btn-danger:focus-visible,
+  .btn-quiet:focus-visible,
+  .btn-link:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Fields: glass, with the label inside the field until the field has focus
+     or a value, when it moves onto the top edge. The input needs
+     placeholder=" " (one space) so :placeholder-shown tracks emptiness. */
+  .field {
+    position: relative;
+    display: block;
+  }
+  .field-input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--radius);
+    background-color: var(--glass);
+    color: rgb(var(--accent-foreground));
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-hi);
+    outline: 2px solid transparent;
+    transition:
+      border-color 0.15s var(--control-ease),
+      box-shadow 0.15s var(--control-ease),
+      background-color 0.15s var(--control-ease);
+  }
+  .field-input:hover {
+    border-color: rgb(var(--control-soft));
+  }
+  .field-input:focus-visible {
+    border-color: rgb(var(--ring));
+    box-shadow: 0 0 0 3px var(--halo);
+  }
+  .field-input[aria-invalid='true'],
+  .field-input:not(:placeholder-shown):invalid {
+    border-color: rgb(var(--error));
+  }
+  .field-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .field-label {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 9px;
+    top: 22px;
+    max-width: calc(100% - 18px);
+    padding: 0 4px;
+    border-radius: var(--radius-inner);
+    overflow: hidden;
+    color: rgb(var(--control-soft));
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition:
+      top 0.15s var(--control-ease),
+      font-size 0.15s var(--control-ease),
+      color 0.15s var(--control-ease);
+  }
+  .field:focus-within .field-label,
+  .field:has(.field-input:not(:placeholder-shown)) .field-label {
+    top: 0;
+    background-color: rgb(var(--secondary));
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .field:focus-within .field-label {
+    color: rgb(var(--ring));
+  }
+
+  /* A native select with the field's look and a Lucide chevron beside it
+     (the chevron is drawn by the template). */
+  .select {
+    appearance: none;
+    min-height: 36px;
+    padding-inline: 12px 34px;
+    border: 1.5px solid var(--field-line);
+    border-radius: var(--radius);
+    background-color: var(--glass);
+    color: rgb(var(--accent-foreground));
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: start;
+    cursor: pointer;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-hi);
+    outline: 2px solid transparent;
+    transition:
+      border-color 0.15s var(--control-ease),
+      box-shadow 0.15s var(--control-ease);
+  }
+  .select:hover {
+    border-color: rgb(var(--control-soft));
+  }
+  .select:focus-visible {
+    border-color: rgb(var(--ring));
+    box-shadow: 0 0 0 3px var(--halo);
+  }
+  .select > option {
+    background-color: rgb(var(--secondary));
+    color: rgb(var(--accent-foreground));
+  }
+  .select-chevron {
+    pointer-events: none;
+    width: 16px;
+    height: 16px;
+    color: rgb(var(--control-soft));
+  }
+
+  /* Menus not attached to a field (the header and footer menus, the theme
+     menu): a glass list with 8px corners and a glass edge; each row has 4px
+     corners and takes a cyan tint under the pointer or keyboard focus. */
+  .menu {
+    display: grid;
+    gap: 2px;
+    padding: 5px;
+    border: 1.5px solid var(--menu-line);
+    border-radius: var(--radius);
+    background-color: var(--glass-strong);
+    color: rgb(var(--accent-foreground));
+    -webkit-backdrop-filter: var(--menu-blur);
+    backdrop-filter: var(--menu-blur);
+    box-shadow: var(--glass-hi);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: var(--radius-inner);
+    color: rgb(var(--accent-foreground));
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.2;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s var(--control-ease);
+  }
+  .menu-item:hover,
+  .menu-item:focus-visible {
+    background-color: var(--menu-over);
+  }
+  .menu-item:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: -2px;
+  }
+  .menu-item[aria-checked='true'] {
+    font-weight: 600;
+  }
+
+  /* A tick draws itself like a pen line when its row is chosen. The path
+     carries pathLength="1". */
+  .tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.25s var(--control-ease);
+  }
+  [aria-checked='true'] > .tick path,
+  [aria-selected='true'] > .tick path {
+    stroke-dashoffset: 0;
+  }
+
+  /* The segmented control: two or three short choices (Monthly / Annual). */
+  .seg {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1.5px solid rgb(var(--input));
+    border-radius: var(--radius);
+    background-color: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .seg-option {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-inner);
+    background-color: transparent;
+    color: rgb(var(--accent-foreground));
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.15s var(--control-ease),
+      color 0.15s var(--control-ease);
+  }
+  .seg-option:hover {
+    background-color: rgb(var(--accent));
+  }
+  .seg-option[aria-pressed='true'] {
+    background-color: rgb(var(--primary));
+    color: rgb(var(--primary-foreground));
+  }
+  .seg-option:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Chips: a choice among many, or a link set as a tag. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1.5px solid var(--chip-line);
+    border-radius: var(--radius);
+    background-color: var(--glass);
+    color: rgb(var(--accent-foreground));
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    transition:
+      background-color 0.15s var(--control-ease),
+      border-color 0.15s var(--control-ease),
+      color 0.15s var(--control-ease);
+  }
+  .chip:hover {
+    border-color: rgb(var(--primary-edge));
+  }
+  .chip[aria-pressed='true'] {
+    border-color: rgb(var(--primary-edge));
+    background-color: var(--wash);
+    color: rgb(var(--chip-ink));
+    font-weight: 600;
+  }
+  .chip:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Forced colours (Windows contrast themes): a chosen segment or chip takes
+     the system highlight, since the theme removes the cyan that marks it. */
+  @media (forced-colors: active) {
+    .seg-option[aria-pressed='true'],
+    .chip[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  /* A control set out of sight with the hidden attribute stays out of sight:
+     the display each control sets above would otherwise win over it. */
+  :is(.btn, .select, .menu, .menu-item, .seg, .chip)[hidden] {
+    display: none;
+  }
+
+  /* Reduced motion: nothing moves or fades; every state still shows. */
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .field-input,
+    .field-label,
+    .select,
+    .menu-item,
+    .tick path,
+    .seg-option,
+    .chip {
+      transition: none !important;
+    }
+    .btn {
+      transform: none !important;
+    }
   }
 }

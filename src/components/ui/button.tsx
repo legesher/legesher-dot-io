@@ -3,40 +3,36 @@ import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
-const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
-  {
-    variants: {
-      variant: {
-        // The site's buttons bring their own ground (primary-button,
-        // secondary-button, yellow-button in globals.css, or a plan colour);
-        // this sets the text on it.
-        default:
-          "text-primary-foreground shadow",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        // The edge takes the text colour, and the ground clears on hover, as
-        // the outline button always has here.
-        outline:
-          "border border-current bg-background shadow-sm hover:bg-transparent hover:text-inherit",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-10 px-8",
-        icon: "h-9 w-9",
-      },
+// The site's buttons (CORE-3258). The look lives in globals.css: .btn is the
+// shape, size and motion, and each variant is one colour of the same recipe.
+// default is the main action (brand cyan, dark text); secondary and outline
+// are the white face with an ink edge; destructive is Delete, the only coral
+// button; ghost is a quiet button with no face until the pointer is over it.
+// whitespace-nowrap stays as a class: src/lib/button-rows.test.ts finds the
+// rows of button links by it.
+const buttonVariants = cva("btn whitespace-nowrap", {
+  variants: {
+    variant: {
+      default: "btn-main",
+      secondary: "btn-secondary",
+      outline: "btn-secondary",
+      destructive: "btn-danger",
+      ghost: "btn-quiet",
+      link: "btn-link",
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
+    // Buttons are 44px tall and small ones 36px; an icon button is square.
+    size: {
+      default: "",
+      lg: "",
+      sm: "btn-sm",
+      icon: "btn-icon",
     },
-  }
-)
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "default",
+  },
+})
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,

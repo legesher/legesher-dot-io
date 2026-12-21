@@ -24,16 +24,15 @@ import '@/styles/globals.css';
              would widen every CTA to the full column instead of sizing it to
              its label. Set once here so it holds for CTAs added later. -->
         <div class="flex flex-col sm:flex-row items-start gap-4">
-          <ButtonLink href="#newsletter" variant="default" size="lg" class="secondary-button">
+          <ButtonLink href="#newsletter" variant="secondary" size="lg">
             Get Updates
           </ButtonLink>
           <ButtonLink
             href={LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
-            variant="default"
+            variant="secondary"
             size="lg"
-            class="primary-button"
           >
             View on GitHub
           </ButtonLink>
@@ -61,7 +60,7 @@ import '@/styles/globals.css';
 <div class="relative">
   <div class="container relative pt-20 sm:pt-24 lg:pt-32">
     <div class="mx-auto max-w-2xl lg:max-w-4xl lg:px-12">
-      <h1 class="font-display text-5xl font-bold tracking-tighter text-primary sm:text-7xl">
+      <h1 class="font-display text-5xl font-bold tracking-tighter text-ink sm:text-7xl">
         <span class="block text-center">Code in</span>
         <div class="flex justify-center items-center min-h-[1.5em]">
           <span class="bg-gradient-to-r from-brand-coral to-brand-background-coral bg-clip-text text-transparent pb-1 language-cycler w-[300px]"></span>
@@ -78,16 +77,15 @@ import '@/styles/globals.css';
            377px; with it the second button wraps under the first
            (src/lib/button-rows.test.ts). -->
       <div class="mt-8 flex flex-wrap justify-center gap-4">
-        <ButtonLink href="#newsletter" variant="default" size="lg" class="primary-button">
+        <ButtonLink href="#newsletter" variant="default" size="lg">
           Join our Newsletter
         </ButtonLink>
         <ButtonLink
           href={LINKS.github}
           target="_blank"
           rel="noopener noreferrer"
-          variant="outline"
+          variant="secondary"
           size="lg"
-          class="outline-button"
         >
           View on GitHub
         </ButtonLink>

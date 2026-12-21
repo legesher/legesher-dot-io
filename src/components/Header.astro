@@ -2,6 +2,14 @@
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 
+interface Props {
+  // The home page: the bar sits over the hero's cyan gradient, where a cyan
+  // main button blends into the background, so Get Started is drawn as a
+  // secondary button there, in the wide header and the phone menu alike.
+  overHero?: boolean;
+}
+const { overHero = false } = Astro.props;
+
 // The header, on every page: the Products menu (the tools), the Solutions menu
 // (who it is for), Pricing, the Resources menu (things to read), Login and
 // Get Started; a link to a page this build does not
@@ -17,23 +25,25 @@ import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 // fall below 3:1.
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 const focusRing = `rounded-sm ${ring}`;
-const inkRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const summaryReset = 'cursor-pointer list-none [&::-webkit-details-marker]:hidden';
-const navText = 'text-sm font-medium hover:text-primary transition-[color,transform] duration-300';
+const navText = 'text-sm font-medium hover:text-ink transition-[color,transform] duration-300';
 // The page a link points at, so it can say it is the current one.
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = liveHeader(builtPages());
 const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
-// The two account buttons. The filled one (Get Started) is the site's coral
-// with the dark action text (about 6:1); its focus ring is drawn in the ink,
-// not its own text colour, which matches the dark bar. The outlined one
-// (Login) takes the bar's text colour. Neither wraps: at 768px, with all four
-// menu items, the wide header's gaps close to 1rem instead.
-const pill = 'inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-[color,background-color,box-shadow] duration-300';
+// The two account buttons, the site's small buttons (36px; globals.css,
+// CORE-3258). The filled one (Get Started) is the main action, brand cyan
+// with dark text, and shows keyboard focus as its own deep cyan edge. The
+// outlined one (Login) is the secondary; its ring is drawn in its text
+// colour, like every ring on the bar. Neither wraps: at 768px, with all four
+// menu items, the wide header's gaps close to 1rem instead. On the home page
+// both are secondary (overHero, above).
 const buttonClass = {
-  filled: `${pill} border border-transparent bg-gradient-to-r from-brand-coral to-brand-light-coral text-on-action shadow-sm hover:shadow-md ${inkRing}`,
-  outlined: `${pill} border border-current hover:text-primary ${ring}`,
+  filled: 'btn btn-main btn-sm whitespace-nowrap',
+  outlined: `btn btn-secondary btn-sm whitespace-nowrap ${ring}`,
 } as const;
+const accountButton = (button: keyof typeof buttonClass = 'outlined') => buttonClass[overHero ? 'outlined' : button];
+// The menus' lists and rows (globals.css): glass, 8px corners, 4px rows.
 ---
 
 <header class="py-4 fixed w-full top-0 z-50 transition-colors duration-200" id="main-header">
@@ -52,10 +62,10 @@ const buttonClass = {
                   {item.label}
                   <ChevronDown className="h-4 w-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <ul class="absolute start-0 top-full mt-3 min-w-44 whitespace-nowrap rounded-lg border border-hairline bg-surface p-1 shadow-lg">
+                <ul class="menu absolute start-0 top-full mt-3 min-w-44 whitespace-nowrap">
                   {item.links.map((link) => (
                     <li>
-                      <a href={link.href} aria-current={current(link.href)} data-track={link.track} class="block rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">{link.label}</a>
+                      <a href={link.href} aria-current={current(link.href)} data-track={link.track} class="menu-item">{link.label}</a>
                     </li>
                   ))}
                 </ul>
@@ -66,14 +76,14 @@ const buttonClass = {
           ))}
           {HEADER_ACCOUNT.map((link) => (
             <li>
-              <a href={link.href} aria-current={current(link.href)} data-track={link.track} class={link.button ? buttonClass[link.button] : `nav-link ${navText} ${focusRing}`}>{link.label}</a>
+              <a href={link.href} aria-current={current(link.href)} data-track={link.track} class={link.button ? accountButton(link.button) : `nav-link ${navText} ${focusRing}`}>{link.label}</a>
             </li>
           ))}
         </ul>
       </nav>
       <details class="group md:hidden" data-nav-menu>
         <summary
-          class={`inline-flex items-center justify-center p-2 -me-2 transition-colors duration-300 hover:text-primary ${summaryReset} ${focusRing}`}
+          class={`btn btn-quiet btn-icon -me-3 ${summaryReset} ${ring}`}
           aria-label="Menu"
         >
           <Menu className="h-6 w-6 group-open:hidden" aria-hidden="true" />
@@ -101,7 +111,7 @@ const buttonClass = {
             ))}
             <ul class="flex flex-wrap items-center gap-3 py-3">
               {HEADER_ACCOUNT.map((link) => (
-                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={buttonClass[link.button ?? 'outlined']}>{link.label}</a></li>
+                <li><a href={link.href} aria-current={current(link.href)} data-track={link.track} class={accountButton(link.button)}>{link.label}</a></li>
               ))}
             </ul>
           </div>

@@ -66,7 +66,7 @@ const ROW = 'grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 items-center border-t
   <main class="pt-16 pb-20 bg-background print:p-0">
     <section data-legal-hero class="container mx-auto px-4 flex flex-col items-center text-center pt-24 pb-16 md:pt-32 md:pb-24 print:items-start print:text-left print:p-0 print:pb-6">
       <h1 class="font-display text-4xl md:text-6xl font-bold tracking-tight text-ink-strong">{title}</h1>
-      <ButtonLink href={pdfHref(entry.id)} download size="lg" class="secondary-button mt-8 gap-2 print:hidden">
+      <ButtonLink href={pdfHref(entry.id)} download size="lg" variant="secondary" class="mt-8 print:hidden">
         Download PDF
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
       </ButtonLink>
