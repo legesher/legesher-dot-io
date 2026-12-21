@@ -66,10 +66,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The home page says only what is live.** The hero's small line reads "Code in your language", and
   its buttons are "Get Started", which opens the account sign-up, and "View Pricing"; GitHub stays
-  on the lower block's button. The newsletter no longer promises a
-  beta. The feature cards drop features that do not exist and the word "translation" for what
-  Legesher does to code, Innovation names the Legesher Bridge API, and a Research card joins them,
-  three to a row on wide screens.
+  on the lower block's button. The feature cards drop features that do not exist and the word
+  "translation" for what Legesher does to code, Innovation names the Legesher Bridge API, and a
+  Research card joins them, three to a row on wide screens. Each card carries a number and a line
+  drawing in place of its emoji. The newsletter no longer promises a beta, and its hatching egg
+  gives way to a card on a band with the faint keyboard from the Legesher for Education page: light
+  cyan in the light theme, dark in the dark theme.
 - **Links to the contribution repository use its new address.** The pricing FAQ and the Legesher
   for Education page link to `legesher/in-your-language`, renamed from `legesher/language-packs`.
   The words on both pages are unchanged, and the old address redirects.
