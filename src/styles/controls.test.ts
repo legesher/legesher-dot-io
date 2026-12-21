@@ -298,6 +298,20 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
   { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
   { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
 ];
+
+// A page that keeps its own controls until its ticket moves it onto the
+// control look: its built tags (`page`, `tag`) and its template lines
+// (`source`) are left out of the checks. Each entry must still be needed,
+// so it fails once the page has moved and the entry can go.
+const PENDING: { name: string; ticket: string; page: RegExp; tag: RegExp; source: RegExp }[] = [
+  {
+    name: 'the /features page',
+    ticket: 'CORE-3265',
+    page: /^features\//,
+    tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b|\bgroup\/toggle\b|!rounded-none/,
+    source: /^src\/(?:pages\/features\.astro|components\/features\/)/,
+  },
+];
 // A corner utility, with or without variant prefixes (sm:, hover:,
 // data-[ready]:, group-hover/name:, aria-[pressed=true]:), that is
 // a pill, square or 6px: rounded-full, rounded-3xl, rounded-none,
@@ -326,8 +340,17 @@ describe('templates: no pills and no 6px corners', () => {
   it('gives no tag, chip or drawn control a pill or 6px corners', () => {
     const off = templateLines
       .filter(({ line }) => OFF_SCALE.test(line) && !ROUND.some((entry) => entry.match.test(line)))
+      .filter(({ where }) => !PENDING.some((entry) => entry.source.test(where)))
       .map(({ where, line }) => `${where}: ${line.match(OFF_SCALE)?.[1]}`);
     expect(off).toEqual([]);
+  });
+
+  it('still needs every pending page in the templates', () => {
+    for (const entry of PENDING)
+      expect(
+        templateLines.some(({ where, line }) => entry.source.test(where) && OFF_SCALE.test(line) && !ROUND.some((round) => round.match.test(line))),
+        `${entry.name} (${entry.ticket})`,
+      ).toBe(true);
   });
 
   it('still finds every round artwork entry', () => {
@@ -392,21 +415,33 @@ built('controls on every built page (needs npm run build)', () => {
     for (const file of pages) expect(controls(html(file)).length, file).toBeGreaterThan(0);
   });
 
+  // What is wrong with one control: not a site control and not in the
+  // ledger, or a site control with a corner utility of its own.
+  const problemsOf = (tag: string): string[] => {
+    const classes = classesOf(tag);
+    const own = classes.filter((cls) => CONTROL_CLASSES.includes(cls));
+    if (own.length === 0 && !LEDGER.some((entry) => entry.match.test(tag))) return [`not a site control: ${tag}`];
+    if (own.length === 0) return [];
+    const corners = classes.filter((cls) => CORNER.test(cls));
+    return corners.length ? [`${corners.join(' ')} on ${tag}`] : [];
+  };
+  const isPending = (file: string, tag: string) => PENDING.some((entry) => entry.page.test(file) && entry.tag.test(tag));
+
   it.each(pages)('%s: every control is one of the site controls, with no corner of its own', (file) => {
-    const problems = controls(html(file)).flatMap((tag) => {
-      const classes = classesOf(tag);
-      const own = classes.filter((cls) => CONTROL_CLASSES.includes(cls));
-      if (own.length === 0 && !LEDGER.some((entry) => entry.match.test(tag))) return [`not a site control: ${tag}`];
-      if (own.length === 0) return [];
-      const corners = classes.filter((cls) => CORNER.test(cls));
-      return corners.length ? [`${corners.join(' ')} on ${tag}`] : [];
-    });
+    const problems = controls(html(file)).flatMap((tag) => (isPending(file, tag) ? [] : problemsOf(tag)));
     expect(problems).toEqual([]);
   });
 
   it('still finds every ledger entry', () => {
     const all = pages.map(html).join('\n');
     for (const entry of LEDGER) expect(all, `${entry.name}: ${entry.why}`).toMatch(entry.match);
+  });
+
+  it('still needs every pending page on the built site', () => {
+    for (const entry of PENDING) {
+      const tags = pages.filter((file) => entry.page.test(file)).flatMap((file) => controls(html(file)));
+      expect(tags.some((tag) => entry.tag.test(tag) && problemsOf(tag).length > 0), `${entry.name} (${entry.ticket})`).toBe(true);
+    }
   });
 
   // The plan steps keep their row corners at the control's 8px.

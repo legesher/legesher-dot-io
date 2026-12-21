@@ -111,8 +111,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  29 passed (29)` then `      Tests  1333 passed (1333)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  24 passed | 5 skipped (29)` then `      Tests  906 passed | 146 skipped (1052)`
+- `npm test`: ` Test Files  30 passed (30)` then `      Tests  1415 passed (1415)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  25 passed | 5 skipped (30)` then `      Tests  957 passed | 150 skipped (1107)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -192,7 +192,9 @@ Facts behind those commands:
   reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
   each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named
   ledger, and no control may carry a `rounded*` utility. In every template, no pill, square or 6px
-  corner utility, with or without a variant prefix, except the round artwork it names. It reads
+  corner utility, with or without a variant prefix, except the round artwork it names. A page in
+  its pending ledger (each entry cites a ticket) is left out until it moves, and the entry fails once
+  it is no longer needed. It reads
   source and markup, so a colour or layout change still needs a browser look in light and dark.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in
