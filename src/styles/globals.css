@@ -387,7 +387,7 @@
 /* Controls on a band. The code windows and the charcoal bands are dark in
    both themes, so a control on one takes the dark control tokens whatever the
    theme: the same declarations as the dark blocks above, by contract
-   (src/styles/theme-tokens.test.ts). */
+   (src/styles/controls.test.ts). */
 .on-band {
   color-scheme: dark;
   --primary: 108 197 224;
@@ -459,13 +459,18 @@
     --menu-blur: none;
   }
 }
-/* More contrast: no top light on the buttons. */
+/* More contrast: no top light on the buttons, and the glass edges of
+   fields, chips and menus take the solid field edge, 3:1 or more on the
+   surface in every theme. */
 @media (prefers-contrast: more) {
   :root,
   :root:not([data-theme='light']),
   :root[data-theme='dark'],
   .on-band {
     --top-light: none;
+    --field-line: rgb(var(--input));
+    --chip-line: rgb(var(--input));
+    --menu-line: rgb(var(--input));
   }
 }
 
@@ -756,42 +761,42 @@ pre, code {
   }
 
   /* Under the pointer: lift. */
-  .btn-main:not(:disabled):hover {
+  .btn-main:not(:disabled, [aria-disabled='true']):hover {
     background-color: rgb(var(--primary-hover));
     transform: translateY(-1px);
     box-shadow: var(--lift-main), var(--rim);
   }
-  .btn-secondary:not(:disabled):hover {
+  .btn-secondary:not(:disabled, [aria-disabled='true']):hover {
     background-color: rgb(var(--secondary-hover));
     transform: translateY(-1px);
     box-shadow: var(--lift), var(--rim);
   }
-  .btn-danger:not(:disabled):hover {
+  .btn-danger:not(:disabled, [aria-disabled='true']):hover {
     background-color: rgb(var(--destructive-hover));
     transform: translateY(-1px);
     box-shadow: var(--lift), var(--rim);
   }
-  .btn-quiet:not(:disabled):hover {
+  .btn-quiet:not(:disabled, [aria-disabled='true']):hover {
     background-color: rgb(var(--accent));
   }
 
   /* Pressed: sink. */
-  .btn-main:not(:disabled):active {
+  .btn-main:not(:disabled, [aria-disabled='true']):active {
     background-color: rgb(var(--primary-active));
     transform: translateY(1px);
     box-shadow: var(--rim);
   }
-  .btn-secondary:not(:disabled):active {
+  .btn-secondary:not(:disabled, [aria-disabled='true']):active {
     background-color: rgb(var(--secondary-active));
     transform: translateY(1px);
     box-shadow: var(--rim);
   }
-  .btn-danger:not(:disabled):active {
+  .btn-danger:not(:disabled, [aria-disabled='true']):active {
     background-color: rgb(var(--destructive-active));
     transform: translateY(1px);
     box-shadow: var(--rim);
   }
-  .btn-quiet:not(:disabled):active {
+  .btn-quiet:not(:disabled, [aria-disabled='true']):active {
     background-color: rgb(var(--accent));
     transform: translateY(1px);
   }
@@ -801,6 +806,12 @@ pre, code {
   .btn-main:focus-visible {
     border-color: rgb(var(--brand-deep-cyan));
     outline: 2px solid transparent;
+  }
+  /* On a dark band the deep cyan edge is under 3:1 against the band, so
+     there the main button takes the ring as well, in the band's light cyan. */
+  .on-band .btn-main:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
   }
   .btn-secondary:focus-visible,
   .btn-danger:focus-visible,

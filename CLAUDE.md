@@ -185,12 +185,15 @@ Facts behind those commands:
   label still overflows) and does not see buttons wrapped in another element, `<button>`s or
   `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
-  a piece inside one (no other corner on a control class in `globals.css`), the main action painted
-  from `--primary` as the brand cyan with dark text in light, dark and on a band, coral only on
-  Delete, and the reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every
-  built page each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in
-  its named ledger, and no control may carry a `rounded*` utility. It reads source and markup, so a
-  colour or layout change still needs a browser look in light and dark.
+  a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
+  button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with
+  dark text in light, dark and on a band, coral only on Delete, the main button's focus (its deep
+  cyan edge, a transparent outline for forced colours, and the ring on a dark band), and the
+  reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
+  each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named
+  ledger, and no control may carry a `rounded*` utility. In every template, no pill, square or 6px
+  corner utility, with or without a variant prefix, except the round artwork it names. It reads
+  source and markup, so a colour or layout change still needs a browser look in light and dark.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in
   `<body>` after the content, and that a build without the key names PostHog nowhere, in a script or

@@ -25,6 +25,8 @@ const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
 interface Rule {
   selectors: string[];
   declarations: Map<string, string>;
+  /** The utilities its @apply lines pull in. */
+  applied: string[];
 }
 
 function splitTop(text: string, separator: string): string[] {
@@ -51,6 +53,9 @@ const rules: Rule[] = Array.from(code.matchAll(/([^{}]+)\{([^{}]*)\}/g), (match)
       .filter((d) => d.includes(':') && !d.startsWith('@'))
       .map((d) => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()] as [string, string]),
   ),
+  applied: splitTop(match[2], ';')
+    .filter((d) => d.startsWith('@apply'))
+    .flatMap((d) => d.slice('@apply'.length).trim().split(/\s+/)),
 }));
 
 // The declarations of every rule whose selector list is exactly `selector`,
@@ -88,13 +93,30 @@ const pinnedDark = block(":root[data-theme='dark']");
 const onBand = block('.on-band');
 const THEMES = { light: lightBlock, 'device dark': deviceDark, 'pinned dark': pinnedDark, 'on a band': onBand } as const;
 
+// WCAG contrast between two "r g b" token values.
+function contrast(a: string, b: string): number {
+  const luminance = (rgb: string) => {
+    const [r, g, bl] = rgb.split(' ').map((c) => {
+      const s = Number(c) / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
 // Each control's own class, and the corner it must keep.
 const OUTER = ['btn', 'field-input', 'select', 'menu', 'seg', 'chip'];
 const INNER = ['menu-item', 'seg-option', 'field-label'];
 const CONTROL_CLASSES = [...OUTER, ...INNER];
 
-// A selector names a control class when it carries it as a whole class.
-const names = (selector: string, cls: string) => new RegExp(`\\.${cls}(?![\\w-])`).test(selector);
+// A selector names a control class when it carries it as a whole class. For
+// .btn that includes its variants (.btn-main, .btn-secondary, .btn-sm and the
+// rest), which are only ever used beside it.
+const BTN_VARIANT = /\.btn-(?:main|secondary|danger|quiet|link|sm|icon)(?![\w-])/;
+const names = (selector: string, cls: string) =>
+  new RegExp(`\\.${cls}(?![\\w-])`).test(selector) || (cls === 'btn' && BTN_VARIANT.test(selector));
 
 describe('globals.css: control corners', () => {
   it('sets the corner tokens: 8px for a control, 4px for a piece inside one', () => {
@@ -119,6 +141,20 @@ describe('globals.css: control corners', () => {
       .flatMap((r) => [...r.declarations].filter(([name]) => /^border(?:-[a-z]+)*-radius$/.test(name)).map(([name, value]) => `${r.selectors.join(', ')} { ${name}: ${value} }`))
       .filter((d) => !d.endsWith(`border-radius: ${expected} }`));
     expect(corners).toEqual([]);
+  });
+
+  // An @apply line is how the old square buttons were made
+  // (`@apply ... !rounded-none`), so no rule that names a control may pull
+  // in a corner utility of any size or variant.
+  it.each(CONTROL_CLASSES)('no @apply gives .%s a corner utility', (cls) => {
+    const applied = rules
+      .filter((r) => r.selectors.some((s) => names(s, cls)))
+      .flatMap((r) => r.applied.filter((u) => /(?:^|:)!?rounded(?:-|$)/.test(u)).map((u) => `${r.selectors.join(', ')} { @apply ${u} }`));
+    expect(applied).toEqual([]);
+  });
+
+  it('reads the @apply lines, so the check above is not vacuous', () => {
+    expect(rules.some((r) => r.applied.includes('rounded-xl'))).toBe(true);
   });
 });
 
@@ -145,8 +181,8 @@ describe('globals.css: the main action is the brand cyan', () => {
   it('paints the main button, and the chosen segment, from --primary', () => {
     expect(rule('.btn-main').get('background-color')).toBe('rgb(var(--primary))');
     expect(rule('.btn-main').get('color')).toBe('rgb(var(--primary-foreground))');
-    expect(rule('.btn-main:not(:disabled):hover').get('background-color')).toBe('rgb(var(--primary-hover))');
-    expect(rule('.btn-main:not(:disabled):active').get('background-color')).toBe('rgb(var(--primary-active))');
+    expect(rule(".btn-main:not(:disabled, [aria-disabled='true']):hover").get('background-color')).toBe('rgb(var(--primary-hover))');
+    expect(rule(".btn-main:not(:disabled, [aria-disabled='true']):active").get('background-color')).toBe('rgb(var(--primary-active))');
     expect(rule(".seg-option[aria-pressed='true']").get('background-color')).toBe('rgb(var(--primary))');
   });
 
@@ -168,6 +204,27 @@ describe('globals.css: the main action is the brand cyan', () => {
     expect(ring?.selectors).toEqual(expect.arrayContaining(['.btn-danger:focus-visible', '.btn-quiet:focus-visible']));
     expect(ring?.declarations.get('outline')).toBe('2px solid rgb(var(--ring))');
     expect(ring?.declarations.get('outline-offset')).toBe('2px');
+  });
+
+  // Forced colours paint a transparent outline in the system colour, so the
+  // main button keeps one: `outline: none` would leave its focus invisible there.
+  it("keeps a transparent outline on the main button's focus, for forced colours", () => {
+    expect(rule('.btn-main:focus-visible').get('outline')).toBe('2px solid transparent');
+  });
+
+  // The deep cyan edge is under 3:1 against a dark band, so on a band the main
+  // button takes the ring too, in a colour that reaches 3:1 against the band.
+  it('rings the main button on a dark band, at 3:1 or more against the band', () => {
+    const ringed = rule('.on-band .btn-main:focus-visible');
+    expect(ringed.get('outline')).toBe('2px solid rgb(var(--ring))');
+    expect(ringed.get('outline-offset')).toBe('2px');
+    for (const band of ['--band', '--band-panel']) expect(contrast(onBand.get('--ring')!, fixed.get(band)!), band).toBeGreaterThanOrEqual(3);
+  });
+
+  it('does not lift or sink a button marked aria-disabled', () => {
+    for (const cls of ['btn-main', 'btn-secondary', 'btn-danger', 'btn-quiet'])
+      for (const state of ['hover', 'active'])
+        expect(rules.filter((r) => r.selectors.some((s) => s.startsWith(`.${cls}:`) && s.endsWith(`:${state}`))).flatMap((r) => r.selectors).filter((s) => !s.includes("[aria-disabled='true']")), `${cls}:${state}`).toEqual([]);
   });
 });
 
@@ -209,12 +266,22 @@ describe('globals.css: motion and the fallbacks', () => {
     expect(start).toBeGreaterThan(-1);
     const body = code.slice(start, code.indexOf('}', start));
     for (const selector of [':root', ":root:not([data-theme='light'])", ":root[data-theme='dark']", '.on-band']) expect(body).toContain(selector);
-    for (const line of ['--glass: rgb(var(--secondary))', '--field-line: rgb(var(--input))', '--chip-line: rgb(var(--chip-edge))', '--glass-blur: none', '--menu-blur: none']) expect(body).toContain(line);
+    for (const line of ['--glass: rgb(var(--secondary))', '--glass-strong: rgb(var(--secondary))', '--field-line: rgb(var(--input))', '--chip-line: rgb(var(--chip-edge))', '--menu-line: rgb(var(--border))', '--glass-blur: none', '--menu-blur: none']) expect(body).toContain(line);
   });
 
   it('drops the top light on buttons under more contrast', () => {
     const start = code.indexOf('@media (prefers-contrast: more)');
     expect(code.slice(start, code.indexOf('}', start))).toContain('--top-light: none');
+  });
+
+  // The glass edges are near the surface colour by design; under more
+  // contrast fields, chips and menus take the solid field edge instead.
+  it('gives fields, chips and menus a 3:1 edge under more contrast, in every theme and on the bands', () => {
+    const start = code.indexOf('@media (prefers-contrast: more)');
+    const body = code.slice(start, code.indexOf('}', start));
+    for (const selector of [':root', ":root:not([data-theme='light'])", ":root[data-theme='dark']", '.on-band']) expect(body).toContain(selector);
+    for (const line of ['--field-line: rgb(var(--input))', '--chip-line: rgb(var(--input))', '--menu-line: rgb(var(--input))']) expect(body).toContain(line);
+    for (const [theme, tokens] of Object.entries(THEMES)) expect(contrast(tokens.get('--input')!, tokens.get('--secondary')!), theme).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -231,9 +298,11 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
   { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
   { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
 ];
-// A corner utility without a variant prefix that is a pill or 6px:
-// rounded-full, rounded-md, rounded-t-md, rounded-[5px] and the like.
-const OFF_SCALE = /(?:^|[\s"'`{])!?(rounded(?:-[setblr]{1,2})?-(?:full|md|\[[^\]]+\]))(?=[\s"'`};]|$)/;
+// A corner utility, with or without a variant prefix (sm:, hover:), that is
+// a pill, square or 6px: rounded-full, rounded-3xl, rounded-none,
+// rounded-md, rounded-t-md, rounded-[5px] and the like. rounded-xl and
+// rounded-2xl are the cards' corners.
+const OFF_SCALE = /(?:^|[\s"'`{])(?:[\w-]+:)*!?(rounded(?:-[setblr]{1,2})?-(?:full|3xl|none|md|\[[^\]]+\]))(?=[\s"'`};]|$)/;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
