@@ -573,6 +573,8 @@ suite('the built /pricing page (needs npm run build)', () => {
     const tag = main.slice(main.lastIndexOf('<a', at), main.indexOf('</a>', at));
     expect(tag).toMatch(/href="\/features"/);
     expect(textOf(tag)).toBe(SEE_FEATURES.label);
+    // The last word and the arrow share one unbreakable run, so the arrow never wraps alone.
+    expect(tag).toMatch(new RegExp(`<span class="whitespace-nowrap"[^>]*>${SEE_FEATURES.label.split(' ').at(-1)}<svg\\b`));
     expect(main.match(/href="\/features"/g)).toHaveLength(1);
     expect(['features/index.html', 'features.html'].some((path) => existsSync(join(output, path)))).toBe(true);
   });

@@ -24,7 +24,7 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation', 'Research']],
@@ -43,7 +43,7 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams', 'Pricing']],
       ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
@@ -112,7 +112,7 @@ describe('the Products menu', () => {
   it('links the product pages under /products/, then the features overview', () => {
     expect(links.length).toBeGreaterThan(1);
     for (const link of links.slice(0, -1)) expect(link.href, link.label).toMatch(/^\/products\/[^/]+$/);
-    expect(links.at(-1)).toEqual({ href: '/features', label: 'Features' });
+    expect(links.at(-1)).toEqual({ href: '/features', label: 'All Features' });
   });
 
   it('lists its links in the order of the footer\'s Products group', () => {

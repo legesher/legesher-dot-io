@@ -259,9 +259,9 @@ export const LEAD_IN = LEAD_IN_LINES.join(' ');
 
 /**
  * The link under the plan steps on to /features, where each plan's features
- * play on the same file (21 Dec 2026).
+ * play on the same file, in the decided words (22 Dec 2026).
  */
-export const SEE_FEATURES = { href: '/features', label: 'Explore every feature, plan by plan' } as const;
+export const SEE_FEATURES = { href: '/features', label: 'Explore the features in your language' } as const;
 
 /**
  * The page's subtitle, under the headline, in the decided words (3 Dec 2026).
