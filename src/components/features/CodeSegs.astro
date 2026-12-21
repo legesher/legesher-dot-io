@@ -1,0 +1,48 @@
+---
+// One line of code as pieces. A word the view highlights is a button that opens
+// its feature's pop-up; every localized word carries its English, for the slide
+// between English and the chosen language.
+import type { Seg } from '@/lib/features/model';
+import { groupBySlug, languageOf } from '@/lib/features/model';
+import type { PlanKey } from '@/lib/plan-steps';
+
+interface Props {
+  segs: Seg[];
+  language: string;
+  /** plan: words in their plan's colour. focus: the focused features solid, the rest plain. */
+  mode: 'plan' | 'focus';
+  focus?: string | readonly string[];
+  /** In plan mode, highlight only this plan's words; the others read localized and plain. */
+  highlight?: PlanKey;
+}
+
+const { segs, language, mode, focus, highlight } = Astro.props;
+const SYNTAX: Record<string, string> = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-band-muted',
+  op: 'text-syntax-op',
+  plain: '',
+};
+const english = languageOf(language).english;
+/** In a right-to-left file a word takes part in its line's order: a <bdi> or a <button> would set it apart as one
+    neutral piece, and the line would read left to right round it. */
+const rtl = languageOf(language).dir === 'rtl';
+const Word = rtl ? 'span' : 'bdi';
+/** A string or a comment is one piece in its own direction even there, so an English docstring keeps its full stop
+    at its end and a comment its # at its start. */
+const whole = (seg: Seg) => rtl && (seg.syn === 'string' || seg.syn === 'comment');
+const focused = (group: string) => (Array.isArray(focus) ? focus.includes(group) : focus === group);
+const lit = (seg: Seg) => !!seg.token && seg.token.state === 'on' && (mode === 'plan' ? !highlight || seg.token.plan === highlight : focused(seg.token.group));
+const noteOf = (seg: Seg) => (seg.token!.state === 'missing' ? `This example has no ${groupBySlug(seg.token!.group).name.toLowerCase()} words in ${english}.` : '');
+const swap = (seg: Seg) => (seg.token && seg.token.en !== seg.text ? { 'data-local': seg.text, 'data-en': seg.token.en } : {});
+---
+
+{segs.map((seg) => lit(seg) ? (
+  rtl
+    ? <span role="button" tabindex="0" class:list={['ft-tok ft-plan', SYNTAX[seg.syn]]} data-mode={mode} data-plan={seg.token!.plan} data-cat={seg.token!.cat} data-group={seg.token!.group} data-state={seg.token!.state} data-written={seg.text === seg.token!.written ? '' : seg.token!.written} data-note={noteOf(seg)} data-pop>{whole(seg) ? <bdi lang={language} {...swap(seg)}>{seg.text}</bdi> : <span lang={language} {...swap(seg)}>{seg.text}</span>}</span>
+    : <button type="button" class:list={['ft-tok ft-plan', SYNTAX[seg.syn]]} data-mode={mode} data-plan={seg.token!.plan} data-cat={seg.token!.cat} data-group={seg.token!.group} data-state={seg.token!.state} data-written={seg.text === seg.token!.written ? '' : seg.token!.written} data-note={noteOf(seg)} data-pop><bdi lang={language} {...swap(seg)}>{seg.text}</bdi></button>
+) : seg.token ? (whole(seg) ? <bdi class={SYNTAX[seg.syn] || undefined} lang={language} {...swap(seg)}>{seg.text}</bdi> : <Word class={SYNTAX[seg.syn] || undefined} lang={language} {...swap(seg)}>{seg.text}</Word>) : whole(seg) ? <bdi class={SYNTAX[seg.syn] || undefined}>{seg.text}</bdi> : <span class={SYNTAX[seg.syn] || undefined}>{seg.text}</span>)}

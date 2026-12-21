@@ -1,0 +1,233 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { stripTags } from '../html-text';
+import type { Category, PlanKey } from '../plan-steps';
+import { RECORDING, SOURCE_LANGUAGE } from './example';
+import { NATIVE_DIGITS, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
+import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PLAN_ORDER, digitsInto, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
+
+// Guards for /features (src/pages/features.astro). The page shows one Python
+// file on each plan, in each of its languages, and the error the published CLI
+// printed when the file ran. These hold it to four things: every word a plan
+// localizes reads in every page language, the error each plan shows quotes
+// the file as that plan writes it, numbers convert between the scripts that
+// have digits of their own and the ones that write 0 to 9, and the built page
+// is one state engine whose switches all name a state it can reach.
+
+const root = join(import.meta.dirname, '..', '..', '..');
+const read = (...path: string[]) => readFileSync(join(root, ...path), 'utf-8');
+
+const OTHER_LANGUAGES = PAGE_LANGUAGES.filter((code) => code !== SOURCE_LANGUAGE);
+const PAID: readonly PlanKey[] = PLAN_ORDER.filter((plan) => plan !== 'community');
+const PACKS = PACK_CATEGORIES as readonly string[];
+
+/** A plan's own-code categories: what it localizes beyond the Language Packs and the digits. */
+const ownCode = (plan: PlanKey): Category[] => onAt(plan).filter((category) => !PACKS.includes(category) && category !== 'dg');
+
+/**
+ * The script of each page language not written in Latin letters, to tell its words from English ones. A Spanish
+ * word can match the English one (total, base), so Spanish is held to the state alone.
+ */
+const SCRIPT: Record<string, RegExp> = {
+  hi: /[\u0900-\u097F]/,
+  ar: /[\u0600-\u06FF]/,
+  am: /[\u1200-\u137F]/,
+};
+
+describe('the recording (npm run record:features)', () => {
+  it('was made from the pinned CLI and Python, by the recorder', () => {
+    expect(RECORDING.recorded.cli).toBe(`legesher ${VERSION}`);
+    expect(RECORDING.recorded.python.startsWith(`${PYTHON}.`), RECORDING.recorded.python).toBe(true);
+    expect(RECORDING.recorded.script).toBe('scripts/record-feature-example.mjs');
+  });
+
+  it('holds every recorded language and no other, each with its digits run only where its script has digits', () => {
+    expect(Object.keys(RECORDING.languages)).toEqual([...RECORDED_LANGUAGES]);
+    for (const code of RECORDED_LANGUAGES) {
+      const runs = RECORDING.languages[code];
+      expect(runs.localize.command, code).toBe(localizeCommand(code));
+      expect(runs.mistake?.command, code).toBe(runCommand(code));
+      expect(runs.digits?.command, code).toBe(code in NATIVE_DIGITS ? runCommand(code) : undefined);
+    }
+  });
+
+  // The error the terminal shows: each run with the mistake exits 1 through
+  // the two lines the error steps name, ending on adding an int and a str.
+  it.each(PAGE_LANGUAGES)('%s: the run with the mistake fails the way the page says', (code) => {
+    const run = code === SOURCE_LANGUAGE ? RECORDING.english.mistake : RECORDING.languages[code].mistake!;
+    expect(run.command).toBe(code === SOURCE_LANGUAGE ? englishRunCommand : runCommand(code));
+    expect(() => checkMistake(run)).not.toThrow();
+  });
+});
+
+describe('the example file on every plan, in every page language', () => {
+  it('has the file as written, then every recorded language, and opens in one of them', () => {
+    expect(PAGE_LANGUAGES).toEqual([SOURCE_LANGUAGE, ...RECORDED_LANGUAGES]);
+    expect(PAGE_LANGUAGES).toContain(OPENING_LANGUAGE);
+  });
+
+  const cases = PAID.flatMap((plan) => OTHER_LANGUAGES.map((code) => [plan, code] as const));
+
+  // A word the example has no version of in a language would show in English
+  // on a page that says the file is in that language.
+  it.each(cases)('%s in %s: every word of your own code the plan localizes reads in the language', (plan, code) => {
+    const own = ownCode(plan);
+    expect(own.length, `${plan} localizes your own code`).toBeGreaterThan(0);
+    const tokens = fileAt(plan, code)
+      .flat()
+      .filter((seg) => seg.token && own.includes(seg.token.cat));
+    expect(tokens.length).toBeGreaterThan(0);
+    for (const seg of tokens) {
+      const token = seg.token!;
+      expect(token.state, `"${token.written}" (${token.cat}) has no word in ${code}`).toBe('on');
+      if (SCRIPT[code]) expect(seg.text, `"${token.written}" (${token.cat}) is left in English in ${code}`).toMatch(SCRIPT[code]);
+    }
+  });
+
+  it.each(PLAN_ORDER.flatMap((plan) => OTHER_LANGUAGES.map((code) => [plan, code] as const)))(
+    '%s in %s: lists each word its features localize once, as the file shows it',
+    (plan, code) => {
+      for (const category of onAt(plan).filter((cat) => cat !== 'dg')) {
+        const pairs = wordsOf(category, plan, code);
+        expect(new Set(pairs.map((pair) => pair.from)).size, `${category}: each word once`).toBe(pairs.length);
+        const shown = new Map(fileAt(plan, code).flat().filter((seg) => seg.token?.cat === category).map((seg) => [seg.token!.written, seg.text]));
+        for (const pair of pairs) expect(pair.to, `${category}: "${pair.from}"`).toBe(shown.get(pair.from));
+      }
+    },
+  );
+});
+
+describe('the error each plan shows', () => {
+  // traceAt checks the quoted lines on Community against what the run printed,
+  // and throws, naming the line, when they differ.
+  it.each(PAGE_LANGUAGES)('%s: Community quotes the file exactly as the recorded run printed it', (code) => {
+    const trace = traceAt('community', code);
+    expect(trace, `no recorded error run in ${code}; run npm run record:features`).toBeDefined();
+    expect(trace!.lines.some((line) => line.kind === 'source')).toBe(true);
+    expect(trace!.lines[trace!.failing], 'the failing line is one of the error').toBeDefined();
+  });
+
+  // Each paid plan's error item outlines the words it adds to the quoted
+  // lines; with none, the item would have nothing to point at.
+  it.each(PAID.flatMap((plan) => OTHER_LANGUAGES.map((code) => [plan, code] as const)))('%s in %s: adds words of its own to the lines the error quotes', (plan, code) => {
+    const words = traceWords(plan, code);
+    expect(words.length).toBeGreaterThan(0);
+    if (SCRIPT[code]) for (const pair of words) expect(pair.to, `"${pair.from}" is left in English`).toMatch(SCRIPT[code]);
+  });
+});
+
+describe('native digits', () => {
+  const digitChars = (code: string) => new Set([...(NATIVE_DIGITS as Record<string, string>)[code]]);
+
+  it('treats as digit languages exactly the recorded languages with digits of their own', () => {
+    expect([...DIGIT_LANGUAGES].sort()).toEqual(Object.keys(NATIVE_DIGITS).filter((code) => (RECORDED_LANGUAGES as readonly string[]).includes(code)).sort());
+    expect(DIGIT_LANGUAGES.length).toBeGreaterThan(0);
+  });
+
+  it.each(DIGIT_LANGUAGES)('%s: shows its own digits in place, and converts nothing', (code) => {
+    expect(digitsInto(code)).toEqual([]);
+    const pairs = wordsOf('dg', 'community', code);
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const pair of pairs) {
+      expect(pair.from).toMatch(/^[0-9.]+$/);
+      expect([...pair.to].every((char) => char === '.' || digitChars(code).has(char)), `${pair.from} -> ${pair.to}`).toBe(true);
+    }
+  });
+
+  it.each(PAGE_LANGUAGES.filter((code) => !DIGIT_LANGUAGES.includes(code)))('%s: converts each digit language\'s numbers to 0 to 9', (code) => {
+    const into = digitsInto(code);
+    expect(into.map((entry) => entry.code)).toEqual(DIGIT_LANGUAGES);
+    for (const entry of into) {
+      expect(entry.pairs.length).toBeGreaterThan(0);
+      for (const pair of entry.pairs) {
+        expect([...pair.from].every((char) => char === '.' || digitChars(entry.code).has(char)), `${entry.code}: ${pair.from} is typed in its digits`).toBe(true);
+        expect(pair.to, `${entry.code}: ${pair.from} converts to 0 to 9`).toMatch(/^[0-9.]+$/);
+      }
+    }
+  });
+});
+
+describe('the page\'s stylesheet and script', () => {
+  const styles = read('src', 'components', 'features', 'FeaturesStyles.astro');
+  const script = read('public', 'scripts', 'features.js');
+  const templates = [
+    ...readdirSync(join(root, 'src', 'components', 'features')).map((name) => read('src', 'components', 'features', name)),
+    read('src', 'pages', 'features.astro'),
+  ];
+
+  // theme-tokens.test.ts lets --ft-* through as the page's own; this holds
+  // each one to a declaration, so a misspelt name cannot fall back to nothing.
+  it('sets every --ft- variable it reads', () => {
+    const set = new Set([...styles.matchAll(/(--ft-[\w-]+)\s*:/g), ...script.matchAll(/setProperty\('(--ft-[\w-]+)'/g)].map((match) => match[1]));
+    const read = new Set([...templates, script].flatMap((text) => [...text.matchAll(/var\((--ft-[\w-]+)/g)].map((match) => match[1])));
+    expect(read.size).toBeGreaterThan(5);
+    expect([...read].filter((name) => !set.has(name))).toEqual([]);
+  });
+
+  // The block sticks under the header only where the stylesheet makes it
+  // sticky; the script's scroll spy reads the same query.
+  it('sticks the plans block under the same media query in the stylesheet and the script', () => {
+    const query = script.match(/var stick = window\.matchMedia\('([^']+)'\)/)?.[1];
+    expect(query, 'features.js names the query it sticks under').toBeDefined();
+    const squash = (text: string) => text.replace(/\s+/g, '');
+    const media = [...styles.matchAll(/@media\s*([^{]+)\{/g)].map((match) => squash(match[1]));
+    expect(media).toContain(squash(query!));
+  });
+});
+
+// ------------------------------------------------------------ the built page
+
+const page = join(root, '.vercel', 'output', 'static', 'features', 'index.html');
+const builtSuite = existsSync(page) || process.env.CI ? describe : describe.skip;
+
+builtSuite('the built /features page (needs npm run build)', () => {
+  // Read only when built: a skipped suite still collects. In CI a missing page
+  // reads as empty, and the first check below fails by name.
+  const html = existsSync(page) ? readFileSync(page, 'utf-8') : '';
+  const script = read('public', 'scripts', 'features.js');
+  const pairs = (attribute: string) => [...html.matchAll(new RegExp(`${attribute}="([^"]*)"`, 'g'))].flatMap((match) => match[1].split(' ').filter(Boolean));
+
+  it('opens in the opening language on the first plan, English off', () => {
+    expect(html.match(/data-features data-init="([^"]*)"/)?.[1]).toBe(`lang:${OPENING_LANGUAGE} chose:no plan:${PLAN_ORDER[0]} en:off`);
+  });
+
+  it('draws one block per plan, in plan order', () => {
+    expect([...html.matchAll(/data-plan-block="([a-z]+)"/g)].map((match) => match[1])).toEqual([...PLAN_ORDER]);
+  });
+
+  it('has a pop-up for every feature', () => {
+    for (const group of FEATURE_GROUPS) expect(html, group.slug).toContain(`id="pop-${group.slug}"`);
+  });
+
+  it('offers every page language in its menu, and no other', () => {
+    const offered = pairs('data-set').filter((pair) => pair.startsWith('lang:')).map((pair) => pair.slice(5));
+    expect(offered.sort()).toEqual([...PAGE_LANGUAGES].sort());
+  });
+
+  // A condition naming a value nothing can set would hide its element for good.
+  it('shows each part on a state the page can reach', () => {
+    const reachable = new Map<string, Set<string>>();
+    const add = (key: string, value: string) => reachable.set(key, new Set([...(reachable.get(key) ?? []), value]));
+    for (const pair of [...pairs('data-init'), ...pairs('data-set')]) add(pair.split(':')[0], pair.split(':')[1]);
+    for (const match of script.matchAll(/state\.(\w+) = '(\w+)'/g)) add(match[1], match[2]);
+    const conditions = pairs('data-when');
+    expect(conditions.length).toBeGreaterThan(20);
+    for (const condition of conditions) {
+      const [key, values] = condition.split(':');
+      expect(reachable.has(key), `data-when names "${key}", which nothing sets`).toBe(true);
+      for (const value of values.split('|')) expect(reachable.get(key)!.has(value), `data-when="${condition}": nothing sets ${key} to ${value}`).toBe(true);
+    }
+  });
+
+  it('outlines only categories a word of the file carries', () => {
+    const categories = new Set([...html.matchAll(/data-cat="([a-z]+)"/g)].map((match) => match[1]));
+    const named = [...html.matchAll(/data-hl="cat:([a-z]+)"/g)].map((match) => match[1]);
+    expect(named.length).toBeGreaterThan(0);
+    expect(named.filter((category) => !categories.has(category))).toEqual([]);
+  });
+
+  it('marks no feature or plan as a preview', () => {
+    expect(stripTags(html)).not.toMatch(/preview/i);
+  });
+});

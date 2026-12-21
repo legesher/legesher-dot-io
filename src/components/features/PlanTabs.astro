@@ -1,0 +1,15 @@
+---
+// The plans as index tabs. The three plans run one after another down the page;
+// the tab of the plan in view lights up as you scroll, and a tab scrolls to its
+// plan. On a laptop or wider the tabs stand down the left of the section as
+// dividers, their names in Noto Sans Mono turned on their side.
+import { PLANS } from '@/lib/features/model';
+---
+
+<div class="ft-switch" role="tablist" aria-label="Plans">
+  {PLANS.map((plan) => (
+    <button type="button" role="tab" class="ft-switchopt ft-plan" data-plan={plan.key} data-set={`plan:${plan.key}`} aria-selected={plan.key === 'community' ? 'true' : 'false'}>
+      <span class="ft-switchtext">{plan.name}</span>
+    </button>
+  ))}
+</div>

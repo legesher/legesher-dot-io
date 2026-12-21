@@ -76,7 +76,9 @@ export const LINES = [
   [],
   [nm('rates', 'दरें', 'tarifas'), ' ', op('='), ' ', pk(...SNAPSHOT, { hover: true }), '(', pk('repo_id', 'रेपो_आईडी', 'id_repo', 'param'), op('='), plain('"acme/rates"', 'string'), ')'],
   // The mistake of the error steps: 60 becomes "60", a string among numbers.
-  [bi('print', 'प्रिंटकरना', 'imprimir'), '(', INVOICE, '.', NEW, '().', TOTAL, '([', dg('40', '४०'), ', ', dg('60', '६०', { mistake: true }), '], ', dg('0.18', '०.१८'), '))'],
+  // The rate is passed by name, so the line a traceback quotes carries the
+  // organization's term for it.
+  [bi('print', 'प्रिंटकरना', 'imprimir'), '(', INVOICE, '.', NEW, '().', TOTAL, '([', dg('40', '४०'), ', ', dg('60', '६०', { mistake: true }), '], ', taxRate('param'), op('='), dg('0.18', '०.१८'), '))'],
 ];
 
 /** The two lines a traceback of the mistake quotes, counted from 1. */

@@ -1,0 +1,41 @@
+---
+// The two windows of a plan: the file as the plan shows it ("editor"), or the
+// same file run with one mistake in it ("terminal"). `ft-win` lets the plan's
+// frame colour them. A slide in the title bar switches between English and the
+// chosen language.
+import CodeLines from './CodeLines.astro';
+import TraceLines from './TraceLines.astro';
+import type { PlanKey } from '@/lib/plan-steps';
+import { FILE, fileAt, languageOf } from '@/lib/features/model';
+
+interface Props {
+  language: string;
+  plan: PlanKey;
+  kind: 'editor' | 'terminal';
+  /** Shorter lines, so the editor and the terminal fit in the window together. */
+  compact?: boolean;
+}
+const { language, plan, kind, compact = false } = Astro.props;
+const body = compact ? 'ft-compact px-4 pb-3 pt-2.5 text-[12.5px] sm:px-5' : 'px-4 pb-4 pt-3 text-[13px] sm:px-[22px]';
+---
+
+<div class:list={['ft-win overflow-hidden rounded-xl border border-band-edge shadow-xl', kind === 'editor' ? 'bg-band' : 'bg-band-deep']}>
+  <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
+    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
+    {kind === 'editor'
+      ? <span class="ft-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code sm:ml-2.5" aria-hidden="true">{FILE} · <bdi lang={language}>{languageOf(language).native}</bdi></span>
+      : <span class="ft-mono shrink-0 px-1 text-xs text-band-muted sm:ml-2.5" aria-hidden="true">Terminal</span>}
+    {language !== 'en' && (
+      <span class="ft-slide ml-auto" role="group" aria-label="Show this code in">
+        <span class="ft-slidethumb" aria-hidden="true"></span>
+        <button type="button" class="ft-slideopt" data-set="en:on" aria-pressed="false">English</button>
+        <button type="button" class="ft-slideopt" data-set="en:off" aria-pressed="true"><bdi lang={language}>{languageOf(language).native}</bdi></button>
+      </span>
+    )}
+  </div>
+  {kind === 'editor'
+    ? <CodeLines lines={fileAt(plan, language, { mistake: true })} language={language} mode="plan" highlight={plan} class={compact ? body : `ft-tight ${body}`} />
+    : <TraceLines plan={plan} language={language} class={body} />}
+</div>
