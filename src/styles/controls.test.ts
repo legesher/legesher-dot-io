@@ -298,11 +298,12 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
   { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
   { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
 ];
-// A corner utility, with or without a variant prefix (sm:, hover:), that is
+// A corner utility, with or without variant prefixes (sm:, hover:,
+// data-[ready]:, group-hover/name:, aria-[pressed=true]:), that is
 // a pill, square or 6px: rounded-full, rounded-3xl, rounded-none,
 // rounded-md, rounded-t-md, rounded-[5px] and the like. rounded-xl and
 // rounded-2xl are the cards' corners.
-const OFF_SCALE = /(?:^|[\s"'`{])(?:[\w-]+:)*!?(rounded(?:-[setblr]{1,2})?-(?:full|3xl|none|md|\[[^\]]+\]))(?=[\s"'`};]|$)/;
+const OFF_SCALE = /(?:^|[\s"'`{])(?:[^\s"'`{}:]+:)*!?(rounded(?:-[setblr]{1,2})?-(?:full|3xl|none|md|\[[^\]]+\]))(?=[\s"'`};]|$)/;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
