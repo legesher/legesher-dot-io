@@ -274,9 +274,10 @@ describe('what /products/mcp says', () => {
     const teammateIn = SESSIONS.answers.teammate.target_lang!;
     expect(MCP.why.items.map((reason) => reason.example.map((line) => line.lang))).toEqual([ideas.map(() => 'es'), ['es'], foreign.map(() => teammateIn), runs.map((_, index) => (index === 0 ? 'en' : 'es'))]);
     expect(LANGUAGES).toContain(teammateIn);
+    // The teammate's file was English, so its caption names English as well. No caption names any other language with a pack.
     MCP.why.items.forEach((reason, index) => {
-      const named = index === 2 ? teammateIn : 'es';
-      for (const code of LANGUAGES) expect(reason.from.includes(languageOf(code).english), `"${reason.from}" and ${languageOf(code).english}`).toBe(code === named);
+      const named = index === 2 ? [teammateIn, 'en'] : ['es'];
+      for (const language of PACK_LANGUAGES) expect(new RegExp(`\\b${language.english}\\b`).test(reason.from), `"${reason.from}" and ${language.english}`).toBe(named.includes(language.code));
     });
     // The run: the command a person types, then every line it printed.
     expect(runs).toEqual([spanish.ask.command, ...spanish.ask.output.split('\n')]);
@@ -314,6 +315,13 @@ describe('what /products/mcp says', () => {
     // The page names no settings file of its own: those are in the package's README.
     const said = sentences.join(' ');
     for (const client of CLIENTS.filter((entry) => entry.file)) expect(said).not.toContain(client.file!);
+    // The button opens VS Code, where the person installs the server; the page does not say the button installs it.
+    expect(MCP.setup.vscode.text).toMatch(/\bopens\b.*\byou choose\b/);
+    expect(MCP.setup.vscode.text).not.toMatch(/\b(adds|installs)\b/i);
+    // The README covers the assistants it covers: the page does not promise a settings file for each one.
+    const readme = [MCP.setup.readme.before, MCP.setup.readme.label, MCP.setup.readme.after].join('');
+    expect(readme).toContain('each assistant it covers');
+    expect(readme).not.toMatch(/settings file|every assistant|any assistant/i);
   });
 
   it('opens VS Code on the server exactly as the recorded VS Code setup names it', () => {
@@ -514,7 +522,9 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(buttons).toEqual([MCP.install.href, MCP.install.href]);
     expect(main).toContain('href="#install"');
     // The jump lands below the fixed header, not under it.
-    expect(main.match(/<section[^>]*id="install"[^>]*>/)?.[0]).toMatch(/class="[^"]*\bscroll-mt-\d+/);
+    // The header ends at most 72px down the page, and the margin is 4px a step: 20 steps clear it.
+    const margin = main.match(/<section[^>]*id="install"[^>]*>/)?.[0].match(/class="[^"]*\bscroll-mt-(\d+)\b/)?.[1];
+    expect(Number(margin), 'the install section has a scroll margin taller than the header').toBeGreaterThanOrEqual(20);
     // Every section is named by a heading that is on the page.
     const named = [...main.matchAll(/aria-labelledby="([\w-]+)"/g)].map((match) => match[1]);
     expect(named.length).toBeGreaterThanOrEqual(4);
@@ -783,6 +793,7 @@ builtSuite('conversation.js, run against the built window (needs npm run build)'
     const came: StandIn[] = [];
     const moments: string[] = [];
     const last = expected.at(-1)!;
+    const began = Date.now();
     // One step of the script at a time, so every state it passes through is looked at once.
     for (let steps = 0; !last.hasAttribute('data-shown'); steps += 1) {
       if (steps > 5000) throw new Error('The conversation never finished.');
@@ -794,6 +805,9 @@ builtSuite('conversation.js, run against the built window (needs npm run build)'
       expect(whole(one)).toBe(true);
     }
     expect(came.map((part) => expected.indexOf(part))).toEqual(expected.map((_, index) => index));
+    // On the faked clock: slow enough to read, and done within a minute.
+    expect(Date.now() - began, 'the time both exchanges take to play').toBeGreaterThan(10_000);
+    expect(Date.now() - began, 'the time both exchanges take to play').toBeLessThan(60_000);
     expect(moments).toEqual(['ask', 'check', 'run', 'fix']);
     expect(one.active(code)).toEqual(['fix']);
     expect(one.blockOf(code).querySelectorAll('[data-moment]').filter((moment) => moment.hasAttribute('data-active')).map((moment) => moment.getAttribute('data-moment'))).toEqual(['fix']);
