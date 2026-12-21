@@ -229,14 +229,14 @@ export function conversationIn(code: string, excerpts: { ask: string | null; fix
       id: 'check',
       title: 'Legesher checks',
       caption: clash
-        ? `${clash.text.replace(/^Name clash: /, 'Legesher finds a name clash: ')} Claude picks another name and checks again.`
-        : `Legesher gives Claude the ${language.english} word for each Python word in the code, and confirms the code is valid Python.`,
+        ? `${clash.text.replace(/^Name clash: /, 'Legesher finds a name clash: ')} The assistant picks another name and checks again.`
+        : `Legesher gives the assistant the ${language.english} word for each Python word in the code, and confirms the code is valid Python.`,
     },
     { id: 'run', title: 'Run it', caption: `The program runs with the Legesher CLI and prints its result in ${language.english}.` },
     {
       id: 'fix',
       title: 'Fix an error',
-      caption: `On the first day of the month there are no invoices yet, so the person's average divides by zero. Claude explains the error in ${language.english} and shows the corrected program, which runs.`,
+      caption: `On the first day of the month there are no invoices yet, so the person's average divides by zero. The assistant explains the error in ${language.english} and shows the corrected program, which runs.`,
     },
   ];
 

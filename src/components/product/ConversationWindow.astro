@@ -22,6 +22,8 @@ interface Props {
   words: {
     title: string;
     label: string;
+    /** What the window calls whoever answers: it names no product. */
+    assistant: string;
     excerptNote: string;
     languageLabel: string;
     pauseLabel: string;
@@ -136,7 +138,7 @@ const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] te
                 </ul>
                 <div class="cw-beat" data-beat="reply" data-at={moment[1]}>
                   <p class="flex items-baseline gap-2 text-xs">
-                    <span class="font-semibold text-ink-emphasis">Claude</span>
+                    <span class="font-semibold text-ink-emphasis">{words.assistant}</span>
                     <span class="text-ink-muted">{words.excerptNote}</span>
                   </p>
                   <p class="mt-1 text-sm leading-relaxed text-ink-body" lang={conversation.language.code} dir={conversation.language.dir} data-reply>
