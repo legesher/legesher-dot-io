@@ -188,6 +188,19 @@ const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] te
     color: rgb(var(--chip-ink));
     font-weight: 600;
   }
+  /* In a contrast theme it takes the system's highlight, as a chosen chip
+     does, and its number the same two colours the other way round. */
+  @media (forced-colors: active) {
+    .cw .cw-moment-button[aria-current='step'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .cw .cw-moment-button[aria-current='step'] > span {
+      background-color: HighlightText;
+      color: Highlight;
+    }
+  }
 
   /* Everything below is for the screen: a printed page is the page as the
      HTML has it, both exchanges in full. */

@@ -233,7 +233,6 @@ describe('what /products/mcp says', () => {
     ...MCP.headline,
     MCP.lead,
     MCP.install.label,
-    MCP.install.note,
     MCP.install.others.label,
     ...Object.values(MCP.window).flatMap((value) => (typeof value === 'string' ? [value] : Object.values(value))),
     MCP.why.heading,
@@ -264,7 +263,7 @@ describe('what /products/mcp says', () => {
   });
 
   it('leads with the headline in two parts', () => {
-    expect(MCP.headline).toEqual(['Build with AI', 'without the constant code-switching.']);
+    expect(MCP.headline).toEqual(['Build with AI', 'without constantly code-switching.']);
     expect(MCP.why.heading).toBe('Keep your conversation in context');
     expect(MCP.lead).toBe('Connect the Legesher MCP server with any AI tool to help the conversation stay in context.');
   });
@@ -341,9 +340,9 @@ describe('what /products/mcp says', () => {
     // The page names no settings file of its own.
     const said = sentences.join(' ');
     for (const client of CLIENTS.filter((entry) => entry.file)) expect(said).not.toContain(client.file!);
-    // The button opens VS Code, where the person installs the server; the page does not say the button installs it.
-    expect(MCP.install.note).toMatch(/\bopens\b.*\byou choose\b/);
-    expect(MCP.install.note).not.toMatch(/\b(adds|installs)\b/i);
+    // The install button is its label and its address, beside the way to the command: no line of words about it.
+    expect(Object.keys(MCP.install).sort()).toEqual(['href', 'label', 'others']);
+    expect(Object.keys(MCP.install.others).sort()).toEqual(['href', 'label']);
     // The closing block is its heading, two sentences, the command and the account: no line of setup help under them.
     expect(Object.keys(MCP.start).sort()).toEqual(['account', 'command', 'copyLabel', 'heading', 'or', 'text']);
     expect(MCP.start.heading).toBe('Start building in your language');
@@ -401,6 +400,22 @@ describe('the script and the styles that play the conversation', () => {
     expect(declarations(on)).toEqual(declarations(pressed));
   });
 
+  it('gives the moment that is on the highlight of a contrast theme, as a chosen chip has', () => {
+    const declarations = (body: string) => body.split(';').map((one) => one.trim()).filter(Boolean).sort();
+    const forced = (css: string) => css.match(/@media \(forced-colors: active\) \{((?:[^{}]*\{[^{}]*\})+)\s*\}/)?.[1] ?? '';
+    const chip = forced(readFileSync(join(import.meta.dirname, '..', 'styles', 'globals.css'), 'utf-8')).match(/\.chip\[aria-pressed='true'\] \{([^}]*)\}/)?.[1] ?? '';
+    const block = forced(styles);
+    const on = block.match(/\.cw \.cw-moment-button\[aria-current='step'\] \{([^}]*)\}/)?.[1] ?? '';
+    expect(declarations(chip)).toEqual(['background-color: Highlight', 'color: HighlightText', 'forced-color-adjust: none']);
+    expect(declarations(on)).toEqual(declarations(chip));
+    // Its number keeps apart from it: the same two colours, the other way round.
+    const number = block.match(/\.cw \.cw-moment-button\[aria-current='step'\] > span \{([^}]*)\}/)?.[1] ?? '';
+    expect(declarations(number)).toEqual(['background-color: HighlightText', 'color: Highlight']);
+    // The block is the window's own, before the screen block: it holds whether or not the window plays.
+    expect(styles.indexOf('@media (forced-colors: active)')).toBeGreaterThan(0);
+    expect(styles.indexOf('@media (forced-colors: active)')).toBeLessThan(styles.indexOf('@media screen {'));
+  });
+
   it('hides a part only while the window plays, on a screen, and only by making it see-through', () => {
     const screen = styles.slice(styles.indexOf('@media screen {'));
     const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim(), body }));
@@ -420,6 +435,8 @@ describe('the script and the styles that play the conversation', () => {
     ]);
     expect(having(/opacity:\s*1\b/)).toEqual(['.cw[data-playing] .cw-moment[data-active] .cw-caption']);
     expect(having(/display:\s*inline-flex/)).toEqual(['.cw[data-playing] .cw-moment-button']);
+    // No rule of the window is in a layer: a layered rule would lose to the chip's own display and colours.
+    expect(styles).not.toContain('@layer');
     // Every rule for the playing window is inside the screen block, so a printed page is the HTML as it is.
     for (const { selector } of rules.filter((rule) => rule.selector.includes('[data-playing]'))) expect(rulesOf(screen).map((rule) => rule.selector)).toContain(selector);
     expect(styles.slice(0, styles.indexOf('@media screen {'))).not.toContain('[data-playing]');
@@ -456,6 +473,12 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     return at < 0 ? '' : figure.slice(blocks[at].at, blocks[at + 1]?.at);
   };
 
+  const classes = (tag: string | undefined) => (tag?.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+  // The first tag that carries the mark, found by its text: an address is never made into a pattern.
+  const tagWith = (within: string, mark: string) => [...within.matchAll(/<[a-z]+\b[^>]*>/g)].map((match) => match[0]).find((tag) => tag.includes(mark));
+  // The words of a piece of the page, one space between them.
+  const wordsOf = (piece: string) => textOf(piece).replace(/\s+/g, ' ').trim();
+
   it('was built', () => {
     expect(existsSync(built), 'run npm run build first').toBe(true);
     expect(figure).not.toBe('');
@@ -474,6 +497,9 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(options.filter((option) => /selected/.test(option[2])).map((option) => option[1])).toEqual([LANGUAGES[0]]);
     for (const option of options) expect(decode(option[3])).toBe(`${languageOf(option[1]).native} · ${languageOf(option[1]).english}`);
     expect(figure, 'the menu waits for the script').toMatch(/<select[^>]*class="select peer hidden /);
+    // The window is named once for a screen reader, by its caption: the title drawn in its bar is for the eye.
+    expect(figure).toContain(`aria-hidden="true">${MCP.window.title}</span>`);
+    expect(textOf(between(figure, '<figcaption', '</figcaption>')).replace(/^[^>]*>/, '')).toBe(`${MCP.window.label}.`);
   });
 
   it('is not marked as playing, shown or typed: that is the script\'s to do', () => {
@@ -562,9 +588,6 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
   });
 
   it("draws every control as one of the site's controls: one main action in each block, the rest quieter", () => {
-    const classes = (tag: string | undefined) => (tag?.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/);
-    // The first tag that carries the mark, found by its text: an address is never made into a pattern.
-    const tagWith = (within: string, mark: string) => [...within.matchAll(/<[a-z]+\b[^>]*>/g)].map((match) => match[0]).find((tag) => tag.includes(mark));
     // Under the headline: the install button is the main action, the way to the other assistants the secondary one.
     expect(classes(tagWith(main, 'data-install="vscode"'))).toEqual(expect.arrayContaining(['btn', 'btn-main']));
     expect(classes(tagWith(main, 'href="#install"'))).toEqual(expect.arrayContaining(['btn', 'btn-secondary']));
@@ -581,6 +604,35 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     const moments = [...figure.matchAll(/<button\b[^>]*data-moment-button[^>]*>/g)].map((match) => match[0]);
     expect(moments).toHaveLength(LANGUAGES.length * 4);
     for (const tag of moments) expect(classes(tag)).toEqual(['chip', 'cw-moment-button', 'ps-1.5']);
+  });
+
+  it('keeps what needs a script out of sight until the script marks it ready', () => {
+    const section = between(main, 'id="install"', '</section>');
+    // Each starts hidden and is shown by the mark the script sets on it; the chevron follows the menu before it.
+    const waiting: [string | undefined, string][] = [
+      [tagWith(figure, 'data-conversation-language'), 'data-[ready]:block'],
+      [tagWith(figure, 'select-chevron'), 'peer-data-[ready]:block'],
+      [tagWith(figure, 'data-conversation-toggle'), 'data-[ready]:inline-flex'],
+      [tagWith(section, 'data-copy="start-command"'), 'data-[ready]:inline-flex'],
+    ];
+    for (const [tag, shows] of waiting) {
+      expect(classes(tag), tag).toEqual(expect.arrayContaining(['hidden', shows]));
+      expect(tag).not.toContain('data-ready');
+    }
+    expect(classes(tagWith(figure, 'data-conversation-language'))).toContain('peer');
+    // The language's name stands in for the menu, and leaves when the menu is ready.
+    const tag = tagWith(figure, 'data-language-tag');
+    expect(classes(tag)).toContain('data-[ready]:hidden');
+    expect(classes(tag)).not.toContain('hidden');
+    // The page's stylesheets carry each of those rules, and nothing else of theirs shows or hides by that mark.
+    const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(root, '.vercel', 'output', 'static', href), 'utf-8')).join('\n');
+    for (const rule of ['.data-\\[ready\\]\\:block[data-ready]{display:block}', '.data-\\[ready\\]\\:inline-flex[data-ready]{display:inline-flex}', '.data-\\[ready\\]\\:hidden[data-ready]{display:none}', '.peer[data-ready]~.peer-data-\\[ready\\]\\:block{display:block}']) expect(sheets).toContain(rule);
+  });
+
+  it('says nothing over the window but its name, the headline, the lead and the two buttons', () => {
+    const hero = between(main, '<section', '<figure');
+    expect(wordsOf(hero)).toBe([MCP.name, ...MCP.headline, MCP.lead, MCP.install.label, MCP.install.others.label].join(' '));
+    expect(hero.match(/<p\b/g), 'the name and the lead').toHaveLength(2);
   });
 
   it('closes with one block: the command, whole, with a copy button, or the way to an account', () => {
@@ -604,6 +656,8 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     for (const words of [MCP.start.heading, MCP.start.text, MCP.start.account.label]) expect(textOf(section)).toContain(words);
     // One paragraph, and one link: the account.
     expect(section.match(/<p\b/g)).toHaveLength(1);
+    // And not a word more, in any tag.
+    expect(wordsOf(section.replace(/^[^>]*>/, ''))).toBe([MCP.start.heading, MCP.start.text, MCP.start.command, MCP.start.or, MCP.start.account.label].join(' '));
     expect([...section.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((match) => match[1])).toEqual([LINKS.appSignup]);
     expect(main.match(/<pre/g), 'no setup file on the page').toBeNull();
     for (const client of SESSIONS.clients.filter((entry) => entry.id !== 'claude-code')) expect(textOf(main)).not.toContain(Object.keys(JSON.parse(client.text))[0]);
@@ -628,6 +682,11 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(cards).toHaveLength(MCP.why.items.length);
     MCP.why.items.forEach((reason, index) => {
       expect(cards[index], 'no line of words under the example').not.toMatch(/<figcaption|<figure/);
+      // The card is its title, its text and its window, and not a word more in any tag: compared without spaces.
+      const shownIn = languageOf(reason.window.language);
+      const windowWords = [reason.window.name ?? '', reason.window.kind === 'file' ? `${shownIn.native} (${shownIn.english})` : '', ...reason.example.map((line) => `${line.command ? '$ ' : ''}${line.parts.map((part) => part.text).join('')}`)];
+      expect(textOf(cards[index]).replace(/\s+/g, '')).toBe([reason.title, reason.text, ...windowWords].join('').replace(/\s+/g, ''));
+      expect(cards[index].match(/<p\b/g), 'one paragraph: the text').toHaveLength(1);
       for (const words of [reason.title, reason.text, ...reason.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(textOf(cards[index])).toContain(words);
       // Each line is tagged with its language and reads left to right, as code and a terminal do.
       expect([...cards[index].matchAll(/<div[^>]*\blang="([\w-]+)"[^>]*\bdir="(\w+)"/g)].map((match) => [match[1], match[2]])).toEqual(reason.example.map((line) => [line.lang, 'ltr']));
