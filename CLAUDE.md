@@ -9,7 +9,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 - `src/pages/`: `index.astro`, `for/education.astro` (the education page; its old address
   `/legesher-for-education` redirects to it in `vercel.json`), `pricing.astro` (renders
-  `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
+  `src/lib/pricing.ts`), `features.astro` (one block per plan: the example file in each page language
+  beside the list of what the plan localizes, then the error the CLI printed beside its list; renders
+  `src/lib/features/`), `products/cli.astro` (a product page: one line that renders
   `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
   `src/components/product/ConversationWindow.astro`, what building in your own language changes, and
@@ -39,6 +41,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
+  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `CodeWindow` with `PlanWindow`,
+  `CodeLines` and `CodeSegs` for the file, `TraceLines` for the error, `PlanFeatures` for each plan's
+  lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
+  whose own variables are `--ft-*`),
   `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
   types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
   site's other code windows, showing the example file in every language with a language menu and the
@@ -57,11 +63,14 @@ data. Page and layout changes are visual work and are reviewed as such.
   that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
   replays and its example file in every language, `highlight.ts`, which colours each version by lining
-  it up token by token with the English one and colours a JSON config, and `tones.ts`, the terminal
-  tones; `products.test.ts` holds every product page in `index.ts` to its recording. `/products/mcp`
-  is not in `index.ts`: its words are `mcp.ts`, `conversation.ts` works out what its window shows
-  from `mcp-chats.json` and `mcp-sessions.json`, and `mcp-page.test.ts` holds it to them), and the
-  co-located
+  it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
+  holds every product page to its recording; `/products/mcp` is not one of those: its words are
+  `mcp.ts`, `conversation.ts` works out what its window shows from `mcp-chats.json` and
+  `mcp-sessions.json`, and `mcp-page.test.ts` holds it to them), `features/` (the features page: `index.ts`, the six
+  features and what each says; `example.ts`, the plan steps' example file in every page language,
+  with the own-code words in Arabic, Amharic and one Spanish name written by hand; `model.ts`, what
+  each plan shows in each language, its error and its words; `traceback.ts`, the error laid out line
+  by line; `example-recording.mjs` and `example.recorded.json`, see Gotchas), and the co-located
   `*.test.ts` suites.
 - `src/styles/globals.css`: Tailwind directives, the Noto font imports and the theme tokens.
 - `public/`: static images (`pricing/lead-in-bubbles.webp` is the speech bubbles behind the pricing
@@ -73,9 +82,12 @@ data. Page and layout changes are visual work and are reviewed as such.
   `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
   `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)), and the
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
-  pause button; still under reduced motion), `copy-command.js` (the copy button beside a command or a
-  setup), `file-language.js` (the file window's language menu) and `conversation.js` (plays the
-  conversation window on `/products/mcp` and gives it its language menu; see Gotchas).
+  pause button; still under reduced motion), `copy-command.js` (the install command's copy button),
+  `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
+  window on `/products/mcp` and gives it its language menu; see Gotchas), and the features page's `features.js` (one
+  state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
+  a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
+  movement under reduced motion).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -103,8 +115,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  29 passed (29)` then `      Tests  1420 passed (1420)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  24 passed | 5 skipped (29)` then `      Tests  956 passed | 181 skipped (1137)`
+- `npm test`: ` Test Files  30 passed (30)` then `      Tests  1559 passed (1559)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  25 passed | 5 skipped (30)` then `      Tests  1054 passed | 190 skipped (1244)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -221,7 +233,9 @@ Facts behind those commands:
   and that a pause keeps the time left so the line under the step being shown stays with the steps.
   The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
   live reaches a page. A switch goes on when its feature works for a customer on production: change
-  `PLAN_STEP_FLAGS` and the pin in the test together.
+  `PLAN_STEP_FLAGS` and the pin in the test together. `/features` does not mount the plan steps and
+  does not read the switches: it shows every plan's features from `STEPS`, built or not, and marks
+  none of them as unreleased.
 
 ## Gotchas
 
@@ -321,9 +335,21 @@ Facts behind those commands:
   not `https://` or `mailto:`.
 - `src/lib/plan-steps.recorded.json` is generated: `npm run record:plan-steps`
   (`scripts/record-plan-steps.mjs`) installs the published Legesher CLI with `uv`, runs it on the
-  example file of the plan steps, and writes what it printed. Raise `VERSION` in the script and run
-  it again at each CLI release; never edit the file by hand. A word of the example that the CLI
+  example file of the plan steps, and writes what it printed. It reads the CLI version, the Python
+  version and `PACKAGES` (the packages the CLI brings, the Language Packs among them, which the CLI
+  accepts at any release below 1.0) from `src/lib/features/example-recording.mjs`, the one place both
+  recorders take them from, and the file names every Legesher package the run used. Raise them there and
+  run both recorders at each release; never edit the file by hand. A word of the example that the CLI
   writes differently then fails `plan-steps.test.ts` until `plan-steps-file.mjs` follows.
+- `src/lib/features/example.recorded.json` is generated: `npm run record:features`
+  (`scripts/record-feature-example.mjs`) installs the CLI and the package releases pinned in
+  `src/lib/features/example-recording.mjs` with `uv`, localizes the plan steps' example file into each
+  recorded language, runs it with native digits where the script has them, and runs it with the
+  mistake of the error steps, which must fail as the page says (its numbers typed in the script's own
+  digits too, so the quoted line matches the editor). Never edit it by hand. A change to
+  `plan-steps-file.mjs` needs both recordings run again (`record:plan-steps`, then `record:features`).
+  `src/lib/features/model.test.ts` fails until every word of your own code a plan localizes reads in
+  every page language, so a new recorded language needs its words in `example.ts` first.
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

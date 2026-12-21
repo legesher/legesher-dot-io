@@ -1,0 +1,29 @@
+---
+// The example file, line by line, in its language's direction, as the CLI
+// page's file window sets it: an Arabic file reads right to left. Switched to
+// English, it reads left to right again (FeaturesStyles).
+import type { Seg } from '@/lib/features/model';
+import { languageOf } from '@/lib/features/model';
+import type { PlanKey } from '@/lib/plan-steps';
+import CodeSegs from './CodeSegs.astro';
+
+interface Props {
+  lines: Seg[][];
+  language: string;
+  mode: 'plan' | 'focus';
+  focus?: string | readonly string[];
+  highlight?: PlanKey;
+  /** Show only these lines (by index), with a line of dots where lines are left out. */
+  only?: readonly number[];
+  class?: string;
+}
+
+const { lines, language, mode, focus, highlight, only, class: extra } = Astro.props;
+const shown = only ? only.flatMap((at, i) => (i > 0 && at !== only[i - 1] + 1 ? [-1, at] : [at])) : lines.map((_, at) => at);
+---
+
+<div class:list={['ft-code ft-mono overflow-x-auto text-band-code', extra]} dir={languageOf(language).dir} lang={language} tabindex="0" role="group" aria-label={`invoice.py, ${languageOf(language).english}`}>
+  {shown.map((at) => at < 0 ? <div class="ft-line select-none text-band-dim">…</div> : (
+    <div class="ft-line"><CodeSegs segs={lines[at]} language={language} mode={mode} focus={focus} highlight={highlight} /></div>
+  ))}
+</div>

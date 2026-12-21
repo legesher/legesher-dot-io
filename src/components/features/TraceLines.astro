@@ -1,0 +1,50 @@
+---
+// The recorded error as a plan shows it (see traceAt). Community marks the parts
+// the packs localize; Pro adds the line numbers in the language's digits, where
+// it stopped named as the file names it, and type names in the pack's words.
+// Only the shown plan's own parts are highlighted. The lines of code it quotes
+// carry the plan's own words.
+import type { PlanSegment, TermLine } from '@/lib/features/model';
+import { languageOf, traceAt } from '@/lib/features/model';
+import type { PlanKey } from '@/lib/plan-steps';
+import CodeSegs from './CodeSegs.astro';
+
+interface Props {
+  plan: PlanKey;
+  language: string;
+  /** Light every localized piece, each in its own plan's colour, not only the shown plan's own. */
+  full?: boolean;
+  class?: string;
+}
+const { plan, language, full, class: extra } = Astro.props;
+const trace = traceAt(plan, language, { full })!;
+/** A line of code the error quotes reads as the editor shows it: right to left in Arabic. The terminal
+    itself reads left to right, so the indent stays on the left. */
+const rtl = languageOf(language).dir === 'rtl';
+/** The plan a piece is highlighted in, when it is the shown plan's own (or any, when full): Community's marks, or a plan's additions. */
+const lit = (piece: { marked?: boolean; plan?: PlanKey }) => (piece.plan ? (full || piece.plan === plan ? piece.plan : undefined) : piece.marked ? 'community' : undefined);
+---
+
+{trace && (
+  <div class:list={['ft-mono overflow-x-auto text-band-code', extra]} dir="ltr" tabindex="0" role="group" aria-label={trace.command}>
+    <div class="ft-tline"><span class="select-none text-band-muted">$ </span><span>{trace.command}</span></div>
+    {trace.lines.map((line, at) => (
+      <div class:list={['ft-tline text-band-muted', at === trace.failing && 'ft-failing ft-plan']} data-plan="community">
+        {line.src ? (rtl
+          ? <><span>{line.src[0].text}</span><bdi dir="rtl" class="ft-tsrc"><CodeSegs segs={line.src.slice(1)} language={language} mode="plan" highlight={full ? undefined : plan} /></bdi></>
+          : <CodeSegs segs={line.src} language={language} mode="plan" highlight={full ? undefined : plan} />) : (
+          [{ parts: line.local!, when: line.en && language !== 'en' ? 'en:off' : undefined }, ...(line.en && language !== 'en' ? [{ parts: line.en, when: 'en:on' }] : [])].map(({ parts, when }: { parts: readonly PlanSegment[] | TermLine; when?: string }) => (
+            <span data-when={when} hidden={when === 'en:on'}>
+              {(parts as readonly PlanSegment[]).map((segment) => {
+                if (segment.sentence) return <bdi dir="rtl" lang={language}>{segment.sentence.map((part) => (lit(part) ? <span class="ft-tmark ft-plan" data-plan={lit(part)}>{part.text}</span> : <span>{part.text}</span>))}</bdi>;
+                const on = lit(segment);
+                if (segment.word) return <bdi class:list={[on && 'ft-tmark ft-plan']} data-plan={on} lang={when === 'en:on' ? 'en' : language}>{segment.text}</bdi>;
+                return on ? <span class="ft-tmark ft-tjoin ft-plan" data-plan={on}>{segment.text}</span> : <span>{segment.text}</span>;
+              })}
+            </span>
+          ))
+        )}
+      </div>
+    ))}
+  </div>
+)}

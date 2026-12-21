@@ -1,0 +1,829 @@
+---
+// The styles of /features (src/pages/features.astro). Global, because the
+// state engine (public/scripts/features.js) sets data-s-<key> on the page's
+// root and the rules read it across components.
+---
+
+<style is:global>
+  /* A view the state does not show stays hidden, whatever display its classes give it. */
+  [data-when][hidden] {
+    display: none !important;
+  }
+  .ft-scripts {
+    font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
+  }
+  .ft-mono {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
+  }
+  /* The plans' colours: Community coral, Pro cyan, Team yellow. --ft-tint is how strong a plan's tint is on
+     a word of the dark editor (a number, not a colour). */
+  .ft-plan[data-plan='community'] {
+    --ft-plan: var(--brand-coral);
+    --ft-tint: 0.26;
+  }
+  .ft-plan[data-plan='pro'] {
+    --ft-plan: var(--brand-cyan);
+    --ft-tint: 0.3;
+  }
+  .ft-plan[data-plan='team'] {
+    --ft-plan: var(--brand-yellow);
+    --ft-tint: 0.26;
+  }
+  .ft-chip {
+    display: inline-block;
+    flex: none;
+    width: 22px;
+    height: 12px;
+    border-radius: 3px;
+    background-color: rgb(var(--ft-plan));
+    box-shadow: inset 0 0 0 1px rgb(var(--hairline-strong) / 0.6);
+  }
+  .ft-line {
+    min-height: 1.75rem;
+    line-height: 1.75rem;
+    white-space: pre;
+  }
+
+  /* A word a plan localizes: a button that opens the feature's pop-up. */
+  .ft-tok {
+    display: inline;
+    margin: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    padding: 0;
+    font: inherit;
+    line-height: inherit;
+    white-space: pre;
+    cursor: pointer;
+    transition: opacity 120ms;
+  }
+  .ft-tok:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: 2px;
+  }
+  /* Plan mode: each word in the colour of the plan that brings it. */
+  .ft-tok[data-mode='plan'][data-state='on'] {
+    border-radius: 3px;
+    background-color: rgb(var(--ft-plan) / var(--ft-tint));
+  }
+  @media (hover: hover) {
+    .ft-tok:hover {
+      filter: brightness(1.15);
+    }
+  }
+
+  /* Highlight from a legend: the words of one plan or feature stay, the rest step back. */
+  [data-hl-on] .ft-tok:not(.is-hl) {
+    opacity: 0.25;
+  }
+  [data-hl-on] .ft-tok.is-hl {
+    outline: 2px solid rgb(var(--ft-plan));
+    outline-offset: 1px;
+  }
+
+  /* The pop-up of a feature. */
+  .ft-pop {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(320px, calc(100vw - 16px));
+    border: 1px solid rgb(var(--hairline-strong));
+    border-radius: 12px;
+    background-color: rgb(var(--surface));
+    padding: 14px 16px 16px;
+    color: rgb(var(--ink-body));
+    box-shadow: 0 12px 32px rgb(var(--shade) / 0.22);
+  }
+  .ft-pop::backdrop {
+    background: transparent;
+  }
+  [data-hl] {
+    cursor: pointer;
+  }
+  /* The terminal of the error. */
+  .ft-tline {
+    min-height: 26px;
+    line-height: 26px;
+    white-space: pre;
+  }
+  .ft-tmark {
+    border-radius: 3px;
+    padding-block: 1px;
+    background-color: rgb(var(--ft-plan) / var(--ft-tint));
+  }
+  .ft-tjoin {
+    border-radius: 0;
+  }
+  .ft-failing {
+    width: max-content;
+    min-width: calc(100% + 12px);
+    margin-inline: -6px;
+    border-radius: 4px;
+    padding-inline: 6px;
+    background-color: rgb(var(--band-ink) / 0.07);
+    box-shadow: inset 3px 0 0 rgb(var(--mark-danger));
+    color: rgb(var(--band-code));
+  }
+
+  /* "your language" in the heading: the page's language picker. */
+  .ft-langwrap {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .ft-langbtn {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.14em;
+    border: 0;
+    background: none;
+    padding: 0 0 0.06em;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .ft-langbtn::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.04em;
+    height: 0.075em;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, rgb(var(--brand-cyan)), rgb(var(--brand-light-coral)), rgb(var(--brand-coral)));
+  }
+  .ft-langword {
+    background: linear-gradient(135deg, rgb(var(--brand-cyan)), rgb(var(--brand-light-cyan)), rgb(var(--brand-light-coral)), rgb(var(--brand-coral)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* The gradient is painted only inside the word's box, so marks above or below the line (the
+       vowel signs of Hindi, the top of Amharic letters) need room in it, or they are cut off. */
+    padding-block: 0.24em 0.14em;
+    margin-block: -0.24em -0.14em;
+  }
+  .ft-caret {
+    width: 0.55em;
+    height: 0.55em;
+    flex: none;
+    align-self: center;
+    color: rgb(var(--ink-strong));
+    transition: transform 200ms;
+  }
+  .ft-langbtn[aria-expanded='true'] .ft-caret {
+    transform: rotate(180deg);
+  }
+  .ft-langbtn:focus-visible {
+    outline: 3px solid rgb(var(--focus-deep));
+    outline-offset: 6px;
+    border-radius: 6px;
+  }
+  .ft-menu {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 14px);
+    left: 0;
+    display: flex;
+    min-width: 280px;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid rgb(var(--hairline-strong));
+    border-radius: 14px;
+    background-color: rgb(var(--surface));
+    padding: 6px;
+    box-shadow: 0 16px 40px rgb(var(--shade) / 0.18);
+    font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+  .ft-menu[hidden] {
+    display: none;
+  }
+  .ft-menuitem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 18px;
+    align-items: center;
+    gap: 14px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: rgb(var(--ink-strong));
+  }
+  .ft-menuenglish {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(var(--ink-subtle));
+  }
+  .ft-menucheck {
+    width: 18px;
+    height: 18px;
+    visibility: hidden;
+  }
+  .ft-menuitem[aria-pressed='true'] .ft-menucheck {
+    visibility: visible;
+  }
+  .ft-menuitem[aria-pressed='true'],
+  .ft-menuitem:focus-visible {
+    background-color: rgb(var(--surface-muted));
+    outline: none;
+  }
+  @media (hover: hover) {
+    .ft-menuitem:hover {
+      background-color: rgb(var(--surface-muted));
+    }
+  }
+  .ft-tight .ft-line {
+    min-height: 25px;
+    line-height: 25px;
+  }
+  .ft-compact .ft-line,
+  .ft-compact .ft-tline {
+    min-height: 22px;
+    line-height: 22px;
+  }
+  /* The plans section follows the plan in view: its colour, and how strongly the sheet takes it. */
+  [data-s-plan='community'] { --ft-planc: var(--brand-coral); --ft-bolda: 0.36; }
+  [data-s-plan='pro'] { --ft-planc: var(--brand-cyan); --ft-bolda: 0.5; }
+  [data-s-plan='team'] { --ft-planc: var(--brand-yellow); --ft-bolda: 0.7; }
+  .ft-plans {
+    --ft-head: calc(64px + var(--ft-dockh, 0px));
+    --ft-sep: 4.5rem;
+    position: relative;
+    transition: background-color 500ms;
+  }
+  .ft-win {
+    transition: box-shadow 450ms, border-color 450ms;
+  }
+  /* The switch stays under the header while the section is in view; once it is stuck it takes a ground. */
+  .ft-switchbar {
+    position: sticky;
+    top: var(--ft-head);
+    z-index: 30;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem;
+    transition: background-color 300ms, box-shadow 300ms;
+  }
+  .ft-switchbar.is-stuck {
+    background-color: rgb(var(--bg) / 0.94);
+    box-shadow: 0 1px 0 rgb(var(--hairline-strong));
+  }
+
+  /* The plans as index tabs, one after another down the page. Each tab carries its plan's colour; the tab of
+     the plan in view fills with it and steps out toward the content. */
+  .ft-switch {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ft-switchopt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgb(var(--hairline-strong) / 0.8);
+    border-radius: 10px;
+    background-color: rgb(var(--surface) / 0.78);
+    padding: 10px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgb(var(--ink-subtle));
+    transition: background-color 350ms, color 350ms, border-color 350ms, box-shadow 350ms, transform 350ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .ft-switchtext {
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ft-switchopt[aria-current='true'] {
+    border-color: rgb(var(--band-deep));
+    background-color: rgb(var(--ft-plan));
+    color: rgb(var(--band-deep));
+    box-shadow: 0 0 0 1px rgb(var(--band-deep)), 0 8px 18px -8px rgb(var(--shade) / 0.45);
+  }
+  @media (hover: hover) {
+    .ft-switchopt:not([aria-current='true']):hover {
+      background-color: rgb(var(--surface));
+      color: rgb(var(--ink-strong));
+    }
+  }
+  .ft-switchopt:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: 3px;
+  }
+  /* From a laptop up: the tabs stand down the left of the section, their names on their side, read from the
+     bottom up. */
+  @media (min-width: 1024px) {
+    .ft-switchbar,
+    .ft-switchbar.is-stuck {
+      top: calc(var(--ft-head) + 24px);
+      margin: 0;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    /* The tabs fill the window from under the header to the bottom edge. */
+    .ft-switch {
+      grid-template-columns: 52px;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      height: max(540px, calc(100vh - var(--ft-head) - 48px));
+    }
+    .ft-switchopt {
+      border-radius: 12px;
+      padding: 18px 0;
+      font-size: 16px;
+    }
+    .ft-switchtext {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+    .ft-switchopt[aria-current='true'] {
+      transform: translateX(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-switchopt { transition: none; }
+  }
+
+  /* The three plans one after another. A tab scrolls its plan to just under the header (and, on a phone, under
+     the tabs). */
+  .ft-planblock {
+    scroll-margin-top: calc(var(--ft-head) + 24px);
+  }
+  @media (max-width: 1023.98px) {
+    .ft-planblock { scroll-margin-top: calc(var(--ft-head) + 80px); }
+  }
+  .ft-planblock + .ft-planblock {
+    margin-top: var(--ft-sep);
+    border-top: 1px solid rgb(var(--ink-strong) / 0.16);
+    padding-top: var(--ft-sep);
+    /* Land on the plan's first line, not on the space above it. */
+    scroll-margin-top: calc(var(--ft-head) + 24px - var(--ft-sep));
+  }
+  @media (max-width: 1023.98px) {
+    .ft-planblock + .ft-planblock { scroll-margin-top: calc(var(--ft-head) + 80px - var(--ft-sep)); }
+  }
+  @media (min-width: 1024px) {
+    /* The last plan is as tall as the tabs, so the tabs and the editor stay whole while you read it. */
+    .ft-planblock:last-child {
+      min-height: calc(max(540px, calc(100vh - var(--ft-head) - 48px)) + var(--ft-sep));
+    }
+  }
+  /* A phone has no room to keep the editor in view beside the features, so its tabs switch the plan: the editor,
+     the terminal and that plan's features. */
+  @media (max-width: 1023.98px) {
+    [data-s-plan='community'] .ft-planblock:not([data-plan-block='community']),
+    [data-s-plan='pro'] .ft-planblock:not([data-plan-block='pro']),
+    [data-s-plan='team'] .ft-planblock:not([data-plan-block='team']) {
+      display: none;
+    }
+    .ft-planblock + .ft-planblock {
+      margin-top: 0;
+      border-top: 0;
+    }
+  }
+  /* Tabbed dividers: the windows and the features sit on one sheet, the divider of the plan in view, in that
+     plan's colour. The tabs stand off the sheet's edge, each in its own plan's colour. The tab of the plan in
+     view is the sheet's own tab: the same colour, joined to it, standing out the furthest. The section itself
+     keeps the page's ground. The plan's colour is mixed solid with the page's ground, so the tab in view can
+     overlap the sheet by a pixel and no seam shows where they meet. */
+  .ft-plans { --ft-sheetc: color-mix(in srgb, rgb(var(--ft-planc)) calc(var(--ft-bolda) * 100%), rgb(var(--bg))); }
+  .ft-sheet {
+    border-radius: 6px 24px 24px 6px;
+    background-color: var(--ft-sheetc);
+    padding: 12px;
+    transition: background-color 500ms, box-shadow 500ms;
+  }
+  @media (min-width: 1024px) {
+    .ft-sheet { padding: 32px; }
+  }
+  @media (max-width: 1023.98px) {
+    .ft-sheet { border-radius: 0 0 18px 18px; scroll-margin-top: calc(var(--ft-head) + 60px); }
+  }
+  .ft-switchopt,
+  .ft-switchopt[aria-current='true'] {
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background-color: color-mix(in srgb, rgb(var(--ft-plan)) 42%, rgb(var(--bg)));
+    box-shadow: inset 0 -6px 8px -6px rgb(var(--shade) / 0.28);
+    color: rgb(var(--band-deep));
+    transform: none;
+  }
+  .ft-switchopt[aria-current='true'] {
+    background-color: var(--ft-sheetc);
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .ft-switchopt:not([aria-current='true']):hover {
+      background-color: color-mix(in srgb, rgb(var(--ft-plan)) 62%, rgb(var(--bg)));
+      color: rgb(var(--band-deep));
+    }
+  }
+  /* The names in Noto Sans Mono, regular. */
+  .ft-switchtext {
+    font-family: 'Noto Sans Mono Variable', monospace;
+    font-weight: 400;
+    color: rgb(var(--band-deep));
+  }
+  .ft-switchopt:not([aria-current='true']) .ft-switchtext { color: rgb(var(--band-deep) / 0.78); }
+  /* A phone: the tabs stand along the sheet's top edge; the stuck bar takes the page's ground. */
+  @media (max-width: 1023.98px) {
+    .ft-switch { gap: 4px; }
+    .ft-switchbar { padding-bottom: 0; }
+    .ft-switchopt { margin-top: 6px; }
+    .ft-switchopt[aria-current='true'] { margin-top: 0; }
+  }
+  /* A laptop up: the tabs stand off the sheet's left edge. Those of the other plans sit a step back. */
+  @media (min-width: 1024px) {
+    .ft-switch { grid-template-columns: 56px; gap: 6px; }
+    .ft-switchopt,
+    .ft-switchopt[aria-current='true'] {
+      border-radius: 12px 0 0 12px;
+      padding: 18px 0;
+      font-size: 17px;
+    }
+    .ft-switchopt {
+      margin-left: 9px;
+      box-shadow: inset -7px 0 9px -7px rgb(var(--shade) / 0.3);
+    }
+    .ft-switchopt[aria-current='true'] {
+      margin-left: 0;
+      box-shadow: -6px 8px 16px -10px rgb(var(--shade) / 0.35);
+    }
+  }
+  /* Dark mode: the sheet keeps a dark ground inside a frame of the plan's colour; the editor and terminal carry
+     the frame and a glow. The tab in view is filled with the plan's colour; the others are dark, edged and
+     lettered in their colour. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .ft-sheet {
+      background-color: rgb(var(--surface));
+      box-shadow: inset 0 0 0 2px rgb(var(--ft-planc));
+    }
+    :root:not([data-theme='light']) .ft-plans .ft-win {
+      border-color: rgb(var(--ft-planc));
+      box-shadow: 0 0 0 2px rgb(var(--ft-planc)), 0 0 72px -12px rgb(var(--ft-planc) / 0.6);
+    }
+    :root:not([data-theme='light']) .ft-switchopt {
+      background-color: rgb(var(--surface));
+      box-shadow: inset 0 0 0 2px rgb(var(--ft-plan));
+    }
+    :root:not([data-theme='light']) .ft-switchopt .ft-switchtext {
+      color: rgb(var(--ft-plan));
+    }
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] {
+      background-color: rgb(var(--ft-plan));
+      box-shadow: none;
+    }
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] .ft-switchtext {
+      color: rgb(var(--band-deep));
+    }
+  }
+  :root[data-theme='dark'] .ft-sheet {
+    background-color: rgb(var(--surface));
+    box-shadow: inset 0 0 0 2px rgb(var(--ft-planc));
+  }
+  :root[data-theme='dark'] .ft-plans .ft-win {
+    border-color: rgb(var(--ft-planc));
+    box-shadow: 0 0 0 2px rgb(var(--ft-planc)), 0 0 72px -12px rgb(var(--ft-planc) / 0.6);
+  }
+  :root[data-theme='dark'] .ft-switchopt {
+    background-color: rgb(var(--surface));
+    box-shadow: inset 0 0 0 2px rgb(var(--ft-plan));
+  }
+  :root[data-theme='dark'] .ft-switchopt .ft-switchtext {
+    color: rgb(var(--ft-plan));
+  }
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] {
+    background-color: rgb(var(--ft-plan));
+    box-shadow: none;
+  }
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] .ft-switchtext {
+    color: rgb(var(--band-deep));
+  }
+  /* The opening ("Python in your language") is centred. As you scroll, it drifts up
+     at half the page's speed and fades, and the plans slide up over it: the plans section has the page's own
+     ground and paints above the opening. Browsers without scroll-linked animation simply scroll. */
+  .ft-plans {
+    position: relative;
+    background-color: rgb(var(--bg));
+  }
+  .ft-hero { position: relative; }
+  .ft-menu {
+    left: 50%;
+    translate: -50% 0;
+    text-align: start;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ft-hero-inner {
+        animation: ft-hero-drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 34vh;
+      }
+      @keyframes ft-hero-drift {
+        to {
+          transform: translateY(16vh);
+          opacity: 0;
+        }
+      }
+      /* The tabs and the sheet rise together, a little faster than the page, as they come in. */
+      .ft-rise {
+        animation: ft-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      @keyframes ft-rise {
+        from { translate: 0 56px; }
+      }
+    }
+  }
+  /* The sign-up picture, as on the CLI page: a cut of the file shifting from language to language. The
+     versions stack in one place; the one on show fades in. The script moves it on every few seconds, unless the
+     visitor asks for reduced motion. */
+  .ft-cycle > * { grid-area: 1 / 1; }
+  .ft-cycleitem {
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 600ms ease, translate 600ms ease;
+  }
+  .ft-cycleitem[data-on] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-cycleitem { transition: none; }
+  }
+  /* "Python in <language>" comes down into the plans: it sticks under the header for as long as the plans are on
+     screen and shrinks as it docks, so the language can still be changed there. Its band takes the page's ground
+     once it is docked. A browser without scroll-linked animation (or a visitor who asks for reduced motion)
+     gets the small size the moment it docks. */
+  .ft-stage {
+    --ft-dockh: 52px;
+    --ft-h1fs: 2.75rem;
+    --ft-dockfs: 1.25rem;
+    --ft-dockat: 14vh;
+    padding-top: calc(64px + var(--ft-dockat));
+  }
+  @media (min-width: 768px) {
+    .ft-stage { --ft-h1fs: 3.75rem; --ft-dockfs: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .ft-stage { --ft-dockh: 60px; --ft-h1fs: 4.25rem; --ft-dockfs: 1.75rem; --ft-dockat: 16vh; }
+  }
+  .ft-dock {
+    position: sticky;
+    top: 64px;
+    z-index: 35;
+    display: flex;
+    height: var(--ft-dockh);
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    transition: background-color 250ms, box-shadow 250ms;
+  }
+  .ft-dock.is-docked {
+    background-color: rgb(var(--bg));
+    box-shadow: 0 1px 0 rgb(var(--hairline-strong));
+  }
+  .ft-dockh {
+    margin: 0;
+    font-size: var(--ft-h1fs);
+    line-height: 1.08;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ft-hero {
+    padding-top: 2.5rem;
+    padding-bottom: 22vh;
+  }
+  @media (min-width: 1024px) {
+    .ft-hero { padding-top: 1.75rem; }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .ft-dock.is-docked .ft-dockh { font-size: var(--ft-dockfs); }
+    @media (prefers-reduced-motion: no-preference) {
+      .ft-dockh { transition: font-size 260ms ease; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-dock.is-docked .ft-dockh { font-size: var(--ft-dockfs); }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ft-dockh {
+        animation: ft-dock-shrink linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 calc(var(--ft-dockat) + 6vh);
+      }
+      @keyframes ft-dock-shrink {
+        from { font-size: var(--ft-h1fs); }
+        to { font-size: var(--ft-dockfs); }
+      }
+    }
+  }
+
+  /* Each plan in one block with both windows on screen together, in two rows: the editor on the left with its
+     features on the right, then the error's features on the left with the terminal on the right. From a laptop up, the block stays in place (its "pin") while the page
+     scrolls through its track, and the track is one slot longer for each feature after the first, so each
+     feature has its turn to open. A window too short to hold both windows scrolls the block as usual instead:
+     the block is 716px tall with the English traceback and 672px in the other languages, under a 124px header. */
+  .ft-planblock { --ft-slot: 34vh; }
+  .ft-pin, .ft-pinrow { display: flex; flex-direction: column; gap: 1.5rem; }
+  @media (max-width: 1023.98px) {
+    /* As much room above the editor as below the terminal, on every plan's block. */
+    .ft-planblock,
+    .ft-planblock + .ft-planblock { padding-block: 1.25rem; }
+    /* On a phone the two lists meet: one line between them, as within a list. */
+    .ft-pin { gap: 0; }
+    .ft-pinrow-term .ft-acc:first-child { border-top: 0; }
+    .ft-pinrow-term .ft-accgroup:first-child { padding-top: 22px; }
+  }
+  @media (min-width: 1024px) {
+    .ft-pin { gap: 1rem; }
+    .ft-pinrow {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: start;
+      gap: 2rem;
+    }
+    .ft-pinrow-term { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  }
+  /* The block that stays in place fills the window under the header and stands in its middle, so in a window
+     tall enough to hold it (840px and up) there is as much room above the editor as below the terminal. That
+     room parts the plans too, so the line between two plans needs little more, and a tab lands its plan where
+     it stays. */
+  @media (min-width: 1024px) and (min-height: 840px) {
+    .ft-plans { --ft-sep: 1rem; }
+    .ft-pin {
+      position: sticky;
+      top: var(--ft-head);
+      min-height: calc(100vh - var(--ft-head));
+      justify-content: center;
+    }
+    .ft-planblock { scroll-margin-top: var(--ft-head); }
+    .ft-planblock + .ft-planblock { scroll-margin-top: calc(var(--ft-head) - var(--ft-sep) - 1px); }
+    /* The extra length is a spacer inside the track: a sticky row cannot move into its track's padding. */
+    .ft-track::after { content: ''; display: block; height: calc((var(--ft-n, 1) - 1) * var(--ft-slot)); }
+    .ft-track[data-n='2'] { --ft-n: 2; }
+    .ft-track[data-n='3'] { --ft-n: 3; }
+    .ft-track[data-n='4'] { --ft-n: 4; }
+    .ft-track[data-n='5'] { --ft-n: 5; }
+    .ft-track[data-n='6'] { --ft-n: 6; }
+  }
+  @media (min-width: 1280px) {
+    .ft-pinrow { gap: 2.5rem; }
+  }
+  /* The features as a list that opens one at a time, under a caret. A group's name sits between two lines;
+     elements in a row share one line between them. */
+  .ft-acc {
+    border-top: 1px solid rgb(var(--ink-strong) / 0.14);
+  }
+  .ft-acc:last-child,
+  .ft-acc:has(+ .ft-accgroup) {
+    border-bottom: 1px solid rgb(var(--ink-strong) / 0.14);
+  }
+  .ft-accgroup {
+    padding: 0 4px 6px;
+    line-height: 1.3;
+  }
+  .ft-acc + .ft-accgroup { padding-top: 22px; }
+  .ft-acchead {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    text-align: start;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: rgb(var(--ink-strong));
+    cursor: pointer;
+  }
+  .ft-acc[data-open] .ft-acchead { font-weight: 700; }
+  .ft-acchead:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+  .ft-acccaret {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    margin-inline-start: auto;
+    color: rgb(var(--ink-strong) / 0.7);
+    transition: transform 250ms;
+  }
+  .ft-acc[data-open] .ft-acccaret { transform: rotate(180deg); }
+  /* An element with nothing to show in this language has no caret. */
+  .ft-acc:not(:has(.ft-accinner > :not([hidden]))) .ft-acccaret { visibility: hidden; }
+  .ft-accbody {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 320ms ease;
+  }
+  .ft-acc[data-open] .ft-accbody { grid-template-rows: 1fr; }
+  .ft-accinner {
+    min-height: 0;
+    overflow: hidden;
+    padding-inline: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-accbody, .ft-acccaret { transition: none; }
+  }
+  /* The open feature's words in the window beside it: outlined, the rest of the plan's words a step back. */
+  [data-pin][data-hl-on] .ft-tok:not(.is-hl) { opacity: 0.4; }
+
+  /* A slide between English and the chosen language, in each window's bar. */
+  .ft-slide {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 9999px;
+    background-color: rgb(var(--band-ink) / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(var(--band-edge-soft));
+    padding: 2px;
+  }
+  .ft-slidethumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    border-radius: 9999px;
+    background-color: rgb(var(--band-ink));
+    translate: 100% 0;
+    transition: translate 260ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-s-en='on'] .ft-slidethumb { translate: 0 0; }
+  .ft-slideopt {
+    position: relative;
+    z-index: 1;
+    border-radius: 9999px;
+    padding: 2px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    color: rgb(var(--band-label));
+    transition: color 260ms;
+  }
+  .ft-slideopt[aria-pressed='true'] { color: rgb(var(--band-deep)); }
+  .ft-slideopt:focus-visible {
+    outline: 2px solid rgb(var(--focus-deep));
+    outline-offset: 1px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ft-slidethumb, .ft-slideopt { transition: none; }
+  }
+
+  /* A right-to-left file shown in English reads left to right again. */
+  [data-s-en='on'] .ft-plans .ft-code[dir='rtl'],
+  [data-s-en='on'] .ft-plans .ft-tsrc {
+    direction: ltr;
+  }
+
+  /* The sheet's corners on the tabs' side are square, and the tab of the plan in view flares into the sheet's
+     edge above and below, so the two read as one piece with no gap. */
+  @media (min-width: 1024px) {
+    .ft-sheet { border-radius: 0 24px 24px 0; }
+    .ft-switch { gap: 12px; }
+    .ft-switchopt { overflow: visible; }
+    .ft-switchopt[aria-current='true'] { --ft-tabfill: var(--ft-sheetc); margin-right: -1px; }
+    .ft-switchopt[aria-current='true']::before,
+    .ft-switchopt[aria-current='true']::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .ft-switchopt[aria-current='true']::before {
+      top: -12px;
+      background: radial-gradient(circle at 0 0, transparent 11.5px, var(--ft-tabfill) 12px);
+    }
+    .ft-switchopt[aria-current='true']::after {
+      bottom: -12px;
+      background: radial-gradient(circle at 0 100%, transparent 11.5px, var(--ft-tabfill) 12px);
+    }
+    .ft-switchopt:first-child::before,
+    .ft-switchopt:last-child::after {
+      display: none;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .ft-switchopt[aria-current='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
+  }
+  :root[data-theme='dark'] .ft-switchopt[aria-current='true'] { --ft-tabfill: rgb(var(--ft-plan)); }
+</style>

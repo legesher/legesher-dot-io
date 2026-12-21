@@ -1,0 +1,17 @@
+---
+// One pop-up for each feature: its plan, its name and what it does. A word's
+// button fills in the word as written.
+import { FEATURE_GROUPS, planName, planOfGroup } from '@/lib/features/model';
+---
+
+{FEATURE_GROUPS.map((group) => (
+  <div popover="manual" id={`pop-${group.slug}`} class="ft-pop ft-plan" data-plan={planOfGroup(group)} role="dialog" aria-label={group.name}>
+    <p class="flex flex-wrap items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-ink-subtle">
+      <span class="ft-chip" aria-hidden="true"></span>
+      {planName(planOfGroup(group))}
+    </p>
+    <p class="mt-2 font-display text-lg font-bold leading-tight text-ink-strong">{group.name}</p>
+    <p class="mt-1 text-sm leading-relaxed text-ink-subtle">{group.text}</p>
+    <p class="mt-2 text-sm text-ink-subtle" data-pop-written-line>As written: <code class="ft-mono text-ink-strong" data-pop-written></code></p>
+  </div>
+))}
