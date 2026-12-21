@@ -72,7 +72,12 @@ import '@/styles/globals.css';
         We create access for developers worldwide to code in context with their native language.
         Through native-language collaboration tools, we're empowering the next generation of global innovators to think, create, and solve problems in the language of their ideas—not be confined by the language of existing software.
       </p>
-      <div class="mt-8 flex justify-center gap-4">
+      <!-- flex-wrap: the two buttons keep their labels on one line, so on a
+           phone they are wider together than this row. Without it they ran
+           past the screen's edge and the page scrolled sideways from 320 to
+           377px; with it the second button wraps under the first
+           (src/lib/button-rows.test.ts). -->
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
         <ButtonLink href="#newsletter" variant="default" size="lg" class="primary-button">
           Join our Newsletter
         </ButtonLink>

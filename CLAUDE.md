@@ -7,7 +7,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 ## Layout
 
-- `src/pages/`: `index.astro`, `legesher-for-education.astro`, `pricing.astro` (renders
+- `src/pages/`: `index.astro`, `for/education.astro` (the education page; its old address
+  `/legesher-for-education` redirects to it in `vercel.json`), `pricing.astro` (renders
   `src/lib/pricing.ts`), `products/cli.astro` (a product page: one line that renders
   `src/components/product/ProductPage.astro` with `src/lib/products/cli.ts`), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
@@ -42,7 +43,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   types out one recorded session; and `FileWindow`, a still code window, dark in both themes like the
   site's other code windows, showing the example file in every language with a language menu and the
   pricing editor's syntax colours) and `ui/`, the shadcn-style React primitives.
-- `src/lib/`: `links.ts` (single source of outbound links), `subscribe.ts` (the subscribe
+- `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
+  lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
   stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
@@ -79,7 +81,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
   `build.format: 'file'`.
 - `tailwind.config.ts`, `postcss.config.js`, `components.json`, `vitest.config.ts`.
-- `vercel.json`: the `/go/*` redirects, the apex to `www` redirect, and `/refunds` to `/terms#payments`.
+- `vercel.json`: the `/go/*` redirects, the apex to `www` redirect, `/refunds` to `/terms#payments`,
+  and `/legesher-for-education` to `/for/education` (permanent; the old address was shared).
+  `src/lib/page-redirects.test.ts` checks the redirects within the site.
 - `.github/`: `workflows/` (`ci.yml`, `security-audit.yml`, bot workflows), `dependabot.yml`,
   `PULL_REQUEST_TEMPLATE.md`, `SECURITY.md`, `CONTRIBUTING.md`, issue templates.
 
@@ -93,14 +97,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-18). They grow with new tests and shrink only when a
-page or a source file is removed: four built-page guards run once per built page (the analytics
-one once per page and Vercel product), the legal-page
-guards once per document in `src/content/legal`, and the runtime-secret guard once per source file
-under `src/`.
+Summary lines to expect (counts as of 2026-12-20). They grow with new tests and shrink only when a
+page, a source file or a row of button links is removed: four built-page guards run once per built
+page (the analytics one once per page and Vercel product), the legal-page
+guards once per document in `src/content/legal`, the runtime-secret guard once per source file
+under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  26 passed (26)` then `      Tests  1124 passed | 1 expected fail (1125)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  22 passed | 4 skipped (26)` then `      Tests  886 passed | 1 expected fail | 175 skipped (1062)`
+- `npm test`: ` Test Files  28 passed (28)` then `      Tests  1194 passed (1194)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  23 passed | 5 skipped (28)` then `      Tests  808 passed | 137 skipped (945)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -166,6 +170,12 @@ Facts behind those commands:
   `styleDirective` drops the hashes), and `compressHTML` must stay `true` in `astro.config.mjs`
   (Astro 7's default `'jsx'` rules drop the space between text and an inline element; no page
   shows that shape today, so the setting itself is asserted).
+- `src/lib/button-rows.test.ts` reads every built page (comments removed) and holds each `<div>`
+  whose only children are two or more `<a>` links carrying `whitespace-nowrap` to an unprefixed
+  `flex-wrap` or `flex-col`, so the row can wrap or stack on a 320px phone; it fails if it stops
+  finding the home page hero's Join our Newsletter row. It does not prove a row fits (one very long
+  label still overflows) and does not see buttons wrapped in another element, `<button>`s or
+  `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in
   `<body>` after the content, and that a build without the key names PostHog nowhere, in a script or

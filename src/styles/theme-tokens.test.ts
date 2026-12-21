@@ -143,13 +143,9 @@ function rawColours(file: string): string[] {
 // with a white centre, the same in both themes.
 const ARTWORK = new Set(['src/components/FoundingPatch.astro']);
 
-// Known exceptions, each a named ledger. The site header is left out of this
-// change so it does not collide with header work in flight; its bg-white is
-// themed from globals.css (#main-header.bg-white) until it moves onto the
-// tokens, and then this entry fails and comes out.
-const LEDGER: Record<string, string> = {
-  'src/components/Header.astro': 'CORE-3067: the header still names bg-white; globals.css themes it',
-};
+// Known exceptions, each a named ledger citing its ticket. Empty since the
+// header moved onto the tokens (its scrolled bar is themed in globals.css).
+const LEDGER: Record<string, string> = {};
 
 describe('no template names a raw colour', () => {
   const files = templates();
