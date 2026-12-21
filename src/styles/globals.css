@@ -588,11 +588,11 @@ pre, code {
   }
 
   .code-editor-file-tab {
-    @apply px-3 py-1 bg-band rounded-t-md border border-band-edge border-b-0 -mb-2;
+    @apply px-3 py-1 bg-band rounded-t border border-band-edge border-b-0 -mb-2;
   }
 
   .code-editor-language-indicator {
-    @apply px-2 py-1 bg-band-chip rounded-md;
+    @apply px-2 py-1 bg-band-chip rounded;
   }
 
   .code-editor-content {

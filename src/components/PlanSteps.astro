@@ -117,7 +117,7 @@ const CHECK = 'M20 6 9 17l-5-5';
           <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
           <span class="shrink-0 rounded-t bg-band-chip px-2.5 py-1 font-noto-mono text-xs text-band-code sm:ml-2.5">{model.fileName}</span>
           <span class="ml-1.5 min-w-0 truncate text-xs font-semibold text-band-muted" data-steps-label>{first.label}</span>
-          <span class="ps-pill ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-md border border-band-edge-soft py-1 pl-2.5 pr-2 text-xs font-medium text-band-code">
+          <span class="ps-pill ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border-[1.5px] border-band-edge-soft py-1 pl-2.5 pr-2 text-xs font-medium text-band-code">
             <svg class="h-[13px] w-[13px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
             <span data-steps-lang>{first.lang}</span>
             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -137,9 +137,9 @@ const CHECK = 'M20 6 9 17l-5-5';
           <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
         </button>
         {model.menu && (
-          <div class="ps-menu absolute right-11 top-[38px] z-[2] w-[190px] rounded-lg border border-band-edge-soft bg-band-bar p-1.5 text-sm text-band-code shadow-xl" aria-hidden="true">
+          <div class="ps-menu absolute right-11 top-[38px] z-[2] w-[190px] rounded-lg border-[1.5px] border-band-edge-soft bg-band-bar p-1.5 text-sm text-band-code shadow-xl" aria-hidden="true">
             {model.menu.languages.map((language) => (
-              <div class:list={['flex items-center justify-between rounded-[5px] px-2.5 py-[7px]', language === model.menu.pick && 'ps-pick']}>
+              <div class:list={['flex items-center justify-between rounded px-2.5 py-[7px]', language === model.menu.pick && 'ps-pick']}>
                 <span>{language}</span>
                 {language === model.menu.checked && (
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={CHECK}></path></svg>

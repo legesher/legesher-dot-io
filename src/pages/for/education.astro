@@ -379,7 +379,7 @@ const linkClass =
                         <span class="w-3 h-3 rounded-full bg-band-dot-open"></span>
                       </div>
                       <span class="px-3 py-1 rounded font-mono text-xs text-band-label bg-band-ink/5 border border-band-edge-soft" lang={s.code}>{s.file}</span>
-                      <span class="ml-auto px-2 py-1 rounded-md font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
+                      <span class="ml-auto px-2 py-1 rounded font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
                     </div>
                     <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code>{s.ident} = <span class="text-brand-light-cyan">{s.fn.input}</span>(<span class="text-brand-light-coral">{s.ask}</span>)
 
@@ -506,7 +506,7 @@ const linkClass =
                 <p class="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">Languages served</p>
                 <ul class="mt-2 flex flex-wrap gap-2">
                   {p.languages.map((l) => (
-                    <li class="rounded-full border border-hairline-strong bg-chip px-3 py-1 text-sm">
+                    <li class="rounded-lg border border-hairline-strong bg-chip px-3 py-1 text-sm">
                       <span class="font-semibold" lang={l.code}>{l.name}</span>
                       <span class="text-muted-foreground"> · {l.english}</span>
                     </li>

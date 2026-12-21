@@ -218,6 +218,54 @@ describe('globals.css: motion and the fallbacks', () => {
   });
 });
 
+// ------------------------------------------------------------ the templates
+
+// What only looks like a control (a tag, a code window's file name, the
+// drawn language picker and its menu) takes the same corners: 8px, or 4px
+// for a piece inside a window or menu. No pills and no 6px corners. Round
+// artwork stays round, each kind named with the reason. The unused shadcn
+// files in components/ui are replaced when shadcn is set up again.
+const ROUND: { name: string; match: RegExp; why: string }[] = [
+  { name: 'window dots', match: /\b(?:h-3 w-3|w-3 h-3|h-\[11px\] w-\[11px\])(?![\w-])/, why: "a code window's three dots" },
+  { name: 'glows', match: /\bblur-(?:2xl|3xl)\b/, why: 'soft colour glows behind a section' },
+  { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
+  { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
+];
+// A corner utility without a variant prefix that is a pill or 6px:
+// rounded-full, rounded-md, rounded-t-md, rounded-[5px] and the like.
+const OFF_SCALE = /(?:^|[\s"'`{])!?(rounded(?:-[setblr]{1,2})?-(?:full|md|\[[^\]]+\]))(?=[\s"'`};]|$)/;
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === 'ui' ? [] : sourceFiles(path);
+    return /\.(?:astro|css|tsx?)$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [path] : [];
+  });
+}
+const templateLines = sourceFiles(join(root, 'src')).flatMap((path) =>
+  readFileSync(path, 'utf-8')
+    .split('\n')
+    .map((line, i) => ({ where: `${relative(root, path)}:${i + 1}`, line })),
+);
+
+describe('templates: no pills and no 6px corners', () => {
+  it('reads the templates, so the check below is not vacuous', () => {
+    expect(templateLines.some(({ line }) => /\brounded-lg\b/.test(line))).toBe(true);
+  });
+
+  it('gives no tag, chip or drawn control a pill or 6px corners', () => {
+    const off = templateLines
+      .filter(({ line }) => OFF_SCALE.test(line) && !ROUND.some((entry) => entry.match.test(line)))
+      .map(({ where, line }) => `${where}: ${line.match(OFF_SCALE)?.[1]}`);
+    expect(off).toEqual([]);
+  });
+
+  it('still finds every round artwork entry', () => {
+    const round = templateLines.filter(({ line }) => OFF_SCALE.test(line)).map(({ line }) => line).join('\n');
+    for (const entry of ROUND) expect(round, `${entry.name}: ${entry.why}`).toMatch(entry.match);
+  });
+});
+
 describe('ui/button.tsx: the default button is the main action', () => {
   const source = readFileSync(join(root, 'src', 'components', 'ui', 'button.tsx'), 'utf-8');
   it('maps the default variant to .btn-main and makes it the default', () => {
