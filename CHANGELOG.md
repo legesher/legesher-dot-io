@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Legesher MCP server page.** A page at `/products/mcp` with a layout of its own: one window that
+  shows a conversation with an AI assistant beside the program it writes, in Arabic, Hindi or
+  Spanish, then four things building in your own language changes, each with a recorded example,
+  and one closing block with the command that starts the server or the way to an account. The
+  conversations are recordings (`npm run record:mcp-chats`), and every answer, program and setup is
+  checked against the published server and CLI (`npm run record:mcp`);
+  `src/lib/mcp-page.test.ts` holds the page to both. An install button opens the server in VS Code.
+  The header's and footer's Products lists now link it.
 - **Legesher Bridge API page.** A page at `/products/api`, built from the product page template: a
   request to copy, then three steps (translate a file, check it, explain it), each beside a window
   that sets out the request and the reply field by field, with the code in its own language and

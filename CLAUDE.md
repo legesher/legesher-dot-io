@@ -125,8 +125,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  32 passed (32)` then `      Tests  1784 passed (1784)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  26 passed | 6 skipped (32)` then `      Tests  1167 passed | 219 skipped (1386)`
+- `npm test`: ` Test Files  32 passed (32)` then `      Tests  1787 passed (1787)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  26 passed | 6 skipped (32)` then `      Tests  1169 passed | 220 skipped (1389)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
