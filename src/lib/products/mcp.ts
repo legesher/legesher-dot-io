@@ -12,12 +12,6 @@ import { NATURAL_LANGUAGE_COUNT } from '../pricing';
 import { SESSIONS, conversationIn, type Conversation } from './conversation';
 import { highlightLike, linesOf, type HighlightedPart } from './highlight';
 
-// The package's page on PyPI. The docs have no guide for the server yet, so
-// the page links it for reading on. When the docs gain that guide, link it.
-export const MCP_PYPI = 'https://pypi.org/project/legesher-mcp/';
-
-// The command that starts the server needs uv.
-export const UV_INSTALL = 'https://docs.astral.sh/uv/getting-started/installation/';
 
 const { clients, answers, programs, recorded } = SESSIONS;
 const client = (id: string) => {
@@ -68,8 +62,6 @@ export interface Reason {
   window: ExampleWindow;
   /** A recorded example. */
   example: ExampleLine[];
-  /** Where the example is from. */
-  from: string;
 }
 
 const plainLine = (text: string, lang: string, command = false): ExampleLine => ({ parts: [{ text, role: 'plain' }], lang, dir: 'ltr', ...(command ? { command } : {}) });
@@ -105,7 +97,7 @@ export const MCP = {
     note: 'The button opens the server in VS Code, where you choose to install it.',
   },
   window: {
-    title: 'An AI assistant, with the Legesher MCP server',
+    title: 'Connect the Legesher MCP server to any AI',
     label: `A conversation with an AI assistant that has the Legesher MCP server: a person asks for a program in their own language, Legesher checks it, the program runs, and the assistant explains an error in the same language. In ${CONVERSATIONS.length} languages`,
     assistant: 'AI assistant',
     excerptNote: 'Part of the reply',
@@ -114,7 +106,7 @@ export const MCP = {
     pauseLabel: 'Pause the conversation',
   },
   why: {
-    heading: 'In the language you think in',
+    heading: 'Keep your conversation in context',
     lead: `Your ideas, and the code behind them, stay in the language you know. Legesher gives your assistant Python's words in any of ${NATURAL_LANGUAGE_COUNT} languages.`,
     items: [
       {
@@ -122,41 +114,34 @@ export const MCP = {
         text: 'Describe what you want to build, and get the code behind it in the language you are familiar with. The names and the text are yours to choose.',
         window: { kind: 'file', name: spanish.ask.file, language: 'es' },
         example: functionLines,
-        from: 'From the program in the Spanish conversation',
       },
       {
         title: 'Errors you can read',
         text: 'Debugging happens in your language. When a program fails, your assistant explains the error, and how to fix it, in the language you asked in.',
         window: { kind: 'terminal', name: spanish.broken.file, language: 'es' },
         example: runLines(spanish.broken, 'es'),
-        from: 'The error in the Spanish conversation',
       },
       {
         title: 'Code from another language, in yours',
         text: "A teammate's file, or popular software written in a language that is foreign to you: Legesher puts Python's words into your language and leaves every name as it was written, so you can understand it and build from it.",
         window: { kind: 'file', name: null, language: teammate.target_lang ?? 'en' },
         example: codeLines(teammate.translated_source ?? '', TEAMMATE_FILE as string, teammate.target_lang ?? 'en'),
-        from: 'An English file, put into Hindi by the server',
       },
       {
         title: 'Code that runs',
         text: "The server is connected to Legesher's Language Packs, so the code your assistant writes in your language is fully executable.",
         window: { kind: 'terminal', name: spanish.ask.file, language: 'es' },
         example: runLines(spanish.ask, 'es'),
-        from: 'The Spanish program, run with the Legesher CLI',
       },
     ] satisfies Reason[],
   },
   // The closing block: the command to run, or the way to an account.
   start: {
-    heading: 'Start in your language',
-    text: 'The MCP server is open source, free, and runs on your computer without an account. Create an account when you want the Legesher Bridge API and the rest of your plan.',
+    heading: 'Start building in your language',
+    text: "Connect the Legesher MCP server with any AI tool you're building with. Get more out of your usage when you sign up for a Legesher account.",
     command: recorded.command,
     copyLabel: 'Copy the command',
     or: 'or',
     account: { label: 'Create an account', href: LINKS.appSignup },
-    how: 'Add an MCP server that runs this command.',
-    uv: { before: 'The command needs uv. ', label: 'Install uv', href: UV_INSTALL, after: '.' },
-    readme: { before: 'Where the command goes in each assistant it covers is in ', label: "the package's README", href: MCP_PYPI, after: '.' },
   },
 };

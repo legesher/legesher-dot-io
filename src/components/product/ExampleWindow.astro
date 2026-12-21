@@ -32,7 +32,7 @@ const language = PACK_LANGUAGES.find((entry) => entry.code === shown.language);
       </span>
       <span class="min-w-0 flex-1 truncate font-mono text-xs text-band-muted" data-example-name>{shown.name}</span>
       {language && (
-        <span class="shrink-0 rounded-full bg-band-chip px-3 py-1 text-xs font-semibold text-band-ink" data-example-language>
+        <span class="shrink-0 rounded bg-band-chip px-3 py-1 text-xs font-semibold text-band-ink" data-example-language>
           <span lang={language.code} dir={language.dir}>{language.native}</span><span class="sr-only"> ({language.english})</span>
         </span>
       )}

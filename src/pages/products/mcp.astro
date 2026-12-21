@@ -22,10 +22,6 @@ import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 const { install, window, why, start } = MCP;
 // The headline's last word is hyphenated and never splits at its hyphen.
 const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? ['', '', MCP.headline[1]];
-const linkClass =
-  'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
-const primaryButton = 'w-full !rounded-none bg-gradient-to-r from-brand-cyan to-brand-light-cyan font-semibold text-on-brand hover:brightness-95 sm:w-auto';
-const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-inverse hover:bg-inverse-hover sm:w-auto';
 ---
 
 <Layout title={MCP.meta.title} description={MCP.meta.description}>
@@ -41,13 +37,13 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
           </h1>
           <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-subtle">{MCP.lead}</p>
           <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href={install.href} size="lg" class={primaryButton} data-install="vscode">{install.label}</ButtonLink>
-            <ButtonLink href={install.others.href} size="lg" class={darkButton}>{install.others.label}</ButtonLink>
+            <ButtonLink href={install.href} size="lg" variant="default" class="w-full sm:w-auto" data-install="vscode">{install.label}</ButtonLink>
+            <ButtonLink href={install.others.href} size="lg" variant="secondary" class="w-full sm:w-auto">{install.others.label}</ButtonLink>
           </div>
           <p class="mt-3 text-sm text-ink-subtle">{install.note}</p>
         </div>
 
-        <div class="mt-12 rounded-3xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-3 sm:p-6 md:mt-16 lg:p-10">
+        <div class="mt-12 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-3 sm:p-6 md:mt-16 lg:p-10">
           <ConversationWindow conversations={CONVERSATIONS} words={window} id="mcp-conversation-language" />
         </div>
       </div>
@@ -62,10 +58,9 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
             <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-reason>
               <h3 class="text-xl font-semibold leading-snug text-ink-emphasis">{reason.title}</h3>
               <p class="mt-3 flex-1 text-base leading-relaxed text-ink-subtle">{reason.text}</p>
-              <figure class="mt-6">
+              <div class="mt-6">
                 <ExampleWindow shown={reason.window} lines={reason.example} />
-                <figcaption class="mt-3 text-xs text-ink-muted">{reason.from}</figcaption>
-              </figure>
+              </div>
             </li>
           ))}
         </ul>
@@ -78,11 +73,11 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
           <h2 id="product-start-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{start.heading}</h2>
           <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">{start.text}</p>
           <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-            <div class="flex min-w-0 items-center gap-2 rounded-lg bg-surface-muted py-1.5 pl-4 pr-1.5 text-left sm:min-w-[17rem]">
+            <div class="flex min-w-0 items-center gap-2 rounded-lg bg-surface-muted py-1.5 pl-4 pr-2 text-left sm:min-w-[17rem]">
               <code id="start-command" class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-ink-emphasis" tabindex="0" data-start-command>{start.command}</code>
               <button
                 type="button"
-                class="group/copy hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-inverse text-on-inverse hover:bg-inverse-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral transition-colors duration-200 data-[ready]:inline-flex"
+                class="group/copy btn btn-secondary btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
                 aria-label={start.copyLabel}
                 data-copy="start-command"
               >
@@ -92,11 +87,8 @@ const darkButton = 'w-full !rounded-none bg-inverse font-semibold text-on-invers
               <span class="sr-only" role="status" data-copy-status></span>
             </div>
             <span class="text-sm font-medium text-ink-muted" data-start-or>{start.or}</span>
-            <ButtonLink href={start.account.href} size="lg" class={`${primaryButton} shrink-0`}>{start.account.label}</ButtonLink>
+            <ButtonLink href={start.account.href} size="lg" variant="default" class="w-full shrink-0 sm:w-auto">{start.account.label}</ButtonLink>
           </div>
-          <p class="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-ink-subtle">
-            {start.how} {start.uv.before}<a href={start.uv.href} class={linkClass}>{start.uv.label}</a>{start.uv.after} {start.readme.before}<a href={start.readme.href} class={linkClass}>{start.readme.label}</a>{start.readme.after}
-          </p>
         </div>
       </div>
     </section>

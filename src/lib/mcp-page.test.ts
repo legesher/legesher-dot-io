@@ -8,7 +8,7 @@ import { LINKS } from './links';
 import { PACK_LANGUAGES } from './pricing';
 import { CHATS, SESSIONS, checkOf, conversationIn, replyParts, type Call, type Conversation, type Scene } from './products/conversation';
 import { linesOf } from './products/highlight';
-import { CONVERSATIONS, MCP, MCP_PYPI, UV_INSTALL, vscodeInstallLink } from './products/mcp';
+import { CONVERSATIONS, MCP, vscodeInstallLink } from './products/mcp';
 import { TONE_CLASSES } from './products/tones';
 
 // /products/mcp shows real conversations with an AI assistant that has the
@@ -238,14 +238,12 @@ describe('what /products/mcp says', () => {
     ...Object.values(MCP.window).flatMap((value) => (typeof value === 'string' ? [value] : Object.values(value))),
     MCP.why.heading,
     MCP.why.lead,
-    ...MCP.why.items.flatMap((reason) => [reason.title, reason.text, reason.from]),
+    ...MCP.why.items.flatMap((reason) => [reason.title, reason.text]),
     MCP.start.heading,
     MCP.start.text,
     MCP.start.copyLabel,
     MCP.start.or,
     MCP.start.account.label,
-    MCP.start.how,
-    ...[MCP.start.uv, MCP.start.readme].flatMap((part) => Object.values(part)),
     ...CONVERSATIONS.flatMap((conversation) => [...conversation.moments.flatMap((moment) => [moment.title, moment.caption]), ...conversation.ask.checks.map((check) => check.text), ...conversation.fix.checks.map((check) => check.text)]),
   ];
 
@@ -261,13 +259,14 @@ describe('what /products/mcp says', () => {
   it('calls whoever answers an AI assistant', () => {
     expect(ASSISTANT_NAME).toMatch(/^[a-z]{4,}$/);
     expect(MCP.window.assistant).toBe('AI assistant');
-    expect(MCP.window.title).toContain('AI assistant');
+    expect(MCP.window.title).toBe('Connect the Legesher MCP server to any AI');
     expect(MCP.window.label).toContain('AI assistant');
   });
 
   it('leads with the headline in two parts', () => {
     expect(MCP.headline).toEqual(['Build with AI', 'without the constant code-switching.']);
-    expect(MCP.why.heading).toBe('In the language you think in');
+    expect(MCP.why.heading).toBe('Keep your conversation in context');
+    expect(MCP.lead).toBe('Connect the Legesher MCP server with any AI tool to help the conversation stay in context.');
   });
 
   it('says nothing under the window about when, or with which versions, the conversations were recorded', () => {
@@ -292,15 +291,12 @@ describe('what /products/mcp says', () => {
     expect(MCP.why.items.map((reason) => reason.example.map((line) => line.tone))).toEqual([ideas.map(() => undefined), errors.map((_, index) => (index === errors.length - 1 ? 'error' : undefined)), foreign.map(() => undefined), runs.map(() => undefined)]);
     expect(foreign.join('\n')).toBe(SESSIONS.answers.teammate.translated_source!.trimEnd());
     for (const reason of MCP.why.items) for (const line of reason.example) expect(line.dir).toBe('ltr');
-    // Each line is tagged with the language it is in, and each caption names that language and no other.
+    // Each line is tagged with the language it is in.
     const teammateIn = SESSIONS.answers.teammate.target_lang!;
     expect(MCP.why.items.map((reason) => reason.example.map((line) => line.lang))).toEqual([ideas.map(() => 'es'), errors.map((_, index) => (index === 0 ? 'en' : 'es')), foreign.map(() => teammateIn), runs.map((_, index) => (index === 0 ? 'en' : 'es'))]);
     expect(LANGUAGES).toContain(teammateIn);
-    // The teammate's file was English, so its caption names English as well. No caption names any other language with a pack.
-    MCP.why.items.forEach((reason, index) => {
-      const named = index === 2 ? [teammateIn, 'en'] : ['es'];
-      for (const language of PACK_LANGUAGES) expect(new RegExp(`\\b${language.english}\\b`).test(reason.from), `"${reason.from}" and ${language.english}`).toBe(named.includes(language.code));
-    });
+    // An example carries no line of words under it: a title, a text, a window and its lines.
+    for (const reason of MCP.why.items) expect(Object.keys(reason).sort()).toEqual(['example', 'text', 'title', 'window']);
     // The run: the command a person types, then every line it printed.
     expect(runs).toEqual([spanish.ask.command, ...spanish.ask.output.split('\n')]);
     expect(MCP.why.items.map((reason) => reason.example.map((line) => Boolean(line.command)))).toEqual([ideas.map(() => false), errors.map((_, index) => index === 0), foreign.map(() => false), runs.map((_, index) => index === 0)]);
@@ -342,16 +338,16 @@ describe('what /products/mcp says', () => {
     }
     expect(MCP.start.command).toBe(`uvx ${spec.PACKAGE}`);
     expect(MCP.start.command).toBe(SESSIONS.recorded.command);
-    // The page names no settings file of its own: those are in the package's README.
+    // The page names no settings file of its own.
     const said = sentences.join(' ');
     for (const client of CLIENTS.filter((entry) => entry.file)) expect(said).not.toContain(client.file!);
     // The button opens VS Code, where the person installs the server; the page does not say the button installs it.
     expect(MCP.install.note).toMatch(/\bopens\b.*\byou choose\b/);
     expect(MCP.install.note).not.toMatch(/\b(adds|installs)\b/i);
-    // The README covers the assistants it covers: the page does not promise a settings file for each one.
-    const readme = [MCP.start.readme.before, MCP.start.readme.label, MCP.start.readme.after].join('');
-    expect(readme).toContain('each assistant it covers');
-    expect(readme).not.toMatch(/settings file|every assistant|any assistant/i);
+    // The closing block is its heading, two sentences, the command and the account: no line of setup help under them.
+    expect(Object.keys(MCP.start).sort()).toEqual(['account', 'command', 'copyLabel', 'heading', 'or', 'text']);
+    expect(MCP.start.heading).toBe('Start building in your language');
+    expect(MCP.start.text).toBe("Connect the Legesher MCP server with any AI tool you're building with. Get more out of your usage when you sign up for a Legesher account.");
   });
 
   it('opens VS Code on the server exactly as the recorded VS Code setup names it', () => {
@@ -365,12 +361,8 @@ describe('what /products/mcp says', () => {
     expect(vscodeInstallLink('{"servers":{"x":{"command":"y","args":["a b"]}}}')).toBe(`vscode:mcp/install?${encodeURIComponent('{"name":"x","command":"y","args":["a b"]}')}`);
   });
 
-  it('links only to the package, uv and the account', () => {
-    expect(MCP_PYPI).toBe(`https://pypi.org/project/${spec.PACKAGE}/`);
-    expect(UV_INSTALL).toMatch(/^https:\/\/docs\.astral\.sh\/uv\//);
+  it('links only to the account and its own install block', () => {
     expect(MCP.start.account.href).toBe(LINKS.appSignup);
-    expect(MCP.start.readme.href).toBe(MCP_PYPI);
-    expect(MCP.start.uv.href).toBe(UV_INSTALL);
     expect(MCP.install.others.href).toBe('#install');
   });
 });
@@ -400,6 +392,15 @@ describe('the script and the styles that play the conversation', () => {
     expect(script).not.toMatch(/innerHTML|\.remove\(\)|removeChild|style\./);
   });
 
+  it('gives the moment that is on the look of a chosen chip', () => {
+    // The moment that is on looks like a chosen chip: the same three tokens the chip takes when pressed.
+    const on = styles.match(/\.cw \.cw-moment-button\[aria-current='step'\] \{([^}]*)\}/)?.[1] ?? '';
+    const pressed = readFileSync(join(import.meta.dirname, '..', 'styles', 'globals.css'), 'utf-8').match(/\.chip\[aria-pressed='true'\] \{([^}]*)\}/)?.[1] ?? '';
+    const declarations = (body: string) => body.split(';').map((one) => one.trim()).filter(Boolean).sort();
+    expect(declarations(pressed).length).toBeGreaterThanOrEqual(3);
+    expect(declarations(on)).toEqual(declarations(pressed));
+  });
+
   it('hides a part only while the window plays, on a screen, and only by making it see-through', () => {
     const screen = styles.slice(styles.indexOf('@media screen {'));
     const rulesOf = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim(), body }));
@@ -407,7 +408,7 @@ describe('the script and the styles that play the conversation', () => {
     expect(rules.length).toBeGreaterThan(10);
     const having = (pattern: RegExp) => rules.filter((rule) => pattern.test(rule.body)).map((rule) => rule.selector);
     // Nothing is taken out of the page but the moment's heading or button, whichever is not in use.
-    expect(having(/visibility:|display:\s*none/)).toEqual(['.cw-moment-button', '.cw[data-playing] .cw-moment-static']);
+    expect(having(/visibility:|display:\s*none/)).toEqual(['.cw .cw-moment-button', '.cw[data-playing] .cw-moment-static']);
     // Each see-through rule is undone by an attribute the script sets (data-shown,
     // data-active) or by the end of typing, and by nothing else.
     expect(having(/opacity:\s*0\b/)).toEqual([
@@ -472,7 +473,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(options.map((option) => option[1])).toEqual(LANGUAGES);
     expect(options.filter((option) => /selected/.test(option[2])).map((option) => option[1])).toEqual([LANGUAGES[0]]);
     for (const option of options) expect(decode(option[3])).toBe(`${languageOf(option[1]).native} · ${languageOf(option[1]).english}`);
-    expect(figure, 'the menu waits for the script').toMatch(/<select[^>]*class="hidden /);
+    expect(figure, 'the menu waits for the script').toMatch(/<select[^>]*class="select peer hidden /);
   });
 
   it('is not marked as playing, shown or typed: that is the script\'s to do', () => {
@@ -560,6 +561,27 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     for (const id of named) expect(main, `a heading with id ${id}`).toMatch(new RegExp(`<h[1-3][^>]*\\bid="${id}"`));
   });
 
+  it("draws every control as one of the site's controls: one main action in each block, the rest quieter", () => {
+    const classes = (tag: string | undefined) => (tag?.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/);
+    const tagWith = (within: string, mark: string) => within.match(new RegExp(`<[a-z]+\\b[^>]*${mark}[^>]*>`))?.[0];
+    // Under the headline: the install button is the main action, the way to the other assistants the secondary one.
+    expect(classes(tagWith(main, 'data-install="vscode"'))).toEqual(expect.arrayContaining(['btn', 'btn-main']));
+    expect(classes(tagWith(main, 'href="#install"'))).toEqual(expect.arrayContaining(['btn', 'btn-secondary']));
+    expect(classes(tagWith(main, 'href="#install"'))).not.toContain('btn-main');
+    // The closing block: the account is the main action, the copy button a small secondary icon button.
+    const section = between(main, 'id="install"', '</section>');
+    expect(classes(tagWith(section, `href="${LINKS.appSignup}"`))).toEqual(expect.arrayContaining(['btn', 'btn-main']));
+    expect(classes(tagWith(section, 'data-copy="start-command"'))).toEqual(expect.arrayContaining(['btn', 'btn-secondary', 'btn-icon', 'btn-sm']));
+    expect(main.split(/\bbtn-main\b/).length - 1, 'two main actions on the page').toBe(2);
+    // The window: the site's select with its chevron, a quiet icon button to pause, and a chip for each moment.
+    expect(classes(tagWith(figure, 'data-conversation-language'))).toContain('select');
+    expect(figure.split('select-chevron').length - 1).toBe(1);
+    expect(classes(tagWith(figure, 'data-conversation-toggle'))).toEqual(expect.arrayContaining(['btn', 'btn-quiet', 'btn-icon', 'btn-sm']));
+    const moments = [...figure.matchAll(/<button\b[^>]*data-moment-button[^>]*>/g)].map((match) => match[0]);
+    expect(moments).toHaveLength(LANGUAGES.length * 4);
+    for (const tag of moments) expect(classes(tag)).toEqual(['chip', 'cw-moment-button', 'ps-1.5']);
+  });
+
   it('closes with one block: the command, whole, with a copy button, or the way to an account', () => {
     expect(main.split('data-start>').length, 'one closing block').toBe(2);
     // The two blocks it replaced are gone: no install card and no second hand-off.
@@ -578,7 +600,10 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(textOf(between(section, 'data-start-or', '</span>')).replace(/^[^>]*>/, '').trim()).toBe(MCP.start.or);
     // The install button is the hero's alone.
     expect(section).not.toContain('data-install="vscode"');
-    for (const words of [MCP.start.heading, MCP.start.text, MCP.start.account.label, MCP.start.how, MCP.start.uv.label, MCP.start.readme.label]) expect(textOf(section)).toContain(words);
+    for (const words of [MCP.start.heading, MCP.start.text, MCP.start.account.label]) expect(textOf(section)).toContain(words);
+    // One paragraph, and one link: the account.
+    expect(section.match(/<p\b/g)).toHaveLength(1);
+    expect([...section.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((match) => match[1])).toEqual([LINKS.appSignup]);
     expect(main.match(/<pre/g), 'no setup file on the page').toBeNull();
     for (const client of SESSIONS.clients.filter((entry) => entry.id !== 'claude-code')) expect(textOf(main)).not.toContain(Object.keys(JSON.parse(client.text))[0]);
   });
@@ -601,7 +626,8 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     const cards = main.split('data-reason>').slice(1).map((card) => card.slice(0, card.indexOf('</li>')));
     expect(cards).toHaveLength(MCP.why.items.length);
     MCP.why.items.forEach((reason, index) => {
-      for (const words of [reason.title, reason.text, reason.from, ...reason.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(textOf(cards[index])).toContain(words);
+      expect(cards[index], 'no line of words under the example').not.toMatch(/<figcaption|<figure/);
+      for (const words of [reason.title, reason.text, ...reason.example.map((line) => line.parts.map((part) => part.text).join(''))]) expect(textOf(cards[index])).toContain(words);
       // Each line is tagged with its language and reads left to right, as code and a terminal do.
       expect([...cards[index].matchAll(/<div[^>]*\blang="([\w-]+)"[^>]*\bdir="(\w+)"/g)].map((match) => [match[1], match[2]])).toEqual(reason.example.map((line) => [line.lang, 'ltr']));
       // A line a person types carries the terminal's prompt; no other line does.
@@ -641,7 +667,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
 
   it('links nowhere the page\'s words do not name', () => {
     const links = [...new Set([...main.matchAll(/<a[^>]*href="([^"]*)"/g)].map((match) => decode(match[1])))];
-    expect(links.sort()).toEqual([MCP.install.href, '#install', UV_INSTALL, MCP_PYPI, LINKS.appSignup].sort());
+    expect(links.sort()).toEqual([MCP.install.href, '#install', LINKS.appSignup].sort());
   });
 
   it('lost no character on the way', () => {

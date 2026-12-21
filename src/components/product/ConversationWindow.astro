@@ -62,20 +62,24 @@ const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] te
       <span class="h-3 w-3 rounded-full bg-control-hover"></span>
     </span>
     <span class="min-w-0 flex-1 text-xs font-semibold leading-snug text-ink-emphasis sm:truncate sm:text-sm" aria-hidden="true">{words.title}</span>
-    <span class="min-w-0 truncate rounded-full bg-chip px-3 py-1 text-xs font-semibold text-ink-emphasis data-[ready]:hidden" data-language-tag>
+    <span class="min-w-0 truncate rounded bg-chip px-3 py-1 text-xs font-semibold text-ink-emphasis data-[ready]:hidden" data-language-tag>
       <span lang={opening.code} dir={opening.dir}>{opening.native}</span><span class="sr-only"> ({opening.english})</span>
     </span>
     <label for={id} class="sr-only">{words.languageLabel}</label>
-    <select
-      id={id}
-      class="hidden min-w-0 max-w-[9.5rem] shrink-0 cursor-pointer sm:max-w-[11rem] truncate rounded-full border border-hairline-strong bg-surface py-1 pl-3 pr-8 text-xs font-semibold text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:block"
-      data-conversation-language
-    >
-      {conversations.map(({ language }) => <option value={language.code} selected={language.code === opening.code}>{optionLabel(language)}</option>)}
-    </select>
+    {/* The site's select with a Lucide chevron, shown once the menu works. */}
+    <span class="relative -my-1 flex min-w-0 shrink items-center">
+      <select
+        id={id}
+        class="select peer hidden min-w-0 max-w-[9.5rem] truncate sm:max-w-[11rem] data-[ready]:block"
+        data-conversation-language
+      >
+        {conversations.map(({ language }) => <option value={language.code} selected={language.code === opening.code}>{optionLabel(language)}</option>)}
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-chevron absolute end-2.5 hidden peer-data-[ready]:block" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </span>
     <button
       type="button"
-      class="group/toggle hidden h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-control hover:text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
+      class="group/toggle btn btn-quiet btn-icon btn-sm -my-1 hidden shrink-0 data-[ready]:inline-flex"
       aria-pressed="false"
       aria-label={words.pauseLabel}
       data-conversation-toggle
@@ -92,15 +96,15 @@ const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] te
           <li class="cw-moment min-w-0" data-moment={moment.id}>
             <p class="cw-moment-head flex items-center gap-2 text-sm font-semibold text-ink-emphasis">
               <span class="cw-moment-static flex items-center gap-2">
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-inverse text-[11px] font-bold text-on-inverse" aria-hidden="true">{index + 1}</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-inverse text-[11px] font-bold text-on-inverse" aria-hidden="true">{index + 1}</span>
                 {moment.title}
               </span>
               <button
                 type="button"
-                class="cw-moment-button items-center gap-2 rounded-full border border-hairline-strong py-1 pl-1 pr-3 text-xs font-semibold text-ink-subtle transition-colors duration-200 hover:text-ink-emphasis focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-coral aria-[current=step]:border-transparent aria-[current=step]:bg-inverse aria-[current=step]:text-on-inverse"
+                class="chip cw-moment-button ps-1.5"
                 data-moment-button={moment.id}
               >
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chip text-[11px] font-bold text-ink-emphasis" aria-hidden="true">{index + 1}</span>
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-chip text-[11px] font-bold text-ink-emphasis" aria-hidden="true">{index + 1}</span>
                 {moment.title}
               </button>
             </p>
@@ -171,9 +175,18 @@ const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] te
     font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
   }
 
-  /* Until the script marks the window as playing, a moment is a heading. */
-  .cw-moment-button {
+  /* Until the script marks the window as playing, a moment is a heading.
+     The button is one of the site's chips, so the rule that hides it names
+     the window too and outranks the chip's own display. */
+  .cw .cw-moment-button {
     display: none;
+  }
+  /* The moment that is on takes the look of a chosen chip. */
+  .cw .cw-moment-button[aria-current='step'] {
+    border-color: rgb(var(--primary-edge));
+    background-color: var(--wash);
+    color: rgb(var(--chip-ink));
+    font-weight: 600;
   }
 
   /* Everything below is for the screen: a printed page is the page as the

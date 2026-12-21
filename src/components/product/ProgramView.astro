@@ -30,7 +30,7 @@ const mark = plays ? '' : undefined;
 <div class:list={['flex min-w-0 flex-col bg-band', className]} data-program={program.file}>
   <div class:list={['flex items-center gap-3 bg-band-bar px-4', compact ? 'py-1.5' : 'py-2']}>
     <span class="min-w-0 flex-1 truncate font-mono text-xs text-band-muted">{program.file}</span>
-    <span class="shrink-0 rounded-full bg-band-chip px-2.5 py-0.5 text-[11px] font-semibold text-band-ink">
+    <span class="shrink-0 rounded bg-band-chip px-2.5 py-0.5 text-[11px] font-semibold text-band-ink">
       <span lang={language.code} dir={language.dir}>{language.native}</span><span class="sr-only"> ({language.english})</span>
     </span>
   </div>
