@@ -2,14 +2,6 @@
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { HEADER_ACCOUNT, builtPages, isMenu, liveHeader } from '@/lib/site-nav';
 
-interface Props {
-  // The home page: the bar sits over the hero's cyan gradient, where a cyan
-  // main button blends into the background, so Get Started is drawn as a
-  // secondary button there, in the wide header and the phone menu alike.
-  overHero?: boolean;
-}
-const { overHero = false } = Astro.props;
-
 // The header, on every page: the Products menu (the tools), the Solutions menu
 // (who it is for), Pricing, the Resources menu (things to read), Login and
 // Get Started; a link to a page this build does not
@@ -31,18 +23,20 @@ const navText = 'text-sm font-medium hover:text-ink transition-[color,transform]
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = liveHeader(builtPages());
 const current = (href: string): 'page' | undefined => (href === here ? 'page' : undefined);
-// The two account buttons, the site's small buttons (36px; globals.css,
-// CORE-3258). The filled one (Get Started) is the main action, brand cyan
-// with dark text, and shows keyboard focus as its own deep cyan edge. The
-// outlined one (Login) is the secondary; its ring is drawn in its text
-// colour, like every ring on the bar. Neither wraps: at 768px, with all four
-// menu items, the wide header's gaps close to 1rem instead. On the home page
-// both are secondary (overHero, above).
+// The two account buttons, the site's small buttons (36px; globals.css), the
+// same on every page (CORE-3273). Get Started is the brand coral with the dark
+// action text: it reads on the page ground and on the home hero's cyan, where
+// a cyan button was lost. Its ring is drawn in the page's ink, which shows on
+// the bar in both themes; its own dark text would vanish against the dark
+// bar. Login is an outline in the bar's text colour, and its ring is drawn in
+// that colour, like every ring on the bar. Neither wraps: at 768px, with all
+// four menu items, the wide header's gaps close to 1rem instead.
+const inkRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink';
 const buttonClass = {
-  filled: 'btn btn-main btn-sm whitespace-nowrap',
-  outlined: `btn btn-secondary btn-sm whitespace-nowrap ${ring}`,
+  filled: `btn btn-signup btn-sm whitespace-nowrap ${inkRing}`,
+  outlined: `btn btn-outline btn-sm whitespace-nowrap ${ring}`,
 } as const;
-const accountButton = (button: keyof typeof buttonClass = 'outlined') => buttonClass[overHero ? 'outlined' : button];
+const accountButton = (button: keyof typeof buttonClass = 'outlined') => buttonClass[button];
 // The menus' lists and rows (globals.css): glass, 8px corners, 4px rows.
 ---
 

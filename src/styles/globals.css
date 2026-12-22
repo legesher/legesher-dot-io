@@ -697,12 +697,14 @@ pre, code {
     width: 36px;
   }
   .btn-main,
-  .btn-danger {
+  .btn-danger,
+  .btn-signup {
     border-width: 2px;
   }
   .btn-main,
   .btn-secondary,
-  .btn-danger {
+  .btn-danger,
+  .btn-signup {
     background-image: var(--top-light);
     box-shadow: var(--rim);
   }
@@ -718,6 +720,22 @@ pre, code {
   .btn-danger {
     background-color: rgb(var(--destructive));
     color: rgb(var(--destructive-foreground));
+  }
+  /* The header's Get Started (CORE-3273): the brand coral with the dark
+     action text, 6.3:1 in light and 5.8:1 in dark. The only coral button
+     besides Delete; it reads on the home hero's cyan, where a cyan one is
+     lost. */
+  .btn-signup {
+    background-color: rgb(var(--brand-coral));
+    color: rgb(var(--on-action));
+  }
+  /* An outline: no face, an edge and text in the colour around it, so it
+     reads on the page ground and on the home hero's cyan alike. The header's
+     Login (CORE-3273). */
+  .btn-outline {
+    border-color: currentColor;
+    background-color: transparent;
+    color: inherit;
   }
   .btn-quiet {
     background-color: transparent;
@@ -749,6 +767,14 @@ pre, code {
     transform: translateY(-1px);
     box-shadow: var(--lift), var(--rim);
   }
+  .btn-signup:not(:disabled, [aria-disabled='true']):hover {
+    background-color: rgb(var(--brand-light-coral));
+    transform: translateY(-1px);
+    box-shadow: var(--lift), var(--rim);
+  }
+  .btn-outline:not(:disabled, [aria-disabled='true']):hover {
+    transform: translateY(-1px);
+  }
   .btn-quiet:not(:disabled, [aria-disabled='true']):hover {
     background-color: rgb(var(--accent));
   }
@@ -769,6 +795,14 @@ pre, code {
     transform: translateY(1px);
     box-shadow: var(--rim);
   }
+  .btn-signup:not(:disabled, [aria-disabled='true']):active {
+    background-color: rgb(var(--brand-coral));
+    transform: translateY(1px);
+    box-shadow: var(--rim);
+  }
+  .btn-outline:not(:disabled, [aria-disabled='true']):active {
+    transform: translateY(1px);
+  }
   .btn-quiet:not(:disabled, [aria-disabled='true']):active {
     background-color: rgb(var(--accent));
     transform: translateY(1px);
@@ -788,6 +822,8 @@ pre, code {
   }
   .btn-secondary:focus-visible,
   .btn-danger:focus-visible,
+  .btn-signup:focus-visible,
+  .btn-outline:focus-visible,
   .btn-quiet:focus-visible,
   .btn-link:focus-visible {
     outline: 2px solid rgb(var(--ring));
