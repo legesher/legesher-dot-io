@@ -36,6 +36,7 @@ export const HEADER_NAV: readonly HeaderItem[] = [
     links: [
       { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/products/api', label: 'Legesher Bridge API' },
+      { href: '/products/mcp', label: 'Legesher MCP server' },
       { href: '/features', label: 'All Features' },
     ],
   },
@@ -94,6 +95,7 @@ export const FOOTER_GROUPS: readonly FooterGroup[] = [
     items: [
       { href: '/products/cli', label: 'Legesher CLI' },
       { href: '/products/api', label: 'Legesher Bridge API' },
+      { href: '/products/mcp', label: 'Legesher MCP server' },
       { href: '/features', label: 'All Features' },
     ],
   },

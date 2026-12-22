@@ -1,0 +1,98 @@
+---
+// legesher.io/products/mcp: the Legesher MCP server. The page leads with a
+// conversation: what a person asks their AI assistant, what Legesher checks,
+// and the program that comes back in their language, beside it. Below it,
+// what building in your own language changes, each with a recorded example
+// in a window like the other product pages', and one closing block: the
+// command that starts the server, or the way to an account.
+//
+// The words are in src/lib/products/mcp.ts. The conversations are recordings
+// (src/lib/products/mcp-chats.json), and the programs, their output and the
+// command that starts the server are recorded from the published packages
+// (src/lib/products/mcp-sessions.json). No inline style attributes or
+// handlers: the two scripts are external files.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import ButtonLink from '@/components/ButtonLink.astro';
+import ConversationWindow from '@/components/product/ConversationWindow.astro';
+import ExampleWindow from '@/components/product/ExampleWindow.astro';
+import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
+
+const { install, window, why, start } = MCP;
+// The headline's last word is hyphenated and never splits at its hyphen.
+const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? ['', '', MCP.headline[1]];
+---
+
+<Layout title={MCP.meta.title} description={MCP.meta.description}>
+  <Header />
+  <main>
+    <section class="overflow-x-clip pt-28 pb-16 md:pt-32 md:pb-24" aria-labelledby="product-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-6xl text-center">
+          <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-tone-coral-deep">{MCP.name}</p>
+          <h1 id="product-heading" class="text-3xl font-bold leading-tight tracking-tight text-ink-emphasis sm:text-4xl md:text-5xl xl:text-6xl">
+            <span class="block">{MCP.headline[0]}</span>
+            <span class="block text-ink-muted">{headlineStart} <span class="whitespace-nowrap">{headlineEnd}</span></span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-subtle">{MCP.lead}</p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <ButtonLink href={install.href} size="lg" variant="default" class="w-full sm:w-auto" data-install="vscode">{install.label}</ButtonLink>
+            <ButtonLink href={install.others.href} size="lg" variant="secondary" class="w-full sm:w-auto">{install.others.label}</ButtonLink>
+          </div>
+        </div>
+
+        <div class="mt-12 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-3 sm:p-6 md:mt-16 lg:p-10">
+          <ConversationWindow conversations={CONVERSATIONS} words={window} id="mcp-conversation-language" />
+        </div>
+      </div>
+    </section>
+
+    <section class="pb-20 md:pb-28" aria-labelledby="product-why-heading">
+      <div class="container mx-auto px-4">
+        <h2 id="product-why-heading" class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink-emphasis md:text-4xl">{why.heading}</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-ink-subtle">{why.lead}</p>
+        <ul class="mt-10 grid gap-6 md:mt-12 md:grid-cols-2">
+          {why.items.map((reason) => (
+            <li class="flex min-w-0 flex-col rounded-2xl border border-hairline bg-surface p-6 md:p-8" data-reason>
+              <h3 class="text-xl font-semibold leading-snug text-ink-emphasis">{reason.title}</h3>
+              <p class="mt-3 flex-1 text-base leading-relaxed text-ink-subtle">{reason.text}</p>
+              <div class="mt-6">
+                <ExampleWindow shown={reason.window} lines={reason.example} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="install" class="scroll-mt-24 pb-24" aria-labelledby="product-start-heading">
+      <div class="container mx-auto px-4">
+        <div class="mx-auto max-w-3xl rounded-2xl border border-hairline bg-surface px-6 py-10 text-center md:px-12" data-start>
+          <h2 id="product-start-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{start.heading}</h2>
+          <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">{start.text}</p>
+          <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div class="flex min-w-0 items-center gap-2 rounded-lg bg-surface-muted py-1.5 pl-4 pr-2 text-left sm:min-w-[17rem]">
+              <code id="start-command" class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-ink-emphasis" tabindex="0" data-start-command>{start.command}</code>
+              <button
+                type="button"
+                class="group/copy btn btn-secondary btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
+                aria-label={start.copyLabel}
+                data-copy="start-command"
+              >
+                <svg viewBox="0 0 24 24" class="h-4 w-4 group-data-[copied]/copy:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>
+                <svg viewBox="0 0 24 24" class="hidden h-4 w-4 group-data-[copied]/copy:block" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
+              </button>
+              <span class="sr-only" role="status" data-copy-status></span>
+            </div>
+            <span class="text-sm font-medium text-ink-muted" data-start-or>{start.or}</span>
+            <ButtonLink href={start.account.href} size="lg" variant="default" class="w-full shrink-0 sm:w-auto">{start.account.label}</ButtonLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+  <script src="/scripts/conversation.js" is:inline></script>
+  <script src="/scripts/copy-command.js" is:inline></script>
+</Layout>

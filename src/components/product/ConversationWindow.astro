@@ -1,0 +1,286 @@
+---
+// The window that leads /products/mcp: a conversation with an AI assistant
+// on one side and the program it writes on the other, in each language the
+// page offers. Everything is in the HTML: the person's words, what Legesher
+// answered the assistant, part of the assistant's reply, the program and what
+// running it printed (src/lib/products/conversation.ts builds each from the
+// recordings).
+//
+// Without public/scripts/conversation.js, on a narrow screen, or when the
+// visitor asks for reduced motion, the window shows the first language's two
+// exchanges one under the other and does not move. On a wide screen with
+// motion allowed the script marks the window as playing: the two exchanges
+// share one frame and play through the four moments, which become buttons.
+// The script also swaps the language tag for a menu. Hidden parts are only
+// made see-through, so a screen reader reads the whole conversation.
+import ProgramView from './ProgramView.astro';
+import type { Check, Conversation, ReplyPart, Scene } from '@/lib/products/conversation';
+import type { PackLanguage } from '@/lib/pricing';
+
+interface Props {
+  conversations: Conversation[];
+  words: {
+    title: string;
+    label: string;
+    /** What the window calls whoever answers: it names no product. */
+    assistant: string;
+    excerptNote: string;
+    languageLabel: string;
+    pauseLabel: string;
+    scenes: { ask: string; fix: string };
+  };
+  id: string;
+}
+
+const { conversations, words, id } = Astro.props;
+const opening = conversations[0].language;
+const optionLabel = (language: PackLanguage) => `${language.native} · ${language.english}`;
+// Text between backticks is a word of code.
+const marked = (text: string) => text.split('`').map((part, index) => ({ part, code: index % 2 === 1 }));
+// A word of code in the conversation's own script is tagged as that language.
+const tagFor = (text: string, language: PackLanguage) => (/[^ -~]/.test(text) ? language.code : undefined);
+// Each exchange, and the moment each of its parts belongs to: the person's
+// words, Legesher's answers with the program and the reply, and the run.
+const scenesOf = (conversation: Conversation): { id: 'ask' | 'fix'; scene: Scene; at: [string, string, string] }[] => [
+  { id: 'ask', scene: conversation.ask, at: ['ask', 'check', 'run'] },
+  { id: 'fix', scene: conversation.fix, at: ['fix', 'fix', 'fix'] },
+];
+const chipClass = 'shrink-0 rounded bg-brand-yellow px-1.5 py-0.5 text-[11px] font-bold leading-none text-on-brand';
+const codeClass = 'cw-code rounded bg-surface-muted px-1 py-0.5 text-[0.92em] text-ink-emphasis';
+---
+
+<figure
+  class="cw overflow-hidden rounded-2xl border border-hairline bg-surface text-start shadow-[0_32px_80px_-32px_rgb(var(--shade-navy)/0.45)]"
+  data-window="conversation"
+  data-conversation-window
+>
+  <figcaption class="sr-only">{words.label}.</figcaption>
+  <div class="flex items-center gap-3 border-b border-hairline bg-surface-sunk px-4 py-2.5">
+    <span class="hidden shrink-0 gap-1.5 sm:flex" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+      <span class="h-3 w-3 rounded-full bg-control-hover"></span>
+    </span>
+    <span class="min-w-0 flex-1 text-xs font-semibold leading-snug text-ink-emphasis sm:truncate sm:text-sm" aria-hidden="true">{words.title}</span>
+    <span class="min-w-0 truncate rounded bg-chip px-3 py-1 text-xs font-semibold text-ink-emphasis data-[ready]:hidden" data-language-tag>
+      <span lang={opening.code} dir={opening.dir}>{opening.native}</span><span class="sr-only"> ({opening.english})</span>
+    </span>
+    <label for={id} class="sr-only">{words.languageLabel}</label>
+    {/* The site's select with a Lucide chevron, shown once the menu works. */}
+    <span class="relative -my-1 flex min-w-0 shrink items-center">
+      <select
+        id={id}
+        class="select peer hidden min-w-0 max-w-[9.5rem] truncate sm:max-w-[11rem] data-[ready]:block"
+        data-conversation-language
+      >
+        {conversations.map(({ language }) => <option value={language.code} selected={language.code === opening.code}>{optionLabel(language)}</option>)}
+      </select>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-chevron absolute end-2.5 hidden peer-data-[ready]:block" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+    </span>
+    <button
+      type="button"
+      class="group/toggle btn btn-quiet btn-icon btn-sm -my-1 hidden shrink-0 data-[ready]:inline-flex"
+      aria-pressed="false"
+      aria-label={words.pauseLabel}
+      data-conversation-toggle
+    >
+      <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+      <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+    </button>
+  </div>
+
+  {conversations.map((conversation, at) => (
+    <div hidden={at > 0} data-conversation={conversation.language.code}>
+      <ol class="cw-moments grid gap-x-6 gap-y-4 border-b border-hairline px-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
+        {conversation.moments.map((moment, index) => (
+          <li class="cw-moment min-w-0" data-moment={moment.id}>
+            <p class="cw-moment-head flex items-center gap-2 text-sm font-semibold text-ink-emphasis">
+              <span class="cw-moment-static flex items-center gap-2">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-inverse text-[11px] font-bold text-on-inverse" aria-hidden="true">{index + 1}</span>
+                {moment.title}
+              </span>
+              <button
+                type="button"
+                class="chip cw-moment-button ps-1.5"
+                data-moment-button={moment.id}
+              >
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-chip text-[11px] font-bold text-ink-emphasis" aria-hidden="true">{index + 1}</span>
+                {moment.title}
+              </button>
+            </p>
+            <p class="cw-caption mt-1.5 text-[13px] leading-snug text-ink-subtle">
+              {marked(moment.caption).map(({ part, code }) => (code ? <code class={codeClass} lang={tagFor(part, conversation.language)}><bdi>{part}</bdi></code> : part))}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="cw-scenes">
+        {scenesOf(conversation).map(({ id: sceneId, scene, at: moment }) => (
+          <section class="cw-scene flex flex-col" aria-label={words.scenes[sceneId]} data-scene={sceneId}>
+            <h3 class="cw-scene-heading border-b border-hairline bg-surface-muted px-5 py-2 text-xs font-semibold uppercase tracking-widest text-ink-subtle">{words.scenes[sceneId]}</h3>
+            <div class="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+              <div class="cw-chat flex min-w-0 flex-col gap-3 px-5 py-5">
+                <div class="cw-beat max-w-[94%] self-end rounded-2xl rounded-br-sm bg-wash-cyan px-4 py-3" data-beat="prompt" data-at={moment[0]}>
+                  <p class="sr-only">A person writes:</p>
+                  <p class="text-sm leading-relaxed text-ink-emphasis" lang={conversation.language.code} dir={conversation.language.dir}><span data-typed>{scene.prompt}</span></p>
+                  {scene.sent && (
+                    <div class="mt-3 overflow-hidden rounded-lg" data-sent>
+                      <ProgramView program={scene.sent} language={conversation.language} compact />
+                    </div>
+                  )}
+                </div>
+                <ul class="flex flex-col gap-2">
+                  {scene.checks.map((check: Check) => (
+                    <li class="cw-beat flex items-start gap-2 text-[13px] leading-snug text-ink-body" data-beat="check" data-at={moment[1]} data-check={check.ok ? 'ok' : 'clash'}>
+                      <span class={chipClass}>Legesher</span>
+                      <span class="min-w-0">
+                        {marked(check.text).map(({ part, code }) => (code ? <code class={codeClass} lang={tagFor(part, conversation.language)}><bdi>{part}</bdi></code> : part))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div class="cw-beat" data-beat="reply" data-at={moment[1]}>
+                  <p class="flex items-baseline gap-2 text-xs">
+                    <span class="font-semibold text-ink-emphasis">{words.assistant}</span>
+                    <span class="text-ink-muted">{words.excerptNote}</span>
+                  </p>
+                  <p class="mt-1 text-sm leading-relaxed text-ink-body" lang={conversation.language.code} dir={conversation.language.dir} data-reply>
+                    {scene.excerpt.map((part: ReplyPart) =>
+                      part.kind === 'code' ? <code class={codeClass}><bdi>{part.text}</bdi></code> : part.kind === 'bold' ? <strong class="font-semibold text-ink-emphasis">{part.text}</strong> : part.text,
+                    )}
+                  </p>
+                </div>
+              </div>
+              <ProgramView program={scene.program} language={conversation.language} plays={{ code: moment[1], run: moment[2] }} class="border-t border-band-edge lg:border-l lg:border-t-0" />
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  ))}
+</figure>
+
+<style is:global>
+  /* Global, under the window's own class: a scoped style would add an
+     attribute to every coloured word of every program. */
+
+  /* Neither Noto Sans Mono nor Noto Sans has Arabic letters; the site's own
+     Noto Sans Arabic draws them. Scripts the site serves no font for use the
+     visitor's system font. */
+  .cw-code {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
+  }
+  .cw-chat {
+    font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
+  }
+
+  /* Until the script marks the window as playing, a moment is a heading.
+     The button is one of the site's chips, so the rule that hides it names
+     the window too and outranks the chip's own display. */
+  .cw .cw-moment-button {
+    display: none;
+  }
+  /* The moment that is on takes the look of a chosen chip. */
+  .cw .cw-moment-button[aria-current='step'] {
+    border-color: rgb(var(--primary-edge));
+    background-color: var(--wash);
+    color: rgb(var(--chip-ink));
+    font-weight: 600;
+  }
+  /* In a contrast theme it takes the system's highlight, as a chosen chip
+     does, and its number the same two colours the other way round. */
+  @media (forced-colors: active) {
+    .cw .cw-moment-button[aria-current='step'] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .cw .cw-moment-button[aria-current='step'] > span {
+      background-color: HighlightText;
+      color: Highlight;
+    }
+  }
+
+  /* Everything below is for the screen: a printed page is the page as the
+     HTML has it, both exchanges in full. */
+  @media screen {
+    /* Playing: the moments are a row of buttons over the caption of the one
+       that is on. */
+    .cw[data-playing] .cw-moments {
+      grid-template-columns: repeat(4, max-content) 1fr;
+      align-items: center;
+      column-gap: 0.5rem;
+      row-gap: 0.75rem;
+    }
+    .cw[data-playing] .cw-moment {
+      display: contents;
+    }
+    .cw[data-playing] .cw-moment-head {
+      grid-row: 1;
+    }
+    .cw[data-playing] .cw-moment-static {
+      display: none;
+    }
+    .cw[data-playing] .cw-moment-button {
+      display: inline-flex;
+    }
+    .cw[data-playing] .cw-caption {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-top: 0;
+      max-width: 62rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .cw[data-playing] .cw-moment[data-active] .cw-caption {
+      opacity: 1;
+    }
+
+    /* Playing: the two exchanges share one frame, and each part comes in at
+       its turn. A part that has not come in keeps its place. */
+    .cw[data-playing] .cw-scenes {
+      display: grid;
+    }
+    .cw[data-playing] .cw-scene {
+      grid-area: 1 / 1;
+      transition: opacity 0.45s ease;
+    }
+    .cw[data-playing] .cw-scene:not([data-active]) {
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    .cw[data-playing] .cw-scene-heading {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+      padding: 0;
+    }
+    .cw[data-playing] .cw-beat,
+    .cw[data-playing] [data-line],
+    .cw[data-playing] [data-command],
+    .cw[data-playing] [data-output] {
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+    }
+    .cw[data-playing] .cw-beat:not([data-shown]) {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .cw[data-playing] [data-line]:not([data-shown]),
+    .cw[data-playing] [data-command]:not([data-shown]),
+    .cw[data-playing] [data-output]:not([data-shown]) {
+      opacity: 0;
+    }
+    /* What is still to be typed keeps its place too. */
+    .cw[data-playing] .cw-rest {
+      opacity: 0;
+    }
+  }
+</style>

@@ -130,3 +130,15 @@ export function highlightLike(text: string, english: string): HighlightedPart[] 
     return { text: token.text, role: roles[index] };
   });
 }
+
+/** Coloured parts as lines: a part that holds a line break is cut at it. */
+export function linesOf(parts: HighlightedPart[]): HighlightedPart[][] {
+  const lines: HighlightedPart[][] = [[]];
+  for (const part of parts) {
+    part.text.split('\n').forEach((text, index) => {
+      if (index > 0) lines.push([]);
+      if (text) lines.at(-1)!.push({ text, role: part.role });
+    });
+  }
+  return lines;
+}

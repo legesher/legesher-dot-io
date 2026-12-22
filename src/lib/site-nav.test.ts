@@ -7,6 +7,7 @@ import { stripHtmlComments } from './html-text';
 import { LINKS } from './links';
 import { API } from './products/api';
 import { CLI } from './products/cli';
+import { MCP } from './products/mcp';
 import { FOOTER_GROUPS, HEADER_ACCOUNT, HEADER_NAV, groupLinks, headerLinks, isMenu, liveHeader, isSubgroup, liveFooter, pageAddresses } from './site-nav';
 
 // The site header and footer (Header.astro, Footer.astro, public/scripts/header.js)
@@ -24,7 +25,7 @@ describe('site-nav.ts', () => {
   it('names the header in the agreed order', () => {
     const outline = HEADER_NAV.map((i) => (isMenu(i) ? [i.label, i.links.map((l) => l.label)] : i.label));
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Legesher MCP server', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams']],
       'Pricing',
       ['Resources', ['Documentation', 'Research']],
@@ -43,7 +44,7 @@ describe('site-nav.ts', () => {
   it('names the footer in the agreed order, Legal inside Support', () => {
     const outline = FOOTER_GROUPS.map((g) => [g.label, g.items.map((i) => (isSubgroup(i) ? [i.label, i.links.map((l) => l.label)] : i.label))]);
     expect(outline).toEqual([
-      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'All Features']],
+      ['Products', ['Legesher CLI', 'Legesher Bridge API', 'Legesher MCP server', 'All Features']],
       ['Solutions', ['For developers', 'For Education', 'For teams', 'Pricing']],
       ['Resources', ['Playground', 'Documentation', 'Research', 'Blog']],
       ['Support', [['Legal', ['Privacy Policy', 'Terms of Service', 'Usage Policy', 'Cookie Policy']], 'Contact Us']],
@@ -88,7 +89,7 @@ describe('liveHeader', () => {
     expect(liveHeader(all)).toEqual(HEADER_NAV);
   });
 
-  it.each(['/products/cli', '/products/api', '/features', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/products/api', '/products/mcp', '/features', '/for/education', '/research', '/for/teams', '/pricing'])('leaves out the link to %s until its page exists', (address) => {
     const links = headerLinks(liveHeader(new Set([...all].filter((a) => a !== address)))).map((l) => l.href);
     expect(links).not.toContain(address);
     expect(links.length).toBe(headerLinks().length - 1);
@@ -128,7 +129,7 @@ describe('liveFooter', () => {
     expect(liveFooter(all)).toEqual(FOOTER_GROUPS);
   });
 
-  it.each(['/products/cli', '/products/api', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
+  it.each(['/products/cli', '/products/api', '/products/mcp', '/features', '/for/education', '/research', '/blog', '/pricing', '/privacy'])('leaves out the link to %s until its page exists', (address) => {
     const without = new Set([...all].filter((a) => a !== address));
     const links = liveFooter(without).flatMap(groupLinks).map((l) => l.href);
     expect(links).not.toContain(address);
@@ -218,6 +219,8 @@ built('every built page with the site header (needs npm run build)', () => {
   it.each([
     ['CLI', CLI],
     ['Legesher Bridge API', API],
+    // The MCP server's page has a layout of its own and no entry in the product list: its address is its file's.
+    ['Legesher MCP server', { slug: 'mcp', name: MCP.name }],
   ])('builds the %s page, so the Products menu links it by its own name', (_, product) => {
     const address = `/products/${product.slug}`;
     expect(addresses).toContain(address);

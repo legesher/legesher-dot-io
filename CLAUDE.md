@@ -13,7 +13,12 @@ data. Page and layout changes are visual work and are reviewed as such.
   beside the list of what the plan localizes, then the error the CLI printed beside its list; renders
   `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
   line that renders `src/components/product/ProductPage.astro` with its content file,
-  `src/lib/products/cli.ts` or `src/lib/products/api.ts`), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
+  `src/lib/products/cli.ts` or `src/lib/products/api.ts`), `products/mcp.astro`
+  (the MCP server's page, with its own layout: a conversation window from
+  `src/components/product/ConversationWindow.astro`, what building in your own language changes (each
+  example in `src/components/product/ExampleWindow.astro`, the code window or the terminal of the other
+  product pages), and one closing block with the command or the way to an account, with its words in
+  `src/lib/products/mcp.ts`; the page names no AI assistant), the four legal pages (`privacy.astro`, `terms.astro`, `usage-policy.astro`,
   `cookies.astro`, each a thin page that renders one entry of `src/content/legal`), and
   `api/subscribe.ts`, the one route with `export const prerender = false`.
 - `src/content/legal/`: the legal documents as MDX (`terms.mdx`, `privacy.mdx`, `usage-policy.mdx`,
@@ -67,7 +72,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   holds every page that replays a terminal to its recording; `api-requests.json`, the requests
   `/products/api` shows and the replies production gave, `request-view.ts`, which sets one of them
   out for `RequestWindow`, and `products-requests.test.ts`, which holds every page that shows
-  requests to its recording), `features/` (the features page: `index.ts`, the six
+  requests to its recording; `/products/mcp` is not one of those: its words are
+  `mcp.ts`, `conversation.ts` works out what its window shows from `mcp-chats.json` and
+  `mcp-sessions.json`, and `mcp-page.test.ts` holds it to them), `features/` (the features page: `index.ts`, the six
   features and what each says; `example.ts`, the plan steps' example file in every page language,
   with the own-code words in Arabic, Amharic and one Spanish name written by hand; `model.ts`, what
   each plan shows in each language, its error and its words; `traceback.ts`, the error laid out line
@@ -85,8 +92,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   `pricing-parallax.js` (the speech-bubble band's parallax, off under reduced motion) and
   `plan-steps.js` (plays the plan steps' frames; no timer under reduced motion)), and the
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
-  pause button; still under reduced motion), `copy-command.js` (the install command's copy button)
-  and `file-language.js` (the file window's language menu), and the features page's `features.js` (one
+  pause button; still under reduced motion), `copy-command.js` (the install command's copy button),
+  `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
+  window on `/products/mcp` and gives it its language menu; see Gotchas), and the features page's `features.js` (one
   state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
   a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
   movement under reduced motion).
@@ -117,8 +125,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  31 passed (31)` then `      Tests  1556 passed (1556)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  26 passed | 5 skipped (31)` then `      Tests  1034 passed | 168 skipped (1202)`
+- `npm test`: ` Test Files  32 passed (32)` then `      Tests  1787 passed (1787)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  27 passed | 5 skipped (32)` then `      Tests  1177 passed | 219 skipped (1396)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -273,6 +281,43 @@ Facts behind those commands:
   Python does not allow in a name) fails with `The file has N tokens and its English version M, so they
   cannot be lined up` (or `Token N (...) does not line up` when the count matches but a token differs).
   Fix the tokenizer or the pack, never the recording.
+- `/products/mcp` shows two recordings, and neither is edited by hand. `src/lib/products/mcp-chats.json`
+  holds real conversations with an AI assistant whose only tools are the published MCP server's:
+  `npm run record:mcp-chats -- --language <code>` (`scripts/record-mcp-chats.mjs`) runs the two
+  requests of one language through the `claude` command line, signed in on the machine that runs it,
+  and keeps the person's words, each call to the server with what the page shows of its answer, and
+  the reply. It needs uv, the network and that sign-in, and it refuses another model, another tool, a
+  reply without exactly one program, or a path of the machine. An assistant answers differently each
+  time, so a new recording is new content: read it before it is committed.
+  `src/lib/products/mcp-sessions.json` comes from `npm run record:mcp`
+  (`scripts/record-mcp-sessions.mjs`), which needs no account: it reads each assistant's setup from
+  the README of the pinned package and proves each one starts the server (the page shows only VS
+  Code's button, under the headline, and the one command they all run, in the closing block), sends every request in
+  the conversations to the server again and stops unless each answer is the recorded one, asks the
+  two requests behind the page's examples, and runs every program in the conversations with the
+  pinned CLI. Languages, prompts, the failing programs, the paragraph of each reply the window shows
+  (`EXCERPTS`, a heading in the reply or `null` for its first paragraph) and both pinned versions are
+  in `scripts/mcp-sessions.spec.mjs`; the prompts are drafted, not reviewed by native speakers. At a
+  server or CLI release, change the version there and rerun `record:mcp`; when it reports an answer
+  that differs, record the conversations again. A language is added in the spec (`LANGUAGES`,
+  `PROMPTS`, `BROKEN`, `EXCERPTS`), then recorded with both commands. `src/lib/mcp-page.test.ts`
+  fails when a recording differs from the spec, names a folder of the recording machine or lost a
+  character, when a sentence the page writes about an answer is not true of it (a new kind of answer
+  stops the build with `The page does not say what "..." does`), when the install button's address is
+  not the recorded VS Code setup, and when the built page lacks any part of any conversation. Of an
+  edited reply, the tests catch a changed program or amount; other edits, and edited program output,
+  are caught only by recording again.
+- The conversation window on `/products/mcp` plays only on a screen at least 1024 pixels wide whose
+  visitor has not asked for reduced motion (`public/scripts/conversation.js`); everywhere else, and
+  without the script, it shows the first language's two exchanges one under the other. While it
+  plays, a part that has not come in is made see-through and nothing is taken out of the page, so a
+  screen reader reads the whole conversation; the styles that do it are in the component, under
+  `.cw[data-playing]`, inside `@media screen` so a printed page is the HTML in full. A paused window
+  that is given a new language, or comes back to a wide screen, shows the first exchange finished.
+  `src/lib/mcp-page.test.ts` runs the script against the built window through a stand-in page tree
+  with its own clock, screen and motion setting (no browser), so a change to how the window plays is
+  made with its test there. A full-page screenshot resizes the screen and restarts the window, so
+  capture a playing window with a tall screen or by element.
 - The windows on `/products/api` come from `src/lib/products/api-requests.json`, which
   `npm run record:api` (`scripts/record-api-requests.mjs`) writes by sending each request to the
   Legesher Bridge API in production and keeping the reply; it needs the network and nothing else.

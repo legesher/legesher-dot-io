@@ -1,0 +1,52 @@
+---
+// A program and what running it printed: a file bar, the code coloured line
+// by line, and a terminal strip with the command and its output. Dark in both
+// themes, like the site's other code windows. The code is set in its
+// language's direction; the terminal reads left to right, as a terminal does.
+//
+// With `plays`, each line, the command and each line of output is marked so
+// public/scripts/conversation.js can bring them in one at a time, and the
+// code and the terminal each carry the moment of the conversation they
+// belong to.
+import { SYNTAX_CLASSES } from '@/lib/products/highlight';
+import type { Program } from '@/lib/products/conversation';
+import type { PackLanguage } from '@/lib/pricing';
+
+interface Props {
+  program: Program;
+  language: PackLanguage;
+  plays?: { code: string; run: string };
+  /** Smaller, for a program shown inside a message. */
+  compact?: boolean;
+  class?: string;
+}
+
+const { program, language, plays, compact = false, class: className } = Astro.props;
+const text = compact ? 'text-xs leading-normal' : 'text-xs leading-relaxed sm:text-[13px]';
+const pad = compact ? 'px-4 py-2.5' : 'px-5 py-4';
+const mark = plays ? '' : undefined;
+---
+
+<div class:list={['flex min-w-0 flex-col bg-band', className]} data-program={program.file}>
+  <div class:list={['flex items-center gap-3 bg-band-bar px-4', compact ? 'py-1.5' : 'py-2']}>
+    <span class="min-w-0 flex-1 truncate font-mono text-xs text-band-muted">{program.file}</span>
+    <span class="shrink-0 rounded bg-band-chip px-2.5 py-0.5 text-[11px] font-semibold text-band-ink">
+      <span lang={language.code} dir={language.dir}>{language.native}</span><span class="sr-only"> ({language.english})</span>
+    </span>
+  </div>
+  <div class:list={['cw-code flex-1 text-band-code', text, pad]} lang={language.code} dir={language.dir} data-code data-at={plays?.code}>
+    {program.lines.map((line) => (
+      <div class="min-h-[1lh] whitespace-pre-wrap break-words" data-line={mark}>{line.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
+    ))}
+  </div>
+  <div class:list={['cw-code border-t border-band-edge bg-band-deep', text, compact ? 'px-4 py-2.5' : 'px-5 py-3']} data-terminal data-at={plays?.run}>
+    <div class="whitespace-pre-wrap break-words font-medium text-band-ink" dir="ltr" data-command={mark}><span class="select-none text-band-muted" aria-hidden="true">$ </span><span class="sr-only">Run: </span><span data-typed={mark}>{program.command}</span></div>
+    {program.output.map((text, index) => (
+      <div
+        class:list={['min-h-[1lh] whitespace-pre-wrap break-words', program.failed && index === program.output.length - 1 ? 'text-brand-light-coral' : 'text-band-code']}
+        dir="ltr"
+        data-output={mark}
+      >{text}</div>
+    ))}
+  </div>
+</div>
