@@ -7,6 +7,12 @@ updates:
   # npm dependencies
   - package-ecosystem: "npm"
     directory: "/"
+    # Wait before proposing a freshly published version. A compromised or
+    # yanked release is usually caught within days, and nothing here is
+    # urgent enough to be worth being first. Security updates are not held.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
     schedule:
       interval: "weekly"
       day: "monday"
@@ -46,6 +52,10 @@ updates:
   # GitHub Actions (keep SHA-pinned actions current via Dependabot)
   - package-ecosystem: "github-actions"
     directory: "/"
+    # Seven days, as for npm. Dependabot has no separate wait for major
+    # versions of actions, so there is no semver-major-days here.
+    cooldown:
+      default-days: 7
     schedule:
       interval: "weekly"
       day: "monday"
