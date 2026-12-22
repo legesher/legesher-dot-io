@@ -81,9 +81,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The header's account buttons and the home hero's one button.** On every page, in the wide
+  header and the phone menu, Get Started is the brand coral with dark text (lighter coral under the
+  pointer) and Login is an outline in the bar's text colour, the same at the top of the page and
+  once it scrolls. A cyan Get Started was lost on the home hero's cyan. The home hero has one
+  button, "Start Building in Your Language", in the brand cyan, which opens the account sign-up;
+  View Pricing is gone from the hero. Two button variants carry the look, `.btn-signup` and
+  `.btn-outline`, and `src/styles/controls.test.ts` allows coral only on Delete and Get Started.
 - **The home page says only what is live.** The hero's small line reads "Code in your language", and
-  its buttons are "Get Started", which opens the account sign-up, and "View Pricing"; GitHub stays
-  on the lower block's button. The feature cards drop features that do not exist and the word
+  its button opens the account sign-up; GitHub stays on the lower block's button. The feature cards drop features that do not exist and the word
   "translation" for what Legesher does to code, Innovation names the Legesher Bridge API, and a
   Research card joins them, three to a row on wide screens. Each card carries a number and a line
   drawing in place of its emoji. The newsletter no longer promises a beta, and its hatching egg

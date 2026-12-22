@@ -260,17 +260,16 @@ built('every built page with the site header (needs npm run build)', () => {
       }
     });
 
-    // 21 Dec 2026 (CORE-3258): the site's small buttons. Get Started is the
-    // main action in brand cyan, Login the secondary; neither is coral. On the
-    // home page the bar sits over the hero's cyan gradient, where a cyan
-    // button blends in, so Get Started is secondary there too.
-    const home = file === 'index.html';
-    const getStarted = home ? 'btn-secondary' : 'btn-main';
-    it(`draws Get Started as ${home ? 'a secondary button, as on the home hero' : 'the main action'} and Login as the secondary`, () => {
-      const tag = (href: string) => linkTag(wide, href);
-      expect(tag(HEADER_ACCOUNT[1].href)).toMatch(new RegExp(`class="btn ${getStarted} btn-sm\\b`));
-      expect(tag(HEADER_ACCOUNT[0].href)).toMatch(/class="btn btn-secondary btn-sm\b/);
-      for (const link of HEADER_ACCOUNT) expect(tag(link.href), link.label).not.toMatch(/coral|\brounded-/);
+    // 21 Dec 2026 (CORE-3258): the site's small buttons. Since 22 Dec 2026
+    // (CORE-3273), Get Started is the brand coral and Login an outline, on
+    // every page: a cyan Get Started was lost on the home hero's cyan.
+    it('draws Get Started in the brand coral and Login as an outline', () => {
+      for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
+        const tag = (href: string) => linkTag(nav, href);
+        expect(tag(HEADER_ACCOUNT[1].href), `Get Started in the ${where}`).toMatch(/class="btn btn-signup btn-sm\b/);
+        expect(tag(HEADER_ACCOUNT[0].href), `Login in the ${where}`).toMatch(/class="btn btn-outline btn-sm\b/);
+        for (const link of HEADER_ACCOUNT) expect(tag(link.href), `${link.label} in the ${where}`).not.toMatch(/\brounded-/);
+      }
     });
 
     // With all four menu items, at 768px "Get Started" broke onto two lines.
@@ -278,18 +277,16 @@ built('every built page with the site header (needs npm run build)', () => {
       for (const link of HEADER_ACCOUNT) expect(linkTag(wide, link.href), link.label).toMatch(/\bwhitespace-nowrap\b/);
     });
 
-    // Get Started's text is the dark ink on the cyan, which in dark is the
-    // bar's own colour: a ring in the text colour would vanish against the bar.
-    // A main button shows focus as its own deep cyan edge instead (globals.css,
-    // .btn-main:focus-visible), so it carries no ring of its own. On the home
-    // page it is a secondary button, whose ring is drawn in its text colour
-    // like Login's.
-    it(home ? "rings Get Started in its text colour, like Login" : "shows Get Started's focus as its own edge, never a ring in its text colour", () => {
+    // Get Started's text is the dark action ink on the coral in both themes,
+    // which in dark is the bar's own colour: a ring in its text colour would
+    // vanish against the bar. Its ring is drawn in the page's ink instead,
+    // dark in light and light in dark, which shows on the bar and on the home
+    // hero's cyan.
+    it("rings Get Started in the page's ink, never its own text colour", () => {
       for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
         const tag = linkTag(nav, HEADER_ACCOUNT[1].href);
-        expect(tag, `Get Started in the ${where}`).toMatch(new RegExp(`\\b${getStarted}\\b`));
-        if (home) expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-current\b/);
-        else expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
+        expect(tag, `Get Started in the ${where}`).toMatch(/\bfocus-visible:outline-ink\b/);
+        expect(tag, `Get Started in the ${where}`).not.toMatch(/\bfocus-visible:outline-current\b/);
       }
     });
 

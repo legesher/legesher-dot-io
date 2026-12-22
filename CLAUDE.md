@@ -201,7 +201,8 @@ Facts behind those commands:
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with
-  dark text in light, dark and on a band, coral only on Delete, the main button's focus (its deep
+  dark text in light, dark and on a band, coral only on Delete and the header's Get Started
+  (`.btn-signup`, dark action text at 4.5:1 or more), Login as an outline, the main button's focus (its deep
   cyan edge, a transparent outline for forced colours, and the ring on a dark band), and the
   reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
   each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named

@@ -10,7 +10,8 @@ import { stripHtmlComments } from '../lib/html-text';
 // - corners: every control has 8px corners (--radius) and a piece inside one
 //   (a menu row, a segment, a floating label) 4px. Never square, never a pill.
 // - colour: the main action is the brand cyan with dark text, in both themes
-//   and on the dark bands; coral is only for Delete.
+//   and on the dark bands. Coral is for Delete, and for the header's Get
+//   Started (CORE-3273), with the dark action text.
 // The rest of the look (glass, the top light, lift and sink, the focus edge
 // and ring, the fallbacks) is held to the stylesheet as written.
 
@@ -114,7 +115,7 @@ const CONTROL_CLASSES = [...OUTER, ...INNER];
 // A selector names a control class when it carries it as a whole class. For
 // .btn that includes its variants (.btn-main, .btn-secondary, .btn-sm and the
 // rest), which are only ever used beside it.
-const BTN_VARIANT = /\.btn-(?:main|secondary|danger|quiet|link|sm|icon)(?![\w-])/;
+const BTN_VARIANT = /\.btn-(?:main|secondary|danger|signup|outline|quiet|link|sm|icon)(?![\w-])/;
 const names = (selector: string, cls: string) =>
   new RegExp(`\\.${cls}(?![\\w-])`).test(selector) || (cls === 'btn' && BTN_VARIANT.test(selector));
 
@@ -186,22 +187,48 @@ describe('globals.css: the main action is the brand cyan', () => {
     expect(rule(".seg-option[aria-pressed='true']").get('background-color')).toBe('rgb(var(--primary))');
   });
 
-  // Coral is for Delete and alerts: no rule that styles a control other than
-  // .btn-danger names a coral or destructive token.
-  it('keeps coral to Delete', () => {
+  // Coral is for Delete and alerts, and since 22 Dec 2026 (CORE-3273) for the
+  // header's Get Started, .btn-signup: no rule that styles any other control
+  // names a coral or destructive token.
+  it("keeps coral to Delete and the header's Get Started", () => {
     const coral = rules
-      .filter((r) => r.selectors.some((s) => CONTROL_CLASSES.some((cls) => names(s, cls)) || /\.btn-(?:main|secondary|quiet|link)(?![\w-])/.test(s)))
-      .filter((r) => !r.selectors.every((s) => names(s, 'btn-danger')))
+      .filter((r) => r.selectors.some((s) => CONTROL_CLASSES.some((cls) => names(s, cls)) || /\.btn-(?:main|secondary|outline|quiet|link)(?![\w-])/.test(s)))
+      .filter((r) => !r.selectors.every((s) => names(s, 'btn-danger') || names(s, 'btn-signup')))
       .flatMap((r) => [...r.declarations.values()].filter((value) => /coral|--destructive/.test(value)).map((value) => `${r.selectors.join(', ')}: ${value}`));
     expect(coral).toEqual([]);
     expect(rule('.btn-danger').get('background-color')).toBe('rgb(var(--destructive))');
+  });
+
+  // Get Started is the brand coral with the dark action text in both themes,
+  // lighter under the pointer. White text on the coral is about 3.1:1, so the
+  // text stays dark, and reaches 4.5:1 on the coral and its hover in every
+  // theme.
+  it('paints Get Started the brand coral with the dark action text, at 4.5:1 or more', () => {
+    expect(fixed.get('--brand-coral')).toBe('236 103 86');
+    expect(rule('.btn-signup').get('background-color')).toBe('rgb(var(--brand-coral))');
+    expect(rule('.btn-signup').get('color')).toBe('rgb(var(--on-action))');
+    expect(rule(".btn-signup:not(:disabled, [aria-disabled='true']):hover").get('background-color')).toBe('rgb(var(--brand-light-coral))');
+    for (const [theme, tokens] of Object.entries({ light: lightBlock, 'device dark': deviceDark, 'pinned dark': pinnedDark })) {
+      const ink = tokens.get('--on-action');
+      expect(ink, theme).toBeDefined();
+      for (const face of ['--brand-coral', '--brand-light-coral']) expect(contrast(ink!, fixed.get(face)!), `${face} (${theme})`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  // Login is an outline: no face of its own, its edge and text in the colour
+  // of what it sits in.
+  it('draws the outline button with no face, its edge in its text colour', () => {
+    const outline = rule('.btn-outline');
+    expect(outline.get('background-color')).toBe('transparent');
+    expect(outline.get('border-color')).toBe('currentColor');
+    expect(outline.get('color')).toBe('inherit');
   });
 
   it("shows a main button's keyboard focus as its own deep cyan edge, and rings the others", () => {
     expect(fixed.get('--brand-deep-cyan')).toBe('11 115 150');
     expect(rule('.btn-main:focus-visible').get('border-color')).toBe('rgb(var(--brand-deep-cyan))');
     const ring = rules.find((r) => r.selectors.includes('.btn-secondary:focus-visible'));
-    expect(ring?.selectors).toEqual(expect.arrayContaining(['.btn-danger:focus-visible', '.btn-quiet:focus-visible']));
+    expect(ring?.selectors).toEqual(expect.arrayContaining(['.btn-danger:focus-visible', '.btn-signup:focus-visible', '.btn-outline:focus-visible', '.btn-quiet:focus-visible']));
     expect(ring?.declarations.get('outline')).toBe('2px solid rgb(var(--ring))');
     expect(ring?.declarations.get('outline-offset')).toBe('2px');
   });
@@ -222,7 +249,7 @@ describe('globals.css: the main action is the brand cyan', () => {
   });
 
   it('does not lift or sink a button marked aria-disabled', () => {
-    for (const cls of ['btn-main', 'btn-secondary', 'btn-danger', 'btn-quiet'])
+    for (const cls of ['btn-main', 'btn-secondary', 'btn-danger', 'btn-signup', 'btn-outline', 'btn-quiet'])
       for (const state of ['hover', 'active'])
         expect(rules.filter((r) => r.selectors.some((s) => s.startsWith(`.${cls}:`) && s.endsWith(`:${state}`))).flatMap((r) => r.selectors).filter((s) => !s.includes("[aria-disabled='true']")), `${cls}:${state}`).toEqual([]);
   });
@@ -396,6 +423,12 @@ const LEDGER: { name: string; match: RegExp; why: string }[] = [
   { name: 'honeypot', match: /\bname="website"[^>]*\btabindex="-1"/, why: 'the newsletter honeypot: hidden from people and from the keyboard' },
 ];
 
+// Pages whose only main action is the header's Get Started (.btn-signup, the
+// coral sign-up button since CORE-3273): the legal pages, whose own button is
+// the secondary PDF download. Every other page has a cyan main button outside
+// the header. An entry that gains one must leave this list.
+const HEADER_ONLY_MAIN = ['cookies/index.html', 'privacy/index.html', 'terms/index.html', 'usage-policy/index.html'];
+
 built('controls on every built page (needs npm run build)', () => {
   const html = (file: string) => stripHtmlComments(readFileSync(join(output, file), 'utf-8'));
   const sheets = (text: string) =>
@@ -452,10 +485,26 @@ built('controls on every built page (needs npm run build)', () => {
     for (const tag of steps) expect(classesOf(tag).filter((cls) => CORNER.test(cls))).toEqual(['rounded-lg']);
   });
 
+  // The header's Get Started is on every page, so a page's own main action is
+  // counted outside the header: a cyan main button, or on the pages listed in
+  // HEADER_ONLY_MAIN the header's Get Started alone.
+  const buttonsIn = (text: string) => [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
+  const outsideHeader = (text: string) => text.replace(/<header\b[^>]*\bid="main-header"[^>]*>[\s\S]*?<\/header>/, '');
+
+  it('lists only built pages as having the header as their one main action', () => {
+    for (const file of HEADER_ONLY_MAIN) expect(pages, file).toContain(file);
+  });
+
   it.each(pages)('%s: has a main action, and no button in coral or a gradient', (file) => {
     const text = html(file);
-    const buttons = [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
-    expect(buttons.filter((tag) => classesOf(tag).includes('btn-main')).length, file).toBeGreaterThan(0);
+    const buttons = buttonsIn(text);
+    const ownMain = buttonsIn(outsideHeader(text)).filter((tag) => classesOf(tag).includes('btn-main')).length;
+    if (HEADER_ONLY_MAIN.includes(file)) {
+      expect(ownMain, `${file} has a main button of its own: take it off HEADER_ONLY_MAIN`).toBe(0);
+      expect(buttons.filter((tag) => classesOf(tag).includes('btn-signup')).length, file).toBeGreaterThan(0);
+    } else {
+      expect(ownMain, `${file}: no cyan main button outside the header`).toBeGreaterThan(0);
+    }
     expect(buttons.filter((tag) => classesOf(tag).some((cls) => /coral|gradient|^(?:[\w-]+:)*!?(?:from|via|to)-/.test(cls)))).toEqual([]);
     expect(text).not.toMatch(/\b(?:primary|secondary|yellow|outline)-button\b/);
   });
@@ -466,7 +515,7 @@ built('controls on every built page (needs npm run build)', () => {
   // a black button turns cyan with white text.
   const ownFace = (tag: string): string[] => {
     const classes = classesOf(tag);
-    if (!classes.some((cls) => /^btn-(?:main|secondary|danger)$/.test(cls))) return [];
+    if (!classes.some((cls) => /^btn-(?:main|secondary|danger|signup)$/.test(cls))) return [];
     return classes
       .filter((cls) => /^!?bg-(?!none$)[a-z]/.test(cls))
       .map((cls) => cls.replace(/^!/, ''))

@@ -20,15 +20,17 @@ import '@/styles/globals.css';
           Write code in your native language, collaborate globally, and make programming truly universal.
           Our AI-native, open source developer solutions bridge language gaps, rewriting who gets to write the future.
         </p>
-        <!-- items-start: this row stacks below `sm`, and the default `stretch`
-             would widen every CTA to the full column instead of sizing it to
-             its label. Set once here so it holds for CTAs added later. -->
-        <div class="flex flex-col sm:flex-row items-start gap-4">
-          <ButtonLink href={LINKS.appSignup} variant="secondary" size="lg">
-            Get Started
-          </ButtonLink>
-          <ButtonLink href="/pricing" variant="secondary" size="lg">
-            View Pricing
+        <!-- The hero's one button, the main action in the brand cyan, to
+             sign-up. On a phone part of the hero's cyan gradient sits behind
+             it, where its deep cyan focus edge is under 3:1, so it also draws
+             a ring in its text colour. -->
+        <div>
+          <ButtonLink
+            href={LINKS.appSignup}
+            size="lg"
+            class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          >
+            Start Building in Your Language
           </ButtonLink>
         </div>
         <div class="pt-6">
