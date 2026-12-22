@@ -424,9 +424,9 @@ const LEDGER: { name: string; match: RegExp; why: string }[] = [
 ];
 
 // Pages whose only main action is the header's Get Started (.btn-signup, the
-// coral sign-up button since CORE-3273): the legal pages, which hold text and
-// no button of their own. Every other page has a cyan main button outside the
-// header. An entry that gains one must leave this list.
+// coral sign-up button since CORE-3273): the legal pages, whose own button is
+// the secondary PDF download. Every other page has a cyan main button outside
+// the header. An entry that gains one must leave this list.
 const HEADER_ONLY_MAIN = ['cookies/index.html', 'privacy/index.html', 'terms/index.html', 'usage-policy/index.html'];
 
 built('controls on every built page (needs npm run build)', () => {

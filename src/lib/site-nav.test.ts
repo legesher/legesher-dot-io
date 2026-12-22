@@ -261,9 +261,8 @@ built('every built page with the site header (needs npm run build)', () => {
     });
 
     // 21 Dec 2026 (CORE-3258): the site's small buttons. Since 22 Dec 2026
-    // (CORE-3273), Madison's call, Get Started is the brand coral and Login an
-    // outline, on every page: a cyan Get Started was lost on the home hero's
-    // cyan.
+    // (CORE-3273), Get Started is the brand coral and Login an outline, on
+    // every page: a cyan Get Started was lost on the home hero's cyan.
     it('draws Get Started in the brand coral and Login as an outline', () => {
       for (const [where, nav] of [['wide header', wide], ['phone menu', phone]] as const) {
         const tag = (href: string) => linkTag(nav, href);

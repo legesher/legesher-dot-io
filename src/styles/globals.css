@@ -155,8 +155,8 @@
      the page itself, with no band. */
   --lead-band: 61 61 61;
   /* controls (CORE-3258): shadcn's names, the brand's values. The main
-     action is the brand cyan with dark text; coral is for delete and alerts
-     only. --accent is the surface a quiet control takes under the pointer,
+     action is the brand cyan with dark text; coral is for delete and alerts,
+     and for the header's Get Started (.btn-signup, CORE-3273). --accent is the surface a quiet control takes under the pointer,
      --input the edge of a solid field, --chip-edge a chip's solid edge. The
      full values after them are the finish: the top light and rim on a
      button, its lift under the pointer, and the glass on fields, chips,
@@ -648,11 +648,14 @@ pre, code {
    one (a menu row, a segment) 4px; none is square and none is a pill.
    src/styles/controls.test.ts holds the shapes and the main colour. */
 @layer components {
-  /* Buttons: one recipe for the main action, the secondary and Delete; only
-     the colour changes. A solid face with a soft top light and a small drop
-     shadow; under the pointer it rises 1px, pressed it sinks 1px. The colour
-     reaches the outer edge (the border is the face's own colour), and the top
-     light starts at that edge and never repeats into the bottom border. */
+  /* Buttons: one recipe for the main action, the secondary, Delete and the
+     header's Get Started; only the colour changes. A solid face with a soft
+     top light and a small drop shadow; under the pointer it rises 1px,
+     pressed it sinks 1px. The colour reaches the outer edge (the border is
+     the face's own colour), and the top light starts at that edge and never
+     repeats into the bottom border. The outline (.btn-outline, the header's
+     Login) has no face, top light or shadow: only an edge in its text
+     colour, and it rises and sinks the same way. */
   .btn {
     display: inline-flex;
     align-items: center;
