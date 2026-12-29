@@ -541,22 +541,17 @@
       }
     }
   }
-  /* The sign-up picture, as on the CLI page: a cut of the file shifting from language to language. The
-     versions stack in one place; the one on show fades in. The script moves it on every few seconds, unless the
-     visitor asks for reduced motion. */
-  .ft-cycle > * { grid-area: 1 / 1; }
-  .ft-cycleitem {
-    opacity: 0;
-    translate: 0 8px;
-    transition: opacity 600ms ease, translate 600ms ease;
-  }
-  .ft-cycleitem[data-on] {
-    opacity: 1;
-    translate: 0 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ft-cycleitem { transition: none; }
-  }
+  /* The sign-up picture: one window whose code changes from language to language. The versions stack in one
+     place, so the window keeps the size of the largest and never moves; the script fades and slides the words
+     from one version to the next (features.js), unless the visitor asks for reduced motion. */
+  .ft-stack { display: grid; }
+  .ft-stack > * { grid-area: 1 / 1; }
+  .ft-cycleitem { opacity: 0; }
+  .ft-cycleitem[data-on] { opacity: 1; }
+  /* A word slides along its line only as a box of its own. Not in a right-to-left file, where a box would leave
+     its line's order; there the whole line moves, and it is as wide as its words, so it stays in the window. */
+  .ft-cycleitem .ft-line { width: max-content; }
+  .ft-cycleitem .ft-code[dir='ltr'] .ft-line > * { display: inline-block; }
   /* "Python in <language>" comes down into the plans: it sticks under the header for as long as the plans are on
      screen and shrinks as it docks, so the language can still be changed there. Its band takes the page's ground
      once it is docked. A browser without scroll-linked animation (or a visitor who asks for reduced motion)

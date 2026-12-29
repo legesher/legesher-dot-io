@@ -32,7 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `src/lib/features/model.test.ts` holds the page to that recording. The header's Products menu and
   the footer's Products group list it as All Features after the product pages, and `/pricing`
   links to it under the plan steps ("Explore the features in your language"). The plan steps on
-  `/pricing` pass the tax rate by name on their last line.
+  `/pricing` pass the tax rate by name on their last line. The page closes with one editor window
+  that stays still while a part of the file, with its names, comment and docstring localized, turns
+  from one language into the next.
 - **Pricing page.** A page at `/pricing` with the Community, Pro, and Team and Enterprise plans,
   monthly and annual billing (annual saves 20%), the Founding Member offer as a badge on Pro, a
   feature table by category with a short note on each feature, and an FAQ. Every

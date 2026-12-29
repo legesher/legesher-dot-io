@@ -18,7 +18,7 @@ import PlanFeatures from '@/components/features/PlanFeatures.astro';
 import PlanTabs from '@/components/features/PlanTabs.astro';
 import CodeWindow from '@/components/features/CodeWindow.astro';
 import CodeLines from '@/components/features/CodeLines.astro';
-import { LANGUAGES, OPENING_LANGUAGE, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
+import { LANGUAGES, OPENING_LANGUAGE, PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
 import type { PlanKey } from '@/lib/plan-steps';
 
 /** The paragraph under the heading, and the page's description. */
@@ -35,10 +35,6 @@ const listOfPlan = (plan: PlanKey) => {
   if (plan !== 'community') groups.push({ name: 'Error messages', slug: 'error-messages', elements: [{ id: `error-${plan}`, title: ERROR_ELEMENT[plan], category: undefined, kind: 'trace' }] });
   return groups;
 };
-/** The sign-up picture: the class and its total method (lines 3 to 10 of the file), as the CLI writes it today
-    (Community), shifting from English through each language. */
-const CUT = [2, 3, 4, 5, 6, 7, 8, 9] as const;
-const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code) => code !== 'en')];
 ---
 
 <Layout title="Features | Legesher" description={INTRO}>
@@ -107,8 +103,8 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
     </div>
 
     {/* One section to sign up, on the page's own ground so it runs on into the footer; left-aligned, with a
-        picture on the right as on the CLI page: a cut of the file, as the CLI writes it today, shifting from
-        language to language. */}
+        picture on the right as on the CLI page: one window with a cut of the file, every word of it localized,
+        whose words change from language to language. */}
     <section class="pb-20 pt-24 md:pb-24 md:pt-32">
       <div class="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
         <div class="min-w-0">
@@ -117,14 +113,14 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
           <ButtonLink href={GET_STARTED.href} size="lg" class="mt-8">{GET_STARTED.label}</ButtonLink>
         </div>
         <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
-          <div class="ft-cycle grid" data-cycle role="group" aria-label="A part of invoice.py, in each language in turn">
-            {CYCLE.map((code, index) => (
-              <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
-                <CodeWindow language={code} toggle>
-                  <CodeLines lines={fileAt('community', code)} only={CUT} language={code} mode="focus" focus={[]} class="px-4 pb-4 pt-3 sm:px-5" />
-                </CodeWindow>
-              </div>
-            ))}
+          <div data-cycle role="group" aria-label="A part of invoice.py, in each language in turn">
+            <CodeWindow languages={PICTURE_LANGUAGES}>
+              {PICTURE_LANGUAGES.map((code, index) => (
+                <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
+                  <CodeLines lines={fileAt(PICTURE_PLAN, code)} only={PICTURE_LINES} language={code} mode="focus" focus={[]} class="px-4 pb-4 pt-3 sm:px-5" />
+                </div>
+              ))}
+            </CodeWindow>
           </div>
         </div>
       </div>

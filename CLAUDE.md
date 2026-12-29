@@ -44,7 +44,7 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `CodeWindow` with `PlanWindow`,
+  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `PlanWindow`, `CodeWindow` (the sign-up picture's),
   `CodeLines` and `CodeSegs` for the file, `TraceLines` for the error, `PlanFeatures` for each plan's
   lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
   whose own variables are `--ft-*`),
@@ -99,8 +99,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
   window on `/products/mcp` and gives it its language menu; see Gotchas), and the features page's `features.js` (one
   state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
-  a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
-  movement under reduced motion).
+  a time as the block scrolls, and the sign-up picture, one still window whose words change from
+  language to language, with a pause button in its title bar and no movement under reduced motion).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -128,8 +128,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  33 passed (33)` then `      Tests  1875 passed (1875)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  27 passed | 6 skipped (33)` then `      Tests  1257 passed | 221 skipped (1478)`
+- `npm test`: ` Test Files  33 passed (33)` then `      Tests  1889 passed (1889)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  27 passed | 6 skipped (33)` then `      Tests  1271 passed | 221 skipped (1492)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
