@@ -190,7 +190,7 @@ describe('the sign-up picture', () => {
     }
   });
 
-  // features.js turns each piece of a line into the piece at the same place in the next language.
+  // code-morph.js turns each piece of a line into the piece at the same place in the next language.
   it.each(OTHER_LANGUAGES)('has the same pieces on each line in %s as in the source language', (code) => {
     expect(picture(code).map((line) => line.map((seg) => seg.token?.written ?? seg.text))).toEqual(picture(SOURCE_LANGUAGE).map((line) => line.map((seg) => seg.token?.written ?? seg.text)));
   });

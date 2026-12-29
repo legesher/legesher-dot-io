@@ -1,8 +1,9 @@
 ---
 // The editor window of the sign-up picture: one window that stays still while
 // the code in it changes language. The title bar holds the file's name, the
-// name of the language on show, and a pause button (features.js shows it once
-// it can run). The code of each language is passed in, stacked in one place.
+// name of the language on show, and a pause button (public/scripts/code-morph.js
+// shows it once it can run). The code of each language is passed in, stacked in
+// one place.
 import WindowDots from '@/components/WindowDots.astro';
 import { FILE, languageOf } from '@/lib/features/model';
 
@@ -18,7 +19,7 @@ const { languages, class: extra } = Astro.props;
 <div class:list={['overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl', extra]}>
   <div class="win-bar">
     <WindowDots class="hidden sm:flex" />
-    <span class="ft-mono inline-flex shrink-0 whitespace-pre rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{`${FILE} · `}<span class="ft-stack">{languages.map((code, index) => <bdi class="ft-cycleitem justify-self-start" lang={code} data-cycle-name data-on={index === 0 ? '' : undefined}>{languageOf(code).native}</bdi>)}</span></span>
+    <span class="ft-mono inline-flex shrink-0 whitespace-pre rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{`${FILE} · `}<span class="win-turns">{languages.map((code, index) => <bdi class="justify-self-start" lang={code} data-cycle-name data-on={index === 0 ? '' : undefined}>{languageOf(code).native}</bdi>)}</span></span>
     <button
       type="button"
       class="group/toggle ml-auto hidden h-6 w-6 shrink-0 items-center justify-center rounded text-win-muted hover:bg-win-chip hover:text-win-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-deep data-[ready]:inline-flex"
@@ -30,5 +31,5 @@ const { languages, class: extra } = Astro.props;
       <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
     </button>
   </div>
-  <div class="ft-stack"><slot /></div>
+  <div class="win-turns"><slot /></div>
 </div>

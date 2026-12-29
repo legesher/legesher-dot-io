@@ -697,43 +697,26 @@ pre, code {
     margin-top: 16px;
   }
 
-  /* Code Editor Styles */
-  .code-editor-element {
-    @apply transition-opacity duration-500 ease-in-out;
+  /* A window whose code changes language as you watch (public/scripts/code-morph.js): the versions stack in one
+     place, so the window keeps the size of the largest and never moves, and the one with data-on shows. A version
+     holds a [dir] block of lines, and a line its pieces. */
+  .win-turns {
+    display: grid;
   }
-
-  .code-editor-syntax {
-    @apply inline-block;
-    direction: ltr !important;
+  .win-turns > * {
+    grid-area: 1 / 1;
+    opacity: 0;
   }
-
-  .code-editor-text {
-    @apply inline-block;
+  .win-turns > [data-on] {
+    opacity: 1;
   }
-
-  .code-editor-container {
-    @apply relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl;
+  /* A word slides along its line only as a box of its own. Not in a right-to-left file, where a box would leave its
+     line's order; there the whole line moves, as wide as its words. */
+  .win-turns > * [dir] > * {
+    width: max-content;
   }
-
-  .code-editor-header {
-    @apply win-bar justify-between;
-  }
-
-  .code-editor-content {
-    @apply px-5 py-4;
-  }
-
-  .code-editor-line {
-    @apply win-code font-noto-mono;
-  }
-
-  /* Direction utilities for RTL/LTR switching */
-  .direction-rtl {
-    direction: rtl;
-  }
-
-  .direction-ltr {
-    direction: ltr;
+  .win-turns > * [dir='ltr'] > * > * {
+    display: inline-block;
   }
 }
 
