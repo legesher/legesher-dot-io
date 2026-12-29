@@ -97,12 +97,12 @@ const mailto = (subject: string) => `${LINKS.email}?subject=${encodeURIComponent
 export const TECH_LAYER_PARTS = 'CLI, IDE extension, and MCP server';
 
 /**
- * The button on Community and Pro: one "Get Started" to the account
- * app's sign-up page (27 Nov 2026). The plan is chosen
+ * The button on Community and Pro, and at the foot of /features: the home
+ * hero's "Start Building in Your Language", to the account app's sign-up page. The plan is chosen
  * in the app after sign-up. Team and Enterprise is priced per organization,
  * so its button is Contact Sales.
  */
-export const GET_STARTED = { label: 'Get Started', href: LINKS.appSignup } as const;
+export const START_BUILDING = { label: 'Start Building in Your Language', href: LINKS.appSignup } as const;
 
 export const PLANS: readonly Plan[] = [
   {
@@ -146,7 +146,7 @@ export const PLANS: readonly Plan[] = [
       'Standard mode': 'Legesher Language Packs integration for Python',
       'Legesher tech layer': TECH_LAYER_PARTS,
     },
-    cta: GET_STARTED,
+    cta: START_BUILDING,
   },
   {
     id: 'individual',
@@ -180,7 +180,7 @@ export const PLANS: readonly Plan[] = [
     // 2 Dec 2026: "Enhanced mode" in bold, and her note.
     strong: { 'Increased usage of the Legesher Bridge API': 'Increased usage', 'Enhanced mode': 'Enhanced mode' },
     notes: { 'Enhanced mode': 'Names, comments, and docstrings in your language' },
-    cta: GET_STARTED,
+    cta: START_BUILDING,
     featured: true,
   },
   {
