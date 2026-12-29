@@ -8,13 +8,16 @@
 // - [data-cycle] is the window. A [data-cycle-item] in it is one version of some code: it holds a [dir] block of
 //   lines, and a line's children are its pieces. The versions share one place (.win-turns in globals.css), and the
 //   one with data-on shows. A window can hold several such places; they change together.
-// - A [data-cycle-name] is one version of a name in a title bar, or of a word in a command, stacked the same way. It
-//   changes only where the next one reads differently.
+// - A [data-cycle-name] is one version of a name in a title bar, stacked the same way. It changes only where the next
+//   one reads differently.
 // - A window can open on a version it does not come back to (data-cycle-once): the home page's file in English. That
 //   version is a step of the animation, so under reduced motion the window rests on the one after it.
-// - The [data-cycle-toggle] button pauses the window (WCAG 2.2.2). The window also holds still while the pointer is
-//   on it, while keyboard focus is in it (except on the button), while the tab is in the background, and whenever
-//   the visitor asks for reduced motion. The versions not on show are inert, so the keyboard never lands on one.
+// - The [data-cycle-toggle] button pauses the window (WCAG 2.2.2). The window also holds still while a mouse is on it,
+//   while keyboard focus is in it (except on the button), while some of its text is selected, so it can be copied,
+//   while the tab is in the background, and whenever the visitor asks for reduced motion. The versions not on show are
+//   inert, so the keyboard never lands on one.
+// - A tap leaves hover and focus behind on what it touched. Neither holds the window, or play would do nothing after a
+//   tap on pause.
 // - A version that starts `hidden` is brought in one step before its turn, so a page opens without the fonts of
 //   scripts it does not show yet. The window changes once they are there.
 (function () {
@@ -89,6 +92,7 @@
     var first = codes[0][0].hasAttribute('data-cycle-once') ? 1 : 0;
     var at = 0;
     var paused = false;
+    var touched = false;
     function after(i) { return i + 1 < count ? i + 1 : first; }
     /** Puts a version on show, and takes the last one off it and out of the keyboard's way. */
     function show(next) {
@@ -107,17 +111,28 @@
       if (!reduce.matches) all.forEach(function (place) { place[after(at)].hidden = false; });
     }
     function ready() { toggle.toggleAttribute('data-ready', !reduce.matches); }
+    function selected() {
+      var selection = window.getSelection();
+      return !selection.isCollapsed && selection.containsNode(cycle, true);
+    }
+    /** Whether a visitor is on the window: with a mouse, with the keyboard, or with some of its text selected. */
+    function inUse() {
+      var focus = cycle.querySelector(':focus-visible');
+      return (cycle.matches(':hover') && !touched) || (focus && focus !== toggle) || selected();
+    }
     ready();
     rest();
     if (reduce.addEventListener) reduce.addEventListener('change', function () { ready(); rest(); prepare(); });
     if (document.readyState === 'complete') prepare(); else window.addEventListener('load', prepare);
+    cycle.addEventListener('pointerover', function (event) { touched = event.pointerType === 'touch'; });
     toggle.addEventListener('click', function () {
       paused = !paused;
       toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      // Text selected before play would go on holding the window.
+      if (!paused && selected()) window.getSelection().removeAllRanges();
     });
     setInterval(function () {
-      var focus = document.activeElement;
-      if (paused || document.hidden || reduce.matches || cycle.matches(':hover') || (cycle.contains(focus) && focus !== toggle)) return;
+      if (paused || document.hidden || reduce.matches || inUse()) return;
       var next = after(at);
       if (all.some(function (place) { return place[next].hidden; }) || (document.fonts && document.fonts.status === 'loading')) return;
       codes.map(function (place) { return changeOf(place[at], place[next]); }).forEach(play);

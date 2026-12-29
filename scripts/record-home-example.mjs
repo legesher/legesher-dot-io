@@ -13,7 +13,7 @@
 //    author's names is such a word. The numbers and commas are then typed in the language's own characters.
 // 2. Every version is run with the command the page shows under it. Each must print its own words, and the same number.
 //
-// The script stops at the first run that ends in another way, without writing anything.
+// If a version ends in another way, the script says which one and why, and writes nothing.
 import { execFile, execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -63,7 +63,11 @@ try {
     if (run.output !== outputOf(code)) throw new Error(`${code}: expected\n${outputOf(code)}\ngot\n${run.output}`);
     return [code, { localize, file, run }];
   };
-  const versions = Object.fromEntries(await Promise.all(['en', ...LANGUAGES].map(record)));
+  // Every version ends before a failure is reported: the folder they work in is then free to be removed.
+  const settled = await Promise.allSettled(['en', ...LANGUAGES].map(record));
+  const failed = settled.find(({ status }) => status === 'rejected');
+  if (failed) throw failed.reason;
+  const versions = Object.fromEntries(settled.map(({ value }) => value));
 
   const recorded = {
     cli: `legesher ${VERSION}`,

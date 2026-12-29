@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 // versions play in, everything that makes it hold still, and how one version turns into the next. The home page's
 // editor and the picture that closes /features both run on it.
 
-const source = readFileSync(join(import.meta.dirname, '..', '..', 'public', 'scripts', 'code-morph.js'), 'utf-8');
+const root = join(import.meta.dirname, '..', '..');
+const source = readFileSync(join(root, 'public', 'scripts', 'code-morph.js'), 'utf-8');
 
 type Frame = { opacity?: number; transform?: string };
 /** As much of an element as the script uses. A piece of code is as wide as its letters, ten pixels each. */
@@ -21,6 +22,7 @@ class Element {
   left = 0;
   code: Element | null = null;
   moves: Frame[][] = [];
+  times: number[] = [];
   clicks: (() => void)[] = [];
   constructor(public textContent = '') {}
   hasAttribute(name: string) { return this.attributes.has(name); }
@@ -30,7 +32,7 @@ class Element {
   addEventListener(_type: string, fn: () => void) { this.clicks.push(fn); }
   querySelector(_dir: string) { return this.code; }
   getBoundingClientRect() { return { left: this.left, right: this.left + this.textContent.length * 10 }; }
-  animate(frames: Frame[]) { this.moves.push(frames); }
+  animate?(frames: Frame[], { duration }: { duration: number }) { this.moves.push(frames); this.times.push(duration); }
 }
 
 const put = (parent: Element, children: Element[]) => {
@@ -63,7 +65,7 @@ const FILES: { code: string; dir?: string; lines: string[][] }[] = [
 ];
 
 /** A window as the home page opens it, or (once and wait off) as /features does: with every version in place from the start. */
-const unloaded = ({ reduce = false, once = true, wait = true } = {}) => {
+const unloaded = ({ reduce = false, once = true, wait = true, animates = true, readyState = 'loading' } = {}) => {
   const place = (versions: Element[]) => {
     put(new Element(), versions);
     versions.forEach((one, i) => {
@@ -78,19 +80,27 @@ const unloaded = ({ reduce = false, once = true, wait = true } = {}) => {
   const names = place(FILES.map(({ code }) => new Element(code)));
   if (once) files[0]!.setAttribute('data-cycle-once', '');
   const toggle = new Element();
-  const pointer = { over: false };
+  if (!animates) toggle.animate = undefined;
+  /** Where the visitor is: what hover is on, what the keyboard is on, and where the text they selected is. */
+  const visitor = { hover: false, keyboard: null as Element | null, selected: null as 'in the window' | 'elsewhere' | null };
+  const pointers: ((event: { pointerType: string }) => void)[] = [];
   const cycle = {
     querySelectorAll: (selector: string) => ({ '[data-cycle-item]': [...files, ...commands], '[data-cycle-name]': names })[selector],
-    querySelector: (selector: string) => (selector === '[data-cycle-toggle]' ? toggle : null),
-    matches: (selector: string) => selector === ':hover' && pointer.over,
-    contains: (element: unknown) => element === toggle || files.includes(element as Element),
+    querySelector: (selector: string) => ({ '[data-cycle-toggle]': toggle, ':focus-visible': visitor.keyboard })[selector],
+    matches: (selector: string) => selector === ':hover' && visitor.hover,
+    addEventListener: (type: string, fn: (event: { pointerType: string }) => void) => void (type === 'pointerover' && pointers.push(fn)),
+  };
+  const selection = {
+    get isCollapsed() { return !visitor.selected; },
+    containsNode: (node: unknown, inPart: boolean) => node === cycle && inPart && visitor.selected === 'in the window',
+    removeAllRanges: () => { visitor.selected = null; },
   };
   const motion = { matches: reduce, changes: [] as (() => void)[], addEventListener: (_type: string, fn: () => void) => void motion.changes.push(fn) };
-  const document = { readyState: 'loading', hidden: false, activeElement: null as unknown, fonts: { status: 'loaded' }, querySelectorAll: (selector: string) => (selector === '[data-cycle]' ? [cycle] : []) };
+  const document = { readyState, hidden: false, fonts: { status: 'loaded' }, querySelectorAll: (selector: string) => (selector === '[data-cycle]' ? [cycle] : []) };
   const loaded: (() => void)[] = [];
   const clock: { fn: () => void; ms: number }[] = [];
   runInNewContext(source, {
-    window: { matchMedia: () => motion, addEventListener: (type: string, fn: () => void) => void (type === 'load' && loaded.push(fn)) },
+    window: { matchMedia: () => motion, getSelection: () => selection, addEventListener: (type: string, fn: () => void) => void (type === 'load' && loaded.push(fn)) },
     document,
     setInterval: (fn: () => void, ms: number) => void clock.push({ fn, ms }),
   });
@@ -101,7 +111,7 @@ const unloaded = ({ reduce = false, once = true, wait = true } = {}) => {
     expect(others).toEqual([on, on]);
     expect(on).toHaveLength(1);
     expect(files[on![0]!]!.hidden).toBe(false);
-    expect(files.map((one) => one.inert)).toEqual(files.map((_, i) => i !== on![0]));
+    for (const place of [files, commands]) expect(place.map((one) => one.inert)).toEqual(place.map((_, i) => i !== on![0]));
     return FILES[on![0]!]!.code;
   };
   const step = (times = 1) => {
@@ -110,9 +120,13 @@ const unloaded = ({ reduce = false, once = true, wait = true } = {}) => {
   };
   return {
     load: () => loaded.forEach((fn) => fn()),
-    files, commands, names, toggle, pointer, document, clock, shown, step,
+    files, commands, names, toggle, visitor, document, clock, shown, step,
+    press: () => toggle.clicks.forEach((fn) => fn()),
+    /** A mouse or a finger comes onto the window. A finger leaves its hover behind when it is gone. */
+    point: (pointerType: 'mouse' | 'touch') => { pointers.forEach((fn) => fn({ pointerType })); visitor.hover = true; },
     setReduce: (value: boolean) => { motion.matches = value; motion.changes.forEach((fn) => fn()); },
     moved: () => all.filter((one) => one.moves.length > 0).length,
+    times: () => all.flatMap((one) => one.times),
     still: () => all.forEach((one) => { one.moves = []; }),
   };
 };
@@ -173,32 +187,62 @@ describe('code-morph.js: holding still', () => {
   });
 
   it('stops at the button and goes on from there', () => {
-    const { step, toggle, moved, still } = open();
+    const { step, press, toggle, moved, still } = open();
     expect(step()).toBe('es');
     still();
-    toggle.clicks.forEach((fn) => fn());
+    press();
     expect(toggle.attributes.get('aria-pressed')).toBe('true');
     expect(step(4)).toBe('es');
     expect(moved()).toBe(0);
-    toggle.clicks.forEach((fn) => fn());
+    press();
     expect(toggle.attributes.get('aria-pressed')).toBe('false');
     expect(step()).toBe('hi');
   });
 
-  it('holds under the pointer, while the keyboard is in the code, and in a background tab', () => {
-    const { step, pointer, document, files, toggle } = open();
-    pointer.over = true;
+  it('holds under the mouse, while the keyboard is in the code, and in a background tab', () => {
+    const { step, point, visitor, document, files, toggle } = open();
+    point('mouse');
     expect(step(2)).toBe('en');
-    pointer.over = false;
-    document.activeElement = files[0];
+    visitor.hover = false;
+    visitor.keyboard = files[0]!;
     expect(step(2)).toBe('en');
-    document.activeElement = null;
+    visitor.keyboard = null;
     document.hidden = true;
     expect(step(2)).toBe('en');
     document.hidden = false;
     // The button takes focus too, and pressing play must not hold the window still.
-    document.activeElement = toggle;
+    visitor.keyboard = toggle;
     expect(step()).toBe('es');
+  });
+
+  it('plays on after a tap, which leaves its hover behind', () => {
+    const { step, point, press } = open();
+    point('touch');
+    expect(step()).toBe('es');
+    press();
+    expect(step(2)).toBe('es');
+    press();
+    expect(step()).toBe('hi');
+    // A mouse on the same screen holds it as ever.
+    point('mouse');
+    expect(step(2)).toBe('hi');
+  });
+
+  it('holds while some of its text is selected, and lets go of that text on play', () => {
+    const { step, press, visitor } = open();
+    visitor.selected = 'in the window';
+    expect(step(3)).toBe('en');
+    press();
+    expect(visitor.selected).toBe('in the window');
+    press();
+    expect(visitor.selected).toBeNull();
+    expect(step()).toBe('es');
+    // Text selected anywhere else is not the window's business.
+    visitor.selected = 'elsewhere';
+    expect(step()).toBe('hi');
+    press();
+    press();
+    expect(visitor.selected).toBe('elsewhere');
   });
 
   it("brings the next version in a step ahead, and waits for its script's fonts", () => {
@@ -212,10 +256,27 @@ describe('code-morph.js: holding still', () => {
     document.fonts.status = 'loaded';
     expect(step()).toBe('es');
     expect(files.map((one) => one.hidden)).toEqual([false, false, false, true]);
+    // Where the page has loaded before the script runs, there is no load to wait for.
+    expect(unloaded({ readyState: 'complete' }).files.map((one) => one.hidden)).toEqual([false, false, true, true]);
+  });
+
+  it('stays on the first version, without a button, where the browser cannot animate', () => {
+    const { shown, toggle, clock, files } = open({ animates: false });
+    expect(shown()).toBe('en');
+    expect(clock).toEqual([]);
+    expect(toggle.hasAttribute('data-ready')).toBe(false);
+    expect(files.map((one) => one.hidden)).toEqual([false, true, true, true]);
   });
 });
 
 describe('code-morph.js: one version turning into the next', () => {
+  it('is over before the next change, between two files of one direction and between two directions', () => {
+    const { step, times, clock } = open();
+    step(4);
+    expect(times().length).toBeGreaterThan(50);
+    expect(Math.max(...times())).toBeLessThan(clock[0]!.ms / 2);
+  });
+
   it('fades each word into its own word, and slides what stays the same to its new place', () => {
     const { step, files, commands, names } = open();
     step();
@@ -251,5 +312,56 @@ describe('code-morph.js: one version turning into the next', () => {
     expect(way).toBeGreaterThan(200);
     expect(did(from!)).toEqual(['fades out', `slides 0 to ${way}`]);
     expect(did(to!)).toEqual(['fades in', `slides ${-way} to 0`]);
+  });
+});
+
+describe('code-morph.js: the styles it counts on', () => {
+  const css = readFileSync(join(root, 'src', 'styles', 'globals.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n  ${selector} {`);
+    return at < 0 ? undefined : css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at)).split(';').map((line) => line.trim()).filter(Boolean);
+  };
+
+  it('stacks the versions in one place, and draws only the one on show', () => {
+    expect(rule('.win-turns')).toEqual(['display: grid']);
+    expect(rule('.win-turns > *')).toEqual(['grid-area: 1 / 1', 'opacity: 0']);
+    expect(rule('.win-turns > [data-on]')).toEqual(['opacity: 1']);
+  });
+
+  it('makes a box of what moves: a line, and in a left-to-right file each piece of it', () => {
+    expect(rule('.win-turns > * [dir] > *')).toEqual(['width: max-content']);
+    expect(rule(".win-turns > * [dir='ltr'] > * > *")).toEqual(['display: inline-block']);
+  });
+});
+
+// ------------------------------------------------------------ the built pages
+
+const output = join(root, '.vercel', 'output', 'static');
+const htmlFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return htmlFiles(path);
+    return entry.name.endsWith('.html') ? [path] : [];
+  });
+const built = existsSync(output) ? htmlFiles(output).map((path) => ({ page: relative(output, path), html: readFileSync(path, 'utf-8') })) : [];
+const builtSuite = built.length > 0 || process.env.CI ? describe : describe.skip;
+
+builtSuite('the built pages with a window that changes language (needs npm run build)', () => {
+  const count = (html: string, attribute: string) => html.match(new RegExp(`<[^>]*\\s${attribute}(?=[\\s=>])[^>]*>`, 'g'))?.length ?? 0;
+  const pages = built.filter(({ html }) => count(html, 'data-cycle') > 0);
+
+  it('are the home page and /features', () => {
+    expect(pages.map(({ page }) => page).sort()).toEqual(['features/index.html', 'index.html']);
+  });
+
+  it('have the script once, a button for each window, and several versions to go through', () => {
+    for (const { page, html } of pages) {
+      expect(html.match(/<script\b[^>]*\ssrc="\/scripts\/code-morph\.js"/g), page).toHaveLength(1);
+      expect(count(html, 'data-cycle-toggle'), page).toBe(count(html, 'data-cycle'));
+      expect(count(html, 'data-cycle-item'), page).toBeGreaterThan(count(html, 'data-cycle'));
+      // Every place holds all the versions, stacked: the code in one or more, and the name in the title bar.
+      const places = count(html, 'data-cycle-item') / count(html, 'data-cycle-name') + 1;
+      expect(html.match(/<\w+ class="(?:[^"]*\s)?win-turns(?:\s[^"]*)?"[^>]*>\s*<\w+\b[^>]*\sdata-cycle-(?:item|name)(?=[\s=>])/g), page).toHaveLength(places);
+    }
   });
 });

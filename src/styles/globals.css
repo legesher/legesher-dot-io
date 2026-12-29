@@ -711,11 +711,11 @@ pre, code {
     opacity: 1;
   }
   /* A word slides along its line only as a box of its own. Not in a right-to-left file, where a box would leave its
-     line's order; there the whole line moves, and it is as wide as its words, so it stays in the window. */
-  .win-turns [dir] > * {
+     line's order; there the whole line moves, as wide as its words. */
+  .win-turns > * [dir] > * {
     width: max-content;
   }
-  .win-turns [dir='ltr'] > * > * {
+  .win-turns > * [dir='ltr'] > * > * {
     display: inline-block;
   }
 }

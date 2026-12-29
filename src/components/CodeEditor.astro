@@ -44,10 +44,13 @@ const drawn = (lines: Piece[][], dir: string) =>
       </button>
     </div>
   </div>
+  {/* A line that crosses the window may stand past its edge on the way. It is cut off there, inside the box that scrolls:
+      otherwise a scrollbar would open under it, where scrollbars take up room, and push the page down. The box that
+      cuts it off is as wide as the longest line, so with larger text every line still scrolls to its end. */}
   <div class="win-turns">
     {EXAMPLE.map((version, index) => (
-      <div class="min-w-0" data-cycle-item data-cycle-once={index === 0 ? '' : undefined} inert={index !== 0} {...turn(index)}>
-        <div class="win-code scripts overflow-x-auto py-3 ps-4 text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${FILE}, ${version.english}`}>
+      <div class="win-code scripts min-w-0 overflow-x-auto text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${FILE}, ${version.english}`} data-cycle-item data-cycle-once={index === 0 ? '' : undefined} inert={index !== 0} {...turn(index)}>
+        <div class="w-max min-w-full overflow-clip py-3 ps-4" dir={version.dir}>
           {drawn(version.lines, version.dir).map((line) => <div class="line">{line.length ? line.map(({ Tag, color, text }) => <Tag class={color}>{text}</Tag>) : '\n'}</div>)}
         </div>
       </div>
@@ -72,6 +75,16 @@ const drawn = (lines: Piece[][], dir: string) =>
   .line {
     min-height: 1lh;
     white-space: pre;
+  }
+  /* The command wraps where it is wider than the window, as with a phone's larger text. Nothing in it moves, so its
+     pieces are plain text in the line, and not the boxes that code-morph.js slides (.win-turns in globals.css). */
+  .editor .win-cmd {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .editor .win-cmd > * {
+    display: inline;
   }
   /* The longest line has 35 letters, each 0.6em wide. Where the window is too narrow for it at the usual size, as on
      the smallest phones, the code is as large as that line allows. */

@@ -109,7 +109,7 @@ data. Page and layout changes are visual work and are reviewed as such.
   window and the picture that closes the features page. Every version has the same pieces on the same
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
-  it still, and what moves).
+  it still, and what moves, and checks both built pages).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -137,8 +137,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  35 passed (35)` then `      Tests  1961 passed (1961)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  29 passed | 6 skipped (35)` then `      Tests  1340 passed | 224 skipped (1564)`
+- `npm test`: ` Test Files  35 passed (35)` then `      Tests  1978 passed (1978)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  30 passed | 5 skipped (35)` then `      Tests  1361 passed | 227 skipped (1588)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -415,9 +415,9 @@ Facts behind those commands:
   drafted and not yet reviewed by native speakers: a change to one needs a new recording, and the recorder
   stops when a name is a word the language's pack uses. `src/lib/home-example.test.ts` fails when the page and the
   recording differ, a word is left in English, a number is missing or in the wrong digits, or the
-  versions no longer have the same pieces on each line, which `code-morph.js` needs. A longer line than
-  the longest one today also fails there: the window's text size on the smallest phones is worked out
-  from its length (`CodeEditor.astro`).
+  versions no longer have the same pieces on each line, which `code-morph.js` needs. A line longer than
+  its language's longest today fails there too: look at the window at 320px wide in a browser, where the
+  text is smallest, before raising that language's number in the test.
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

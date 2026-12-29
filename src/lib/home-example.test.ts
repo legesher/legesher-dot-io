@@ -113,11 +113,23 @@ describe('the file the editor shows', () => {
     for (const { code, lines } of localized) expect(shape(lines), code).toEqual(shape(english!.lines));
   });
 
-  // CodeEditor.astro sizes the code so that a line this long fits a phone's window. The other scripts' letters are not
-  // all of one width, so the two versions in Latin letters stand for the rest.
-  it('has no line longer than 35 letters', () => {
-    const lines = [english!, version('es')].flatMap((entry) => entry.lines.map((line) => line.map((piece) => piece.text).join('')));
-    expect(Math.max(...lines.map((line) => line.length))).toBe(35);
+  // The longest line of each version, in letters: a sign that sits on a letter takes no room of its own. All of them
+  // fit the smallest phone's window (320px). Only the browser knows how wide a script's letters are, so look at a
+  // longer line there before raising its number here.
+  const LONGEST: Record<string, number> = { en: 35, es: 35, hi: 38, ar: 30, zh: 22, te: 31, am: 26 };
+  it.each(CODES)('%s: has no line longer than the ones that fit a phone', (code) => {
+    const letters = joined(version(code).lines).split('\n').map((line) => line.replace(/\p{Mn}/gu, '').length);
+    expect(Math.max(...letters)).toBeLessThanOrEqual(LONGEST[code]!);
+    // CodeEditor.astro works out the smallest text size from the Latin letters, which are all of one width.
+    if (code === 'en') expect(Math.max(...letters)).toBe(35);
+  });
+
+  it('keeps its spaces, over a command that wraps where the window is too narrow for it', () => {
+    const style = readFileSync(join(root, 'src', 'components', 'CodeEditor.astro'), 'utf-8').split('<style>')[1]!.replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = (selector: string) => style.split(`\n  ${selector} {`)[1]?.split('}')[0];
+    expect(rule('.line')).toMatch(/white-space: pre;/);
+    expect(rule('.editor .win-cmd')).toMatch(/width: auto;\s+white-space: pre-wrap;/);
+    expect(rule('.editor .win-cmd > *')).toMatch(/display: inline;/);
   });
 
   it('refuses a text that is not the file', () => {
@@ -172,8 +184,35 @@ builtSuite('the built home page (needs npm run build)', () => {
     expect(selectable(/<div class="line win-cmd"[^>]*>([\s\S]*?)<\/div>/g)).toEqual(CODES.map((code) => recording(code).run.command));
   });
 
-  it('has one pause button, and the script that runs it', () => {
-    expect(html.match(/\sdata-cycle-toggle\b/g)).toHaveLength(1);
-    expect(html.match(/src="\/scripts\/code-morph\.js"/g)).toHaveLength(1);
+  it('says which language each version is in, sets it in its direction, and lets the keyboard scroll it', () => {
+    versions('item').slice(0, EXAMPLE.length).forEach((tag, i) => {
+      const { code, dir, english: name } = EXAMPLE[i]!;
+      for (const attribute of [`lang="${code}"`, `dir="${dir}"`, 'tabindex="0"', 'role="group"', `aria-label="${FILE_NAME}, ${name}"`]) expect(tag, `${name}: ${attribute}`).toContain(` ${attribute}`);
+    });
+    expect([...html.matchAll(/<bdi\b[^>]*\slang="(\w+)"[^>]*\sdata-cycle-name\b[^>]*>([^<]*)<\/bdi>/g)].map((match) => [match[1], match[2]])).toEqual(EXAMPLE.map(({ code, native }) => [code, native]));
+    // In a right-to-left file a string and a comment keep a direction of their own.
+    const isolated = localized.filter(({ dir }) => dir === 'rtl').flatMap(({ lines }) => lines.flat().filter(({ syn }) => syn === 'string' || syn === 'comment'));
+    expect(html.match(/<bdi class="text-(?:syntax-string|win-muted)"/g)).toHaveLength(isolated.length);
+  });
+
+  // On its way across the window a line stands past its edge. Cut off inside the box that scrolls, it opens no
+  // scrollbar there, which would push the page down where scrollbars take up room. The box that cuts it off is as wide
+  // as the longest line, or the end of a line would be out of reach where larger text makes it wider than the window.
+  it('cuts off a line that crosses the window inside the box that scrolls', () => {
+    const boxes = [...html.matchAll(/<div class="([^"]*)" dir="(\w+)"[^>]*\sdata-cycle-item\b[^>]*>\s*<div class="([^"]*)" dir="(\w+)"/g)];
+    expect(boxes.map((match) => [match[2], match[4]])).toEqual(EXAMPLE.map(({ dir }) => [dir, dir]));
+    for (const [, scrolls, , cuts] of boxes) {
+      expect(scrolls!.split(' ')).toContain('overflow-x-auto');
+      expect(cuts!.split(' ')).toEqual(expect.arrayContaining(['overflow-clip', 'w-max', 'min-w-full']));
+    }
+  });
+
+  it('has a name, and one pause button with a name of its own', () => {
+    const [cycle] = html.match(/<div\b[^>]*\sdata-cycle(?=[\s=>])[^>]*>/)!;
+    expect(cycle).toContain(` role="group" aria-label="${FILE_NAME}, a Python program, and the command that runs it, in one language after another"`);
+    const buttons = html.match(/<button\b[^>]*\sdata-cycle-toggle\b[^>]*>/g)!;
+    expect(buttons).toHaveLength(1);
+    // Hidden until the script can run it, which sets data-ready.
+    for (const part of ['type="button"', 'aria-pressed="false"', 'aria-label="Pause the animation"', ' hidden ', 'data-[ready]:inline-flex']) expect(buttons[0]).toContain(part);
   });
 });
