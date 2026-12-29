@@ -32,7 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `src/lib/features/model.test.ts` holds the page to that recording. The header's Products menu and
   the footer's Products group list it as All Features after the product pages, and `/pricing`
   links to it under the plan steps ("Explore the features in your language"). The plan steps on
-  `/pricing` pass the tax rate by name on their last line.
+  `/pricing` pass the tax rate by name on their last line. The page closes with one editor window
+  that stays still while a part of the file, with its names, comment and docstring localized, turns
+  from one language into the next.
 - **Pricing page.** A page at `/pricing` with the Community, Pro, and Team and Enterprise plans,
   monthly and annual billing (annual saves 20%), the Founding Member offer as a badge on Pro, a
   feature table by category with a short note on each feature, and an FAQ. Every
@@ -81,6 +83,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The demo windows follow the page's theme.** Every code editor, terminal and Legesher Bridge API
+  request window is light in the light theme and dark in the dark theme, where some stayed dark in
+  both and one page could show the two together. They share one set of colours (`--win-*` and
+  `--syntax-*` in `src/styles/globals.css`), one code size on any screen, one title bar height and
+  gray dots (`WindowDots`). In a terminal the command is bold and cyan, apart from the response. The
+  highlight on a check's finding is stronger in the dark theme.
+  `src/styles/demo-windows.test.ts` holds the contrast, the sizes and the shared colours.
 - **Product page headlines, closing buttons and one sign-up label.** `/products/api` is headed
   "Python in your language, for whatever you build." and `/products/mcp` "Python in your language,
   with your AI assistant.", the words of their home page cards. On the CLI, Bridge API and MCP
@@ -95,6 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button, "Start Building in Your Language", in the brand cyan, which opens the account sign-up;
   View Pricing is gone from the hero. Two button variants carry the look, `.btn-signup` and
   `.btn-outline`, and `src/styles/controls.test.ts` allows coral only on Delete and Get Started.
+  The button that closes `/features` is the main button in the brand cyan, as on the other pages.
 - **The home page says only what is live.** The hero's small line reads "Code in your language", and
   its button opens the account sign-up; GitHub stays on the lower block's button. The feature cards drop features that do not exist and the word
   "translation" for what Legesher does to code, Innovation names the Legesher Bridge API, and a

@@ -594,7 +594,7 @@ builtSuite('each built request page holds its requests and replies whole and rea
       const { request, response } = partsOf(figure.body);
 
       expect(figure.attributes, 'screen readers read the window itself').not.toContain('aria-hidden');
-      expect(figure.attributes, 'the window is the site\'s code window, dark in both themes').toMatch(/class="[^"]*\bbg-band\b/);
+      expect(figure.attributes, 'the window is the site\'s code window, in the page\'s theme').toMatch(/class="[^"]*\bbg-win\b/);
       // Only the three dots in the title bar, which say nothing, are hidden from screen readers.
       expect((figure.body.match(/<[^>]*\baria-hidden\b[^>]*>/g) ?? []).length, 'one hidden element in the window').toBe(1);
       expect(figure.body, 'the hidden element is the three dots').toMatch(/<span\b[^>]*aria-hidden="true"[^>]*>(\s*<span class="h-3 w-3 rounded-full [^"]*"><\/span>){3}\s*<\/span>/);
@@ -676,7 +676,7 @@ builtSuite('each built request page holds its requests and replies whole and rea
             const marked = /\bdata-marked\b/.test(line.attributes);
             expect(/class="sr-only"/.test(line.html), 'only a marked line is named for screen readers').toBe(marked);
             if (!marked) continue;
-            expect(line.attributes, 'a marked line is drawn apart from the others').toMatch(/class="[^"]*\bborder-brand-light-coral\b/);
+            expect(line.attributes, 'a marked line is drawn apart from the others').toMatch(/class="[^"]*\bborder-win-mark\b/);
             // Screen readers hear which line it is, counted as the reply counts it.
             const spoken = line.html.match(/<span class="sr-only"([^>]*)>([^<]*)<\/span>/);
             expect(spoken?.[1], 'the English words are marked as English, left to right, inside the code').toMatch(/^(?=.*\blang="en")(?=.*\bdir="ltr")/);

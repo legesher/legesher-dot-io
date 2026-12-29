@@ -1,25 +1,28 @@
+---
+// The home page's code editor: one short program that changes language as you
+// watch (public/scripts/code-editor.js). Its frame, colours and sizes are the
+// demo windows' (globals.css), so it follows Light and Dark with the others.
+import WindowDots from './WindowDots.astro';
+---
+
 <div class="code-editor-container">
   <!-- Editor Header -->
   <div class="code-editor-header">
     <!-- Window Controls and File Tab -->
     <div class="code-editor-window-controls">
-      <div class="flex items-center space-x-2">
-        <div class="code-editor-control-button bg-band-dot-close"></div>
-        <div class="code-editor-control-button bg-brand-yellow"></div>
-        <div class="code-editor-control-button bg-band-dot-open"></div>
-      </div>
+      <WindowDots />
       <div class="code-editor-file-tab ltr-file-tab">
-        <span class="text-xs text-band-muted font-noto-mono code-editor-element" id="file-name">welcome_user.py</span>
+        <span class="text-xs text-win-muted font-noto-mono code-editor-element" id="file-name">welcome_user.py</span>
       </div>
     </div>
 
     <!-- Language Indicator -->
     <div class="flex items-center space-x-2">
       <div class="code-editor-file-tab rtl-file-tab hidden">
-        <span class="text-xs text-band-muted font-noto-mono code-editor-element" id="file-name-rtl">welcome_user.py</span>
+        <span class="text-xs text-win-muted font-noto-mono code-editor-element" id="file-name-rtl">welcome_user.py</span>
       </div>
       <div class="code-editor-language-indicator">
-        <div class="text-xs text-band-muted font-noto-mono code-editor-element" id="language-indicator">English</div>
+        <div class="text-xs text-win-muted font-noto-mono code-editor-element" id="language-indicator">English</div>
       </div>
     </div>
   </div>
@@ -32,10 +35,10 @@
         <div class="text-syntax-fn pl-1 code-editor-element" id="func-name">welcome_user</div>
         <div class="text-syntax-punct code-editor-element">(</div>
         <div class="text-syntax-param code-editor-element" id="param-name">name</div>
-        <div class="text-band-muted code-editor-element">:</div>
+        <div class="text-win-muted code-editor-element">:</div>
         <div class="text-syntax-keyword code-editor-element" id="type-hint">str</div>
         <div class="text-syntax-punct code-editor-element">)</div>
-        <div class="text-band-muted code-editor-element">:</div>
+        <div class="text-win-muted code-editor-element">:</div>
       </div>
       <div class="flex pl-4">
         <div class="text-syntax-string code-editor-element" id="docstring">"""</div>
@@ -47,7 +50,7 @@
         <div class="text-syntax-string code-editor-element" id="docstring-end">"""</div>
       </div>
       <div class="flex pl-4">
-        <div class="text-band-muted code-editor-element" id="comment"># Ask the user for their name</div>
+        <div class="text-win-muted code-editor-element" id="comment"># Ask the user for their name</div>
       </div>
       <div class="flex pl-4">
         <div class="text-syntax-param code-editor-element" id="var-name">name</div>
@@ -60,7 +63,7 @@
         <div class="text-syntax-punct code-editor-element">)</div>
       </div>
       <div class="flex pl-4">
-        <div class="text-band-muted code-editor-element" id="comment-2"># Print a welcome message</div>
+        <div class="text-win-muted code-editor-element" id="comment-2"># Print a welcome message</div>
       </div>
       <div class="flex pl-4">
         <div class="text-syntax-fn code-editor-element" id="print-keyword">print</div>
@@ -76,7 +79,7 @@
         <div class="text-syntax-punct code-editor-element">)</div>
       </div>
       <div class="flex pl-4">
-        <div class="text-band-muted code-editor-element" id="comment-3"># Return the user's name</div>
+        <div class="text-win-muted code-editor-element" id="comment-3"># Return the user's name</div>
       </div>
       <div class="flex pl-4">
         <div class="text-syntax-keyword code-editor-element" id="return-keyword">return</div>
@@ -104,18 +107,6 @@
 <script src="/scripts/code-editor.js" is:inline></script>
 
 <style>
-  .code-editor-container {
-    /* Remove hardcoded direction */
-  }
-
-  .code-editor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem;
-    border-bottom: 1px solid rgb(var(--band-ink) / 0.1);
-  }
-
   .code-editor-window-controls {
     display: flex;
     align-items: center;
@@ -126,16 +117,9 @@
   .code-editor-file-tab {
     transition: all 0.5s ease;
     padding: 0.25rem 0.75rem;
-    background: rgb(var(--band-ink) / 0.05);
+    line-height: 1rem;
+    background: rgb(var(--win-chip));
     border-radius: 0.25rem;
-  }
-
-  .ltr-file-tab {
-    margin-left: 1rem;
-  }
-
-  .rtl-file-tab {
-    margin-right: 1rem;
   }
 
   .code-editor-language-indicator {

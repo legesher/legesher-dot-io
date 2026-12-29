@@ -1,0 +1,14 @@
+---
+// The three dots in a demo window's title bar: gray, so the code is the only
+// colour in the window. They say nothing, so screen readers skip them.
+interface Props {
+  class?: string;
+}
+const { class: extra = 'flex' } = Astro.props;
+---
+
+<span class:list={['shrink-0 gap-1.5', extra]} aria-hidden="true">
+  <span class="h-3 w-3 rounded-full bg-win-dot"></span>
+  <span class="h-3 w-3 rounded-full bg-win-dot"></span>
+  <span class="h-3 w-3 rounded-full bg-win-dot"></span>
+</span>
