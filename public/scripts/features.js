@@ -323,37 +323,83 @@
     openIn(scope, scope.querySelector('[data-acc][data-open]'));
   });
 
-  // The sign-up picture: a cut of the file, shifting from language to language. The pause button in its title
-  // bar stops it (WCAG 2.2.2). It also holds still while the pointer is on it, while keyboard focus is in it
-  // (except on the pause button), while the tab is in the background, and whenever the visitor asks for reduced
-  // motion. The versions not on show are inert, so the keyboard never lands on one.
+  // The sign-up picture: one window whose code changes from language to language. Every version has the same
+  // pieces on the same lines, so each word fades into its own word in the next language while the pieces that
+  // stay the same (brackets, operators, digits written alike) slide along to their new place. Between a
+  // left-to-right and a right-to-left file the words of a line change order, so there each line crosses the window
+  // whole, from the side it starts on to the other, and turns into its own line on the way.
+  // The pause button in its title bar stops it (WCAG 2.2.2). It also holds still while the pointer is on it,
+  // while keyboard focus is in it (except on the pause button), while the tab is in the background, and whenever
+  // the visitor asks for reduced motion. The versions not on show are inert, so the keyboard never lands on one.
+  var HOLD = 2800;
+  // How long a change takes, and how far out of focus the two words are where they cross, so they read as one word
+  // changing and not as two on top of each other. A line that crosses the window has further to go, and the move
+  // already carries the change, so it takes longer and stays sharper.
+  var WORD = { time: 800, blur: 'blur(4px)' };
+  var LINE = { time: 1000, blur: 'blur(1.5px)' };
+  function fadeOut(el, how) { el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: how.blur, offset: 0.65 }, { opacity: 0, filter: how.blur }], { duration: how.time }); }
+  function fadeIn(el, how) { el.animate([{ opacity: 0, filter: how.blur }, { opacity: 0, filter: how.blur, offset: 0.1 }, { opacity: 1, filter: 'blur(0)', offset: 0.8 }, { opacity: 1, filter: 'blur(0)' }], { duration: how.time }); }
+  // A piece that stays the same is drawn once, by the version that comes in.
+  function hide(el, how) { el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: how.time }); }
+  function slide(el, from, to, how) { el.animate([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }], { duration: how.time, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }); }
+  function piecesOf(item) { return slice(item.querySelectorAll('.ft-line')).map(function (line) { return slice(line.children); }); }
+  /** The middle of what a line shows, its indent left out. */
+  function middleOf(line) {
+    var shown = line.filter(function (piece) { return piece.textContent.trim(); }).map(function (piece) { return piece.getBoundingClientRect(); });
+    return (Math.min.apply(null, shown.map(function (rect) { return rect.left; })) + Math.max.apply(null, shown.map(function (rect) { return rect.right; }))) / 2;
+  }
+  function changeCode(from, to) {
+    var turns = from.querySelector('.ft-code').dir !== to.querySelector('.ft-code').dir;
+    var how = turns ? LINE : WORD;
+    var next = piecesOf(to);
+    // Measure everything first, then move it, so the page is laid out once.
+    var pairs = [];
+    piecesOf(from).forEach(function (line, at) {
+      if (!line.length) return;
+      if (turns) {
+        pairs.push({ from: line[0].parentNode, to: next[at][0].parentNode, same: false, by: middleOf(next[at]) - middleOf(line) });
+        return;
+      }
+      line.forEach(function (piece, i) {
+        var other = next[at][i];
+        pairs.push({ from: piece, to: other, same: piece.textContent === other.textContent, by: other.getBoundingClientRect().left - piece.getBoundingClientRect().left });
+      });
+    });
+    pairs.forEach(function (pair) {
+      if (pair.same) hide(pair.from, how); else { fadeOut(pair.from, how); fadeIn(pair.to, how); }
+      if (!pair.by) return;
+      slide(pair.from, 0, pair.by, how);
+      slide(pair.to, -pair.by, 0, how);
+    });
+    // The version that leaves is hidden from now on; it stays on show until its words have faded.
+    from.animate([{ opacity: 1 }, { opacity: 1 }], { duration: how.time * 0.7 });
+  }
   slice(root.querySelectorAll('[data-cycle]')).forEach(function (cycle) {
     var items = slice(cycle.querySelectorAll('[data-cycle-item]'));
-    if (items.length < 2) return;
-    var toggles = slice(cycle.querySelectorAll('[data-cycle-toggle]'));
+    var names = slice(cycle.querySelectorAll('[data-cycle-name]'));
+    var toggle = cycle.querySelector('[data-cycle-toggle]');
+    if (items.length < 2 || !items[0].animate) return;
     var at = 0;
     var paused = false;
-    function ready() { toggles.forEach(function (toggle) { toggle.toggleAttribute('data-ready', !reduce.matches); }); }
+    function ready() { toggle.toggleAttribute('data-ready', !reduce.matches); }
     ready();
     if (reduce.addEventListener) reduce.addEventListener('change', ready);
-    toggles.forEach(function (toggle) {
-      toggle.addEventListener('click', function () {
-        paused = !paused;
-        toggles.forEach(function (other) { other.setAttribute('aria-pressed', paused ? 'true' : 'false'); });
-      });
+    toggle.addEventListener('click', function () {
+      paused = !paused;
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
     });
     setInterval(function () {
       var focus = document.activeElement;
-      var onToggle = !!focus && toggles.indexOf(focus) > -1;
-      if (paused || document.hidden || reduce.matches || cycle.matches(':hover') || (cycle.contains(focus) && !onToggle)) return;
-      items[at].removeAttribute('data-on');
-      items[at].inert = true;
+      if (paused || document.hidden || reduce.matches || cycle.matches(':hover') || (cycle.contains(focus) && focus !== toggle)) return;
+      var was = at;
       at = (at + 1) % items.length;
-      items[at].setAttribute('data-on', '');
+      changeCode(items[was], items[at]);
+      fadeOut(names[was], WORD);
+      fadeIn(names[at], WORD);
+      [items, names].forEach(function (list) { list[was].removeAttribute('data-on'); list[at].setAttribute('data-on', ''); });
+      items[was].inert = true;
       items[at].inert = false;
-      // The pause button moves with the picture, so keyboard focus follows it.
-      if (onToggle) { var next = items[at].querySelector('[data-cycle-toggle]'); if (next) next.focus(); }
-    }, 2600);
+    }, HOLD);
   });
 
   render();

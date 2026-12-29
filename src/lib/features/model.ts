@@ -107,6 +107,14 @@ export function fileAt(plan: PlanKey, code: string, { mistake = false, only }: {
   );
 }
 
+/**
+ * The sign-up picture at the end of the page: the class and its total method (lines 3 to 10 of the file) on Pro,
+ * the first plan where every word of them is localized, in English and then in each other language in turn.
+ */
+export const PICTURE_PLAN: PlanKey = 'pro';
+export const PICTURE_LINES: readonly number[] = [2, 3, 4, 5, 6, 7, 8, 9];
+export const PICTURE_LANGUAGES: readonly string[] = [SOURCE_LANGUAGE, ...PAGE_LANGUAGES.filter((code) => code !== SOURCE_LANGUAGE)];
+
 /** The teammate of the share view: Spanish, or Hindi when the visitor reads Spanish. */
 export const teammateOf = (code: string) => (code === 'es' ? 'hi' : 'es');
 

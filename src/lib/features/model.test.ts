@@ -6,7 +6,7 @@ import type { Category, PlanKey } from '../plan-steps';
 import PLAN_STEPS_RECORDING from '../plan-steps.recorded.json';
 import { RECORDING, SOURCE_LANGUAGE } from './example';
 import { NATIVE_DIGITS, PACKAGES, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
-import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PLAN_ORDER, digitsInto, elementsOf, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
+import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, PLAN_ORDER, digitsInto, elementsOf, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
 
 // Guards for /features (src/pages/features.astro). The page shows one Python
 // file on each plan, in each of its languages, and the error the published CLI
@@ -157,6 +157,42 @@ describe('native digits', () => {
         expect(pair.to, `${entry.code}: ${pair.from} converts to 0 to 9`).toMatch(/^[0-9.]+$/);
       }
     }
+  });
+});
+
+describe('the sign-up picture', () => {
+  const picture = (code: string) => PICTURE_LINES.map((at) => fileAt(PICTURE_PLAN, code)[at]);
+
+  it('goes through every page language, from the one the file is written in', () => {
+    expect(PICTURE_LANGUAGES[0]).toBe(SOURCE_LANGUAGE);
+    expect([...PICTURE_LANGUAGES].sort()).toEqual([...PAGE_LANGUAGES].sort());
+  });
+
+  it('shows a name, a comment, a docstring and a number', () => {
+    const shown = new Set(picture(SOURCE_LANGUAGE).flat().map((seg) => seg.token?.cat));
+    for (const category of ['kw', 'bi', 'nm', 'cm', 'ds', 'dg'] as const) expect(shown, category).toContain(category);
+  });
+
+  // SCRIPT cannot tell a Spanish word from an English one. "total" and "base" are the words the two share.
+  it.each(OTHER_LANGUAGES)('has no word in %s that reads as in English, but for the two Spanish shares', (code) => {
+    const words = picture(code).flat().filter((seg) => seg.token && seg.token.cat !== 'dg');
+    const same = new Set(words.filter((seg) => seg.text === seg.token!.written).map((seg) => seg.text));
+    expect([...same].sort()).toEqual(code === 'es' ? ['base', 'total'] : []);
+  });
+
+  it.each(OTHER_LANGUAGES)('has no word left in English in %s, and its digits in its own script', (code) => {
+    for (const seg of picture(code).flat()) {
+      if (!seg.token) continue;
+      const own = seg.token.cat !== 'dg' || DIGIT_LANGUAGES.includes(code);
+      expect(seg.token.state, seg.token.written).toBe(own ? 'on' : 'missing');
+      if (own && SCRIPT[code]) expect(seg.text, seg.token.written).toMatch(SCRIPT[code]);
+      if (own) expect(seg.text, seg.token.written).not.toMatch(seg.token.cat === 'dg' ? /[0-9]/ : /^$/);
+    }
+  });
+
+  // features.js turns each piece of a line into the piece at the same place in the next language.
+  it.each(OTHER_LANGUAGES)('has the same pieces on each line in %s as in the source language', (code) => {
+    expect(picture(code).map((line) => line.map((seg) => seg.token?.written ?? seg.text))).toEqual(picture(SOURCE_LANGUAGE).map((line) => line.map((seg) => seg.token?.written ?? seg.text)));
   });
 });
 

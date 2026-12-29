@@ -44,7 +44,7 @@ data. Page and layout changes are visual work and are reviewed as such.
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `CodeWindow` with `PlanWindow`,
+  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `PlanWindow`, `CodeWindow` (the sign-up picture's),
   `CodeLines` and `CodeSegs` for the file, `TraceLines` for the error, `PlanFeatures` for each plan's
   lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
   whose own variables are `--ft-*`),
@@ -96,8 +96,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
   window on `/products/mcp` and gives it its language menu; see Gotchas), and the features page's `features.js` (one
   state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
-  a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
-  movement under reduced motion).
+  a time as the block scrolls, and the sign-up picture, one still window whose words change from
+  language to language, with a pause button in its title bar and no movement under reduced motion).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
