@@ -39,8 +39,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `src/layouts/LegalLayout.astro` wraps it for the legal pages: the title and a "Download PDF" button
   at the top, a numbered section list on the left built from the level-2 headings, and the
   document's details (effective date, type, audience, language) on the right.
-- `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
-  `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
+- `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
+  `CodeEditor`, `Newsletter`, `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
@@ -195,7 +195,7 @@ Facts behind those commands:
 - `src/lib/button-rows.test.ts` reads every built page (comments removed) and holds each `<div>`
   whose only children are two or more `<a>` links carrying `whitespace-nowrap` to an unprefixed
   `flex-wrap` or `flex-col`, so the row can wrap or stack on a 320px phone; it fails if it stops
-  finding the home page hero's Join our Newsletter row. It does not prove a row fits (one very long
+  finding the home page hero's Start Building and View on GitHub row. It does not prove a row fits (one very long
   label still overflows) and does not see buttons wrapped in another element, `<button>`s or
   `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on

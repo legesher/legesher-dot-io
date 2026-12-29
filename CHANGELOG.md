@@ -81,6 +81,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Home page copy and buttons.** The hero has View on GitHub beside "Start Building in Your
+  Language". The "Code in [language]" block has a new paragraph and no buttons. A products section,
+  "Legesher, however you work", links the CLI, Bridge API and MCP server pages. The "Bridging
+  Language Barriers" heading and paragraph are gone, the five cards under it are shorter, and
+  Education links to `/for/education`. A closing section before the newsletter repeats the main
+  button and links `/pricing`. The newsletter box has a new title and paragraph.
 - **The header's account buttons and the home hero's one button.** On every page, in the wide
   header and the phone menu, Get Started is the brand coral with dark text (lighter coral under the
   pointer) and Login is an outline in the bar's text colour, the same at the top of the page and

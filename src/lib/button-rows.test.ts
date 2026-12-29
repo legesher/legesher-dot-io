@@ -1,8 +1,8 @@
 // A row of button links on a built page. Each button keeps its label on one
 // line (whitespace-nowrap), so a row of two or more is wider than a 320px
 // phone unless it can wrap or stack: a flex row that does neither runs past
-// the screen's edge and the page scrolls sideways (the home page's Join our
-// Newsletter and View on GitHub row did, from 320 to 377px).
+// the screen's edge and the page scrolls sideways (a home page row of Join our
+// Newsletter and View on GitHub, since removed, did from 320 to 377px).
 //
 // What this checks is narrow: a <div> whose only children are two or more
 // <a> links carrying whitespace-nowrap must carry an unprefixed flex-wrap or
@@ -51,9 +51,9 @@ built('rows of button links on the built pages (needs npm run build)', () => {
   // The row this guard was written for. If the pattern stops seeing it (a
   // wrapper around each button, a change of element), this fails instead of
   // the row quietly dropping out of the check below.
-  it("finds the home page hero's Join our Newsletter row, so the check below is not vacuous", () => {
+  it("finds the home page hero's Start Building and View on GitHub row, so the check below is not vacuous", () => {
     const found = rows.filter((r) => r.file === 'index.html').map((r) => r.buttons);
-    expect(found.some((buttons) => buttons.startsWith('Join our Newsletter')), `rows found on index.html: ${found.join(' | ') || 'none'}`).toBe(true);
+    expect(found.some((buttons) => buttons === 'Start Building in Your Language + View on GitHub'), `rows found on index.html: ${found.join(' | ') || 'none'}`).toBe(true);
   });
 
   // Unprefixed flex-wrap or flex-col: the row wraps or stacks on the
