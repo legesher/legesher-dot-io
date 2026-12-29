@@ -88,6 +88,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button, "Start Building in Your Language", in the brand cyan, which opens the account sign-up;
   View Pricing is gone from the hero. Two button variants carry the look, `.btn-signup` and
   `.btn-outline`, and `src/styles/controls.test.ts` allows coral only on Delete and Get Started.
+  The button that closes `/features` is the main button in the brand cyan, as on the other pages.
 - **The home page says only what is live.** The hero's small line reads "Code in your language", and
   its button opens the account sign-up; GitHub stays on the lower block's button. The feature cards drop features that do not exist and the word
   "translation" for what Legesher does to code, Innovation names the Legesher Bridge API, and a
