@@ -83,6 +83,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The demo windows follow the page's theme.** Every code editor, terminal and Legesher Bridge API
+  request window is light in the light theme and dark in the dark theme, where some stayed dark in
+  both and one page could show the two together. They share one set of colours (`--win-*` and
+  `--syntax-*` in `src/styles/globals.css`), one code size on any screen, one title bar height and
+  gray dots (`WindowDots`). In a terminal the command is bold and cyan, apart from the response. The
+  highlight on a check's finding is stronger in the dark theme.
+  `src/styles/demo-windows.test.ts` holds the contrast, the sizes and the shared colours.
 - **The header's account buttons and the home hero's one button.** On every page, in the wide
   header and the phone menu, Get Started is the brand coral with dark text (lighter coral under the
   pointer) and Login is an outline in the bar's text colour, the same at the top of the page and

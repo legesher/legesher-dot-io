@@ -8,11 +8,12 @@ import { stripHtmlComments } from '../lib/html-text';
 // globals.css; Light is what the site has always shown, and Dark flips the
 // same names. These guards keep it one system:
 // - the two dark blocks (device dark, and a pinned Dark) say the same thing;
-// - the brand, band and syntax colours, which are the same in both themes,
-//   are never redefined for dark;
+// - the brand and band colours, which are the same in both themes, are never
+//   redefined for dark;
 // - no template names a Tailwind palette colour, a hex value or an rgb()/hsl()
-//   literal, so nothing can stay light-only by accident. The code windows and
-//   charcoal bands that are dark in both themes use the fixed band tokens.
+//   literal, so nothing can stay light-only by accident. The charcoal bands
+//   that are dark in both themes use the fixed band tokens; the demo windows
+//   use their own, which flip (demo-windows.test.ts).
 
 const root = join(import.meta.dirname, '..', '..');
 const src = join(root, 'src');
@@ -87,7 +88,7 @@ describe('globals.css: the dark tokens', () => {
     expect(value(light, '--lead-band')).toBe('61 61 61');
   });
 
-  it('never redefines the brand, band or syntax colours', () => {
+  it('never redefines the brand or band colours', () => {
     const constant = names(fixed).filter((name) => name.startsWith('--'));
     expect(constant.length).toBeGreaterThan(10);
     expect(names(deviceDark).filter((name) => constant.includes(name))).toEqual([]);
