@@ -148,7 +148,7 @@ const templates = new Map(
   ]),
 );
 // A window's frame is drawn where its ground is named.
-const windows = [...templates].filter(([, text]) => /\bbg-win(?:-deep)?(?![\w-])|\bcode-editor-container\b/.test(text));
+const windows = [...templates].filter(([, text]) => /\bbg-win(?:-deep)?(?![\w-])/.test(text));
 // Quoted strings, so a class list and a list built in code both count.
 const strings = (text: string) => [...text.matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)].map((match) => match[2]!);
 const has = (list: string, name: string) => list.split(/\s+/).includes(name);
@@ -169,11 +169,7 @@ describe('the templates that draw a demo window', () => {
     ]);
   });
 
-  it.each(windows)('%s: takes the shared title bar, and nothing in it sets its own height', (file, text) => {
-    if (file === 'src/components/CodeEditor.astro') {
-      expect(css).toMatch(/\.code-editor-header \{\s*@apply win-bar\b/);
-      return;
-    }
+  it.each(windows)('%s: takes the shared title bar, and nothing in it sets its own height', (_, text) => {
     const bars = strings(text).filter((list) => has(list, 'win-bar'));
     expect(bars.length).toBeGreaterThan(0);
     for (const bar of bars) expect(bar).not.toMatch(/(^|[\s:])(?:h-|min-h-|p-|py-|pt-|pb-)/);
@@ -200,7 +196,7 @@ describe('the templates that draw a demo window', () => {
   it('draw every command, its $ included, as a command, and nothing else so', () => {
     const lines = [...templates].flatMap(([file, text]) => text.split('\n').map((line) => ({ file, line })));
     const prompts = lines.filter(({ line }) => line.includes('>$ </span>'));
-    expect(new Set(prompts.map(({ file }) => file)).size).toBe(5);
+    expect(new Set(prompts.map(({ file }) => file)).size).toBe(6);
     for (const { file, line } of prompts) {
       expect(line, file).toMatch(/\bwin-cmd\b/);
       expect(line.slice(0, line.indexOf('>$ </span>')), `${file}: the $ takes the command's colour`).not.toMatch(/<span class="[^"]*\btext-win-[^"]*"[^>]*$/);

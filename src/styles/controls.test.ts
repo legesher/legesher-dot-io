@@ -155,7 +155,7 @@ describe('globals.css: control corners', () => {
   });
 
   it('reads the @apply lines, so the check above is not vacuous', () => {
-    expect(rules.some((r) => r.applied.includes('rounded-xl'))).toBe(true);
+    expect(rules.some((r) => r.applied.includes('bg-win-bar'))).toBe(true);
   });
 });
 

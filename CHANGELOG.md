@@ -83,6 +83,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The home page's window shows one file, localized to the last word, and the command that runs it.**
+  `team.py` is a short Python program with `self`, an exception of its own and numbers. It opens in
+  English, then its words turn into Spanish, Hindi, Arabic (right to left), Chinese, Telugu and
+  Amharic, one language after another, as in the picture that closes `/features`; the command under it
+  names the language on show. Names, texts and the comment are in that language, and digits are the
+  language's own where it has them. Python's words are the Language Packs', recorded from the published
+  CLI, which ran every version (`npm run record:home`), and `src/lib/home-example.test.ts` holds the
+  page to that recording. The window has a pause button, holds under the pointer and keyboard focus,
+  and does not move under reduced motion. Its movement and the one on `/features` are one script,
+  `public/scripts/code-morph.js`.
 - **The demo windows follow the page's theme.** Every code editor, terminal and Legesher Bridge API
   request window is light in the light theme and dark in the dark theme, where some stayed dark in
   both and one page could show the two together. They share one set of colours (`--win-*` and
