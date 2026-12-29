@@ -331,7 +331,7 @@
   // The pause button in its title bar stops it (WCAG 2.2.2). It also holds still while the pointer is on it,
   // while keyboard focus is in it (except on the pause button), while the tab is in the background, and whenever
   // the visitor asks for reduced motion. The versions not on show are inert, so the keyboard never lands on one.
-  var HOLD = 3800;
+  var HOLD = 2800;
   // How long a change takes, and how far out of focus the two words are where they cross, so they read as one word
   // changing and not as two on top of each other. A line that crosses the window has further to go, and the move
   // already carries the change, so it takes longer and stays sharper.
