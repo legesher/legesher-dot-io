@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Legal pages (CORE-3235).** Privacy Policy, Terms of Service and Usage Policy updated: model training
+  on Inputs and Outputs is opt-in, a new Enhanced Mode section, and corrections to retention, contact,
+  payment, sharing and reporting wording.
+
 ### Added
 
 - **Legesher MCP server page.** A page at `/products/mcp` with a layout of its own: one window that
