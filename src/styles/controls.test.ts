@@ -336,7 +336,7 @@ const PENDING: { name: string; ticket: string; page: RegExp; tag: RegExp; source
     name: 'the /features page',
     ticket: 'CORE-3265',
     page: /^features\//,
-    tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b|\bgroup\/toggle\b|!rounded-none/,
+    tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b|\bgroup\/toggle\b/,
     source: /^src\/(?:pages\/features\.astro|components\/features\/)/,
   },
 ];
