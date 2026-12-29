@@ -38,7 +38,7 @@ const language = PACK_LANGUAGES.find((entry) => entry.code === shown.language);
   </div>
   <div class="cw-code win-code px-5 py-4 text-win-code">
     {lines.map((line) => (
-      <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.command && 'text-win-ink', line.tone && TONE_CLASSES[line.tone]]} lang={line.lang} dir={line.dir}>{line.command && <span class="select-none text-win-muted" aria-hidden="true">$ </span>}{line.command ? <span class="font-medium">{line.parts.map((part) => part.text).join('')}</span> : line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
+      <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.command && 'win-cmd', line.tone && TONE_CLASSES[line.tone]]} lang={line.lang} dir={line.dir}>{line.command && <span class="select-none" aria-hidden="true">$ </span>}{line.command ? line.parts.map((part) => part.text).join('') : line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
     ))}
   </div>
 </div>

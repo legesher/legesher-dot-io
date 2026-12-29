@@ -54,8 +54,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   window that sets out one recorded request to the Legesher Bridge API and its reply field by field,
   code as code and a list of rows as a table, with no script), `WindowDots` (a window's three gray
   dots) and `ui/`, the shadcn-style React primitives. A demo window takes its colours from the
-  `--win-*` and `--syntax-*` tokens, which follow the theme, and its sizes from `.win-bar` and
-  `.win-code` in `globals.css`; `src/styles/demo-windows.test.ts` holds every window to that.
+  `--win-*` and `--syntax-*` tokens, which follow the theme, its sizes from `.win-bar` and
+  `.win-code` in `globals.css`, and a terminal's command from `.win-cmd`;
+  `src/styles/demo-windows.test.ts` holds every window to that.
 - `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
   lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -127,8 +128,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  33 passed (33)` then `      Tests  1872 passed (1872)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  27 passed | 6 skipped (33)` then `      Tests  1254 passed | 221 skipped (1475)`
+- `npm test`: ` Test Files  33 passed (33)` then `      Tests  1875 passed (1875)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  27 passed | 6 skipped (33)` then `      Tests  1257 passed | 221 skipped (1478)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files

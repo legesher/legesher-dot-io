@@ -171,16 +171,16 @@ const CHECK = 'M20 6 9 17l-5-5';
         Terminal
       </span>
       <div class="ps-block" data-term-block="base">
-        <span class="whitespace-pre"><span class="select-none text-win-muted">$ </span>{model.terminal.base.command}</span>
-        <span class="text-win-ink">{model.terminal.base.output}</span>
+        <span class="win-cmd whitespace-pre"><span class="select-none">$ </span>{model.terminal.base.command}</span>
+        <span>{model.terminal.base.output}</span>
       </div>
       <div class="ps-block" data-term-block="run">
         {model.terminal.run.map((run) => (
           <>
-            <span class="whitespace-pre"><span class="select-none text-win-muted">$ </span>{run.command}</span>
+            <span class="win-cmd whitespace-pre"><span class="select-none">$ </span>{run.command}</span>
             <span class="inline-flex items-center gap-3">
-              <span class="text-win-ink">{run.output}</span>
-              <span class="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-win-same">
+              <span>{run.output}</span>
+              <span class="inline-flex items-center gap-1.5 font-sans text-[13px] font-semibold text-win-ok">
                 <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={CHECK}></path></svg>
                 {model.terminal.same}
               </span>
@@ -191,7 +191,7 @@ const CHECK = 'M20 6 9 17l-5-5';
       {errorCommand && errorLines && (
         <>
           <div class="ps-block" data-term-block="errcmd">
-            <span class="whitespace-pre"><span class="select-none text-win-muted">$ </span>{errorCommand.map((part) => <span class={part.cls || undefined} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}</span>)}</span>
+            <span class="win-cmd whitespace-pre"><span class="select-none">$ </span>{errorCommand.map((part) => <span class={part.cls || undefined} data-es={part.es ? '' : undefined}>{part.pieces.map((piece) => <span data-v={piece.v}>{piece.text}</span>)}</span>)}</span>
           </div>
           <div class="ps-block" data-term-block="err">
             {errorLines.map((line) => (
@@ -370,6 +370,10 @@ const CHECK = 'M20 6 9 17l-5-5';
     display: none;
     flex-direction: column;
     gap: 0.125rem;
+  }
+  /* A second command starts a new group, as in the other terminals. */
+  [data-term~='base'] [data-term-block='run'] > .win-cmd:first-child {
+    margin-top: 12px;
   }
   [data-term~='base'] [data-term-block='base'],
   [data-term~='run'] [data-term-block='run'],

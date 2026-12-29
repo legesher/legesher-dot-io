@@ -12,8 +12,9 @@
 //
 // Every line is left to right, as the CLI prints it: Arabic words inside a
 // line still read right to left, and a path or a call keeps its order. The
-// CLI prints no colour; the lines the recording marks are drawn in a tone, a
-// guard finding highlighted and an error in red. Colours are the demo windows'
+// CLI prints no colour; a command is drawn bold and cyan (.win-cmd), and the
+// lines the recording marks in a tone, a guard finding highlighted and an
+// error in red. Colours are the demo windows'
 // (globals.css), so the window follows Light and Dark with the others.
 import WindowDots from '@/components/WindowDots.astro';
 import type { Session } from '@/lib/products/types';
@@ -65,9 +66,9 @@ const lines = (step: Session['steps'][number]) =>
     data-replay-screen
   >
     {session.steps.map((step) => (
-      <div class="mb-2 last:mb-0" data-step>
+      <div class="mb-4 last:mb-0" data-step>
         {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
-        <div class="whitespace-pre-wrap break-words text-win-ink" dir="ltr" data-command={step.command}><span class="select-none text-win-muted">$ </span><span class="font-medium" data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
+        <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={step.command}><span class="select-none">$ </span><span data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
         {lines(step).map((line) => (
           <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.tone ? TONE_CLASSES[line.tone] : 'text-win-code']} dir="ltr" data-output data-tone={line.tone}>{line.text}</div>
         ))}

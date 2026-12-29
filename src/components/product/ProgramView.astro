@@ -39,7 +39,7 @@ const mark = plays ? '' : undefined;
     ))}
   </div>
   <div class:list={['cw-code win-code border-t border-win-edge bg-win-deep', compact ? 'px-3 py-2.5' : 'px-5 py-3']} data-terminal data-at={plays?.run}>
-    <div class="whitespace-pre-wrap break-words font-medium text-win-ink" dir="ltr" data-command={mark}><span class="select-none text-win-muted" aria-hidden="true">$ </span><span class="sr-only">Run: </span><span data-typed={mark}>{program.command}</span></div>
+    <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={mark}><span class="select-none" aria-hidden="true">$ </span><span class="sr-only">Run: </span><span data-typed={mark}>{program.command}</span></div>
     {program.output.map((text, index) => (
       <div
         class:list={['min-h-[1lh] whitespace-pre-wrap break-words', program.failed && index === program.output.length - 1 ? 'text-win-error' : 'text-win-code']}

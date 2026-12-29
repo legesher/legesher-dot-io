@@ -125,7 +125,7 @@ export default {
           dot: tok('win-dot'),
           accent: tok('win-accent'),
           ok: tok('win-ok'),
-          same: tok('win-same'),
+          cmd: tok('win-cmd'),
           error: tok('win-error'),
           mark: tok('win-mark'),
           find: tok('win-find'),

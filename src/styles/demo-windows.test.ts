@@ -80,7 +80,8 @@ describe.each(THEMES)('the demo windows in %s', (theme, tokens) => {
     ['a language tag', 'win-ink', 'win-chip'],
     ['a status that worked', 'win-ok', 'win-chip'],
     ["a package's own name", 'win-accent', 'win-chip'],
-    ['the same answer', 'win-same', 'win-deep'],
+    ['a command', 'win-cmd', 'win-deep'],
+    ['the same answer', 'win-ok', 'win-deep'],
     ['a guard finding', 'win-find-ink', 'win-find'],
   ])('read %s at 4.5:1 or more', (_, colour, ground) => {
     expect(contrast(rgb(tokens, colour), rgb(tokens, ground))).toBeGreaterThanOrEqual(4.5);
@@ -193,6 +194,20 @@ describe('the templates that draw a demo window', () => {
     const styles = templates.get('src/components/features/FeaturesStyles.astro')!;
     expect(styles).toMatch(/\[data-hl-on\] \.ft-tok\.is-hl \{\s*outline: 2px solid rgb\(var\(--ft-edge\)\)/);
     for (const plan of ['community', 'pro', 'team']) expect(styles).toContain(`--ft-edge: var(--edge-${plan});`);
+  });
+
+  // What a person types and what the program prints must not look alike.
+  it('draw every command, its $ included, as a command, and nothing else so', () => {
+    const lines = [...templates].flatMap(([file, text]) => text.split('\n').map((line) => ({ file, line })));
+    const prompts = lines.filter(({ line }) => line.includes('>$ </span>'));
+    expect(new Set(prompts.map(({ file }) => file)).size).toBe(5);
+    for (const { file, line } of prompts) {
+      expect(line, file).toMatch(/\bwin-cmd\b/);
+      expect(line.slice(0, line.indexOf('>$ </span>')), `${file}: the $ takes the command's colour`).not.toMatch(/<span class="[^"]*\btext-win-[^"]*"[^>]*$/);
+    }
+    // `.win-cmd` with its dot is a CSS selector, not a use of the class.
+    expect(lines.filter(({ line }) => /(?<!\.)\bwin-cmd\b/.test(line) && !line.includes('>$ </span>'))).toEqual([]);
+    expect(css).toMatch(/\.win-cmd \{\s*font-weight: 700;\s*color: rgb\(var\(--win-cmd\)\);/);
   });
 
   it('draw the three dots from one component', () => {
