@@ -83,7 +83,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
                     <div class="ft-pinrow">
                       <div class="ft-pinwin min-w-0">
                         {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" compact /></div>
+                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" /></div>
                         ))}
                       </div>
                       <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={editorGroups} /></div>
@@ -92,7 +92,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
                       <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={errorGroups} first={false} /></div>
                       <div class="ft-pinterm min-w-0">
                         {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" compact /></div>
+                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" /></div>
                         ))}
                       </div>
                     </div>
@@ -121,7 +121,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
             {CYCLE.map((code, index) => (
               <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
                 <CodeWindow language={code} toggle>
-                  <CodeLines lines={fileAt('community', code)} only={CUT} language={code} mode="focus" focus={[]} class="ft-tight px-4 pb-4 pt-3 text-[13px] sm:px-[22px]" />
+                  <CodeLines lines={fileAt('community', code)} only={CUT} language={code} mode="focus" focus={[]} class="px-4 pb-4 pt-3 sm:px-5" />
                 </CodeWindow>
               </div>
             ))}

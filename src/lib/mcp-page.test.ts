@@ -560,7 +560,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     });
 
     it('draws the last line of the error, and no other line, in the error colour', () => {
-      const coral = [...block.matchAll(/<div class="[^"]*text-brand-light-coral[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
+      const coral = [...block.matchAll(/<div class="[^"]*text-win-error[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
       expect(coral).toEqual([conversation.fix.sent!.output.at(-1)]);
     });
 
@@ -701,7 +701,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
       // The error is in the error colour, and only the error.
       expect(cards[index].split(TONE_CLASSES.error).length - 1).toBe(reason.example.filter((line) => line.tone === 'error').length);
     });
-    // A dark code window for a file, the themed terminal for a run, as on the other product pages.
+    // The code window for a file, the terminal for a run, as on the other product pages.
     expect(main.split('data-reason-example="file"').length - 1).toBe(MCP.why.items.filter((reason) => reason.window.kind === 'file').length);
     expect(main.split('data-reason-example="terminal"').length - 1).toBe(MCP.why.items.filter((reason) => reason.window.kind === 'terminal').length);
     expect(textOf(between(main, 'product-why-heading', '</h2>'))).toContain(MCP.why.heading);

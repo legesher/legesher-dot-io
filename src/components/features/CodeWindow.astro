@@ -2,6 +2,7 @@
 // An editor window: the title bar with the file's name in its language, and the
 // code passed in. With `toggle`, the title bar ends with the pause button of a
 // picture that moves on by itself (features.js shows it once it can run).
+import WindowDots from '@/components/WindowDots.astro';
 import { FILE, languageOf } from '@/lib/features/model';
 
 interface Props {
@@ -14,16 +15,14 @@ const { language, toggle = false, class: extra } = Astro.props;
 const lang = languageOf(language);
 ---
 
-<div class:list={['overflow-hidden rounded-xl border border-band-edge bg-band shadow-xl', extra]}>
-  <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
-    <span class="ft-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code sm:ml-2.5" aria-hidden="true">{FILE} · <bdi lang={language}>{lang.native}</bdi></span>
+<div class:list={['overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl', extra]}>
+  <div class="win-bar">
+    <WindowDots class="hidden sm:flex" />
+    <span class="ft-mono shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{FILE} · <bdi lang={language}>{lang.native}</bdi></span>
     {toggle && (
       <button
         type="button"
-        class="group/toggle ml-auto hidden h-6 w-6 shrink-0 items-center justify-center rounded text-band-muted hover:bg-band-chip hover:text-band-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-coral data-[ready]:inline-flex"
+        class="group/toggle ml-auto hidden h-6 w-6 shrink-0 items-center justify-center rounded text-win-muted hover:bg-win-chip hover:text-win-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-deep data-[ready]:inline-flex"
         aria-pressed="false"
         aria-label="Pause the animation"
         data-cycle-toggle

@@ -28,8 +28,8 @@
    1. Themed tokens: what a colour is for. Light below, dark in the two blocks
       after it.
    2. Brand colours: the palette itself, the same in both themes.
-   3. Band colours: the code windows and the charcoal bands are dark in both
-      themes on purpose, like the app's --band, so they are never redefined. */
+   3. Band colours: the charcoal bands are dark in both themes on purpose,
+      like the app's --band, so they are never redefined. */
 
 :root {
   /* ------------------------------------------------ brand (both themes) */
@@ -48,30 +48,12 @@
   --shade: 0 0 0;
   --shade-navy: 24 39 75;
 
-  /* ----------------------------------- bands and code (both themes) */
+  /* -------------------------------------------- bands (both themes) */
   --band: 30 30 30;
-  --band-bar: 37 37 38;
-  --band-chip: 45 45 45;
-  --band-edge: 31 41 55;
-  --band-edge-soft: 55 65 81;
   --band-deep: 17 17 17;
   --band-panel: 39 39 39;
   --band-ink: 255 255 255;
   --band-ink-soft: 217 221 224;
-  --band-code: 229 231 235;
-  --band-label: 209 213 219;
-  --band-muted: 156 163 175;
-  --band-dim: 107 114 128;
-  --band-dot-close: 248 113 113;
-  --band-dot-open: 52 211 153;
-  --syntax-keyword: 192 132 252;
-  --syntax-fn: 96 165 250;
-  --syntax-punct: 248 113 113;
-  --syntax-param: 252 165 165;
-  --syntax-string: 74 222 128;
-  --syntax-op: 45 212 191;
-  --syntax-brace: 251 146 60;
-  --syntax-var: 253 224 71;
 
   /* ------------------------------------- controls (both themes) */
   /* Buttons, fields, chips, menus and the segmented control (CORE-3258):
@@ -154,6 +136,52 @@
   /* The pricing page's speech-bubble band: charcoal in light; in dark it is
      the page itself, with no band. */
   --lead-band: 61 61 61;
+  /* The demo windows: the code editor, the terminal and the API request
+     window, light on a light page and dark on a dark one. One set of colours
+     for all of them, whatever page they stand on: the frame, the ground of a
+     terminal and of a code box (--win-deep), a request's reply (--win-panel),
+     the text from strongest to faintest, the three dots, then what a colour
+     says: the request's method (--win-accent), a status that worked
+     (--win-ok), the same answer (--win-same), an error, the line an error
+     names (--win-mark) and a guard finding's band. --syntax-* colour code. */
+  --win: 255 255 255;
+  --win-bar: 236 236 236;
+  --win-chip: 255 255 255;
+  --win-edge: 209 213 219;
+  --win-edge-soft: 209 213 219;
+  --win-deep: 246 246 246;
+  --win-panel: 250 250 250;
+  --win-ink: 23 23 23;
+  --win-code: 31 41 55;
+  --win-muted: 75 85 99;
+  --win-dim: 107 114 128;
+  --win-dot: 189 189 189;
+  --win-accent: 11 115 150;
+  --win-ok: 6 95 70;
+  --win-same: 11 115 150;
+  --win-error: 194 58 40;
+  --win-mark: 236 103 86;
+  --win-find: 246 241 159;
+  --win-find-ink: 23 23 23;
+  --syntax-keyword: 126 34 206;
+  --syntax-fn: 29 78 216;
+  --syntax-punct: 185 28 28;
+  --syntax-param: 190 24 93;
+  --syntax-string: 21 128 61;
+  --syntax-op: 15 118 110;
+  --syntax-brace: 194 65 12;
+  --syntax-var: 161 98 7;
+  /* Code on a plan's tint (/features), how strong each tint is, and the line
+     round a feature's words: a deep step of the plan's colour in light. */
+  --syntax-string-lit: 22 101 52;
+  --syntax-brace-lit: 154 52 18;
+  --syntax-param-lit: 157 23 77;
+  --tint-community: 0.24;
+  --tint-pro: 0.3;
+  --tint-team: 0.55;
+  --edge-community: 184 64 47;
+  --edge-pro: 11 115 150;
+  --edge-team: 128 122 18;
   /* controls (CORE-3258): shadcn's names, the brand's values. The main
      action is the brand cyan with dark text; coral is for delete and alerts,
      and for the header's Get Started (.btn-signup, CORE-3273). --accent is the surface a quiet control takes under the pointer,
@@ -258,6 +286,42 @@
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
+    --win: 30 30 30;
+    --win-bar: 37 37 38;
+    --win-chip: 45 45 45;
+    --win-edge: 31 41 55;
+    --win-edge-soft: 55 65 81;
+    --win-deep: 17 17 17;
+    --win-panel: 39 39 39;
+    --win-ink: 255 255 255;
+    --win-code: 229 231 235;
+    --win-muted: 156 163 175;
+    --win-dim: 107 114 128;
+    --win-dot: 92 92 92;
+    --win-accent: 246 241 111;
+    --win-ok: 52 211 153;
+    --win-same: 108 197 224;
+    --win-error: 245 139 120;
+    --win-mark: 245 139 120;
+    --win-find: 90 89 47;
+    --win-find-ink: 246 241 159;
+    --syntax-keyword: 192 132 252;
+    --syntax-fn: 96 165 250;
+    --syntax-punct: 248 113 113;
+    --syntax-param: 252 165 165;
+    --syntax-string: 74 222 128;
+    --syntax-op: 45 212 191;
+    --syntax-brace: 251 146 60;
+    --syntax-var: 253 224 71;
+    --syntax-string-lit: 74 222 128;
+    --syntax-brace-lit: 251 146 60;
+    --syntax-param-lit: 252 165 165;
+    --tint-community: 0.26;
+    --tint-pro: 0.3;
+    --tint-team: 0.26;
+    --edge-community: 236 103 86;
+    --edge-pro: 108 197 224;
+    --edge-team: 246 241 111;
     --primary: 108 197 224;
     --primary-hover: 144 215 235;
     --primary-active: 74 174 208;
@@ -350,6 +414,42 @@
     --on-brand: 20 20 20;
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
+    --win: 30 30 30;
+    --win-bar: 37 37 38;
+    --win-chip: 45 45 45;
+    --win-edge: 31 41 55;
+    --win-edge-soft: 55 65 81;
+    --win-deep: 17 17 17;
+    --win-panel: 39 39 39;
+    --win-ink: 255 255 255;
+    --win-code: 229 231 235;
+    --win-muted: 156 163 175;
+    --win-dim: 107 114 128;
+    --win-dot: 92 92 92;
+    --win-accent: 246 241 111;
+    --win-ok: 52 211 153;
+    --win-same: 108 197 224;
+    --win-error: 245 139 120;
+    --win-mark: 245 139 120;
+    --win-find: 90 89 47;
+    --win-find-ink: 246 241 159;
+    --syntax-keyword: 192 132 252;
+    --syntax-fn: 96 165 250;
+    --syntax-punct: 248 113 113;
+    --syntax-param: 252 165 165;
+    --syntax-string: 74 222 128;
+    --syntax-op: 45 212 191;
+    --syntax-brace: 251 146 60;
+    --syntax-var: 253 224 71;
+    --syntax-string-lit: 74 222 128;
+    --syntax-brace-lit: 251 146 60;
+    --syntax-param-lit: 252 165 165;
+    --tint-community: 0.26;
+    --tint-pro: 0.3;
+    --tint-team: 0.26;
+    --edge-community: 236 103 86;
+    --edge-pro: 108 197 224;
+    --edge-team: 246 241 111;
     --primary: 108 197 224;
     --primary-hover: 144 215 235;
     --primary-active: 74 174 208;
@@ -389,9 +489,9 @@
   }
 }
 
-/* Controls on a band. The code windows and the charcoal bands are dark in
-   both themes, so a control on one takes the dark control tokens whatever the
-   theme: the same declarations as the dark blocks above, by contract
+/* Controls on a band. The charcoal bands are dark in both themes, so a
+   control on one takes the dark control tokens whatever the theme: the same
+   declarations as the dark blocks above, by contract
    (src/styles/controls.test.ts). */
 .on-band {
   color-scheme: dark;
@@ -567,6 +667,25 @@ pre, code {
     @apply inline-flex items-center text-tone-coral hover:text-tone-cyan transition-all duration-300;
   }
 
+  /* The demo windows' two sizes, the same on every page: the title bar, 40px
+     tall and taller only when a long name wraps, and the code, 14px on a 22px
+     line. Below 1280px the windows are narrow and it is 13px on 21px, so an
+     error's last line still fits. Every window takes both from here. */
+  .win-bar {
+    @apply flex items-center gap-3 bg-win-bar px-4 py-0.5;
+    min-height: 40px;
+  }
+  .win-code {
+    font-size: 13px;
+    line-height: 21px;
+  }
+  @media (min-width: 1280px) {
+    .win-code {
+      font-size: 14px;
+      line-height: 22px;
+    }
+  }
+
   /* Code Editor Styles */
   .code-editor-element {
     @apply transition-opacity duration-500 ease-in-out;
@@ -582,35 +701,19 @@ pre, code {
   }
 
   .code-editor-container {
-    @apply relative bg-band rounded-xl shadow-xl border border-band-edge;
+    @apply relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl;
   }
 
   .code-editor-header {
-    @apply flex items-center justify-between px-4 py-2 bg-band-bar rounded-t-xl border-b border-band-edge;
-  }
-
-  .code-editor-window-controls {
-    @apply flex items-end space-x-2;
-  }
-
-  .code-editor-control-button {
-    @apply h-3 w-3 rounded-full;
-  }
-
-  .code-editor-file-tab {
-    @apply px-3 py-1 bg-band rounded-t border border-band-edge border-b-0 -mb-2;
-  }
-
-  .code-editor-language-indicator {
-    @apply px-2 py-1 bg-band-chip rounded;
+    @apply win-bar justify-between;
   }
 
   .code-editor-content {
-    @apply p-6;
+    @apply px-5 py-4;
   }
 
   .code-editor-line {
-    @apply space-y-2 font-noto-mono text-sm;
+    @apply win-code font-noto-mono;
   }
 
   /* Direction utilities for RTL/LTR switching */

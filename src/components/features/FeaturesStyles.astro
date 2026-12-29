@@ -16,18 +16,21 @@
     font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', monospace;
   }
   /* The plans' colours: Community coral, Pro cyan, Team yellow. --ft-tint is how strong a plan's tint is on
-     a word of the dark editor (a number, not a colour). */
+     a word in a window (a number, not a colour), --ft-edge the line round it; globals.css has each per theme. */
   .ft-plan[data-plan='community'] {
     --ft-plan: var(--brand-coral);
-    --ft-tint: 0.26;
+    --ft-tint: var(--tint-community);
+    --ft-edge: var(--edge-community);
   }
   .ft-plan[data-plan='pro'] {
     --ft-plan: var(--brand-cyan);
-    --ft-tint: 0.3;
+    --ft-tint: var(--tint-pro);
+    --ft-edge: var(--edge-pro);
   }
   .ft-plan[data-plan='team'] {
     --ft-plan: var(--brand-yellow);
-    --ft-tint: 0.26;
+    --ft-tint: var(--tint-team);
+    --ft-edge: var(--edge-team);
   }
   .ft-chip {
     display: inline-block;
@@ -39,8 +42,7 @@
     box-shadow: inset 0 0 0 1px rgb(var(--hairline-strong) / 0.6);
   }
   .ft-line {
-    min-height: 1.75rem;
-    line-height: 1.75rem;
+    min-height: 1lh;
     white-space: pre;
   }
 
@@ -64,6 +66,10 @@
   }
   /* Plan mode: each word in the colour of the plan that brings it. */
   .ft-tok[data-mode='plan'][data-state='on'] {
+    /* On a tint a string, a number and a parameter take a deeper step in light, so each stays at 4.5:1. */
+    --syntax-string: var(--syntax-string-lit);
+    --syntax-brace: var(--syntax-brace-lit);
+    --syntax-param: var(--syntax-param-lit);
     border-radius: 3px;
     background-color: rgb(var(--ft-plan) / var(--ft-tint));
   }
@@ -78,7 +84,7 @@
     opacity: 0.25;
   }
   [data-hl-on] .ft-tok.is-hl {
-    outline: 2px solid rgb(var(--ft-plan));
+    outline: 2px solid rgb(var(--ft-edge));
     outline-offset: 1px;
   }
 
@@ -103,8 +109,7 @@
   }
   /* The terminal of the error. */
   .ft-tline {
-    min-height: 26px;
-    line-height: 26px;
+    min-height: 1lh;
     white-space: pre;
   }
   .ft-tmark {
@@ -121,9 +126,9 @@
     margin-inline: -6px;
     border-radius: 4px;
     padding-inline: 6px;
-    background-color: rgb(var(--band-ink) / 0.07);
+    background-color: rgb(var(--win));
     box-shadow: inset 3px 0 0 rgb(var(--mark-danger));
-    color: rgb(var(--band-code));
+    color: rgb(var(--win-code));
   }
 
   /* "your language" in the heading: the page's language picker. */
@@ -237,15 +242,6 @@
     .ft-menuitem:hover {
       background-color: rgb(var(--surface-muted));
     }
-  }
-  .ft-tight .ft-line {
-    min-height: 25px;
-    line-height: 25px;
-  }
-  .ft-compact .ft-line,
-  .ft-compact .ft-tline {
-    min-height: 22px;
-    line-height: 22px;
   }
   /* The plans section follows the plan in view: its colour, and how strongly the sheet takes it. */
   [data-s-plan='community'] { --ft-planc: var(--brand-coral); --ft-bolda: 0.36; }
@@ -652,9 +648,17 @@
       display: grid;
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       align-items: start;
-      gap: 2rem;
+      gap: 1rem;
     }
     .ft-pinrow-term { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  }
+  @media (min-width: 1280px) {
+    .ft-pinrow { gap: 2rem; }
+  }
+  /* The error's message is its longest line and says what went wrong, so beside the lists it wraps, as in the
+     site's other terminals, rather than end out of sight. */
+  @media (min-width: 1024px) {
+    .ft-tline:last-child { white-space: pre-wrap; overflow-wrap: break-word; }
   }
   /* The block that stays in place fills the window under the header and stands in its middle, so in a window
      tall enough to hold it (840px and up) there is as much room above the editor as below the terminal. That
@@ -750,8 +754,8 @@
     flex: none;
     grid-template-columns: 1fr 1fr;
     border-radius: 9999px;
-    background-color: rgb(var(--band-ink) / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(var(--band-edge-soft));
+    background-color: rgb(var(--win-ink) / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(var(--win-edge-soft));
     padding: 2px;
   }
   .ft-slidethumb {
@@ -761,7 +765,7 @@
     left: 2px;
     width: calc(50% - 2px);
     border-radius: 9999px;
-    background-color: rgb(var(--band-ink));
+    background-color: rgb(var(--win-ink));
     translate: 100% 0;
     transition: translate 260ms cubic-bezier(0.2, 0, 0, 1);
   }
@@ -775,10 +779,10 @@
     font-weight: 600;
     line-height: 18px;
     white-space: nowrap;
-    color: rgb(var(--band-label));
+    color: rgb(var(--win-code));
     transition: color 260ms;
   }
-  .ft-slideopt[aria-pressed='true'] { color: rgb(var(--band-deep)); }
+  .ft-slideopt[aria-pressed='true'] { color: rgb(var(--win)); }
   .ft-slideopt:focus-visible {
     outline: 2px solid rgb(var(--focus-deep));
     outline-offset: 1px;
