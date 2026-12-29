@@ -173,6 +173,13 @@ describe('the sign-up picture', () => {
     for (const category of ['kw', 'bi', 'nm', 'cm', 'ds', 'dg'] as const) expect(shown, category).toContain(category);
   });
 
+  // SCRIPT cannot tell a Spanish word from an English one. "total" and "base" are the words the two share.
+  it.each(OTHER_LANGUAGES)('has no word in %s that reads as in English, but for the two Spanish shares', (code) => {
+    const words = picture(code).flat().filter((seg) => seg.token && seg.token.cat !== 'dg');
+    const same = new Set(words.filter((seg) => seg.text === seg.token!.written).map((seg) => seg.text));
+    expect([...same].sort()).toEqual(code === 'es' ? ['base', 'total'] : []);
+  });
+
   it.each(OTHER_LANGUAGES)('has no word left in English in %s, and its digits in its own script', (code) => {
     for (const seg of picture(code).flat()) {
       if (!seg.token) continue;
