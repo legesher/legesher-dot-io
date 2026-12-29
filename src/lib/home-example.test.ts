@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { COMMAS, DIGITS, ENGLISH, FILE_NAME, LANGUAGES, LINES, PACKAGES, VERSION, WORDS, draftText, fileText, localizeCommand, outputOf, piecesOf, runCommand } from './home-example-file.mjs';
 import { COMMAND, EXAMPLE, RECORDING, type Piece } from './home-example';
+import { stripTags } from './html-text';
 
 // The home page's editor shows a program and the command that runs it. These hold it to the recording of the published
 // Legesher (npm run record:home), to being localized to the last word, and to the shape public/scripts/code-morph.js
@@ -140,10 +141,10 @@ builtSuite('the built home page (needs npm run build)', () => {
   /** What a visitor can select in each of the page's lines: no $ and no "Run: ". */
   const selectable = (lines: RegExp) =>
     [...html.matchAll(lines)].map((match) =>
-      match[1]!
-        .replace(/<span class="[^"]*\bselect-none\b[^"]*"[^>]*>[^<]*<\/span>/g, '')
-        .replace(/<[^>]+>/g, '')
-        .replace(/&(?:quot|lt|gt|amp|#34|#39);/g, (entity) => ENTITIES[entity]!),
+      stripTags(match[1]!.replace(/<span class="[^"]*\bselect-none\b[^"]*"[^>]*>[^<]*<\/span>/g, '')).replace(
+        /&(?:quot|lt|gt|amp|#34|#39);/g,
+        (entity) => ENTITIES[entity]!,
+      ),
     );
 
   it('opens in English, with the others hidden, so the page opens without their fonts', () => {
