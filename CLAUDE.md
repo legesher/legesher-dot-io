@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2020 passed (2020)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1382 passed | 248 skipped (1630)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2022 passed (2022)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1383 passed | 249 skipped (1632)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -216,8 +216,8 @@ Facts behind those commands:
   order: one level-1 heading and the four level-2 headings, the "Code in" block ending on one text
   link, each product's window built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
-  closing section's ground and links. It also holds the two sign-up labels on the home, product,
-  pricing and features pages, and runs `public/scripts/product-demos.js` against a stand-in row to
+  closing section's ground and links. It also holds the two sign-up labels, the header's on every
+  built page and a page's own wherever it has one, and runs `public/scripts/product-demos.js` against a stand-in row to
   prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
   later, leaves every line showing.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on

@@ -150,8 +150,19 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       for (const selector of hiding) expect(selector).toContain('[data-product-demos][data-armed]');
       const screen = css.indexOf('@media screen {');
       expect(screen).toBeGreaterThan(-1);
+      let depth = 0;
+      let end = -1;
+      for (let at = screen; at < css.length && end < 0; at += 1) {
+        if (css[at] === '{') depth += 1;
+        if (css[at] === '}' && (depth -= 1) === 0) end = at;
+      }
+      expect(end).toBeGreaterThan(screen);
       expect(css.slice(0, screen)).not.toContain('[data-armed]');
-      expect(css.slice(screen)).not.toMatch(/@media(?! screen \{)/);
+      expect(css.slice(end)).not.toContain('[data-armed]');
+    });
+
+    it('puts each window in a tile of its own, which is what the script watches', () => {
+      for (const { body } of items()) expect(body).toMatch(/<div\b[^>]*\sdata-demo-tile(?=[\s=>])[^>]*>\s*<figure\b[^>]*\sdata-demo="/);
     });
 
     it('takes under five seconds to bring in all three, so there is nothing to pause', () => {
@@ -170,7 +181,10 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       page.onScreen(0, 1, 2);
       page.settle();
       expect(demos.map((_, index) => page.shown(index))).toEqual(demos.map((beats) => beats.length));
-      expect(page.waited()).toBeLessThan(5000);
+      // The last line still fades in after its timer.
+      const fade = Number(read('src', 'components', 'Products.astro').match(/\bopacity ([\d.]+)s/)?.[1]) * 1000;
+      expect(fade).toBeGreaterThan(0);
+      expect(page.waited() + fade).toBeLessThan(5000);
       expect(page.waited()).toBeGreaterThan(1000);
     });
   });
@@ -305,7 +319,10 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
       return { self, typed: beat.typed === undefined ? undefined : node(beat.typed) };
     }),
   );
-  const demoElements = windows.map((beats) => ({
+  // Each window sits in a tile of its own, its parent.
+  const tiles = windows.map((_, index) => ({ tile: index }));
+  const demoElements = windows.map((beats, index) => ({
+    parentNode: tiles[index],
     querySelectorAll: (selector: string) => (selector === '[data-beat]' ? beats.map(({ self, typed }) => element(self, typed)) : []),
   }));
   const typedNodes = windows.flat().flatMap(({ typed }) => (typed ? [typed] : []));
@@ -370,9 +387,11 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
     },
     /** How long everything played so far took, in milliseconds. */
     waited: () => waited,
-    /** The browser reports these windows, in this order, as on screen. */
-    onScreen: (...indexes: number[]) => watch.callback(indexes.map((index) => ({ isIntersecting: true, target: demoElements[index] }))),
-    watched: () => demoElements.map((demo) => watch.watching.has(demo)),
+    /** The browser reports the tiles of these windows, in this order, as on screen. */
+    onScreen: (...indexes: number[]) => watch.callback(indexes.map((index) => ({ isIntersecting: true, target: tiles[index] }))),
+    /** Whether each window's tile is being watched. */
+    watched: () => tiles.map((tile) => watch.watching.has(tile)),
+    watching: () => watch.watching.size,
     /** How many of a window's lines have come in. */
     shown: (index: number) => windows[index]!.filter(({ self }) => self.attributes.has('data-shown')).length,
     /** What a reader sees of each typed command: the letters typed so far, or all of it where the script never split it. */
@@ -402,12 +421,14 @@ describe('public/scripts/product-demos.js', () => {
 
   // A share of the row, or of a window, can be more than a short screen holds, and then it would never
   // count as on screen and its lines would stay see-through. So each window is watched by itself, and
-  // from its first pixel past a margin, not from a share of it.
-  it('watches each window by itself, from its edge and not from a share of it', () => {
+  // from its first pixel past a margin, not from a share of it. What is watched is the window's tile:
+  // tiles side by side share a top, so their windows arrive together, where the windows' own tops differ.
+  it('watches each window by itself, through its tile, from its edge and not from a share of it', () => {
     const page = standIn();
     expect(page.row.attributes.has('data-armed')).toBe(true);
     expect(page.watch.made).toBe(1);
     expect(page.watched()).toEqual([true, true]);
+    expect(page.watching()).toBe(SAMPLE.length);
     expect(page.watch.options?.threshold).toBe(0);
     expect(page.watch.options?.rootMargin).toMatch(/^0px 0px -(?:[1-9]|[1-4]\d)% 0px$/);
   });
@@ -443,6 +464,24 @@ describe('public/scripts/product-demos.js', () => {
       expect(page.tick()).toBe(true);
       expect((steps += 1)).toBeLessThan(1000);
     }
+    page.settle();
+    expect(page.shown(1)).toBe(SAMPLE[1]!.length);
+    expect(page.timers).toEqual([]);
+  });
+
+  it('lets a window finish before one that comes on screen while it plays', () => {
+    const page = standIn();
+    page.onScreen(0);
+    expect(page.tick()).toBe(true);
+    expect(page.shown(0)).toBe(1);
+    page.onScreen(1);
+    let steps = 0;
+    while (page.shown(0) < SAMPLE[0]!.length || page.typedText()[0] !== COMMAND) {
+      expect(page.shown(1), 'the second window waits for the one that is playing').toBe(0);
+      expect(page.tick()).toBe(true);
+      expect((steps += 1)).toBeLessThan(1000);
+    }
+    expect(steps).toBeGreaterThan(COMMAND.length);
     page.settle();
     expect(page.shown(1)).toBe(SAMPLE[1]!.length);
     expect(page.timers).toEqual([]);

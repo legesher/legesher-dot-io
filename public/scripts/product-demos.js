@@ -36,7 +36,7 @@
           actions.push({ done: done, rest: rest, letters: letters, count: count + 1, wait: count + 1 < letters.length ? TYPE_MS : wait });
         });
       });
-      return { element: demo, index: index, actions: actions, at: 0 };
+      return { tile: demo.parentNode, index: index, actions: actions, at: 0 };
     });
 
     // The windows that are on screen and have not played yet, in page order.
@@ -75,20 +75,22 @@
     }
 
     row.setAttribute('data-armed', '');
-    // Each window is watched by itself, and counts as on screen once its top is a fifth of the way up:
-    // a share of the row, or of a window, can be more than a short screen holds.
+    // Each window is watched by itself, through the tile it sits in, and counts as on screen once the
+    // tile's top is a fifth of the way up: a share of the row, or of a window, can be more than a short
+    // screen holds. Tiles side by side share a top, so their windows arrive together and play in page
+    // order; stacked, each arrives when the reader reaches it.
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         observer.unobserve(entry.target);
         demos.forEach(function (demo) {
-          if (demo.element === entry.target) waiting.push(demo);
+          if (demo.tile === entry.target) waiting.push(demo);
         });
       });
       waiting.sort(function (a, b) { return a.index - b.index; });
       if (!playing) next();
     }, { rootMargin: '0px 0px -20% 0px', threshold: 0 });
-    demos.forEach(function (demo) { observer.observe(demo.element); });
+    demos.forEach(function (demo) { observer.observe(demo.tile); });
     if (reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) finish(); });
   });
 })();

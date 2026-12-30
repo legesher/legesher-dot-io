@@ -67,7 +67,7 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
     <ul class="grid gap-12 lg:grid-cols-3 lg:gap-6" data-product-demos>
       {products.map((product, index) => (
         <li class="flex min-w-0 flex-col" data-product={product.link.href}>
-          <div class={tileClass}>
+          <div class={tileClass} data-demo-tile>
             {index === 0 && run && (
               <figure class:list={[windowClass, 'border-win-edge bg-win-deep']} data-demo="cli">
                 <div class="win-bar">
@@ -161,7 +161,7 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
   }
   /* Only while product-demos.js is playing: a line that has not come in is see-through, so each window keeps its size. */
   @media screen {
-    [data-product-demos][data-armed] [data-beat] {
+    [data-product-demos][data-armed] [data-beat][data-shown] {
       transition:
         opacity 0.3s ease,
         transform 0.3s ease;
