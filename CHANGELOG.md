@@ -83,6 +83,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Legal pages (CORE-3235).** Privacy Policy, Terms of Service and Usage Policy updated: model training
+  on Inputs and Outputs is opt-in, a new Enhanced Mode section, and corrections to retention, contact,
+  payment, sharing and reporting wording.
 - **Home page copy and buttons.** The hero has View on GitHub beside "Start Building in Your
   Language". The "Code in [language]" block has a new paragraph and no buttons. A products section,
   "Legesher, however you work", links the CLI, Bridge API and MCP server pages. The "Bridging
