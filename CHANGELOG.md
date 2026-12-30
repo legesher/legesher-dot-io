@@ -172,6 +172,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Cleared the 9 Dependabot alerts on `domutils` and `css-what`** (2 high, 7 moderate), both
+  reached only through `svgo`, the SVG optimizer Astro carries. `svgo` 4.1.0 asks for
+  `css-select` ^6, which asks for `domutils` 3, and the fixes are in `domutils` 4.1.0 and
+  `css-what` 8.1.0. Two exact npm overrides under `svgo` move it to `css-select` 7.0.0 and
+  `css-what` 8.1.0, and nine packages in the lockfile move in all (`domutils` to 4.1.2). The
+  site sets no SVG option, so `svgo` does not run in the build: `npm audit` reports
+  0 vulnerabilities and the built pages are byte-identical. Drop both overrides when an `svgo`
+  release asks for `css-select` ^7.
 - **Cleared the remaining 27 Dependabot alerts** (20 high, 7 moderate), all in packages the site
   does not depend on directly. `@vercel/nft`, the build-time file tracer the Vercel adapter uses,
   moves to 1.11.20, which brings `glob` 14.0.8 and `minimatch` 11.0.10. Two npm overrides cover
