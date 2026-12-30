@@ -178,7 +178,8 @@ builtSuite('the built home page (needs npm run build)', () => {
   });
 
   it('shows one window: the files that were run, line for line, each with the command that ran it', () => {
-    expect(html.match(/class="win-bar"/g)).toHaveLength(1);
+    // The Products section under the hero has small windows of its own (home-page.test.ts).
+    expect(html.slice(0, html.indexOf('id="products"')).match(/class="win-bar"/g)).toHaveLength(1);
     expect(html).toContain(`>${FILE_NAME}</span>`);
     expect(selectable(/<div class="line"[^>]*>([\s\S]*?)<\/div>/g).map((line) => line.trimEnd())).toEqual(CODES.flatMap((code) => recording(code).file.trimEnd().split('\n')));
     expect(selectable(/<div class="line win-cmd"[^>]*>([\s\S]*?)<\/div>/g)).toEqual(CODES.map((code) => recording(code).run.command));

@@ -109,7 +109,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   window and the picture that closes the features page. Every version has the same pieces on the same
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
-  it still, and what moves, and checks both built pages).
+  it still, and what moves, and checks both built pages). `product-demos.js` plays the three small
+  windows in the home page's products section once, when the row comes on screen; without it, or
+  under reduced motion, every line is already there.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -137,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  35 passed (35)` then `      Tests  1978 passed (1978)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  30 passed | 5 skipped (35)` then `      Tests  1361 passed | 227 skipped (1588)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2012 passed (2012)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1377 passed | 245 skipped (1622)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -210,6 +212,13 @@ Facts behind those commands:
   finding the home page hero's Start Building and View on GitHub row. It does not prove a row fits (one very long
   label still overflows) and does not see buttons wrapped in another element, `<button>`s or
   `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
+- `src/lib/home-page.test.ts` reads the built home page and holds its sections to their copy and
+  order: one level-1 heading and the four level-2 headings, the "Code in" block ending on one text
+  link, each product's window built from the recordings under `src/lib/products/` with
+  nothing hidden in the markup, the five rows with a heading each, and the
+  closing section's ground and links. It also holds the two sign-up labels on the home, product,
+  pricing and features pages, and runs `public/scripts/product-demos.js` against a stand-in row to
+  prove it plays once and leaves the row alone under reduced motion.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with

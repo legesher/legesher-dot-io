@@ -158,6 +158,7 @@ describe('the templates that draw a demo window', () => {
     expect(windows.map(([file]) => file).sort()).toEqual([
       'src/components/CodeEditor.astro',
       'src/components/PlanSteps.astro',
+      'src/components/Products.astro',
       'src/components/features/CodeWindow.astro',
       'src/components/features/PlanWindow.astro',
       'src/components/product/ExampleWindow.astro',
@@ -196,7 +197,7 @@ describe('the templates that draw a demo window', () => {
   it('draw every command, its $ included, as a command, and nothing else so', () => {
     const lines = [...templates].flatMap(([file, text]) => text.split('\n').map((line) => ({ file, line })));
     const prompts = lines.filter(({ line }) => line.includes('>$ </span>'));
-    expect(new Set(prompts.map(({ file }) => file)).size).toBe(6);
+    expect(new Set(prompts.map(({ file }) => file)).size).toBe(7);
     for (const { file, line } of prompts) {
       expect(line, file).toMatch(/\bwin-cmd\b/);
       expect(line.slice(0, line.indexOf('>$ </span>')), `${file}: the $ takes the command's colour`).not.toMatch(/<span class="[^"]*\btext-win-[^"]*"[^>]*$/);
@@ -217,5 +218,24 @@ describe('the templates that draw a demo window', () => {
   it.each([...templates].filter(([, text]) => /\bwin-code\b/.test(text)))('%s: sets no size of its own on the code', (_, text) => {
     const bodies = strings(text).filter((list) => has(list, 'win-code'));
     for (const body of bodies) expect(body).not.toMatch(/(?:^|[\s:])(?:text-(?:xs|sm|base|lg|xl|\[[\d.]+(?:px|rem|em)\])|leading-)/);
+  });
+
+  // A template's own stylesheet can size window code too, which the class lists above do not show.
+  // Each place that does is named here, with the size it sets: the home page's window, which narrows
+  // with its box, and the small windows of its products section.
+  it('size window code in a stylesheet of their own only where named', () => {
+    const sized = [...templates].flatMap(([file, text]) =>
+      [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].flatMap(([, sheet]) =>
+        [...sheet!.matchAll(/([^{}]*\bwin-code\b[^{}]*)\{([^{}]*)\}/g)]
+          .filter(([, , body]) => /font-size|line-height/.test(body!))
+          .map(([, selector, body]) => `${file}: ${selector!.trim()} { ${body!.replace(/\s+/g, ' ').trim()} }`),
+      ),
+    );
+    expect(sized).toEqual([
+      'src/components/CodeEditor.astro: .editor .win-code { font-size: max(11px, calc((100cqi - 24px) / 21)); }',
+      'src/components/Products.astro: .pd-code.win-code { font-size: 13px; line-height: 21px; }',
+      'src/components/Products.astro: .pd-code.win-code { font-size: 12px; line-height: 20px; }',
+    ]);
+    expect(templates.get('src/components/Products.astro')).toMatch(/@media \(max-width: 639px\) \{\s*\.pd-code\.win-code \{\s*font-size: 12px;/);
   });
 });

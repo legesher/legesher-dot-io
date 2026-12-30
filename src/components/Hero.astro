@@ -2,6 +2,7 @@
 import ButtonLink from './ButtonLink.astro';
 import CodeEditor from './CodeEditor.astro';
 import { LINKS } from '@/lib/links';
+import { SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
 import '@/styles/globals.css';
 ---
 
@@ -67,16 +68,20 @@ import '@/styles/globals.css';
 <div class="relative">
   <div class="container relative pt-20 sm:pt-24 lg:pt-32">
     <div class="mx-auto max-w-2xl lg:max-w-4xl lg:px-12">
-      <h1 class="font-display text-5xl font-bold tracking-tighter text-ink sm:text-7xl">
+      <!-- A second-level heading: the page's one top-level heading is the hero's. -->
+      <h2 class="font-display text-5xl font-bold tracking-tighter text-ink sm:text-7xl">
         <span class="block text-center">Code in</span>
-        <div class="flex justify-center items-center min-h-[1.5em]">
+        <span class="flex justify-center items-center min-h-[1.5em]">
           <span class="bg-gradient-to-r from-brand-coral to-brand-background-coral bg-clip-text text-transparent pb-1 language-cycler w-[300px]"></span>
-        </div>
+        </span>
         <span class="block text-center">+ build the future.</span>
-      </h1>
+      </h2>
       <p class="mt-6 text-center text-lg text-muted-foreground">
         Legesher is the localization layer for code.<br />
         We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
+      </p>
+      <p class="mt-6 text-center text-lg">
+        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See the supported languages</a>
       </p>
     </div>
   </div>
