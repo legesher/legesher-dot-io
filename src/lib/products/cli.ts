@@ -48,7 +48,7 @@ export const CLI: ProductPage = {
     },
     {
       title: 'Run it',
-      text: "`legesher run` runs your file as you wrote it, digits included. The Arabic and the Hindi versions print the same result and stop at the same error, named in each file's language.",
+      text: "`legesher run` runs your file as you wrote it, digits included. Here, the Arabic and the Hindi versions print the same result and stop at the same error, named in each file's language.",
       session: 'run',
       window: 'average.py',
     },

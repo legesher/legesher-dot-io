@@ -39,21 +39,26 @@ data. Page and layout changes are visual work and are reviewed as such.
   `src/layouts/LegalLayout.astro` wraps it for the legal pages: the title and a "Download PDF" button
   at the top, a numbered section list on the left built from the level-2 headings, and the
   document's details (effective date, type, audience, language) on the right.
-- `src/components/`: page sections (`Header`, `Hero`, `Features`, `CodeEditor`, `Newsletter`,
-  `Footer`, `ButtonLink`), `FoundingPatch` (the pricing page's Founding Member badge, SVG),
+- `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
+  `CodeEditor`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
+  hero, one Python file and under it the command that runs it, in one language after another),
+  `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `CodeWindow` with `PlanWindow`,
+  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `PlanWindow`, `CodeWindow` (the sign-up picture's),
   `CodeLines` and `CodeSegs` for the file, `TraceLines` for the error, `PlanFeatures` for each plan's
   lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
   whose own variables are `--ft-*`),
   `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
-  types out one recorded session; `FileWindow`, a still code window, dark in both themes like the
-  site's other code windows, showing the example file in every language with a language menu and the
-  pricing editor's syntax colours; and `RequestWindow`, a still window that sets out one recorded
-  request to the Legesher Bridge API and its reply field by field, code as code and a list of rows
-  as a table, with no script) and `ui/`, the shadcn-style React primitives.
+  types out one recorded session; `FileWindow`, a still code window showing the example file in every
+  language with a language menu and the pricing editor's syntax colours; and `RequestWindow`, a still
+  window that sets out one recorded request to the Legesher Bridge API and its reply field by field,
+  code as code and a list of rows as a table, with no script), `WindowDots` (a window's three gray
+  dots) and `ui/`, the shadcn-style React primitives. A demo window takes its colours from the
+  `--win-*` and `--syntax-*` tokens, which follow the theme, its sizes from `.win-bar` and
+  `.win-code` in `globals.css`, and a terminal's command from `.win-cmd`;
+  `src/styles/demo-windows.test.ts` holds every window to that.
 - `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
   lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
@@ -65,7 +70,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   `plan-steps.ts` (every step of the plan steps, its plan, its row of the feature table, its timing,
   and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
-  that file; see Gotchas), `products/` (each product page's words, `types.ts` for their shape,
+  that file; see Gotchas), `home-example-file.mjs` (the file in the home page's window, piece by piece,
+  with its author's words in every language), `home-example.recorded.json` (that file as the published
+  CLI localized and ran it; see Gotchas) and `home-example.ts`, which reads the window's versions out of
+  the recording, `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
   replays and its example file in every language, `highlight.ts`, which colours each version by lining
   it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
@@ -94,10 +102,14 @@ data. Page and layout changes are visual work and are reviewed as such.
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
   pause button; still under reduced motion), `copy-command.js` (the install command's copy button),
   `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
-  window on `/products/mcp` and gives it its language menu; see Gotchas), and the features page's `features.js` (one
-  state engine for its language, plan and English switches, the pop-ups, the lists that open one item at
-  a time as the block scrolls, and the sign-up picture, with a pause button in its title bar and no
-  movement under reduced motion).
+  window on `/products/mcp` and gives it its language menu; see Gotchas), the features page's `features.js` (one
+  state engine for its language, plan and English switches, the pop-ups, and the lists that open one item at
+  a time as the block scrolls), and `code-morph.js` (a still window whose words change from language to
+  language, with a pause button in its title bar and no movement under reduced motion: the home page's
+  window and the picture that closes the features page. Every version has the same pieces on the same
+  lines, and the versions stack in one place, `.win-turns` in `globals.css`;
+  `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
+  it still, and what moves, and checks both built pages).
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -119,14 +131,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-22). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-30). They grow with new tests and shrink only when a
 page, a source file or a row of button links is removed: four built-page guards run once per built
 page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  32 passed (32)` then `      Tests  1787 passed (1787)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  27 passed | 5 skipped (32)` then `      Tests  1177 passed | 219 skipped (1396)`
+- `npm test`: ` Test Files  35 passed (35)` then `      Tests  1978 passed (1978)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  30 passed | 5 skipped (35)` then `      Tests  1361 passed | 227 skipped (1588)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -195,7 +207,7 @@ Facts behind those commands:
 - `src/lib/button-rows.test.ts` reads every built page (comments removed) and holds each `<div>`
   whose only children are two or more `<a>` links carrying `whitespace-nowrap` to an unprefixed
   `flex-wrap` or `flex-col`, so the row can wrap or stack on a 320px phone; it fails if it stops
-  finding the home page hero's Join our Newsletter row. It does not prove a row fits (one very long
+  finding the home page hero's Start Building and View on GitHub row. It does not prove a row fits (one very long
   label still overflows) and does not see buttons wrapped in another element, `<button>`s or
   `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
@@ -394,6 +406,18 @@ Facts behind those commands:
   `plan-steps-file.mjs` needs both recordings run again (`record:plan-steps`, then `record:features`).
   `src/lib/features/model.test.ts` fails until every word of your own code a plan localizes reads in
   every page language, so a new recorded language needs its words in `example.ts` first.
+- `src/lib/home-example.recorded.json`, the home page's window, is generated: `npm run record:home`
+  (`scripts/record-home-example.mjs`) installs the CLI and the package releases pinned in
+  `src/lib/home-example-file.mjs` with `uv`, puts the Language Packs' words into the file in each
+  language, types its numbers and commas in the language's own characters where it has them, and runs
+  every version with the command the page shows under it. Raise the pins there and rerun it at each
+  release; never edit the JSON by hand. The names, texts and comment are in `WORDS` in the same file,
+  drafted and not yet reviewed by native speakers: a change to one needs a new recording, and the recorder
+  stops when a name is a word the language's pack uses. `src/lib/home-example.test.ts` fails when the page and the
+  recording differ, a word is left in English, a number is missing or in the wrong digits, or the
+  versions no longer have the same pieces on each line, which `code-morph.js` needs. A line longer than
+  its language's longest today fails there too: look at the window at 320px wide in a browser, where the
+  text is smallest, before raising that language's number in the test.
 - The `/go/*` short links in `vercel.json` are static JSON and cannot import `src/lib/links.ts`.
   Update both when a link rotates; the parity test catches a miss.
 - `output: 'static'` is the default for every page. A route that needs the server must opt out

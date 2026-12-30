@@ -20,8 +20,6 @@ import ExampleWindow from '@/components/product/ExampleWindow.astro';
 import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 
 const { install, window, why, start } = MCP;
-// The headline's last word is hyphenated and never splits at its hyphen.
-const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? ['', '', MCP.headline[1]];
 ---
 
 <Layout title={MCP.meta.title} description={MCP.meta.description}>
@@ -33,7 +31,7 @@ const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? 
           <p class="mb-4 text-sm font-semibold uppercase tracking-widest text-tone-coral-deep">{MCP.name}</p>
           <h1 id="product-heading" class="text-3xl font-bold leading-tight tracking-tight text-ink-emphasis sm:text-4xl md:text-5xl xl:text-6xl">
             <span class="block">{MCP.headline[0]}</span>
-            <span class="block text-ink-muted">{headlineStart} <span class="whitespace-nowrap">{headlineEnd}</span></span>
+            <span class="block text-ink-muted">{MCP.headline[1]}</span>
           </h1>
           <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-subtle">{MCP.lead}</p>
           <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -72,6 +70,8 @@ const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? 
           <h2 id="product-start-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{start.heading}</h2>
           <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">{start.text}</p>
           <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <ButtonLink href={start.account.href} size="lg" variant="default" class="w-full shrink-0 sm:w-auto">{start.account.label}</ButtonLink>
+            <span class="text-sm font-medium text-ink-muted" data-start-or>{start.or}</span>
             <div class="flex min-w-0 items-center gap-2 rounded-lg bg-surface-muted py-1.5 pl-4 pr-2 text-left sm:min-w-[17rem]">
               <code id="start-command" class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap py-2 font-mono text-sm text-ink-emphasis" tabindex="0" data-start-command>{start.command}</code>
               <button
@@ -85,8 +85,6 @@ const [, headlineStart, headlineEnd] = MCP.headline[1].match(/^(.*) (\S+)$/) ?? 
               </button>
               <span class="sr-only" role="status" data-copy-status></span>
             </div>
-            <span class="text-sm font-medium text-ink-muted" data-start-or>{start.or}</span>
-            <ButtonLink href={start.account.href} size="lg" variant="default" class="w-full shrink-0 sm:w-auto">{start.account.label}</ButtonLink>
           </div>
         </div>
       </div>

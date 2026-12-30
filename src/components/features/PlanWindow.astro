@@ -3,6 +3,7 @@
 // same file run with one mistake in it ("terminal"). `ft-win` lets the plan's
 // frame colour them. A slide in the title bar switches between English and the
 // chosen language.
+import WindowDots from '@/components/WindowDots.astro';
 import CodeLines from './CodeLines.astro';
 import TraceLines from './TraceLines.astro';
 import type { PlanKey } from '@/lib/plan-steps';
@@ -12,21 +13,17 @@ interface Props {
   language: string;
   plan: PlanKey;
   kind: 'editor' | 'terminal';
-  /** Shorter lines, so the editor and the terminal fit in the window together. */
-  compact?: boolean;
 }
-const { language, plan, kind, compact = false } = Astro.props;
-const body = compact ? 'ft-compact px-4 pb-3 pt-2.5 text-[12.5px] sm:px-5' : 'px-4 pb-4 pt-3 text-[13px] sm:px-[22px]';
+const { language, plan, kind } = Astro.props;
+const body = 'px-4 pb-3 pt-2.5 xl:px-5';
 ---
 
-<div class:list={['ft-win overflow-hidden rounded-xl border border-band-edge shadow-xl', kind === 'editor' ? 'bg-band' : 'bg-band-deep']}>
-  <div class="flex h-10 items-center gap-2 bg-band-bar px-3">
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-close sm:block"></span>
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-brand-yellow sm:block"></span>
-    <span class="hidden h-[11px] w-[11px] shrink-0 rounded-full bg-band-dot-open sm:block"></span>
+<div class:list={['ft-win overflow-hidden rounded-xl border border-win-edge shadow-xl', kind === 'editor' ? 'bg-win' : 'bg-win-deep']}>
+  <div class="win-bar">
+    <WindowDots class="hidden sm:flex" />
     {kind === 'editor'
-      ? <span class="ft-mono shrink-0 rounded-t bg-band-chip px-2.5 py-1 text-xs text-band-code sm:ml-2.5" aria-hidden="true">{FILE} · <bdi lang={language}>{languageOf(language).native}</bdi></span>
-      : <span class="ft-mono shrink-0 px-1 text-xs text-band-muted sm:ml-2.5" aria-hidden="true">Terminal</span>}
+      ? <span class="ft-mono shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{FILE} · <bdi lang={language}>{languageOf(language).native}</bdi></span>
+      : <span class="ft-mono shrink-0 text-xs text-win-muted" aria-hidden="true">Terminal</span>}
     {language !== 'en' && (
       <span class="ft-slide ml-auto" role="group" aria-label="Show this code in">
         <span class="ft-slidethumb" aria-hidden="true"></span>
@@ -36,6 +33,6 @@ const body = compact ? 'ft-compact px-4 pb-3 pt-2.5 text-[12.5px] sm:px-5' : 'px
     )}
   </div>
   {kind === 'editor'
-    ? <CodeLines lines={fileAt(plan, language, { mistake: true })} language={language} mode="plan" highlight={plan} class={compact ? body : `ft-tight ${body}`} />
+    ? <CodeLines lines={fileAt(plan, language, { mistake: true })} language={language} mode="plan" highlight={plan} class={body} />
     : <TraceLines plan={plan} language={language} class={body} />}
 </div>

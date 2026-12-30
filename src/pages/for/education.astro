@@ -14,6 +14,7 @@ import Header from '@/components/Header.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import KeyboardBackdrop from '@/components/KeyboardBackdrop.astro';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
+import WindowDots from '@/components/WindowDots.astro';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
 
@@ -45,6 +46,7 @@ type Sample = {
   fn: { input: string; print: string };
   ident: string;
   ask: string;
+  /** The greeting; the window adds ` + ` and the name after it. */
   hello: string;
   fallback: string;
 };
@@ -60,7 +62,7 @@ const samples: Sample[] = [
     fn: { input: 'ion_chur', print: 'clò_bhuail' },
     ident: 'ainm',
     ask: '"Dè an t-ainm a th\' ort? "',
-    hello: '"Halò, " + ainm',
+    hello: '"Halò, "',
     fallback: '"Halò!"',
   },
   {
@@ -73,7 +75,7 @@ const samples: Sample[] = [
     fn: { input: 'ionchur', print: 'priontáil' },
     ident: 'ainm',
     ask: '"Cad is ainm duit? "',
-    hello: '"Dia duit, " + ainm',
+    hello: '"Dia duit, "',
     fallback: '"Dia duit!"',
   },
   {
@@ -88,7 +90,7 @@ const samples: Sample[] = [
     // No trailing neutral punctuation inside the Arabic strings: a closing "!"
     // or space resolves to the wrong side of the quote in right-to-left text.
     ask: '"ما اسمك؟"',
-    hello: '"مرحبا، " + الاسم',
+    hello: '"مرحبا، "',
     fallback: '"أهلًا وسهلًا"',
   },
   {
@@ -101,7 +103,7 @@ const samples: Sample[] = [
     fn: { input: 'введення', print: 'друкувати' },
     ident: 'гість',
     ask: '"Як тебе звати? "',
-    hello: '"Привіт, " + гість',
+    hello: '"Привіт, "',
     fallback: '"Привіт!"',
   },
 ];
@@ -119,7 +121,7 @@ const moreSamples: Sample[] = [
     fn: { input: 'entrada', print: 'imprimir' },
     ident: 'nombre',
     ask: '"¿Cómo te llamas? "',
-    hello: '"Hola, " + nombre',
+    hello: '"Hola, "',
     fallback: '"¡Hola!"',
   },
   {
@@ -132,7 +134,7 @@ const moreSamples: Sample[] = [
     fn: { input: 'इनपुट', print: 'प्रिंटकरना' },
     ident: 'नाम',
     ask: '"आपका नाम क्या है? "',
-    hello: '"नमस्ते, " + नाम',
+    hello: '"नमस्ते, "',
     fallback: '"नमस्ते!"',
   },
   {
@@ -145,7 +147,7 @@ const moreSamples: Sample[] = [
     fn: { input: '输入', print: '打印' },
     ident: '名字',
     ask: '"你叫什么名字？"',
-    hello: '"你好，" + 名字',
+    hello: '"你好，"',
     fallback: '"你好！"',
   },
   {
@@ -158,7 +160,7 @@ const moreSamples: Sample[] = [
     fn: { input: 'ingiza', print: 'chapisha' },
     ident: 'jina',
     ask: '"Jina lako ni nani? "',
-    hello: '"Habari, " + jina',
+    hello: '"Habari, "',
     fallback: '"Habari!"',
   },
 ];
@@ -370,24 +372,20 @@ const linkClass =
               <!-- Every language's window sits in the same grid cell, so the
                    figure keeps the height of the tallest and nothing jumps as
                    they cross-fade. The page script below steps through them. -->
-              <figure class="on-band relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator>
+              <figure class="relative grid rounded-xl overflow-hidden border border-win-edge bg-win shadow-xl" data-rotator>
                 {rotation.map((s, i) => (
-                  <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                    <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
-                      <div class="flex gap-2" aria-hidden="true">
-                        <span class="w-3 h-3 rounded-full bg-band-dot-close"></span>
-                        <span class="w-3 h-3 rounded-full bg-brand-yellow"></span>
-                        <span class="w-3 h-3 rounded-full bg-band-dot-open"></span>
-                      </div>
-                      <span class="px-3 py-1 rounded font-mono text-xs text-band-label bg-band-ink/5 border border-band-edge-soft" lang={s.code}>{s.file}</span>
-                      <span class="ml-auto px-2 py-1 rounded font-mono text-xs text-band-label bg-band-chip" lang={s.code}>{s.name}</span>
+                  <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-win ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
+                    <div class="win-bar">
+                      <WindowDots />
+                      <span class="font-mono text-xs text-win-muted" lang={s.code}>{s.file}</span>
+                      <span class="ml-auto rounded bg-win-chip px-3 py-1 text-xs font-semibold text-win-ink" lang={s.code}>{s.name}</span>
                     </div>
-                    <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code>{s.ident} = <span class="text-brand-light-cyan">{s.fn.input}</span>(<span class="text-brand-light-coral">{s.ask}</span>)
+                    <pre class="win-code m-0 overflow-x-auto px-5 pb-14 pt-4 font-mono text-win-code" lang={s.code} dir={s.dir}><code>{s.ident} <span class="text-syntax-op">=</span> <span class="text-syntax-fn">{s.fn.input}</span>(<span class="text-syntax-string">{s.ask}</span>)
 
-<span class="text-brand-coral font-bold">{s.kw.if}</span> {s.ident}:
-    <span class="text-brand-light-cyan">{s.fn.print}</span>(<span class="text-brand-light-coral">{s.hello}</span>)
-<span class="text-brand-coral font-bold">{s.kw.else}</span>:
-    <span class="text-brand-light-cyan">{s.fn.print}</span>(<span class="text-brand-light-coral">{s.fallback}</span>)</code></pre>
+<span class="text-syntax-keyword">{s.kw.if}</span> {s.ident}:
+    <span class="text-syntax-fn">{s.fn.print}</span>(<span class="text-syntax-string">{s.hello}</span> <span class="text-syntax-op">+</span> {s.ident})
+<span class="text-syntax-keyword">{s.kw.else}</span>:
+    <span class="text-syntax-fn">{s.fn.print}</span>(<span class="text-syntax-string">{s.fallback}</span>)</code></pre>
                   </div>
                 ))}
                 <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
@@ -584,19 +582,19 @@ const linkClass =
               Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
             </p>
           </div>
-          <figure id="pack-rotator" class="on-band relative grid rounded-xl overflow-hidden border border-band-edge bg-band shadow-xl" data-rotator data-interval="2200">
+          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-win-edge bg-win shadow-xl" data-rotator data-interval="2200">
             {packSamples.map((s, i) => (
-              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-band ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                <div class="flex items-center gap-3 px-4 py-3 bg-band-bar">
-                  <span class="font-semibold text-band-ink" lang={s.code}>{s.name}</span>
-                  <span class="text-sm text-band-muted">{s.english}</span>
-                  <span class="ml-auto font-mono text-xs text-band-dim">{i + 1} / {packSamples.length}</span>
+              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-win ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
+                <div class="win-bar">
+                  <span class="text-sm font-semibold text-win-ink" lang={s.code}>{s.name}</span>
+                  <span class="text-xs text-win-muted">{s.english}</span>
+                  <span class="ml-auto font-mono text-xs text-win-muted">{i + 1} / {packSamples.length}</span>
                 </div>
-                <pre class="m-0 px-6 pt-5 pb-12 overflow-x-auto font-mono text-sm md:text-base leading-7 text-band-code" lang={s.code} dir={s.dir}><code><span class="text-brand-coral font-bold">{s.words.for}</span> n <span class="text-brand-coral font-bold">{s.words.in}</span> <span class="text-brand-light-cyan">{s.words.range}</span>(1, 4):
-    <span class="text-brand-coral font-bold">{s.words.if}</span> n % 2 == 0:
-        <span class="text-brand-light-cyan">{s.words.print}</span>(n, <span class="text-brand-light-coral">{s.words.true}</span>)
-    <span class="text-brand-coral font-bold">{s.words.else}</span>:
-        <span class="text-brand-light-cyan">{s.words.print}</span>(n, <span class="text-brand-light-coral">{s.words.false}</span>)</code></pre>
+                <pre class="win-code m-0 overflow-x-auto px-5 pb-14 pt-4 font-mono text-win-code" lang={s.code} dir={s.dir}><code><span class="text-syntax-keyword">{s.words.for}</span> n <span class="text-syntax-keyword">{s.words.in}</span> <span class="text-syntax-fn">{s.words.range}</span>(<span class="text-syntax-brace">1</span>, <span class="text-syntax-brace">4</span>):
+    <span class="text-syntax-keyword">{s.words.if}</span> n <span class="text-syntax-op">%</span> <span class="text-syntax-brace">2</span> <span class="text-syntax-op">==</span> <span class="text-syntax-brace">0</span>:
+        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.true}</span>)
+    <span class="text-syntax-keyword">{s.words.else}</span>:
+        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.false}</span>)</code></pre>
               </div>
             ))}
             <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
@@ -695,9 +693,8 @@ const linkClass =
     visibility: visible;
     transition: opacity 0.35s ease 0.25s, visibility 0s linear 0.25s;
   }
-  /* The pause is the site's small secondary button (globals.css); the window
-     is dark in both themes, so it takes the dark control tokens (on-band).
-     Only its place is set here. */
+  /* The pause is the site's small secondary button (globals.css). Only its
+     place is set here. */
   .rotator-toggle {
     position: absolute;
     inset-inline-end: 0.75rem;

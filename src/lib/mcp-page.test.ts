@@ -263,7 +263,7 @@ describe('what /products/mcp says', () => {
   });
 
   it('leads with the headline in two parts', () => {
-    expect(MCP.headline).toEqual(['Build with AI', 'without constantly code-switching.']);
+    expect(MCP.headline).toEqual(['Python in your language,', 'with your AI assistant.']);
     expect(MCP.why.heading).toBe('Keep your conversation in context');
     expect(MCP.lead).toBe('Connect the Legesher MCP server with any AI tool to help the conversation stay in context.');
   });
@@ -560,7 +560,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     });
 
     it('draws the last line of the error, and no other line, in the error colour', () => {
-      const coral = [...block.matchAll(/<div class="[^"]*text-brand-light-coral[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
+      const coral = [...block.matchAll(/<div class="[^"]*text-win-error[^"]*"[^>]*>([^<]*)</g)].map((match) => decode(match[1]));
       expect(coral).toEqual([conversation.fix.sent!.output.at(-1)]);
     });
 
@@ -635,7 +635,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(hero.match(/<p\b/g), 'the name and the lead').toHaveLength(2);
   });
 
-  it('closes with one block: the command, whole, with a copy button, or the way to an account', () => {
+  it('closes with one block: the way to an account, or the command, whole, with a copy button', () => {
     expect(main.split('data-start>').length, 'one closing block').toBe(2);
     // The two blocks it replaced are gone: no install card and no second hand-off.
     expect(main).not.toContain('data-setup');
@@ -646,8 +646,8 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     expect(section).toContain('data-copy="start-command"');
     expect(between(section, '<button', '>'), 'the copy button says what it copies').toContain(`aria-label="${MCP.start.copyLabel}"`);
     expect(section).toContain('data-copy-status');
-    // The command, then "or", then the account: in that order, and one link to the account.
-    const order = [section.indexOf('id="start-command"'), section.indexOf('data-start-or'), section.indexOf(`href="${LINKS.appSignup}"`)];
+    // The account, then "or", then the command: in that order, and one link to the account.
+    const order = [section.indexOf(`href="${LINKS.appSignup}"`), section.indexOf('data-start-or'), section.indexOf('id="start-command"')];
     expect(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], `in order: ${order}`).toBe(true);
     expect(section.split(`href="${LINKS.appSignup}"`)).toHaveLength(2);
     expect(textOf(between(section, 'data-start-or', '</span>')).replace(/^[^>]*>/, '').trim()).toBe(MCP.start.or);
@@ -657,18 +657,15 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
     // One paragraph, and one link: the account.
     expect(section.match(/<p\b/g)).toHaveLength(1);
     // And not a word more, in any tag.
-    expect(wordsOf(section.replace(/^[^>]*>/, ''))).toBe([MCP.start.heading, MCP.start.text, MCP.start.command, MCP.start.or, MCP.start.account.label].join(' '));
+    expect(wordsOf(section.replace(/^[^>]*>/, ''))).toBe([MCP.start.heading, MCP.start.text, MCP.start.account.label, MCP.start.or, MCP.start.command].join(' '));
     expect([...section.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((match) => match[1])).toEqual([LINKS.appSignup]);
     expect(main.match(/<pre/g), 'no setup file on the page').toBeNull();
     for (const client of SESSIONS.clients.filter((entry) => entry.id !== 'claude-code')) expect(textOf(main)).not.toContain(Object.keys(JSON.parse(client.text))[0]);
   });
 
-  it('leads with the headline, its hyphenated last word never split', () => {
+  it('leads with the headline', () => {
     const heading = between(main, 'id="product-heading"', '</h1>');
     expect(textOf(heading).replace(/^[^>]*>/, '').replace(/\s+/g, ' ').trim()).toBe(MCP.headline.join(' '));
-    const last = MCP.headline[1].split(' ').at(-1)!;
-    expect(last).toContain('-');
-    expect(heading).toContain(`<span class="whitespace-nowrap">${last}</span>`);
   });
 
   it('marks every command a person types with the terminal\'s prompt, as the other product pages do', () => {
@@ -701,7 +698,7 @@ builtSuite('the built /products/mcp holds every conversation finished and readab
       // The error is in the error colour, and only the error.
       expect(cards[index].split(TONE_CLASSES.error).length - 1).toBe(reason.example.filter((line) => line.tone === 'error').length);
     });
-    // A dark code window for a file, the themed terminal for a run, as on the other product pages.
+    // The code window for a file, the terminal for a run, as on the other product pages.
     expect(main.split('data-reason-example="file"').length - 1).toBe(MCP.why.items.filter((reason) => reason.window.kind === 'file').length);
     expect(main.split('data-reason-example="terminal"').length - 1).toBe(MCP.why.items.filter((reason) => reason.window.kind === 'terminal').length);
     expect(textOf(between(main, 'product-why-heading', '</h2>'))).toContain(MCP.why.heading);

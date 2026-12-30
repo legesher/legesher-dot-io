@@ -75,7 +75,7 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
           </div>
           <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
             {showsRequests(product) ? (
-              <RequestWindow id={product.hero.request} exchange={product.requests.exchanges[product.hero.request]} drawing={product.drawings[product.hero.request]} size="hero" />
+              <RequestWindow id={product.hero.request} exchange={product.requests.exchanges[product.hero.request]} drawing={product.drawings[product.hero.request]} />
             ) : (
               <TerminalReplay session={product.recording.sessions[product.hero.session]} window={product.hero.window} recordedWith={recordedWith} size="hero" />
             )}
@@ -120,11 +120,12 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
         <div class="mx-auto max-w-3xl rounded-2xl border border-hairline bg-surface px-6 py-10 text-center md:px-12">
           <h2 id="product-handoff-heading" class="text-2xl font-bold text-ink-emphasis md:text-3xl">{product.handoff.heading}</h2>
           <p class="mx-auto mt-3 max-w-xl text-base text-ink-subtle">
-            {product.handoff.text}{product.handoff.more && <Fragment>{' '}<a href={product.handoff.more.href} class={linkClass}>{product.handoff.more.label}</a>.</Fragment>}
+            {product.handoff.text}
           </p>
+          {product.handoff.more && <p class="mt-3 text-base text-ink-subtle"><a href={product.handoff.more.href} class={linkClass}>{product.handoff.more.label}</a>.</p>}
           <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href={product.handoff.learn.href} size="lg" variant="secondary" class="w-full sm:w-auto">{product.handoff.learn.label}</ButtonLink>
             <ButtonLink href={product.handoff.start.href} size="lg" variant="default" class="w-full sm:w-auto">{product.handoff.start.label}</ButtonLink>
+            <ButtonLink href={product.handoff.learn.href} size="lg" variant="secondary" class="w-full sm:w-auto">{product.handoff.learn.label}</ButtonLink>
           </div>
         </div>
       </div>

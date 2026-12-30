@@ -10,10 +10,11 @@
 // right to left, and carries its language tag, so a screen reader and the
 // browser's fonts treat it as that language.
 //
-// The window is the site's code window: dark in both themes, like the pricing
-// page's editor, with its syntax colours. Each version is highlighted by
+// The window is the site's code window: light on a light page and dark on a
+// dark one, like the pricing page's editor, with its syntax colours. Each version is highlighted by
 // lining it up with the English version (src/lib/products/highlight.ts), so a
 // keyword is coloured where the CLI wrote that language's word for it.
+import WindowDots from '@/components/WindowDots.astro';
 import { SYNTAX_CLASSES, highlightLike, type HighlightedPart } from '@/lib/products/highlight';
 import type { RecordedFile } from '@/lib/products/types';
 import type { PackLanguage } from '@/lib/pricing';
@@ -38,29 +39,24 @@ const parts = (code: string): HighlightedPart[] => {
 ---
 
 <figure
-  class="on-band flex flex-col overflow-hidden rounded-xl border border-band-edge bg-band shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
+  class="flex flex-col overflow-hidden rounded-xl border border-win-edge bg-win shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]"
   data-window="file"
   data-file-window
 >
   <figcaption class="sr-only">
     {file.name}, the same program written in each of {languages.length} languages, each version run by {recordedWith}.
   </figcaption>
-  <div class="flex items-center gap-3 bg-band-bar px-4 py-2">
-    <span class="flex shrink-0 gap-1.5" aria-hidden="true">
-      <span class="h-3 w-3 rounded-full bg-band-dot-close"></span>
-      <span class="h-3 w-3 rounded-full bg-brand-yellow"></span>
-      <span class="h-3 w-3 rounded-full bg-band-dot-open"></span>
-    </span>
-    <span class="flex-1 shrink-0 font-mono text-xs text-band-muted" aria-hidden="true">{file.name}</span>
+  <div class="win-bar">
+    <WindowDots />
+    <span class="flex-1 shrink-0 font-mono text-xs text-win-muted" aria-hidden="true">{file.name}</span>
     {opening && (
-      <span class="min-w-0 truncate rounded bg-band-chip px-3 py-1 text-xs font-semibold text-band-ink data-[ready]:hidden" data-file-tag>
+      <span class="min-w-0 truncate rounded bg-win-chip px-3 py-1 text-xs font-semibold text-win-ink data-[ready]:hidden" data-file-tag>
         <span lang={opening.code} dir={opening.dir} data-file-tag-name>{opening.native}</span><span class="sr-only"> ({opening.english})</span>
       </span>
     )}
     <label for={id} class="sr-only">Show {file.name} written in</label>
-    {/* The site's select (globals.css, CORE-3258) with a Lucide chevron; the
-        window is dark in both themes, so it takes the dark control tokens
-        (on-band). The chevron shows once the menu does. */}
+    {/* The site's select (globals.css, CORE-3258) with a Lucide chevron, which
+        shows once the menu does. */}
     <span class="relative flex min-w-0 shrink items-center">
       <select
         id={id}
@@ -76,7 +72,7 @@ const parts = (code: string): HighlightedPart[] => {
   </div>
   {languages.map((language) => (
     <pre
-      class="product-file-body min-h-[10rem] flex-1 whitespace-pre-wrap break-words px-5 py-4 text-xs leading-relaxed text-band-code sm:text-[13px]"
+      class="product-file-body win-code min-h-[10rem] flex-1 whitespace-pre-wrap break-words px-5 py-4 text-win-code"
       lang={language.code}
       dir={language.dir}
       hidden={language.code !== file.language}

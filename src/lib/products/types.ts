@@ -146,7 +146,7 @@ interface PageWords {
   handoff: {
     heading: string;
     text: string;
-    /** A link that ends the text. */
+    /** A link under the text, on a line of its own. */
     more?: Link;
     learn: Link;
     start: Link;

@@ -88,7 +88,7 @@ export const MCP = {
     description:
       'Add Legesher to your AI assistant: ask for Python in your own language, have every Python word checked, and get errors explained in the language you asked in. Free, open source, and it runs on your computer.',
   },
-  headline: ['Build with AI', 'without constantly code-switching.'] as const,
+  headline: ['Python in your language,', 'with your AI assistant.'] as const,
   lead: 'Connect the Legesher MCP server with any AI tool to help the conversation stay in context.',
   install: {
     label: 'Add to VS Code',
@@ -134,7 +134,7 @@ export const MCP = {
       },
     ] satisfies Reason[],
   },
-  // The closing block: the command to run, or the way to an account.
+  // The closing block: the way to an account, or the command to run.
   start: {
     heading: 'Start building in your language',
     text: "Connect the Legesher MCP server with any AI tool you're building with. Get more out of your usage when you sign up for a Legesher account.",
