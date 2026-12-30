@@ -58,7 +58,7 @@ export const API: RequestPage = {
     title: 'Legesher Bridge API | Legesher',
     description: `Add Python in ${requests.recorded.languages} languages to your own app. Send a file to the Legesher Bridge API and get it back with Python's words in your language, check a file without running it, and get the words to explain it.`,
   },
-  headline: ['Python in your language,', 'inside your own app.'],
+  headline: ['Python in your language,', 'for whatever you build.'],
   install: {
     command: curlFor(snippet),
     copyLabel: 'Copy the command',

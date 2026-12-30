@@ -774,8 +774,9 @@ builtSuite('each built request page holds its requests and replies whole and rea
       const handoff = main.match(/<section\b[^>]*aria-labelledby="product-handoff-heading"[\s\S]*?<\/section>/)?.[0] ?? '';
       expect(decode(handoff)).toContain(product.handoff.text);
       expect(handoff).toContain(`<a href="${product.handoff.more?.href}"`);
-      expect(handoff).toContain(`href="${product.handoff.learn.href}"`);
-      expect(handoff).toContain(`href="${product.handoff.start.href}"`);
+      // Sign-up first, then the guide.
+      const [start, learn] = [handoff.indexOf(`href="${product.handoff.start.href}"`), handoff.indexOf(`href="${product.handoff.learn.href}"`)];
+      expect(start > 0 && learn > start, `in order: ${[start, learn]}`).toBe(true);
     });
 
     it.each(SCRIPT_SAMPLES[product.slug] ?? [])('keeps $what exactly ($text)', ({ text }) => {

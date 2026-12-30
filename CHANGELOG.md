@@ -107,6 +107,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gray dots (`WindowDots`). In a terminal the command is bold and cyan, apart from the response. The
   highlight on a check's finding is stronger in the dark theme.
   `src/styles/demo-windows.test.ts` holds the contrast, the sizes and the shared colours.
+- **Product page headlines, closing buttons and one sign-up label.** `/products/api` is headed
+  "Python in your language, for whatever you build." and `/products/mcp` "Python in your language,
+  with your AI assistant.", the words of their home page cards. On the CLI, Bridge API and MCP
+  server pages the closing block puts "Create an account" first. On `/products/api`, "See what each
+  plan includes" has its own line. The Community and Pro buttons on `/pricing` and the button that
+  closes `/features` say "Start Building in Your Language", as the home hero does; the header keeps
+  Get Started.
 - **The header's account buttons and the home hero's one button.** On every page, in the wide
   header and the phone menu, Get Started is the brand coral with dark text (lighter coral under the
   pointer) and Login is an outline in the bar's text colour, the same at the top of the page and
