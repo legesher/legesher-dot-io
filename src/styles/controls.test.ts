@@ -248,6 +248,20 @@ describe('globals.css: the main action is the brand cyan', () => {
     for (const band of ['--band', '--band-panel']) expect(contrast(onBand.get('--ring')!, fixed.get(band)!), band).toBeGreaterThanOrEqual(3);
   });
 
+  // On the pale cyan wash the deep cyan edge is under 3:1 in the dark themes, so there too the
+  // main button takes the ring, which reaches 3:1 against the wash in every theme.
+  it('rings the main button on the pale cyan wash, at 3:1 or more against the wash', () => {
+    const ringed = rule('.on-wash .btn-main:focus-visible');
+    expect(ringed.get('outline')).toBe('2px solid rgb(var(--ring))');
+    expect(ringed.get('outline-offset')).toBe('2px');
+    for (const [theme, tokens] of Object.entries({ light: lightBlock, 'device dark': deviceDark, 'pinned dark': pinnedDark })) {
+      expect(tokens.get('--ring'), `--ring (${theme})`).toBeDefined();
+      expect(tokens.get('--wash-cyan'), `--wash-cyan (${theme})`).toBeDefined();
+      expect(contrast(tokens.get('--ring')!, tokens.get('--wash-cyan')!), theme).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(fixed.get('--brand-deep-cyan')!, deviceDark.get('--wash-cyan')!)).toBeLessThan(3);
+  });
+
   it('does not lift or sink a button marked aria-disabled', () => {
     for (const cls of ['btn-main', 'btn-secondary', 'btn-danger', 'btn-signup', 'btn-outline', 'btn-quiet'])
       for (const state of ['hover', 'active'])
@@ -323,7 +337,6 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
   { name: 'window dots', match: /\bh-3 w-3(?![\w-])/, why: "a demo window's three dots" },
   { name: 'glows', match: /\bblur-(?:2xl|3xl)\b/, why: 'soft colour glows behind a section' },
   { name: 'icon circles', match: /\bw-14 h-14\b/, why: 'the round emoji badges above a column' },
-  { name: 'card numbers', match: /\bw-8 h-8 rounded-full bg-surface-sunk\b/, why: "the round number badges on the home page's feature cards" },
   { name: 'founding patch', match: /\bgroup\/patch\b/, why: 'the Founding Member patch is round artwork' },
 ];
 

@@ -141,6 +141,6 @@ export const MCP = {
     command: recorded.command,
     copyLabel: 'Copy the command',
     or: 'or',
-    account: { label: 'Create an account', href: LINKS.appSignup },
+    account: { label: 'Start Building in Your Language', href: LINKS.appSignup },
   },
 };

@@ -56,7 +56,7 @@ export const API: RequestPage = {
   name: 'Legesher Bridge API',
   meta: {
     title: 'Legesher Bridge API | Legesher',
-    description: `Add Python in ${requests.recorded.languages} languages to your own app. Send a file to the Legesher Bridge API and get it back with Python's words in your language, check a file without running it, and get the words to explain it.`,
+    description: `Add Python in ${requests.recorded.languages} languages to whatever you build. Send a file to the Legesher Bridge API and get it back with Python's words in your language, check a file without running it, and get the words to explain it.`,
   },
   headline: ['Python in your language,', 'for whatever you build.'],
   install: {
@@ -90,7 +90,7 @@ export const API: RequestPage = {
     text: `Every plan includes the Legesher Bridge API: ${new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(USAGE_BY_PLAN)}.`,
     more: { label: 'See what each plan includes', href: '/pricing' },
     learn: { label: 'Read the API guide', href: API_GUIDE },
-    start: { label: 'Create an account', href: LINKS.appSignup },
+    start: { label: 'Start Building in Your Language', href: LINKS.appSignup },
   },
   requests,
   // Each code field names its language, as the request or the reply does, and

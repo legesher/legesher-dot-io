@@ -1,7 +1,12 @@
 ---
-// Each card's drawing is a pillar illustration from the Legesher Design
-// System, recoloured into two files in public/home: dark lines for the light
-// theme and light lines for the dark theme, the spot colour kept.
+// The five things a person's own language makes possible, as a list beside
+// the section's title: the title stands on the left and stays in view on a
+// wide screen while the five run down the right, each a small drawing, its
+// word and its sentence.
+//
+// Each drawing is a pillar illustration from the Legesher Design System,
+// recoloured into two files in public/home: dark lines for the light theme
+// and light lines for the dark theme, the spot colour kept.
 const features = [
   {
     art: "creation-blocks",
@@ -22,7 +27,7 @@ const features = [
   {
     art: "innovation-lightbulb",
     title: "Innovation",
-    description: "Build for the needs you see around you. Spend your energy on the problem instead of translating it into English first."
+    description: "Build for the needs you see around you, with solutions that start from a foundation that supports your language."
   },
   {
     art: "collaboration-handshake",
@@ -34,23 +39,27 @@ const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
 ---
 
-<section id="features" class="py-24 bg-background">
-  <div class="container mx-auto px-4">
-    <div class="flex flex-wrap justify-center gap-8">
-      {features.map((feature, i) => (
-        <article class="w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)] relative flex flex-col items-center text-center rounded-2xl bg-surface-muted px-6 pt-6 pb-10">
-          <span aria-hidden="true" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-surface-sunk font-noto-mono text-xs flex items-center justify-center text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-          <h3 class="mt-2 font-noto-mono uppercase tracking-widest text-base">{feature.title}</h3>
-          <div class="my-10 h-36 flex items-center justify-center" aria-hidden="true">
-            <img src={`/home/${feature.art}--light.svg`} alt="" loading="lazy" class="h-36 w-auto dark:hidden" />
-            <img src={`/home/${feature.art}--dark.svg`} alt="" loading="lazy" class="h-36 w-auto hidden dark:block" />
+<section id="features" class="py-24" aria-labelledby="home-features-heading">
+  <div class="container mx-auto px-4 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+    <h2 id="home-features-heading" class="mb-10 text-3xl font-bold leading-tight md:text-4xl lg:sticky lg:top-28 lg:mb-0 lg:self-start lg:pt-6">Legesher's Localization Layer</h2>
+    <ul class="divide-y divide-hairline border-y border-hairline">
+      {features.map((feature) => (
+        <li class="flex items-start gap-5 py-6 sm:items-center sm:gap-8">
+          <div class="flex w-16 shrink-0 items-center justify-center sm:w-20" aria-hidden="true">
+            <img src={`/home/${feature.art}--light.svg`} alt="" loading="lazy" class="h-16 w-16 object-contain dark:hidden sm:h-20 sm:w-20" />
+            <img src={`/home/${feature.art}--dark.svg`} alt="" loading="lazy" class="hidden h-16 w-16 object-contain dark:block sm:h-20 sm:w-20" />
           </div>
-          <p class="text-sm leading-6">{feature.description}</p>
-          {feature.more && (
-            <p class="mt-3 text-sm leading-6">{feature.more.lead} <a href={feature.more.href} class={linkClass}>{feature.more.label}</a></p>
-          )}
-        </article>
+          <div class="min-w-0 sm:grid sm:flex-1 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
+            <h3 class="font-noto-mono text-base uppercase tracking-widest">{feature.title}</h3>
+            <div class="mt-2 sm:mt-0">
+              <p class="text-base leading-relaxed text-ink-subtle">{feature.description}</p>
+              {feature.more && (
+                <p class="mt-2 text-base leading-relaxed text-ink-subtle">{feature.more.lead} <a href={feature.more.href} class={linkClass}>{feature.more.label}</a></p>
+              )}
+            </div>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>

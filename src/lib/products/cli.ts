@@ -57,7 +57,7 @@ export const CLI: ProductPage = {
     heading: 'Start in your language',
     text: 'The CLI is open source, free, and works without an account. Create an account when you want the Legesher Bridge API and the rest of your plan.',
     learn: { label: 'Read the docs', href: LINKS.docs },
-    start: { label: 'Create an account', href: LINKS.appSignup },
+    start: { label: 'Start Building in Your Language', href: LINKS.appSignup },
   },
   recording: recording as Recording,
 };
