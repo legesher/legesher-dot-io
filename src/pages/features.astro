@@ -18,7 +18,7 @@ import PlanFeatures from '@/components/features/PlanFeatures.astro';
 import PlanTabs from '@/components/features/PlanTabs.astro';
 import CodeWindow from '@/components/features/CodeWindow.astro';
 import CodeLines from '@/components/features/CodeLines.astro';
-import { LANGUAGES, OPENING_LANGUAGE, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
+import { LANGUAGES, OPENING_LANGUAGE, PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
 import type { PlanKey } from '@/lib/plan-steps';
 
 /** The paragraph under the heading, and the page's description. */
@@ -35,10 +35,6 @@ const listOfPlan = (plan: PlanKey) => {
   if (plan !== 'community') groups.push({ name: 'Error messages', slug: 'error-messages', elements: [{ id: `error-${plan}`, title: ERROR_ELEMENT[plan], category: undefined, kind: 'trace' }] });
   return groups;
 };
-/** The sign-up picture: the class and its total method (lines 3 to 10 of the file), as the CLI writes it today
-    (Community), shifting from English through each language. */
-const CUT = [2, 3, 4, 5, 6, 7, 8, 9] as const;
-const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code) => code !== 'en')];
 ---
 
 <Layout title="Features | Legesher" description={INTRO}>
@@ -83,7 +79,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
                     <div class="ft-pinrow">
                       <div class="ft-pinwin min-w-0">
                         {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" compact /></div>
+                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" /></div>
                         ))}
                       </div>
                       <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={editorGroups} /></div>
@@ -92,7 +88,7 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
                       <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={errorGroups} first={false} /></div>
                       <div class="ft-pinterm min-w-0">
                         {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" compact /></div>
+                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" /></div>
                         ))}
                       </div>
                     </div>
@@ -107,24 +103,24 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
     </div>
 
     {/* One section to sign up, on the page's own ground so it runs on into the footer; left-aligned, with a
-        picture on the right as on the CLI page: a cut of the file, as the CLI writes it today, shifting from
-        language to language. */}
+        picture on the right as on the CLI page: one window with a cut of the file, every word of it localized,
+        whose words change from language to language. */}
     <section class="pb-20 pt-24 md:pb-24 md:pt-32">
       <div class="container mx-auto grid items-center gap-10 px-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
         <div class="min-w-0">
           <h2 class="font-display text-3xl font-bold leading-tight tracking-tight md:text-5xl">Start programming in your language</h2>
           <p class="mt-4 max-w-xl text-lg leading-relaxed text-ink-subtle md:text-xl md:leading-relaxed">Get started today using Legesher to localize your own codebases so you can begin innovating in your language.</p>
-          <ButtonLink href={GET_STARTED.href} class="mt-8 !h-12 !rounded-none border border-inverse bg-inverse bg-none px-7 text-base font-semibold text-on-inverse shadow-none hover:!translate-y-0 hover:!bg-inverse hover:!shadow-none focus-visible:!outline-ring focus-visible:!outline-offset-2 active:!translate-y-0 active:!bg-inverse active:!shadow-none">{GET_STARTED.label}</ButtonLink>
+          <ButtonLink href={GET_STARTED.href} size="lg" class="mt-8">{GET_STARTED.label}</ButtonLink>
         </div>
         <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
-          <div class="ft-cycle grid" data-cycle role="group" aria-label="A part of invoice.py, in each language in turn">
-            {CYCLE.map((code, index) => (
-              <div class="ft-cycleitem min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
-                <CodeWindow language={code} toggle>
-                  <CodeLines lines={fileAt('community', code)} only={CUT} language={code} mode="focus" focus={[]} class="ft-tight px-4 pb-4 pt-3 text-[13px] sm:px-[22px]" />
-                </CodeWindow>
-              </div>
-            ))}
+          <div data-cycle role="group" aria-label="A part of invoice.py, in each language in turn">
+            <CodeWindow languages={PICTURE_LANGUAGES}>
+              {PICTURE_LANGUAGES.map((code, index) => (
+                <div class="min-w-0" data-cycle-item data-on={index === 0 ? '' : undefined} inert={index !== 0}>
+                  <CodeLines lines={fileAt(PICTURE_PLAN, code)} only={PICTURE_LINES} language={code} mode="focus" focus={[]} class="px-4 pb-4 pt-3 sm:px-5" />
+                </div>
+              ))}
+            </CodeWindow>
           </div>
         </div>
       </div>
@@ -133,4 +129,5 @@ const CYCLE = ['en', ...LANGUAGES.map((language) => language.code).filter((code)
   </main>
   <Footer />
   <script src="/scripts/features.js" is:inline></script>
+  <script src="/scripts/code-morph.js" is:inline></script>
 </Layout>

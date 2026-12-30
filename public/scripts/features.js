@@ -323,39 +323,6 @@
     openIn(scope, scope.querySelector('[data-acc][data-open]'));
   });
 
-  // The sign-up picture: a cut of the file, shifting from language to language. The pause button in its title
-  // bar stops it (WCAG 2.2.2). It also holds still while the pointer is on it, while keyboard focus is in it
-  // (except on the pause button), while the tab is in the background, and whenever the visitor asks for reduced
-  // motion. The versions not on show are inert, so the keyboard never lands on one.
-  slice(root.querySelectorAll('[data-cycle]')).forEach(function (cycle) {
-    var items = slice(cycle.querySelectorAll('[data-cycle-item]'));
-    if (items.length < 2) return;
-    var toggles = slice(cycle.querySelectorAll('[data-cycle-toggle]'));
-    var at = 0;
-    var paused = false;
-    function ready() { toggles.forEach(function (toggle) { toggle.toggleAttribute('data-ready', !reduce.matches); }); }
-    ready();
-    if (reduce.addEventListener) reduce.addEventListener('change', ready);
-    toggles.forEach(function (toggle) {
-      toggle.addEventListener('click', function () {
-        paused = !paused;
-        toggles.forEach(function (other) { other.setAttribute('aria-pressed', paused ? 'true' : 'false'); });
-      });
-    });
-    setInterval(function () {
-      var focus = document.activeElement;
-      var onToggle = !!focus && toggles.indexOf(focus) > -1;
-      if (paused || document.hidden || reduce.matches || cycle.matches(':hover') || (cycle.contains(focus) && !onToggle)) return;
-      items[at].removeAttribute('data-on');
-      items[at].inert = true;
-      at = (at + 1) % items.length;
-      items[at].setAttribute('data-on', '');
-      items[at].inert = false;
-      // The pause button moves with the picture, so keyboard focus follows it.
-      if (onToggle) { var next = items[at].querySelector('[data-cycle-toggle]'); if (next) next.focus(); }
-    }, 2600);
-  });
-
   render();
   spy();
   root.setAttribute('data-ready', '');

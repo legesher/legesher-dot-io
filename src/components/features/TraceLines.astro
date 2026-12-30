@@ -26,10 +26,10 @@ const lit = (piece: { marked?: boolean; plan?: PlanKey }) => (piece.plan ? (full
 ---
 
 {trace && (
-  <div class:list={['ft-mono overflow-x-auto text-band-code', extra]} dir="ltr" tabindex="0" role="group" aria-label={trace.command}>
-    <div class="ft-tline"><span class="select-none text-band-muted">$ </span><span>{trace.command}</span></div>
+  <div class:list={['ft-mono win-code overflow-x-auto text-win-code', extra]} dir="ltr" tabindex="0" role="group" aria-label={trace.command}>
+    <div class="ft-tline win-cmd"><span class="select-none">$ </span><span>{trace.command}</span></div>
     {trace.lines.map((line, at) => (
-      <div class:list={['ft-tline text-band-muted', at === trace.failing && 'ft-failing ft-plan']} data-plan="community">
+      <div class:list={['ft-tline text-win-muted', at === trace.failing && 'ft-failing ft-plan']} data-plan="community">
         {line.src ? (rtl
           ? <><span>{line.src[0].text}</span><bdi dir="rtl" class="ft-tsrc"><CodeSegs segs={line.src.slice(1)} language={language} mode="plan" highlight={full ? undefined : plan} /></bdi></>
           : <CodeSegs segs={line.src} language={language} mode="plan" highlight={full ? undefined : plan} />) : (

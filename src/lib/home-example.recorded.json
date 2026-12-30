@@ -1,0 +1,104 @@
+{
+  "recorded": {
+    "cli": "legesher 0.33.0",
+    "packages": {
+      "legesher": "0.33.0",
+      "legesher-core": "0.33.0",
+      "legesher-i18n": "0.33.0",
+      "legesher-packs": "0.1.0",
+      "legesher-runtime": "0.1.0"
+    },
+    "python": "3.12.13",
+    "platform": "macOS",
+    "date": "2026-12-29",
+    "script": "scripts/record-home-example.mjs"
+  },
+  "versions": {
+    "en": {
+      "file": "class TeamFull(ValueError):\n    \"\"\"There are no places left.\"\"\"\n\nclass Team:\n    \"\"\"12 people, 6 languages.\"\"\"\n    places = 12\n\n    def add(self, name):\n        if self.places == 0:\n            raise TeamFull\n        self.places -= 1\n        print(\"Hello,\", name)\n\nour_team = Team()\nour_team.add(\"Amina\")\nour_team.add(\"Diego\")\n# 12 - 2 = 10 places left\nprint(our_team.places)\n",
+      "run": {
+        "command": "legesher run team.py --lang en",
+        "output": "Hello, Amina\nHello, Diego\n10",
+        "exit": 0
+      }
+    },
+    "es": {
+      "localize": {
+        "command": "legesher translate team.py --to es --fail-on-collision",
+        "output": "clase EquipoCompleto(errordevalor):\n    \"\"\"No quedan lugares.\"\"\"\n\nclase Equipo:\n    \"\"\"12 personas, 6 idiomas.\"\"\"\n    lugares = 12\n\n    definir añadir(mismo, nombre):\n        si mismo.lugares == 0:\n            levantar EquipoCompleto\n        mismo.lugares -= 1\n        imprimir(\"Hola,\", nombre)\n\nnuestro_equipo = Equipo()\nnuestro_equipo.añadir(\"Amina\")\nnuestro_equipo.añadir(\"Diego\")\n# 12 - 2 = 10 lugares libres\nimprimir(nuestro_equipo.lugares)",
+        "exit": 0
+      },
+      "file": "clase EquipoCompleto(errordevalor):\n    \"\"\"No quedan lugares.\"\"\"\n\nclase Equipo:\n    \"\"\"12 personas, 6 idiomas.\"\"\"\n    lugares = 12\n\n    definir añadir(mismo, nombre):\n        si mismo.lugares == 0:\n            levantar EquipoCompleto\n        mismo.lugares -= 1\n        imprimir(\"Hola,\", nombre)\n\nnuestro_equipo = Equipo()\nnuestro_equipo.añadir(\"Amina\")\nnuestro_equipo.añadir(\"Diego\")\n# 12 - 2 = 10 lugares libres\nimprimir(nuestro_equipo.lugares)\n",
+      "run": {
+        "command": "legesher run team.py --lang es",
+        "output": "Hola, Amina\nHola, Diego\n10",
+        "exit": 0
+      }
+    },
+    "hi": {
+      "localize": {
+        "command": "legesher translate team.py --to hi --fail-on-collision",
+        "output": "क्लास टीम_भर_गई(ग़लतमान):\n    \"\"\"अब कोई जगह खाली नहीं है।\"\"\"\n\nक्लास टीम:\n    \"\"\"१२ लोग, ६ भाषाएँ।\"\"\"\n    जगहें = 12\n\n    परिभाषितकरना शामिल_करना(स्वयं, नाम):\n        अगर स्वयं.जगहें == 0:\n            उठाना टीम_भर_गई\n        स्वयं.जगहें -= 1\n        प्रिंटकरना(\"नमस्ते,\", नाम)\n\nहमारी_टीम = टीम()\nहमारी_टीम.शामिल_करना(\"अमीना\")\nहमारी_टीम.शामिल_करना(\"डिएगो\")\n# १२ - २ = १० खाली जगहें\nप्रिंटकरना(हमारी_टीम.जगहें)",
+        "exit": 0
+      },
+      "file": "क्लास टीम_भर_गई(ग़लतमान):\n    \"\"\"अब कोई जगह खाली नहीं है।\"\"\"\n\nक्लास टीम:\n    \"\"\"१२ लोग, ६ भाषाएँ।\"\"\"\n    जगहें = १२\n\n    परिभाषितकरना शामिल_करना(स्वयं, नाम):\n        अगर स्वयं.जगहें == ०:\n            उठाना टीम_भर_गई\n        स्वयं.जगहें -= १\n        प्रिंटकरना(\"नमस्ते,\", नाम)\n\nहमारी_टीम = टीम()\nहमारी_टीम.शामिल_करना(\"अमीना\")\nहमारी_टीम.शामिल_करना(\"डिएगो\")\n# १२ - २ = १० खाली जगहें\nप्रिंटकरना(हमारी_टीम.जगहें)\n",
+      "run": {
+        "command": "legesher run team.py --lang hi",
+        "output": "नमस्ते, अमीना\nनमस्ते, डिएगो\n10",
+        "exit": 0
+      }
+    },
+    "ar": {
+      "localize": {
+        "command": "legesher translate team.py --to ar --fail-on-collision",
+        "output": "الصف الفريق_مكتمل(خطأالقيمة):\n    \"\"\"لم تبق أماكن شاغرة.\"\"\"\n\nالصف فريق:\n    \"\"\"١٢ شخصًا، ٦ لغات.\"\"\"\n    الأماكن = 12\n\n    تعريف إضافة(نفس, الاسم):\n        إذا نفس.الأماكن == 0:\n            إثارة الفريق_مكتمل\n        نفس.الأماكن -= 1\n        طَبْع(\"مرحبًا يا\", الاسم)\n\nفريقنا = فريق()\nفريقنا.إضافة(\"أمينة\")\nفريقنا.إضافة(\"دييغو\")\n# ١٢ - ٢ = ١٠ أماكن شاغرة\nطَبْع(فريقنا.الأماكن)",
+        "exit": 0
+      },
+      "file": "الصف الفريق_مكتمل(خطأالقيمة):\n    \"\"\"لم تبق أماكن شاغرة.\"\"\"\n\nالصف فريق:\n    \"\"\"١٢ شخصًا، ٦ لغات.\"\"\"\n    الأماكن = ١٢\n\n    تعريف إضافة(نفس، الاسم):\n        إذا نفس.الأماكن == ٠:\n            إثارة الفريق_مكتمل\n        نفس.الأماكن -= ١\n        طَبْع(\"مرحبًا يا\"، الاسم)\n\nفريقنا = فريق()\nفريقنا.إضافة(\"أمينة\")\nفريقنا.إضافة(\"دييغو\")\n# ١٢ - ٢ = ١٠ أماكن شاغرة\nطَبْع(فريقنا.الأماكن)\n",
+      "run": {
+        "command": "legesher run team.py --lang ar",
+        "output": "مرحبًا يا أمينة\nمرحبًا يا دييغو\n10",
+        "exit": 0
+      }
+    },
+    "zh": {
+      "localize": {
+        "command": "legesher translate team.py --to zh --fail-on-collision",
+        "output": "类 团队已满(值错误):\n    \"\"\"没有剩余名额了。\"\"\"\n\n类 团队:\n    \"\"\"12 个人，6 种语言。\"\"\"\n    名额 = 12\n\n    定义 添加(自身, 名字):\n        如果 自身.名额 == 0:\n            提出 团队已满\n        自身.名额 -= 1\n        打印(\"你好\", 名字)\n\n我们的团队 = 团队()\n我们的团队.添加(\"阿米娜\")\n我们的团队.添加(\"迭戈\")\n# 12 - 2 = 10 个剩余名额\n打印(我们的团队.名额)",
+        "exit": 0
+      },
+      "file": "类 团队已满(值错误):\n    \"\"\"没有剩余名额了。\"\"\"\n\n类 团队:\n    \"\"\"12 个人，6 种语言。\"\"\"\n    名额 = 12\n\n    定义 添加(自身, 名字):\n        如果 自身.名额 == 0:\n            提出 团队已满\n        自身.名额 -= 1\n        打印(\"你好\", 名字)\n\n我们的团队 = 团队()\n我们的团队.添加(\"阿米娜\")\n我们的团队.添加(\"迭戈\")\n# 12 - 2 = 10 个剩余名额\n打印(我们的团队.名额)\n",
+      "run": {
+        "command": "legesher run team.py --lang zh",
+        "output": "你好 阿米娜\n你好 迭戈\n10",
+        "exit": 0
+      }
+    },
+    "te": {
+      "localize": {
+        "command": "legesher translate team.py --to te --fail-on-collision",
+        "output": "తరగతి బృందం_నిండింది(విలువదోషం):\n    \"\"\"ఇక ఖాళీలు లేవు.\"\"\"\n\nతరగతి బృందం:\n    \"\"\"౧౨ మంది, ౬ భాషలు.\"\"\"\n    ఖాళీలు = 12\n\n    నిర్వచించు చేర్చు(స్వయం, పేరు):\n        ఒకవేళ స్వయం.ఖాళీలు == 0:\n            ఎత్తు బృందం_నిండింది\n        స్వయం.ఖాళీలు -= 1\n        ముద్రించు(\"నమస్కారం,\", పేరు)\n\nమా_బృందం = బృందం()\nమా_బృందం.చేర్చు(\"అమీనా\")\nమా_బృందం.చేర్చు(\"డియెగో\")\n# ౧౨ - ౨ = ౧౦ ఖాళీలు\nముద్రించు(మా_బృందం.ఖాళీలు)",
+        "exit": 0
+      },
+      "file": "తరగతి బృందం_నిండింది(విలువదోషం):\n    \"\"\"ఇక ఖాళీలు లేవు.\"\"\"\n\nతరగతి బృందం:\n    \"\"\"౧౨ మంది, ౬ భాషలు.\"\"\"\n    ఖాళీలు = ౧౨\n\n    నిర్వచించు చేర్చు(స్వయం, పేరు):\n        ఒకవేళ స్వయం.ఖాళీలు == ౦:\n            ఎత్తు బృందం_నిండింది\n        స్వయం.ఖాళీలు -= ౧\n        ముద్రించు(\"నమస్కారం,\", పేరు)\n\nమా_బృందం = బృందం()\nమా_బృందం.చేర్చు(\"అమీనా\")\nమా_బృందం.చేర్చు(\"డియెగో\")\n# ౧౨ - ౨ = ౧౦ ఖాళీలు\nముద్రించు(మా_బృందం.ఖాళీలు)\n",
+      "run": {
+        "command": "legesher run team.py --lang te",
+        "output": "నమస్కారం, అమీనా\nనమస్కారం, డియెగో\n10",
+        "exit": 0
+      }
+    },
+    "am": {
+      "localize": {
+        "command": "legesher translate team.py --to am --fail-on-collision",
+        "output": "ክፍል ቡድኑ_ሞልቷል(የእሴትስህተት):\n    \"\"\"የቀረ ቦታ የለም።\"\"\"\n\nክፍል ቡድን:\n    \"\"\"12 ሰዎች፣ 6 ቋንቋዎች።\"\"\"\n    ቦታዎች = 12\n\n    ግለጽ አክል(ራስ, ስም):\n        ከሆነ ራስ.ቦታዎች == 0:\n            አንሳ ቡድኑ_ሞልቷል\n        ራስ.ቦታዎች -= 1\n        አትም(\"ሰላም፣\", ስም)\n\nቡድናችን = ቡድን()\nቡድናችን.አክል(\"አሚና\")\nቡድናችን.አክል(\"ዲዬጎ\")\n# 12 - 2 = 10 የቀሩ ቦታዎች\nአትም(ቡድናችን.ቦታዎች)",
+        "exit": 0
+      },
+      "file": "ክፍል ቡድኑ_ሞልቷል(የእሴትስህተት):\n    \"\"\"የቀረ ቦታ የለም።\"\"\"\n\nክፍል ቡድን:\n    \"\"\"12 ሰዎች፣ 6 ቋንቋዎች።\"\"\"\n    ቦታዎች = 12\n\n    ግለጽ አክል(ራስ, ስም):\n        ከሆነ ራስ.ቦታዎች == 0:\n            አንሳ ቡድኑ_ሞልቷል\n        ራስ.ቦታዎች -= 1\n        አትም(\"ሰላም፣\", ስም)\n\nቡድናችን = ቡድን()\nቡድናችን.አክል(\"አሚና\")\nቡድናችን.አክል(\"ዲዬጎ\")\n# 12 - 2 = 10 የቀሩ ቦታዎች\nአትም(ቡድናችን.ቦታዎች)\n",
+      "run": {
+        "command": "legesher run team.py --lang am",
+        "output": "ሰላም፣ አሚና\nሰላም፣ ዲዬጎ\n10",
+        "exit": 0
+      }
+    }
+  }
+}

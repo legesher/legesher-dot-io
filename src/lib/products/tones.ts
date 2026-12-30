@@ -3,6 +3,6 @@
 // prints no colour. TerminalReplay.astro draws with these classes and
 // products.test.ts holds the built page to them.
 export const TONE_CLASSES = {
-  finding: '-mx-1 rounded-sm bg-wash-yellow px-1 text-ink-emphasis',
-  error: 'text-status-danger',
+  finding: '-mx-2 rounded-sm bg-win-find px-2 text-win-find-ink',
+  error: 'text-win-error',
 } as const;

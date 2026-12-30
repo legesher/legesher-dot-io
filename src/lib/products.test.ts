@@ -197,8 +197,8 @@ describe('the colours a product page draws with', () => {
   });
 
   it('draws an error in red and highlights a guard finding', () => {
-    expect(TONE_CLASSES.error.split(' '), 'an error is red').toContain('text-status-danger');
-    expect(TONE_CLASSES.finding.split(' '), 'a finding is highlighted').toContain('bg-wash-yellow');
+    expect(TONE_CLASSES.error.split(' '), 'an error is red').toContain('text-win-error');
+    expect(TONE_CLASSES.finding.split(' '), 'a finding is highlighted').toContain('bg-win-find');
   });
 
   it('reads a word as Python reads a name, so a Catalan middle dot stays inside its word', () => {
@@ -332,7 +332,7 @@ builtSuite('each built product page holds its sessions finished and readable (ne
       it('file window: every version, in its own language and direction, only the opening one shown', () => {
         const body = fileFigure?.body ?? '';
         expect(fileFigure?.attributes ?? '', 'screen readers read the file window').not.toContain('aria-hidden');
-        expect(fileFigure?.attributes ?? '', 'the file window is the site\'s code window, dark in both themes').toMatch(/class="[^"]*\bbg-band\b/);
+        expect(fileFigure?.attributes ?? '', 'the file window is the site\'s code window, in the page\'s theme').toMatch(/class="[^"]*\bbg-win\b/);
         expect(body, 'a file window does not move, so it has no pause button').not.toMatch(/data-replay-toggle/);
         const versions = [...body.matchAll(/<pre\b([^>]*\bdata-file-body="([a-z]+)"[^>]*)>([\s\S]*?)<\/pre>/g)].map((match) => ({
           attributes: match[1],
