@@ -2,12 +2,13 @@
 // The home page's closing section, before the newsletter: one line, the same
 // main action as the hero, and a quiet link to the plans. It stands on the
 // pale cyan wash, which is light on a light page and dark on a dark one, so
-// its text and controls take the page's own colours.
+// its text and controls take the page's own colours. `on-wash` gives the main
+// button its focus ring on this ground.
 import ButtonLink from './ButtonLink.astro';
 import { LINKS } from '@/lib/links';
 ---
 
-<section class="bg-wash-cyan py-24" aria-labelledby="home-closing-heading">
+<section class="on-wash bg-wash-cyan py-24" aria-labelledby="home-closing-heading">
   <div class="container mx-auto flex flex-col items-center px-4 text-center">
     <h2 id="home-closing-heading" class="max-w-3xl text-3xl font-bold leading-tight md:text-4xl">Legesher is a movement to rewrite who gets to build the digital future</h2>
     <ButtonLink href={LINKS.appSignup} size="lg" class="mt-8">Start Building in Your Language</ButtonLink>

@@ -7,8 +7,8 @@
 // MCP server page with the first thing Legesher did.
 //
 // The HTML holds every window finished. public/scripts/product-demos.js
-// brings the lines in once, one window after another, the first time the row
-// is on screen, and then nothing moves again. Without the script, or for a
+// brings each window's lines in once, the first time that window is on screen,
+// and then nothing moves again. Without the script, or for a
 // visitor who asks for reduced motion, all three show in full from the start.
 import WindowDots from '@/components/WindowDots.astro';
 import { SYNTAX_CLASSES } from '@/lib/products/highlight';
@@ -72,7 +72,7 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
               <figure class:list={[windowClass, 'border-win-edge bg-win-deep']} data-demo="cli">
                 <div class="win-bar">
                   <WindowDots />
-                  <span class="flex-1 truncate text-center font-mono text-xs text-win-muted" aria-hidden="true">{runFile}</span>
+                  <span class="flex-1 truncate text-center font-mono text-xs text-win-muted">{runFile}</span>
                   <span class="w-12 shrink-0" aria-hidden="true"></span>
                 </div>
                 <div class="pd-code win-code px-5 py-4" dir="ltr">

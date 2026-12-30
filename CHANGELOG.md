@@ -89,8 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Home page layout for its copy.** The "Code in [language]" block is a level-2 heading and ends
   on one text link, "See the supported languages". The products section shows each product in a
   small window built from its recording (the CLI's command and output, a Bridge API request and
-  reply, a prompt to an AI assistant and the server's first check); the windows play once when the
-  row comes on screen and are whole without a script or under reduced motion. The five cards are a
+  reply, a prompt to an AI assistant and the server's first check); each window plays once when it
+  comes on screen, and all are whole without a script or under reduced motion. The five cards are a
   list beside the title "Legesher's Localization Layer", each with its own heading, and Innovation
   has a new sentence. The closing section sits on a pale cyan ground in place of the dark band. The
   sign-up button on the CLI, Bridge API and MCP server pages reads "Start Building in Your

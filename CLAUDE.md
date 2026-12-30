@@ -110,7 +110,7 @@ data. Page and layout changes are visual work and are reviewed as such.
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
   it still, and what moves, and checks both built pages). `product-demos.js` plays the three small
-  windows in the home page's products section once, when the row comes on screen; without it, or
+  windows in the home page's products section once, each when it comes on screen; without it, or
   under reduced motion, every line is already there.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2012 passed (2012)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1377 passed | 245 skipped (1622)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2020 passed (2020)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1382 passed | 248 skipped (1630)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -218,13 +218,15 @@ Facts behind those commands:
   nothing hidden in the markup, the five rows with a heading each, and the
   closing section's ground and links. It also holds the two sign-up labels on the home, product,
   pricing and features pages, and runs `public/scripts/product-demos.js` against a stand-in row to
-  prove it plays once and leaves the row alone under reduced motion.
+  prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
+  later, leaves every line showing.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with
   dark text in light, dark and on a band, coral only on Delete and the header's Get Started
   (`.btn-signup`, dark action text at 4.5:1 or more), Login as an outline, the main button's focus (its deep
-  cyan edge, a transparent outline for forced colours, and the ring on a dark band), and the
+  cyan edge, a transparent outline for forced colours, and the ring on a dark band and on the pale
+  cyan wash, `.on-wash`), and the
   reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
   each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named
   ledger, no control may carry a `rounded*` utility, and a button that paints its own face over a

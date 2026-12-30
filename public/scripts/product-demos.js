@@ -1,10 +1,11 @@
 // Brings in the lines of the three small windows in the home page's Products
-// section (src/components/Products.astro) once, one window after another, the
-// first time the row is on screen. It takes under five seconds
-// and then nothing moves again, so there is nothing to pause. The HTML holds
-// every window finished: without this script, or when the visitor asks for
-// reduced motion, all three show in full from the start. A line that has not
-// come in is only made see-through, so each window keeps its size.
+// section (src/components/Products.astro) once: each window plays the first
+// time it is on screen, one window after another when several are. A window
+// takes under two seconds and then nothing moves again, so there is nothing
+// to pause. The HTML holds every window finished: without this script, or
+// when the visitor asks for reduced motion, all three show in full from the
+// start. A line that has not come in is only made see-through, so each
+// window keeps its size.
 (function () {
   var rows = document.querySelectorAll('[data-product-demos]');
   if (!rows.length) return;
@@ -13,42 +14,59 @@
   var TYPE_MS = 20;
 
   rows.forEach(function (row) {
-    var beats = Array.prototype.slice.call(row.querySelectorAll('[data-beat]'));
-    var actions = [];
-    beats.forEach(function (beat) {
-      var typed = beat.querySelector('[data-typed]');
-      var wait = Number(beat.getAttribute('data-wait')) || 250;
-      if (!typed) {
-        actions.push({ show: beat, wait: wait });
-        return;
-      }
-      var letters = Array.from(typed.textContent);
-      var done = document.createElement('span');
-      var rest = document.createElement('span');
-      rest.className = 'pd-rest';
-      rest.textContent = typed.textContent;
-      typed.textContent = '';
-      typed.appendChild(done);
-      typed.appendChild(rest);
-      actions.push({ show: beat, wait: 200 });
-      letters.forEach(function (letter, index) {
-        actions.push({ done: done, rest: rest, letters: letters, count: index + 1, wait: index + 1 < letters.length ? TYPE_MS : wait });
+    var demos = Array.prototype.slice.call(row.querySelectorAll('[data-demo]')).map(function (demo, index) {
+      var actions = [];
+      Array.prototype.slice.call(demo.querySelectorAll('[data-beat]')).forEach(function (beat) {
+        var typed = beat.querySelector('[data-typed]');
+        var wait = Number(beat.getAttribute('data-wait')) || 250;
+        if (!typed) {
+          actions.push({ show: beat, wait: wait });
+          return;
+        }
+        var letters = Array.from(typed.textContent);
+        var done = document.createElement('span');
+        var rest = document.createElement('span');
+        rest.className = 'pd-rest';
+        rest.textContent = typed.textContent;
+        typed.textContent = '';
+        typed.appendChild(done);
+        typed.appendChild(rest);
+        actions.push({ show: beat, wait: 200 });
+        letters.forEach(function (letter, count) {
+          actions.push({ done: done, rest: rest, letters: letters, count: count + 1, wait: count + 1 < letters.length ? TYPE_MS : wait });
+        });
       });
+      return { element: demo, index: index, actions: actions, at: 0 };
     });
 
-    var at = 0;
-    function step() {
-      if (at >= actions.length) return;
-      var action = actions[at++];
+    // The windows that are on screen and have not played yet, in page order.
+    var waiting = [];
+    var playing = false;
+    var stopped = false;
+
+    function next() {
+      var demo = waiting.shift();
+      playing = Boolean(demo);
+      if (demo) setTimeout(function () { step(demo); }, 300);
+    }
+    function step(demo) {
+      if (stopped) return;
+      if (demo.at >= demo.actions.length) {
+        next();
+        return;
+      }
+      var action = demo.actions[demo.at++];
       if (action.show) action.show.setAttribute('data-shown', '');
       if (action.done) {
         action.done.textContent = action.letters.slice(0, action.count).join('');
         action.rest.textContent = action.letters.slice(action.count).join('');
       }
-      setTimeout(step, action.wait);
+      setTimeout(function () { step(demo); }, action.wait);
     }
+    // Shows everything at once and stops: for a visitor who turns reduced motion on while it plays.
     function finish() {
-      at = actions.length;
+      stopped = true;
+      observer.disconnect();
       row.removeAttribute('data-armed');
       row.querySelectorAll('.pd-rest').forEach(function (rest) {
         rest.previousSibling.textContent += rest.textContent;
@@ -57,12 +75,20 @@
     }
 
     row.setAttribute('data-armed', '');
+    // Each window is watched by itself, and counts as on screen once its top is a fifth of the way up:
+    // a share of the row, or of a window, can be more than a short screen holds.
     var observer = new IntersectionObserver(function (entries) {
-      if (!entries[entries.length - 1].isIntersecting) return;
-      observer.disconnect();
-      setTimeout(step, 300);
-    }, { threshold: 0.35 });
-    observer.observe(row);
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        demos.forEach(function (demo) {
+          if (demo.element === entry.target) waiting.push(demo);
+        });
+      });
+      waiting.sort(function (a, b) { return a.index - b.index; });
+      if (!playing) next();
+    }, { rootMargin: '0px 0px -20% 0px', threshold: 0 });
+    demos.forEach(function (demo) { observer.observe(demo.element); });
     if (reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) finish(); });
   });
 })();

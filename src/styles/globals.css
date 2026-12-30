@@ -920,6 +920,12 @@ pre, code {
     outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
   }
+  /* On the pale cyan wash the edge is under 3:1 in the dark theme, so there
+     too it takes the ring. */
+  .on-wash .btn-main:focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
   .btn-secondary:focus-visible,
   .btn-danger:focus-visible,
   .btn-signup:focus-visible,

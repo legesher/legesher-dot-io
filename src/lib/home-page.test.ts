@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
@@ -13,8 +13,8 @@ import { requestView, type CodeFieldView } from './products/request-view';
 import { showsRequests } from './products/types';
 
 // The home page's sections below the hero: their headings, their words, the three small windows of the Products
-// section and the script that plays them once. The words are the ones the home page was approved with; a change to
-// one is a change to the page's copy and is made here in the same commit.
+// section and the script that plays them once. The words are the page's copy; a change to one is made here in the
+// same commit.
 
 const root = join(import.meta.dirname, '..', '..');
 const built = join(root, '.vercel', 'output', 'static');
@@ -58,7 +58,9 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
     const from = main.indexOf(`aria-labelledby="${heading}"`);
     expect(from, `a section labelled by #${heading}`).toBeGreaterThan(-1);
     const start = main.lastIndexOf('<section', from);
-    return main.slice(start, main.indexOf('</section>', from) + '</section>'.length);
+    const body = main.slice(start, main.indexOf('</section>', from) + '</section>'.length);
+    expect(body, `the heading #${heading} inside the section it labels`).toContain(`<h2 id="${heading}"`);
+    return body;
   };
   const products = () => section('home-products-heading');
   const five = () => section('home-features-heading');
@@ -139,11 +141,37 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       const row = products();
       expect(row).toMatch(/<ul\b[^>]*\sdata-product-demos(?=[\s>])/);
       for (const attribute of ['data-armed', 'data-shown', 'hidden', 'inert', 'style']) expect(row, attribute).not.toMatch(new RegExp(`\\s${attribute}(?=[\\s=>])`));
-      // In the stylesheet a line is see-through only while the script has the row armed.
-      const css = read('src', 'components', 'Products.astro').split('<style')[1]!;
-      const hiding = [...css.matchAll(/([^{}]+)\{[^{}]*\bopacity:\s*0\b[^{}]*\}/g)].map((match) => match[1]!.trim());
+      // In the stylesheet a line is see-through or moved only while the script has the row armed,
+      // and only on a screen, so a printed page is whole.
+      const css = read('src', 'components', 'Products.astro').split('<style')[1]!.replace(/\/\*[\s\S]*?\*\//g, '');
+      const hides = /(?:^|[\s;])(?:opacity:\s*0(?![.\d])|visibility:\s*hidden|display:\s*none|transform:)/;
+      const hiding = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((match) => hides.test(match[2]!)).map((match) => match[1]!.trim());
       expect(hiding.length).toBeGreaterThan(0);
       for (const selector of hiding) expect(selector).toContain('[data-product-demos][data-armed]');
+      const screen = css.indexOf('@media screen {');
+      expect(screen).toBeGreaterThan(-1);
+      expect(css.slice(0, screen)).not.toContain('[data-armed]');
+      expect(css.slice(screen)).not.toMatch(/@media(?! screen \{)/);
+    });
+
+    it('takes under five seconds to bring in all three, so there is nothing to pause', () => {
+      const demos = PRODUCTS.map(({ demo }) => {
+        const body = windowOf(demo);
+        const beats = [...body.matchAll(/<\w+\b([^>]*\sdata-beat(?=[\s=>])[^>]*)>/g)];
+        return beats.map((beat, index) => {
+          const inside = body.slice(beat.index, beats[index + 1]?.index ?? body.length);
+          const typed = inside.match(/<span data-typed>([^<]*)<\/span>/)?.[1];
+          return { wait: beat[1]!.match(/\sdata-wait="(\d+)"/)?.[1], typed: typed === undefined ? undefined : words(typed) };
+        });
+      });
+      for (const beats of demos) expect(beats.length).toBeGreaterThan(0);
+      expect(demos.flat().filter(({ typed }) => typed !== undefined)).toHaveLength(1);
+      const page = standIn({ demos });
+      page.onScreen(0, 1, 2);
+      page.settle();
+      expect(demos.map((_, index) => page.shown(index))).toEqual(demos.map((beats) => beats.length));
+      expect(page.waited()).toBeLessThan(5000);
+      expect(page.waited()).toBeGreaterThan(1000);
     });
   });
 
@@ -156,7 +184,7 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       expect(texts(body, 'h3')).toEqual(FIVE.map(([title]) => title));
     });
 
-    it('say the approved words, one row each, with the way on for teachers under Education', () => {
+    it('say their words, one row each, with the way on for teachers under Education', () => {
       const rows = [...five().matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1]!);
       expect(rows).toHaveLength(FIVE.length);
       rows.forEach((row, index) => {
@@ -174,6 +202,8 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
     it('stands on the pale cyan wash, not on a dark band', () => {
       const tag = closing().slice(0, closing().indexOf('>') + 1);
       expect(tag).toMatch(/class="[^"]*\bbg-wash-cyan\b/);
+      // On this ground the main button's focus takes the ring (controls.test.ts).
+      expect(tag).toMatch(/class="[^"]*(?<![\w-])on-wash(?![\w-])/);
       expect(closing()).not.toMatch(/(?:^|[\s"])(?:on-band|[a-z]+-band(?:-[a-z-]+)?)(?=[\s"])/);
     });
 
@@ -194,20 +224,39 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
 // ------------------------------------------------------ the sign-up buttons
 
 // Two labels: Get Started in the header, on every page, and one label on a page's own button.
-const SIGN_UP_PAGES = ['', 'products/cli', 'products/api', 'products/mcp', 'pricing', 'features'];
+// These pages have a button of their own; any other built page that gains one is held to the label too.
+const OWN_SIGN_UP_PAGES = ['', 'products/cli', 'products/api', 'products/mcp', 'pricing', 'features'];
+/** Every built page, as its path under the site root ('' is the home page). */
+const builtPages = (dir = built): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return builtPages(join(dir, entry.name));
+    return entry.name === 'index.html' ? [relative(built, dir).split(sep).join('/')] : [];
+  });
 
 builtSuite('the sign-up buttons (needs npm run build)', () => {
-  it.each(SIGN_UP_PAGES)('/%s: the header says Get Started, and the page\'s own button says Start Building in Your Language', (path) => {
-    const html = stripHtmlComments(readFileSync(builtPage(path), 'utf-8'));
-    const buttons = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+  const pages = existsSync(built) ? builtPages() : [];
+  const buttons = (path: string) => {
+    const all = [...stripHtmlComments(readFileSync(builtPage(path), 'utf-8')).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
       .map((match) => ({ tag: match[1]!, text: words(match[2]!) }))
       .filter(({ tag }) => tag.includes(`href="${LINKS.appSignup}`) && /class="[^"]*(?<![\w-])btn(?![\w-])/.test(tag));
-    const header = buttons.filter(({ tag }) => /\bbtn-signup\b/.test(tag));
-    const own = buttons.filter(({ tag }) => !/\bbtn-signup\b/.test(tag));
-    expect(header.length, 'the header button').toBeGreaterThan(0);
-    expect(own.length, "the page's own button").toBeGreaterThan(0);
-    expect([...new Set(header.map(({ text }) => text))]).toEqual([HEADER_SIGN_UP]);
-    expect([...new Set(own.map(({ text }) => text))]).toEqual([SIGN_UP]);
+    return { header: all.filter(({ tag }) => /\bbtn-signup\b/.test(tag)), own: all.filter(({ tag }) => !/\bbtn-signup\b/.test(tag)) };
+  };
+
+  it('the header says Get Started on every built page', () => {
+    expect(pages).toEqual(expect.arrayContaining(OWN_SIGN_UP_PAGES));
+    for (const path of pages) {
+      const { header } = buttons(path);
+      expect(header.length, `/${path}: the header button`).toBeGreaterThan(0);
+      expect([...new Set(header.map(({ text }) => text))], `/${path}`).toEqual([HEADER_SIGN_UP]);
+    }
+  });
+
+  it.each(OWN_SIGN_UP_PAGES)("/%s has a sign-up button of its own", (path) => {
+    expect(buttons(path).own.length).toBeGreaterThan(0);
+  });
+
+  it("a page's own sign-up button says Start Building in Your Language, on every built page that has one", () => {
+    for (const path of pages) expect([...new Set(buttons(path).own.map(({ text }) => text))], `/${path}`).toEqual(buttons(path).own.length ? [SIGN_UP] : []);
   });
 
   it('the Legesher Bridge API page is described with the words of its headline', () => {
@@ -221,17 +270,14 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
 
 // --------------------------------------------------------- the play-once script
 
-/** A stand-in for the row and its lines, enough for public/scripts/product-demos.js to run against. */
-function standIn({ reduce = false, observer = true }: { reduce?: boolean; observer?: boolean } = {}) {
+type Beat = { wait?: string; typed?: string };
+// Two windows: a command that is typed with two lines of output, and two lines that come in whole.
+const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet_ar.py --lang ar' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
+
+/** A stand-in for the row, its windows and their lines, enough for public/scripts/product-demos.js to run against. */
+function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?: boolean; observer?: boolean; demos?: Beat[][] } = {}) {
   type Node = { className: string; textContent: string; children: Node[]; attributes: Map<string, string>; previousSibling?: Node };
   const node = (textContent = ''): Node => ({ className: '', textContent, children: [], attributes: new Map() });
-  const element = (self: Node, typed?: Node) => ({
-    self,
-    getAttribute: (name: string) => self.attributes.get(name) ?? null,
-    setAttribute: (name: string, value: string) => void self.attributes.set(name, value),
-    removeAttribute: (name: string) => void self.attributes.delete(name),
-    querySelector: (selector: string) => (selector === '[data-typed]' && typed ? typedElement(typed) : null),
-  });
   const typedElement = (self: Node) => ({
     get textContent() {
       return self.children.length ? self.children.map((child) => child.textContent).join('') : self.textContent;
@@ -245,85 +291,186 @@ function standIn({ reduce = false, observer = true }: { reduce?: boolean; observ
       self.children.push(child);
     },
   });
-  const typed = node('legesher run greet_ar.py --lang ar');
-  const beats = [node(), node(), node()];
-  beats[1]!.attributes.set('data-wait', '90');
+  const element = (self: Node, typed?: Node) => ({
+    self,
+    getAttribute: (name: string) => self.attributes.get(name) ?? null,
+    setAttribute: (name: string, value: string) => void self.attributes.set(name, value),
+    removeAttribute: (name: string) => void self.attributes.delete(name),
+    querySelector: (selector: string) => (selector === '[data-typed]' && typed ? typedElement(typed) : null),
+  });
+  const windows = demos.map((beats) =>
+    beats.map((beat) => {
+      const self = node();
+      if (beat.wait) self.attributes.set('data-wait', beat.wait);
+      return { self, typed: beat.typed === undefined ? undefined : node(beat.typed) };
+    }),
+  );
+  const demoElements = windows.map((beats) => ({
+    querySelectorAll: (selector: string) => (selector === '[data-beat]' ? beats.map(({ self, typed }) => element(self, typed)) : []),
+  }));
+  const typedNodes = windows.flat().flatMap(({ typed }) => (typed ? [typed] : []));
   const row = node();
-  const timers: (() => void)[] = [];
-  const observed: { callback: (entries: { isIntersecting: boolean }[]) => void; connected: boolean }[] = [];
   const rowElement = {
     ...element(row),
     querySelectorAll: (selector: string) => {
-      if (selector === '[data-beat]') return beats.map((beat, index) => element(beat, index === 0 ? typed : undefined));
-      if (selector === '.pd-rest') return typed.children.filter((child) => child.className === 'pd-rest');
+      if (selector === '[data-demo]') return demoElements;
+      if (selector === '.pd-rest') return typedNodes.flatMap((typed) => typed.children.filter((child) => child.className === 'pd-rest'));
       return [];
     },
   };
+  const timers: { run: () => void; delay: number }[] = [];
+  let waited = 0;
+  type Entry = { isIntersecting: boolean; target: unknown };
+  const watch = { made: 0, options: undefined as { rootMargin?: string; threshold?: number } | undefined, callback: (_: Entry[]) => {}, watching: new Set<unknown>() };
+  const media = { matches: reduce, listener: undefined as (() => void) | undefined, addEventListener: (_: string, listener: () => void) => void (media.listener = listener) };
   const context: Record<string, unknown> = {
     document: {
       querySelectorAll: (selector: string) => (selector === '[data-product-demos]' ? [rowElement] : []),
       createElement: () => node(),
     },
-    window: { matchMedia: () => ({ matches: reduce, addEventListener: () => {} }) },
-    setTimeout: (callback: () => void) => timers.push(callback),
-    Number,
-    Array,
+    window: { matchMedia: () => media },
+    setTimeout: (run: () => void, delay = 0) => timers.push({ run, delay }),
   };
   if (observer) {
     context.IntersectionObserver = class {
-      private entry: (typeof observed)[number];
-      constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
-        this.entry = { callback, connected: false };
-        observed.push(this.entry);
+      constructor(callback: (entries: Entry[]) => void, options?: { rootMargin?: string; threshold?: number }) {
+        watch.made += 1;
+        watch.callback = callback;
+        watch.options = options;
       }
-      observe() {
-        this.entry.connected = true;
+      observe(target: unknown) {
+        watch.watching.add(target);
+      }
+      unobserve(target: unknown) {
+        watch.watching.delete(target);
       }
       disconnect() {
-        this.entry.connected = false;
+        watch.watching.clear();
       }
     };
     (context.window as Record<string, unknown>).IntersectionObserver = context.IntersectionObserver;
   }
   runInNewContext(read('public', 'scripts', 'product-demos.js'), context);
-  const settle = () => {
-    for (let rounds = 0; timers.length && rounds < 1000; rounds += 1) timers.shift()!();
+  /** Runs one waiting timer, and says whether there was one. */
+  const tick = () => {
+    const timer = timers.shift();
+    if (!timer) return false;
+    waited += timer.delay;
+    timer.run();
+    return true;
   };
-  const shownBeats = () => beats.filter((beat) => beat.attributes.has('data-shown')).length;
-  const typedText = () => typed.children.filter((child) => child.className !== 'pd-rest').map((child) => child.textContent).join('') || (typed.children.length ? '' : typed.textContent);
-  return { row, typed, observed, timers, settle, shownBeats, typedText };
+  return {
+    row,
+    watch,
+    media,
+    timers,
+    tick,
+    settle: () => {
+      for (let rounds = 0; rounds < 10000 && tick(); rounds += 1);
+    },
+    /** How long everything played so far took, in milliseconds. */
+    waited: () => waited,
+    /** The browser reports these windows, in this order, as on screen. */
+    onScreen: (...indexes: number[]) => watch.callback(indexes.map((index) => ({ isIntersecting: true, target: demoElements[index] }))),
+    watched: () => demoElements.map((demo) => watch.watching.has(demo)),
+    /** How many of a window's lines have come in. */
+    shown: (index: number) => windows[index]!.filter(({ self }) => self.attributes.has('data-shown')).length,
+    /** What a reader sees of each typed command: the letters typed so far, or all of it where the script never split it. */
+    typedText: () => typedNodes.map((typed) => (typed.children.length ? typed.children.filter((child) => child.className !== 'pd-rest').map((child) => child.textContent).join('') : typed.textContent)),
+    /** What is still to be typed, held see-through. */
+    restText: () => typedNodes.map((typed) => typed.children.filter((child) => child.className === 'pd-rest').map((child) => child.textContent).join('')),
+  };
 }
+
+const COMMAND = SAMPLE[0]![0]!.typed!;
 
 describe('public/scripts/product-demos.js', () => {
   it('leaves the windows whole for a visitor who asks for reduced motion', () => {
     const page = standIn({ reduce: true });
     expect([...page.row.attributes.keys()]).toEqual([]);
-    expect(page.observed).toEqual([]);
-    expect(page.typedText()).toBe('legesher run greet_ar.py --lang ar');
+    expect(page.watch.made).toBe(0);
+    expect(page.typedText()).toEqual([COMMAND]);
+    expect(page.restText()).toEqual(['']);
   });
 
-  it('leaves the windows whole where the browser cannot tell it when the row is on screen', () => {
+  it('leaves the windows whole where the browser cannot tell it when a window is on screen', () => {
     const page = standIn({ observer: false });
     expect([...page.row.attributes.keys()]).toEqual([]);
-    expect(page.typedText()).toBe('legesher run greet_ar.py --lang ar');
+    expect(page.typedText()).toEqual([COMMAND]);
+    expect(page.restText()).toEqual(['']);
   });
 
-  it('waits for the row to be on screen, plays every line once to the end, and stops watching', () => {
+  // A share of the row, or of a window, can be more than a short screen holds, and then it would never
+  // count as on screen and its lines would stay see-through. So each window is watched by itself, and
+  // from its first pixel past a margin, not from a share of it.
+  it('watches each window by itself, from its edge and not from a share of it', () => {
     const page = standIn();
     expect(page.row.attributes.has('data-armed')).toBe(true);
-    expect(page.observed).toHaveLength(1);
-    expect(page.observed[0]!.connected).toBe(true);
+    expect(page.watch.made).toBe(1);
+    expect(page.watched()).toEqual([true, true]);
+    expect(page.watch.options?.threshold).toBe(0);
+    expect(page.watch.options?.rootMargin).toMatch(/^0px 0px -(?:[1-9]|[1-4]\d)% 0px$/);
+  });
+
+  it('plays a window the first time it is on screen, to the end, and never again', () => {
+    const page = standIn();
     // Off screen: nothing starts.
-    page.observed[0]!.callback([{ isIntersecting: false }]);
+    page.watch.callback([{ isIntersecting: false, target: undefined }]);
     page.settle();
-    expect(page.shownBeats()).toBe(0);
-    expect(page.typedText()).toBe('');
-    // On screen: it plays through, and it is not watching any more, so it cannot play twice.
-    page.observed[0]!.callback([{ isIntersecting: true }]);
-    expect(page.observed[0]!.connected).toBe(false);
+    expect([page.shown(0), page.shown(1)]).toEqual([0, 0]);
+    expect(page.typedText()).toEqual(['']);
+    // The first window is on screen: it plays through, it is not watched any more, and the second waits.
+    page.onScreen(0);
+    expect(page.watched()).toEqual([false, true]);
     page.settle();
-    expect(page.shownBeats()).toBe(3);
-    expect(page.typedText()).toBe('legesher run greet_ar.py --lang ar');
+    expect([page.shown(0), page.shown(1)]).toEqual([SAMPLE[0]!.length, 0]);
+    expect(page.typedText()).toEqual([COMMAND]);
+    expect(page.restText()).toEqual(['']);
+    // The second window, when its turn comes.
+    page.onScreen(1);
+    expect(page.watched()).toEqual([false, false]);
+    page.settle();
+    expect([page.shown(0), page.shown(1)]).toEqual([SAMPLE[0]!.length, SAMPLE[1]!.length]);
+    expect(page.timers).toEqual([]);
+  });
+
+  it('plays windows that are on screen together one after another, in page order', () => {
+    const page = standIn();
+    page.onScreen(1, 0);
+    let steps = 0;
+    while (page.shown(0) < SAMPLE[0]!.length || page.typedText()[0] !== COMMAND) {
+      expect(page.shown(1), 'the second window waits for the first').toBe(0);
+      expect(page.tick()).toBe(true);
+      expect((steps += 1)).toBeLessThan(1000);
+    }
+    page.settle();
+    expect(page.shown(1)).toBe(SAMPLE[1]!.length);
+    expect(page.timers).toEqual([]);
+  });
+
+  it.each([
+    ['before anything plays', 0],
+    ['while a window plays', 12],
+  ])('shows every line at once when reduced motion is turned on %s, and moves nothing after', (_, ticks) => {
+    const page = standIn();
+    page.onScreen(0);
+    for (let done = 0; done < ticks; done += 1) expect(page.tick()).toBe(true);
+    if (ticks) expect(page.typedText()[0]).not.toBe(COMMAND);
+    expect(page.media.listener).toBeTypeOf('function');
+    // A change that is not to reduced motion does nothing.
+    page.media.listener!();
+    expect(page.row.attributes.has('data-armed')).toBe(true);
+    page.media.matches = true;
+    page.media.listener!();
+    // The row is no longer armed, so no line is see-through, and the command is whole.
+    expect(page.row.attributes.has('data-armed')).toBe(false);
+    expect(page.typedText()).toEqual([COMMAND]);
+    expect(page.restText()).toEqual(['']);
+    expect(page.watched()).toEqual([false, false]);
+    const shown = [page.shown(0), page.shown(1)];
+    page.settle();
+    expect([page.shown(0), page.shown(1)]).toEqual(shown);
+    expect(page.typedText()).toEqual([COMMAND]);
     expect(page.timers).toEqual([]);
   });
 
