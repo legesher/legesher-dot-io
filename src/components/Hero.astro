@@ -18,19 +18,30 @@ import '@/styles/globals.css';
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground">
           Write code in your native language, collaborate globally, and make programming truly universal.
-          Our AI-native, open source developer solutions bridge language gaps, rewriting who gets to write the future.
+          Our open source developer solutions bridge language gaps, rewriting who gets to write the future.
         </p>
-        <!-- The hero's one button, the main action in the brand cyan, to
-             sign-up. On a phone part of the hero's cyan gradient sits behind
-             it, where its deep cyan focus edge is under 3:1, so it also draws
-             a ring in its text colour. -->
-        <div>
+        <!-- The main action in the brand cyan, to sign-up, then GitHub in the
+             white outlined variant. On a phone part of the hero's cyan
+             gradient sits behind the main button, where its deep cyan focus
+             edge is under 3:1, so it also draws a ring in its text colour.
+             flex-wrap: the labels stay on one line, so on a phone the second
+             button wraps under the first (src/lib/button-rows.test.ts). -->
+        <div class="flex flex-wrap gap-4">
           <ButtonLink
             href={LINKS.appSignup}
             size="lg"
             class="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
           >
             Start Building in Your Language
+          </ButtonLink>
+          <ButtonLink
+            href={LINKS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            size="lg"
+          >
+            View on GitHub
           </ButtonLink>
         </div>
         <div class="pt-6">
@@ -64,28 +75,9 @@ import '@/styles/globals.css';
         <span class="block text-center">+ build the future.</span>
       </h1>
       <p class="mt-6 text-center text-lg text-muted-foreground">
-        We create access for developers worldwide to code in context with their native language.
-        Through native-language collaboration tools, we're empowering the next generation of global innovators to think, create, and solve problems in the language of their ideas, not be confined by the language of existing software.
+        Legesher is the localization layer for code.<br />
+        We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
       </p>
-      <!-- flex-wrap: the two buttons keep their labels on one line, so on a
-           phone they are wider together than this row. Without it they ran
-           past the screen's edge and the page scrolled sideways from 320 to
-           377px; with it the second button wraps under the first
-           (src/lib/button-rows.test.ts). -->
-      <div class="mt-8 flex flex-wrap justify-center gap-4">
-        <ButtonLink href="#newsletter" variant="default" size="lg">
-          Join our Newsletter
-        </ButtonLink>
-        <ButtonLink
-          href={LINKS.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          variant="secondary"
-          size="lg"
-        >
-          View on GitHub
-        </ButtonLink>
-      </div>
     </div>
   </div>
 </div>

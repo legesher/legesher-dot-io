@@ -83,6 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Home page copy and buttons.** The hero has View on GitHub beside "Start Building in Your
+  Language". The "Code in [language]" block has a new paragraph and no buttons. A products section,
+  "Legesher, however you work", links the CLI, Bridge API and MCP server pages. The "Bridging
+  Language Barriers" heading and paragraph are gone, the five cards under it are shorter, and
+  Education links to `/for/education`. A closing section before the newsletter repeats the main
+  button and links `/pricing`. The newsletter box has a new title and paragraph.
 - **The home page's window shows one file, localized to the last word, and the command that runs it.**
   `team.py` is a short Python program with `self`, an exception of its own and numbers. It opens in
   English, then its words turn into Spanish, Hindi, Arabic (right to left), Chinese, Telugu and
