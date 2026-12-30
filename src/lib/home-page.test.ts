@@ -148,6 +148,10 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       const hiding = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((match) => hides.test(match[2]!)).map((match) => match[1]!.trim());
       expect(hiding.length).toBeGreaterThan(0);
       for (const selector of hiding) expect(selector).toContain('[data-product-demos][data-armed]');
+      // A line fades only once it has come in, so arming the row hides the others at once and fades none out.
+      const fading = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((match) => /(?:^|[\s;])transition\b/.test(match[2]!)).map((match) => match[1]!.trim());
+      expect(fading.length).toBeGreaterThan(0);
+      for (const selector of fading) expect(selector).toContain('[data-shown]');
       const screen = css.indexOf('@media screen {');
       expect(screen).toBeGreaterThan(-1);
       let depth = 0;
