@@ -149,6 +149,14 @@
   --win-chip: 255 255 255;
   --win-edge: 209 213 219;
   --win-edge-soft: 209 213 219;
+  /* The shadow under a window, and the middle and the far corner of the
+     wash a window stands on. Light keeps the brand navy shadow and the pale
+     cyan and coral washes; dark takes the plain black shade, the deeper cyan
+     step and the brand coral, so the window reads against its ground and the
+     corner reads as coral. */
+  --win-shade: 24 39 75;
+  --win-ground: 232 246 253;
+  --win-ground-end: 250 189 179;
   --win-deep: 246 246 246;
   --win-panel: 250 250 250;
   --win-ink: 23 23 23;
@@ -284,16 +292,19 @@
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
     --win: 30 30 30;
-    --win-bar: 37 37 38;
+    --win-bar: 38 38 38;
     --win-chip: 45 45 45;
-    --win-edge: 31 41 55;
-    --win-edge-soft: 55 65 81;
+    --win-edge: 74 74 74;
+    --win-edge-soft: 74 74 74;
+    --win-shade: 0 0 0;
+    --win-ground: 47 101 119;
+    --win-ground-end: 236 103 86;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;
-    --win-code: 229 231 235;
-    --win-muted: 156 163 175;
-    --win-dim: 107 114 128;
+    --win-code: 229 229 229;
+    --win-muted: 163 163 163;
+    --win-dim: 115 115 115;
     --win-dot: 92 92 92;
     --win-accent: 246 241 111;
     --win-ok: 52 211 153;
@@ -411,16 +422,19 @@
     --knob-edge: 0 0 0;
     --lead-band: 20 20 20;
     --win: 30 30 30;
-    --win-bar: 37 37 38;
+    --win-bar: 38 38 38;
     --win-chip: 45 45 45;
-    --win-edge: 31 41 55;
-    --win-edge-soft: 55 65 81;
+    --win-edge: 74 74 74;
+    --win-edge-soft: 74 74 74;
+    --win-shade: 0 0 0;
+    --win-ground: 47 101 119;
+    --win-ground-end: 236 103 86;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;
-    --win-code: 229 231 235;
-    --win-muted: 156 163 175;
-    --win-dim: 107 114 128;
+    --win-code: 229 229 229;
+    --win-muted: 163 163 163;
+    --win-dim: 115 115 115;
     --win-dot: 92 92 92;
     --win-accent: 246 241 111;
     --win-ok: 52 211 153;

@@ -107,6 +107,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows while it works, on success and on failure now have a colour each, and the message is a
   polite live region, so a screen reader says each one. `--newsletter-band` is
   gone. `src/lib/footer-newsletter.test.ts` holds the built pages to one form each.
+- **Dark mode has no navy.** In dark, a demo window's frame, inner lines, title bar and three text
+  greys are plain greys the page already uses (`74 74 74`, `38 38 38`, `229 229 229`,
+  `163 163 163`, `115 115 115`) where they were blue-tinted, and the shadow under a window is
+  black. The shadow under a window, and the middle and the far corner of the wash it stands on,
+  are three themed tokens, `--win-shade`, `--win-ground` and `--win-ground-end`: Light keeps the
+  navy shadow and the pale cyan and coral washes, and Dark takes black, the deeper cyan step and
+  the brand coral (`236 103 86`), so a window reads against its ground and the corner of the wash
+  reads as coral. The assistant window takes the window edge in dark. Light is unchanged.
+  `src/styles/dark-neutrals.test.ts` reads the dark tokens and fails on a blue-tinted one, a tinted
+  grey, a navy shade in a template, a wash that leaves the themed tokens, or a corner that leaves
+  the brand coral's hue (CORE-3455)
 - **Home page hero and pricing card labels.** The hero paragraph ends "rewriting who gets to build
   the digital future." and the hero has one button, "Start Building in Your Language"; View on
   GitHub is gone from it. Its small line reads "Code in any of our 56 supported languages today!",
