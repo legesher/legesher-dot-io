@@ -235,7 +235,9 @@ describe('the templates that draw a demo window', () => {
       'src/components/CodeEditor.astro: .editor .win-code { font-size: max(11px, calc((100cqi - 24px) / 21)); }',
       'src/components/Products.astro: .pd-code.win-code { font-size: 13px; line-height: 21px; }',
       'src/components/Products.astro: .pd-code.win-code { font-size: 12px; line-height: 20px; }',
+      'src/components/Products.astro: .pd-code.win-code { font-size: 11px; line-height: 19px; }',
     ]);
+    expect(templates.get('src/components/Products.astro')).toMatch(/@media \(max-width: 374px\) \{\s*\.pd-code\.win-code \{\s*font-size: 11px;/);
     expect(templates.get('src/components/Products.astro')).toMatch(/@media \(max-width: 639px\) \{\s*\.pd-code\.win-code \{\s*font-size: 12px;/);
   });
 });

@@ -9,15 +9,31 @@
 export const VERSION = '0.31.1';
 export const PYTHON = '3.12';
 
-const GREET = `def greet(names):
+// greet.py in English. The page never shows this version: the hero's file is
+// this program as a person who writes in Spanish has it, with the CLI's own
+// Spanish words for its keywords and built-ins (`legesher translate`, run for
+// real) and the author's own names and text from GREET_WORDS.
+// It is short so the window holds it on a phone: from 364px wide every line
+// is whole. Narrower, the print line and the command that runs the file take
+// two lines, and below 356px the call does too.
+export const GREET = `def greet(names):
     for name in names:
-        if len(name) > 3:
-            print("Hello,", name)
-        else:
-            print(name)
+        print("Hello,", name)
 
 greet(["Amina", "Li", "Ravi"])
 `;
+
+// The author's own words in greet.py, by language: each English name or text
+// and what replaces it, as whole words. Drafted for this page, not reviewed
+// by native speakers. The people greeted keep their names.
+export const GREET_WORDS = {
+  es: [
+    ['greet', 'saludar'],
+    ['names', 'nombres'],
+    ['name', 'nombre'],
+    ['Hello,', 'Hola,'],
+  ],
+};
 
 // The example program, in English. Every language's average.py is this file
 // written in that language: the CLI's own words for its keywords and
@@ -33,8 +49,10 @@ print("Average:", average([]))
 // The file's name in every language: the window shows one file, average.py.
 export const FILE_NAME = 'average.py';
 
-// The language the file window opens in.
-export const FILE_LANGUAGE = 'ar';
+// The language the file window opens in: the one the terminals translate
+// into and run, so the page reads as one walk through. The window's menu
+// still holds every language, each in its own direction.
+export const FILE_LANGUAGE = 'es';
 
 // What a person writing in each language would call the function, its
 // argument and the label it prints. Drafted for this page, not reviewed by
@@ -111,8 +129,30 @@ const ACCESS = 'def is_admin(user):\n    if user.role == "user\u202e \u2066":  #
 
 const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n';
 
+// odd.py, the file the home page's CLI card translates. `legesher translate`
+// changes keywords and built-in names and leaves an author's own names and
+// text as written, so this file has none: every word in it is one the CLI
+// translates, and each line it prints differs from the line it was given.
+// The file name is short so the command fits the card on one line on a phone.
+export const ODD = `for n in range(1, 6):
+    if n % 2 == 1:
+        print(n)
+`;
+
+// A terminal window draws every line left to right, as the CLI prints it, so
+// a session shows only languages written left to right: a right-to-left
+// language would read out of order there (src/lib/products.test.ts holds the
+// recording to that). The file window sets each language in its own direction.
+//
+// A file is named as its author would name it, never after its language
+// (greet.py, not a name with a language code on its end): a session shows a
+// file written in a language and runs it with --lang, and where it has two
+// languages each has its own folder (src/lib/file-names.test.ts).
+//
 // Each session: files written before it starts (not shown; `{ language }` is
-// average.py written in that language), setup commands run before it starts
+// average.py written in that language, and `{ source, language, words }` is
+// `source` with the CLI's words for that language and the author's own words
+// from `words`), setup commands run before it starts
 // (not shown), then the steps the page types out. Each step names the exit
 // status it must end with and a piece of text its output must contain; the
 // script stops instead of recording a run that does not show what its step
@@ -124,12 +164,11 @@ const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n'
 // highlighted; an 'error' line is drawn in red.
 export const SESSIONS = {
   hero: {
-    label: 'Translating greet.py into Arabic, printing the Arabic file, then running it',
-    files: { 'greet.py': GREET },
+    label: 'Printing greet.py, a program written in Spanish, then running it: it greets in Spanish',
+    files: { 'greet.py': { source: GREET, language: 'es', words: GREET_WORDS.es } },
     steps: [
-      { command: 'legesher translate greet.py --to ar --output greet_ar.py', exit: 0 },
-      { command: 'cat greet_ar.py', exit: 0 },
-      { command: 'legesher run greet_ar.py --lang ar', exit: 0, includes: 'Hello, Amina' },
+      { command: 'cat greet.py', exit: 0, includes: 'definir saludar(nombres):' },
+      { command: 'legesher run greet.py --lang es', exit: 0, includes: 'Hola, Amina' },
     ],
   },
   setup: {
@@ -147,24 +186,34 @@ export const SESSIONS = {
     ],
   },
   run: {
-    label: 'Running average.py written in Arabic, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language',
-    files: { 'ar/average.py': { language: 'ar' }, 'hi/average.py': { language: 'hi' } },
+    label: 'Running average.py written in Spanish, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language',
+    files: { 'es/average.py': { language: 'es' }, 'hi/average.py': { language: 'hi' } },
     steps: [
       {
-        command: 'legesher run ar/average.py --lang ar',
+        command: 'legesher run es/average.py --lang es',
         exit: 1,
-        includes: `المتوسط: ${RESULT}`,
-        mark: { tone: 'error', from: /^التتبع/ },
+        includes: `Promedio: ${RESULT}`,
+        mark: { tone: 'error', from: /^Rastreo/ },
       },
       {
         command: 'legesher run hi/average.py --lang hi',
         exit: 1,
         includes: `औसत: ${RESULT}`,
-        mark: { tone: 'error', from: /^Traceback/ },
+        mark: { tone: 'error', from: /^ट्रेसबैक/ },
       },
     ],
   },
+  // The home page's card, not the CLI page: one command, printed to the
+  // terminal, with no second file written.
+  card: {
+    label: 'legesher translate printing odd.py with its keywords and built-in names in Spanish',
+    files: { 'odd.py': ODD },
+    steps: [{ command: 'legesher translate odd.py --to es', exit: 0, includes: 'por n en rango(1, 6):' }],
+  },
 };
+
+/** The session the home page's card shows; the CLI page shows the others. */
+export const CARD_SESSION = 'card';
 
 /** The indices of the output lines a step's `mark` picks. */
 export function markedLines(output, mark) {

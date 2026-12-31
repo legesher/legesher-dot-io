@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
+import { stripTags } from './html-text';
 import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
 import { SYNTAX_CLASSES, highlightLike } from './products/highlight';
@@ -29,7 +30,7 @@ type Spec = {
   FILE_LANGUAGE: string;
   NAMES: Record<string, [string, string, string]>;
   RESULT: string;
-  SESSIONS: Record<string, { label: string; steps: { command: string; exit: number; mark?: Mark }[] }>;
+  SESSIONS: Record<string, { label: string; files?: Record<string, string | { language: string; source?: string; words?: [string, string][] }>; steps: { command: string; exit: number; mark?: Mark }[] }>;
   markedLines: (output: string, mark?: Mark) => number[];
 };
 
@@ -51,6 +52,11 @@ const usedSessions = (product: TerminalPage) => [product.hero.session, ...termin
 const usedKinds = (product: TerminalPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 
+// A letter of a script written right to left: Hebrew, Arabic, Syriac, Thaana,
+// N'Ko and the rest of U+0590 to U+08FF, their presentation forms, and the
+// right-to-left blocks beyond the first plane.
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+
 const decode = (text: string) =>
   text
     .replace(/&lt;/g, '<')
@@ -70,8 +76,11 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
   const { sessions, recorded, file } = product.recording;
   const spec = SPECS[product.slug];
 
-  it('shows only recorded sessions, and every recorded session', () => {
-    const used = usedSessions(product);
+  // The page shows every session but one: the home page's card has its own, so a change to the card
+  // never changes the page.
+  it('shows only recorded sessions, and every recorded session, the home page\'s card taking one of its own', () => {
+    expect(usedSessions(product), 'the card\'s session is not on the page').not.toContain(product.card.session);
+    const used = [...usedSessions(product), product.card.session];
     for (const id of used) expect(Object.keys(sessions), `session "${id}" is recorded`).toContain(id);
     expect(new Set(used).size, 'no session is shown twice').toBe(used.length);
     expect(Object.keys(sessions).sort()).toEqual([...used].sort());
@@ -131,6 +140,62 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
     for (const [code, version] of Object.entries(file?.languages ?? {})) expect(version.text, `the ${code} file`).not.toMatch(traces);
   });
 
+  // A terminal window draws every line left to right, as the CLI prints it,
+  // so a right-to-left language would read out of order in one. The file
+  // window sets each version in its own direction and is where those show.
+  it('shows only left-to-right writing in a terminal', () => {
+    for (const [id, session] of Object.entries(sessions)) {
+      for (const step of session.steps) {
+        expect(step.command, `${id}: the command "${step.command}"`).not.toMatch(RIGHT_TO_LEFT);
+        expect(step.output, `${id}: what "${step.command}" printed`).not.toMatch(RIGHT_TO_LEFT);
+      }
+    }
+    // The check can see such writing: the recorded files of the right-to-left packs are full of it.
+    const rtl = PACK_LANGUAGES.filter((language) => language.dir === 'rtl').map((language) => language.code);
+    expect(rtl.length, 'there are right-to-left Language Packs').toBeGreaterThan(0);
+    for (const code of rtl) expect(file?.languages[code]?.text ?? '', `the ${code} file`).toMatch(RIGHT_TO_LEFT);
+  });
+
+  // A session can start with a file of its own, written in a language: the page prints it, and it must read
+  // as its author wrote it, their own names and text included, not as the English it was drafted from.
+  it('prints a file written in a language with its author\'s own words, not the English ones', () => {
+    const whole = (word: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_])`, 'u');
+    const own = Object.entries(spec.SESSIONS).flatMap(([id, session]) =>
+      Object.entries(session.files ?? {}).flatMap(([name, content]) => (typeof content !== 'string' && content.words ? [{ id, name, words: content.words }] : [])),
+    );
+    for (const { id, name, words } of own) {
+      const printed = sessions[id]?.steps.find((step) => step.command === `cat ${name}`)?.output;
+      expect(printed, `${id}: the session prints ${name}`).toBeTruthy();
+      for (const [english, written] of words) {
+        expect(printed, `${id}: ${name} has "${written}"`).toMatch(whole(written));
+        expect(printed, `${id}: ${name} still has the English "${english}"`).not.toMatch(whole(english));
+      }
+    }
+    if (product.slug === 'cli') expect(own.map((file) => file.id), 'the hero shows a file written in a language').toContain(product.hero.session);
+  });
+
+  // The home page's card: `legesher translate` changes keywords and built-in names and leaves an author's
+  // own names and text as written, so the card's file has none. Every line it prints must differ from the
+  // line it was given, or English would show in the file the card says is in another language.
+  it('gives the home page\'s card one translate command, printed to the terminal, with no line left as it was given', () => {
+    const card = sessions[product.card.session]!;
+    const files = Object.entries(spec.SESSIONS[product.card.session]?.files ?? {});
+    expect(files, 'one file').toHaveLength(1);
+    const [name, source] = files[0]!;
+    if (typeof source !== 'string') throw new Error(`${name} is not a file given as written`);
+    expect(card.steps, 'one command').toHaveLength(1);
+    const { command, output } = card.steps[0]!;
+    expect(command).toMatch(new RegExp(`^legesher translate ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} --to [a-z-]+$`));
+    const given = source.split('\n').filter((line) => line.trim());
+    const printed = output.split('\n').filter((line) => line.trim());
+    expect(printed.length, 'a line printed for each line given').toBe(given.length);
+    expect(printed.length, 'three or four lines, so the window fits the card').toBeGreaterThanOrEqual(3);
+    expect(printed.length, 'three or four lines, so the window fits the card').toBeLessThanOrEqual(4);
+    given.forEach((line, at) => expect(printed[at], `line ${at + 1} of ${name} is printed as it was given`).not.toBe(line));
+    // Nothing of the English file is left: each word it had is gone from the printed file.
+    for (const word of new Set(source.match(/[A-Za-z_]{2,}/g))) expect(output, `${name} still has "${word}"`).not.toMatch(new RegExp(`\\b${word}\\b`));
+  });
+
   it('installs over https from the published installer', () => {
     expect(product.install.command).toMatch(/^curl -LsSf https:\/\/raw\.githubusercontent\.com\/legesher\/legesher\/main\/install\/install\.sh \| sh$/);
   });
@@ -148,6 +213,12 @@ describe.each(TERMINAL_PAGES.filter((product) => product.recording.file).map((pr
     it('is the file the spec names, opening in the spec\'s language', () => {
       expect(file.name).toBe(spec.FILE_NAME);
       expect(file.language).toBe(spec.FILE_LANGUAGE);
+    });
+
+    // The page reads as one walk through: the file a visitor sees first is one a terminal on the page runs.
+    it('opens in a language one of the page\'s terminals runs', () => {
+      const commands = Object.values(product.recording.sessions).flatMap((session) => session.steps.map((step) => step.command));
+      expect(commands.filter((command) => command.split(' ').includes(file.language) && command.startsWith('legesher run '))).not.toEqual([]);
     });
 
     it('is written in every language with a Language Pack, and no other', () => {
@@ -231,8 +302,9 @@ const SCRIPT_SAMPLES: Record<string, { where: string; text: string; what: string
     { where: 'file:hi', text: '[९०, ८५, ७७]', what: 'Devanagari digits' },
     { where: 'file:hi', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
     { where: 'file:si', text: 'අර්ථදක්වන්න', what: 'Sinhala with virama' },
-    { where: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
+    { where: 'run', text: 'división por cero', what: 'the Spanish error message' },
     { where: 'run', text: 'शून्यविभाजनत्रुटि', what: 'the Hindi exception name' },
+    { where: 'run', text: 'शून्य से भाग', what: 'the Hindi error message (Devanagari with vowel signs)' },
   ],
 };
 
@@ -308,8 +380,9 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(classes, `output line ${line + 1} is drawn in the ${tone} colour`).toEqual(expect.arrayContaining(TONE_CLASSES[tone].split(' ')));
       });
 
-      const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?data-typed[^>]*>([\s\S]*?)<\/span>/g)];
-      expect(commands.map((match) => decode(match[2])), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
+      // A command is set out in pieces, an element for each argument (command-pieces.test.ts holds them): its text is the command.
+      const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?<span data-typed[^>]*>((?:<span class="win-arg"[^>]*>[^<]*<\/span>|[^<])*)<\/span>/g)];
+      expect(commands.map((match) => decode(stripTags(match[2]))), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
 
       expect(figure, 'each window has its pause button').toMatch(/<button\b[^>]*aria-label="Pause the animation: [^"]+"[^>]*data-replay-toggle/);
 

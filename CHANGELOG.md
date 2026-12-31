@@ -83,6 +83,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **CLI terminals in Spanish, a home CLI card that translates a file, and a shared closing.** The
+  first terminal on `/products/cli` prints `greet.py`, written in Spanish, then runs it with
+  `legesher run greet.py --lang es`; the page's terminals show Spanish and Hindi, since a terminal
+  draws every line left to right, and the file window opens in Spanish with all 56 languages in its
+  menu. The home page's CLI card shows `legesher translate odd.py --to es` and the file it prints,
+  from a recorded session of its own. No file is named after its language, on a page or in a
+  recording; `src/lib/file-names.test.ts` holds that. A command in these windows wraps only between
+  whole arguments, a flag staying with its value, and keeps its line breaks while it is typed: the
+  letters still to come hold their place, unseen (`src/lib/command-pieces.test.ts`). In dark, the
+  copy button beside a command on the three product pages has no edge, face or shadow at rest, a
+  soft face under the pointer and the same focus ring. `/products/cli` closes with the section to
+  sign up that closes `/features`, in place of its own card: the "Read the docs" button and the
+  sentence that the CLI is open source, free and works without an account are no longer on the
+  page. Below 375px wide the home page's product cards set their code at 11px with less padding.
 - **Closing section and newsletter sign-up.** The home page's closing section is a charcoal band of
   keyboard keys, dark in both themes, with its line at the start and the button at the end, and no
   "See plans" link. The newsletter sign-up is a card at the top of the shared footer, so it is on

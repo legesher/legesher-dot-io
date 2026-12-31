@@ -691,6 +691,13 @@ pre, code {
   * + .win-cmd {
     margin-top: 16px;
   }
+  /* One argument of a command, or a flag with its value (src/lib/products/command-pieces.ts): it stays on
+     one line, so a command wraps only at the spaces between arguments and never inside `--to es`. An
+     argument wider than the window still wraps inside itself. */
+  .win-arg {
+    display: inline-block;
+    max-width: 100%;
+  }
 
   /* A window whose code changes language as you watch (public/scripts/code-morph.js): the versions stack in one
      place, so the window keeps the size of the largest and never moves, and the one with data-on shows. A version
@@ -929,6 +936,52 @@ pre, code {
   .btn-link:focus-visible {
     outline: 2px solid rgb(var(--ring));
     outline-offset: 2px;
+  }
+
+  /* The copy button beside a command on the product pages (.btn-copy, on a
+     secondary icon button). In dark its near-white edge was the loudest line
+     in the command's box, so there it has no edge, face, top light or shadow:
+     the icon alone at rest, a soft face under the pointer with no lift, and a
+     slightly stronger one, sunk 1px, pressed. Keyboard focus keeps the secondary
+     button's ring, and the edge is transparent, not absent, so forced colours
+     still draw one. Light is unchanged. The same rule as the colour tokens:
+     the device's dark unless Light is pinned, or a pinned Dark; the two
+     blocks are the same declarations (src/styles/controls.test.ts). */
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .btn-copy {
+      border-color: transparent;
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+    }
+    :root:not([data-theme='light']) .btn-copy:not(:disabled, [aria-disabled='true']):hover {
+      background-color: rgb(var(--secondary-foreground) / 0.12);
+      transform: none;
+      box-shadow: none;
+    }
+    :root:not([data-theme='light']) .btn-copy:not(:disabled, [aria-disabled='true']):active {
+      background-color: rgb(var(--secondary-foreground) / 0.18);
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+  }
+  @media screen {
+    :root[data-theme='dark'] .btn-copy {
+      border-color: transparent;
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+    }
+    :root[data-theme='dark'] .btn-copy:not(:disabled, [aria-disabled='true']):hover {
+      background-color: rgb(var(--secondary-foreground) / 0.12);
+      transform: none;
+      box-shadow: none;
+    }
+    :root[data-theme='dark'] .btn-copy:not(:disabled, [aria-disabled='true']):active {
+      background-color: rgb(var(--secondary-foreground) / 0.18);
+      transform: translateY(1px);
+      box-shadow: none;
+    }
   }
 
   .btn:disabled,

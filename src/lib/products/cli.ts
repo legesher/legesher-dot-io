@@ -1,7 +1,7 @@
 // The words on /products/cli. The terminals replay cli-sessions.json, which
 // scripts/record-cli-sessions.mjs writes by running the published CLI; rerun
-// it (npm run record:cli) at each CLI release.
-import { LINKS } from '../links';
+// it (npm run record:cli) at each CLI release. The page has no closing card of
+// its own: it closes with the section to sign up that closes /features.
 import { NATURAL_LANGUAGE_COUNT } from '../pricing';
 import recording from './cli-sessions.json';
 import type { ProductPage, Recording } from './types';
@@ -33,6 +33,7 @@ export const CLI: ProductPage = {
     other: { label: 'Other ways to install, from PyPI', href: CLI_PYPI },
   },
   hero: { session: 'hero', window: 'greet.py' },
+  card: { session: 'card' },
   stepsHeading: 'Set it up, write in your language, run it.',
   steps: [
     {
@@ -48,16 +49,10 @@ export const CLI: ProductPage = {
     },
     {
       title: 'Run it',
-      text: "`legesher run` runs your file as you wrote it, digits included. Here, the Arabic and the Hindi versions print the same result and stop at the same error, named in each file's language.",
+      text: "`legesher run` runs your file as you wrote it, digits included. Here, the Spanish and the Hindi versions print the same result and stop at the same error, named in each file's language.",
       session: 'run',
       window: 'average.py',
     },
   ],
-  handoff: {
-    heading: 'Start in your language',
-    text: 'The CLI is open source, free, and works without an account. Create an account when you want the Legesher Bridge API and the rest of your plan.',
-    learn: { label: 'Read the docs', href: LINKS.docs },
-    start: { label: 'Start Building in Your Language', href: LINKS.appSignup },
-  },
   recording: recording as Recording,
 };
