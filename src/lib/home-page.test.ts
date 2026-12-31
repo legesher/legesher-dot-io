@@ -685,7 +685,7 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
 
 type Beat = { wait?: string; typed?: string };
 // Two windows: a command that is typed with two lines of output, and two lines that come in whole.
-const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet_ar.py --lang ar' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
+const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet_es.py --lang es' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
 
 /** A stand-in for the row, its windows and their lines, enough for public/scripts/product-demos.js to run against. */
 function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?: boolean; observer?: boolean; demos?: Beat[][] } = {}) {

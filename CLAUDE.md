@@ -13,7 +13,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   beside the list of what the plan localizes, then the error the CLI printed beside its list; renders
   `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
   line that renders `src/components/product/ProductPage.astro` with its content file,
-  `src/lib/products/cli.ts` or `src/lib/products/api.ts`), `products/mcp.astro`
+  `src/lib/products/cli.ts` or `src/lib/products/api.ts`; a product with no `handoff` in its content
+  file, today the CLI, closes with `StartInYourLanguage`, the section that closes `/features`), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
   `src/components/product/ConversationWindow.astro`, what building in your own language changes (each
   example in `src/components/product/ExampleWindow.astro`, the code window or the terminal of the other
@@ -42,6 +43,11 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
   `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
   hero, one Python file and under it the command that runs it, in one language after another),
+  `StartInYourLanguage` (the section to sign up that closes `/features` and `/products/cli`: its
+  words, the main action, and the features page's window whose words change from language to
+  language; it brings `FeaturesStyles` and `code-morph.js` with it, so a page mounts it once and adds
+  nothing; `src/lib/start-in-your-language.test.ts` holds its words to that one file and its markup
+  to the same on every built page that has it),
   `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
@@ -106,10 +112,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   state engine for its language, plan and English switches, the pop-ups, and the lists that open one item at
   a time as the block scrolls), and `code-morph.js` (a still window whose words change from language to
   language, with a pause button in its title bar and no movement under reduced motion: the home page's
-  window and the picture that closes the features page. Every version has the same pieces on the same
+  window and the picture in `StartInYourLanguage`, which closes the features page and `/products/cli`. Every version has the same pieces on the same
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
-  it still, and what moves, and checks both built pages). `product-demos.js` plays the three small
+  it still, and what moves, and checks the three built pages). `product-demos.js` plays the three small
   windows in the home page's products section once, each when it comes on screen; without it, or
   under reduced motion, every line is already there.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
@@ -247,7 +253,9 @@ Facts behind those commands:
   dark text in light, dark and on a band, coral only on Delete and the header's Get Started
   (`.btn-signup`, dark action text at 4.5:1 or more), Login as an outline, the main button's focus (its deep
   cyan edge, a transparent outline for forced colours, and the ring on a dark band and on the pale
-  cyan wash, `.on-wash`), and the
+  cyan wash, `.on-wash`), the copy button beside a command (`.btn-copy` on a secondary icon button:
+  in dark no edge, face, top light or shadow, a soft face under the pointer, the secondary focus
+  ring kept, light unchanged, and every `data-copy` button on a built page carrying it), and the
   reduced-motion, reduced-transparency, no-blur and more-contrast fallbacks. On every built page
   each `<button>`, `<select>` and visible `<input>` must carry a control class or sit in its named
   ledger, no control may carry a `rounded*` utility, and a button that paints its own face over a
@@ -318,7 +326,12 @@ Facts behind those commands:
   CLI release, change `VERSION` there, then rerun the recorder. When a pack ships, add its row to
   `NAMES` first: the recorder stops when a pack in `pack-samples.json` has none. Each language's file
   takes its keywords from `legesher translate` and its digits from the CLI's language registry, and
-  must run to the same result and pass `legesher guard`. Never edit the JSON by hand:
+  must run to the same result and pass `legesher guard`. A terminal draws every line left to right,
+  as the CLI prints it, so the sessions translate into and run languages written left to right
+  (Spanish and Hindi today) and the file window, which sets each version in its own direction, opens
+  in one of them (`FILE_LANGUAGE`); `src/lib/products.test.ts` fails on a right-to-left letter in a
+  session. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
+  newest packs print: read the diff before it is committed. Never edit the JSON by hand:
   `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
   differ from the spec, a language's file lacks its names, label or result, the version differs, or a
   throwaway path shows; edited output, keywords and digits are caught only by recording again. The recorder stops instead of recording a step whose exit status or

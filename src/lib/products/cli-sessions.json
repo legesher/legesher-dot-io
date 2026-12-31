@@ -3,12 +3,12 @@
     "cli": "legesher 0.31.1",
     "python": "3.12.13",
     "platform": "macOS",
-    "date": "2026-12-17",
+    "date": "2026-12-31",
     "script": "scripts/record-cli-sessions.mjs"
   },
   "file": {
     "name": "average.py",
-    "language": "ar",
+    "language": "es",
     "languages": {
       "en": {
         "text": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(\"Average:\", average([90, 85, 77]))\nprint(\"Average:\", average([]))\n",
@@ -406,20 +406,20 @@
   },
   "sessions": {
     "hero": {
-      "label": "Translating greet.py into Arabic, printing the Arabic file, then running it",
+      "label": "Translating greet.py into Spanish, printing the Spanish file, then running it",
       "steps": [
         {
-          "command": "legesher translate greet.py --to ar --output greet_ar.py",
-          "output": "✓ Translated greet.py → greet_ar.py",
+          "command": "legesher translate greet.py --to es --output greet_es.py",
+          "output": "✓ Translated greet.py → greet_es.py",
           "exit": 0
         },
         {
-          "command": "cat greet_ar.py",
-          "output": "تعريف greet(names):\n    لكل name في names:\n        إذا الطول(name) > 3:\n            طَبْع(\"Hello,\", name)\n        إلا:\n            طَبْع(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
+          "command": "cat greet_es.py",
+          "output": "definir greet(names):\n    por name en names:\n        si longitud(name) > 3:\n            imprimir(\"Hello,\", name)\n        sino:\n            imprimir(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
           "exit": 0
         },
         {
-          "command": "legesher run greet_ar.py --lang ar",
+          "command": "legesher run greet_es.py --lang es",
           "output": "Hello, Amina\nLi\nHello, Ravi",
           "exit": 0
         }
@@ -447,11 +447,11 @@
       ]
     },
     "run": {
-      "label": "Running average.py written in Arabic, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language",
+      "label": "Running average.py written in Spanish, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language",
       "steps": [
         {
-          "command": "legesher run ar/average.py --lang ar",
-          "output": "المتوسط: 84.0\nالتتبع (آخر استدعاء في الأسفل):\n  الملف \"~/demo/ar/average.py\"، السطر 5، في <module>\n    طَبْع(\"المتوسط:\"، المتوسط([]))\n  الملف \"~/demo/ar/average.py\"، السطر 2، في المتوسط\n    إرجاع المجموع(الدرجات) / الطول(الدرجات)\nخطأالقسمةعلىالصفر: القسمة على صفر",
+          "command": "legesher run es/average.py --lang es",
+          "output": "Promedio: 84.0\nRastreo (llamada más reciente al final):\n  Archivo \"~/demo/es/average.py\", línea 5, en <module>\n    imprimir(\"Promedio:\", promedio([]))\n  Archivo \"~/demo/es/average.py\", línea 2, en promedio\n    devolver sumar(puntuaciones) / longitud(puntuaciones)\nerrordedivisiónporcero: división por cero",
           "exit": 1,
           "tone": "error",
           "marked": [
@@ -465,7 +465,7 @@
         },
         {
           "command": "legesher run hi/average.py --lang hi",
-          "output": "औसत: 84.0\nTraceback (most recent call last):\n  File \"~/demo/hi/average.py\", line 5, in <module>\n    प्रिंटकरना(\"औसत:\", औसत([]))\n  File \"~/demo/hi/average.py\", line 2, in औसत\n    वापसी जोड़ना(अंक) / लंबाई(अंक)\nशून्यविभाजनत्रुटि: division by zero",
+          "output": "औसत: 84.0\nट्रेसबैक (सबसे हाल की कॉल सबसे अंत में):\n  फ़ाइल \"~/demo/hi/average.py\", पंक्ति 5, <module> में\n    प्रिंटकरना(\"औसत:\", औसत([]))\n  फ़ाइल \"~/demo/hi/average.py\", पंक्ति 2, औसत में\n    वापसी जोड़ना(अंक) / लंबाई(अंक)\nशून्यविभाजनत्रुटि: शून्य से भाग",
           "exit": 1,
           "tone": "error",
           "marked": [

@@ -2,7 +2,8 @@
 // The product page template: a hero with one command to copy and
 // a recorded window on the right, numbered getting-started steps read top to
 // bottom (one per row, the text and its window switching sides each row on
-// wide screens), and a hand-off to the docs and the account. A window is a
+// wide screens), and a closing: a hand-off to the docs and the account, or the
+// section to sign up that closes /features. A window is a
 // recorded terminal or the example file in every language, on a page for a
 // tool run in a terminal; on the Legesher Bridge API's page it is a recorded
 // request and its reply.
@@ -13,6 +14,7 @@ import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
+import StartInYourLanguage from '@/components/StartInYourLanguage.astro';
 import TerminalReplay from './TerminalReplay.astro';
 import FileWindow from './FileWindow.astro';
 import RequestWindow from './RequestWindow.astro';
@@ -60,7 +62,7 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
               )}
               <button
                 type="button"
-                class="group/copy btn btn-secondary btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
+                class="group/copy btn btn-secondary btn-copy btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
                 aria-label={product.install.copyLabel ?? 'Copy the install command'}
                 data-copy={commandId}
               >
@@ -115,6 +117,8 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
       </div>
     </section>
 
+    {/* The closing: the product's own card, or, for a product without one, the section to sign up that closes /features. */}
+    {product.handoff ? (
     <section class="pb-24" aria-labelledby="product-handoff-heading">
       <div class="container mx-auto px-4">
         <div class="mx-auto max-w-3xl rounded-2xl border border-hairline bg-surface px-6 py-10 text-center md:px-12">
@@ -130,6 +134,9 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
         </div>
       </div>
     </section>
+    ) : (
+      <StartInYourLanguage />
+    )}
   </main>
   <Footer />
   {!showsRequests(product) && <script src="/scripts/terminal-replay.js" is:inline></script>}

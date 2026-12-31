@@ -33,8 +33,10 @@ print("Average:", average([]))
 // The file's name in every language: the window shows one file, average.py.
 export const FILE_NAME = 'average.py';
 
-// The language the file window opens in.
-export const FILE_LANGUAGE = 'ar';
+// The language the file window opens in: the one the terminals translate
+// into and run, so the page reads as one walk through. The window's menu
+// still holds every language, each in its own direction.
+export const FILE_LANGUAGE = 'es';
 
 // What a person writing in each language would call the function, its
 // argument and the label it prints. Drafted for this page, not reviewed by
@@ -111,6 +113,11 @@ const ACCESS = 'def is_admin(user):\n    if user.role == "user\u202e \u2066":  #
 
 const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n';
 
+// A terminal window draws every line left to right, as the CLI prints it, so
+// a session shows only languages written left to right: a right-to-left
+// language would read out of order there (src/lib/products.test.ts holds the
+// recording to that). The file window sets each language in its own direction.
+//
 // Each session: files written before it starts (not shown; `{ language }` is
 // average.py written in that language), setup commands run before it starts
 // (not shown), then the steps the page types out. Each step names the exit
@@ -124,12 +131,12 @@ const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n'
 // highlighted; an 'error' line is drawn in red.
 export const SESSIONS = {
   hero: {
-    label: 'Translating greet.py into Arabic, printing the Arabic file, then running it',
+    label: 'Translating greet.py into Spanish, printing the Spanish file, then running it',
     files: { 'greet.py': GREET },
     steps: [
-      { command: 'legesher translate greet.py --to ar --output greet_ar.py', exit: 0 },
-      { command: 'cat greet_ar.py', exit: 0 },
-      { command: 'legesher run greet_ar.py --lang ar', exit: 0, includes: 'Hello, Amina' },
+      { command: 'legesher translate greet.py --to es --output greet_es.py', exit: 0 },
+      { command: 'cat greet_es.py', exit: 0, includes: 'definir greet' },
+      { command: 'legesher run greet_es.py --lang es', exit: 0, includes: 'Hello, Amina' },
     ],
   },
   setup: {
@@ -147,20 +154,20 @@ export const SESSIONS = {
     ],
   },
   run: {
-    label: 'Running average.py written in Arabic, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language',
-    files: { 'ar/average.py': { language: 'ar' }, 'hi/average.py': { language: 'hi' } },
+    label: 'Running average.py written in Spanish, then average.py written in Hindi: each prints the same result, then stops at the same error, named in its own language',
+    files: { 'es/average.py': { language: 'es' }, 'hi/average.py': { language: 'hi' } },
     steps: [
       {
-        command: 'legesher run ar/average.py --lang ar',
+        command: 'legesher run es/average.py --lang es',
         exit: 1,
-        includes: `المتوسط: ${RESULT}`,
-        mark: { tone: 'error', from: /^التتبع/ },
+        includes: `Promedio: ${RESULT}`,
+        mark: { tone: 'error', from: /^Rastreo/ },
       },
       {
         command: 'legesher run hi/average.py --lang hi',
         exit: 1,
         includes: `औसत: ${RESULT}`,
-        mark: { tone: 'error', from: /^Traceback/ },
+        mark: { tone: 'error', from: /^ट्रेसबैक/ },
       },
     ],
   },

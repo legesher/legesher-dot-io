@@ -143,14 +143,20 @@ interface PageWords {
   };
   /** The heading above the steps. Without one, the steps follow the hero directly. */
   stepsHeading?: string;
-  handoff: {
-    heading: string;
-    text: string;
-    /** A link under the text, on a line of its own. */
-    more?: Link;
-    learn: Link;
-    start: Link;
-  };
+  /**
+   * The closing card: a heading, a line, the way to an account and a link to read on. A page without one closes
+   * with the section to sign up that closes /features (src/components/StartInYourLanguage.astro).
+   */
+  handoff?: Handoff;
+}
+
+export interface Handoff {
+  heading: string;
+  text: string;
+  /** A link under the text, on a line of its own. */
+  more?: Link;
+  learn: Link;
+  start: Link;
 }
 
 /** A page for a tool run in a terminal: its windows replay recorded sessions. */
@@ -165,6 +171,7 @@ export interface TerminalPage extends PageWords {
 
 /** A page for the Legesher Bridge API: its windows show recorded requests and their replies. */
 export interface RequestPage extends PageWords {
+  handoff: Handoff;
   hero: { request: string };
   steps: RequestStep[];
   requests: RequestRecording;

@@ -285,6 +285,68 @@ describe('globals.css: the controls on a band', () => {
   });
 });
 
+describe('globals.css: the copy button beside a command, in dark', () => {
+  // .btn-copy sits on a secondary icon button. In dark it has no edge, face,
+  // top light or shadow, only a soft face under the pointer; light is the
+  // secondary button unchanged, and keyboard focus keeps its ring.
+  const DARK = [":root:not([data-theme='light'])", ":root[data-theme='dark']"];
+  const ENABLED = ":not(:disabled, [aria-disabled='true'])";
+  const FACE = /^rgb\(var\(--secondary-foreground\) \/ (0\.\d+)\)$/;
+  // The face a see-through layer of `over` at `alpha` makes on `under`, as an "r g b" value.
+  const blend = (over: string, under: string, alpha: number) =>
+    over
+      .split(' ')
+      .map((c, i) => Math.round(Number(c) * alpha + Number(under.split(' ')[i]) * (1 - alpha)))
+      .join(' ');
+
+  it.each(DARK)('%s: no edge, face, top light or shadow at rest', (dark) => {
+    const rest = rule(`${dark} .btn-copy`);
+    expect(Object.fromEntries(rest)).toEqual({ 'border-color': 'transparent', 'background-color': 'transparent', 'background-image': 'none', 'box-shadow': 'none' });
+  });
+
+  it.each(DARK)('%s: a soft face under the pointer and pressed, with no lift and no shadow', (dark) => {
+    const hover = rule(`${dark} .btn-copy${ENABLED}:hover`);
+    const active = rule(`${dark} .btn-copy${ENABLED}:active`);
+    expect(hover.get('background-color')).toMatch(FACE);
+    expect(active.get('background-color')).toMatch(FACE);
+    expect(Number(active.get('background-color')!.match(FACE)![1]), 'pressed is the stronger face').toBeGreaterThan(Number(hover.get('background-color')!.match(FACE)![1]));
+    expect(hover.get('transform'), 'no lift').toBe('none');
+    expect(hover.get('box-shadow')).toBe('none');
+    expect(active.get('box-shadow')).toBe('none');
+  });
+
+  it('says the same in both dark blocks', () => {
+    for (const state of ['', `${ENABLED}:hover`, `${ENABLED}:active`])
+      expect([...rule(`${DARK[0]} .btn-copy${state}`)], state || 'at rest').toEqual([...rule(`${DARK[1]} .btn-copy${state}`)]);
+  });
+
+  it('changes nothing in light and never touches the focus ring', () => {
+    const own = rules.filter((r) => r.selectors.some((selector) => /\.btn-copy(?![\w-])/.test(selector)));
+    expect(own.length).toBe(6);
+    for (const r of own) {
+      for (const selector of r.selectors) expect(DARK.some((dark) => selector.startsWith(`${dark} .btn-copy`)), selector).toBe(true);
+      expect([...r.declarations.keys()].filter((name) => name.startsWith('outline')), r.selectors.join()).toEqual([]);
+      expect(r.selectors.join(), 'no rule of its own for keyboard focus').not.toContain('focus');
+    }
+    expect(rules.find((r) => r.selectors.includes('.btn-secondary:focus-visible'))?.declarations.get('outline')).toBe('2px solid rgb(var(--ring))');
+  });
+
+  it('keeps the icon readable on the command box, at rest and on each face (3:1 or more)', () => {
+    for (const [theme, tokens] of Object.entries({ 'device dark': deviceDark, 'pinned dark': pinnedDark })) {
+      const icon = tokens.get('--secondary-foreground')!;
+      const box = tokens.get('--surface-muted')!;
+      expect(contrast(icon, box), `${theme}: at rest`).toBeGreaterThanOrEqual(3);
+      for (const state of ['hover', 'active']) {
+        const alpha = Number(rule(`${DARK[0]} .btn-copy${ENABLED}:${state}`).get('background-color')!.match(FACE)![1]);
+        expect(contrast(icon, blend(icon, box, alpha)), `${theme}: ${state}`).toBeGreaterThanOrEqual(3);
+        // The face is there to be seen, and stays soft: between 1.2:1 and 2:1 against the box.
+        expect(contrast(blend(icon, box, alpha), box), `${theme}: the ${state} face against the box`).toBeGreaterThan(1.2);
+        expect(contrast(blend(icon, box, alpha), box), `${theme}: the ${state} face against the box`).toBeLessThan(2);
+      }
+    }
+  });
+});
+
 describe('globals.css: motion and the fallbacks', () => {
   // .menu and .seg have no transition of their own.
   it('turns every control transition, and the lift and sink, off under reduced motion', () => {
@@ -350,6 +412,14 @@ const PENDING: { name: string; ticket: string; page: RegExp; tag: RegExp; source
     ticket: 'CORE-3265',
     page: /^features\//,
     tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b|\bgroup\/toggle\b/,
+    source: /^src\/(?:pages\/features\.astro|components\/features\/)/,
+  },
+  {
+    // /products/cli closes with the section that closes /features, so it carries that window's pause button.
+    name: "the /features picture's pause button on /products/cli",
+    ticket: 'CORE-3265',
+    page: /^products\/cli\//,
+    tag: /\bgroup\/toggle\b/,
     source: /^src\/(?:pages\/features\.astro|components\/features\/)/,
   },
 ];
@@ -478,6 +548,15 @@ built('controls on every built page (needs npm run build)', () => {
   it.each(pages)('%s: every control is one of the site controls, with no corner of its own', (file) => {
     const problems = controls(html(file)).flatMap((tag) => (isPending(file, tag) ? [] : problemsOf(tag)));
     expect(problems).toEqual([]);
+  });
+
+  // The copy button beside a command: a secondary icon button with .btn-copy, which takes its edge off in dark.
+  it('marks every copy button, and finds one on each product page', () => {
+    const buttons = pages.map((file) => ({ file, tags: controls(html(file)).filter((tag) => /\sdata-copy="/.test(tag)) })).filter(({ tags }) => tags.length > 0);
+    expect(buttons.map(({ file }) => file).sort()).toEqual(pages.filter((file) => /^products\/[^/]+\/index\.html$/.test(file)).sort());
+    expect(buttons.length).toBeGreaterThanOrEqual(3);
+    for (const { file, tags } of buttons)
+      for (const tag of tags) expect(classesOf(tag), `${file}: ${tag}`).toEqual(expect.arrayContaining(['btn', 'btn-secondary', 'btn-copy', 'btn-icon']));
   });
 
   it('still finds every ledger entry', () => {

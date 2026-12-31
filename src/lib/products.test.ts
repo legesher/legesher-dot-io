@@ -51,6 +51,11 @@ const usedSessions = (product: TerminalPage) => [product.hero.session, ...termin
 const usedKinds = (product: TerminalPage) => ['terminal', ...product.steps.map((step) => step.kind ?? 'terminal')];
 const transcript = (session: Session) => session.steps.map((step) => `$ ${step.command}\n${step.output}`).join('\n');
 
+// A letter of a script written right to left: Hebrew, Arabic, Syriac, Thaana,
+// N'Ko and the rest of U+0590 to U+08FF, their presentation forms, and the
+// right-to-left blocks beyond the first plane.
+const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u;
+
 const decode = (text: string) =>
   text
     .replace(/&lt;/g, '<')
@@ -131,6 +136,22 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
     for (const [code, version] of Object.entries(file?.languages ?? {})) expect(version.text, `the ${code} file`).not.toMatch(traces);
   });
 
+  // A terminal window draws every line left to right, as the CLI prints it,
+  // so a right-to-left language would read out of order in one. The file
+  // window sets each version in its own direction and is where those show.
+  it('shows only left-to-right writing in a terminal', () => {
+    for (const [id, session] of Object.entries(sessions)) {
+      for (const step of session.steps) {
+        expect(step.command, `${id}: the command "${step.command}"`).not.toMatch(RIGHT_TO_LEFT);
+        expect(step.output, `${id}: what "${step.command}" printed`).not.toMatch(RIGHT_TO_LEFT);
+      }
+    }
+    // The check can see such writing: the recorded files of the right-to-left packs are full of it.
+    const rtl = PACK_LANGUAGES.filter((language) => language.dir === 'rtl').map((language) => language.code);
+    expect(rtl.length, 'there are right-to-left Language Packs').toBeGreaterThan(0);
+    for (const code of rtl) expect(file?.languages[code]?.text ?? '', `the ${code} file`).toMatch(RIGHT_TO_LEFT);
+  });
+
   it('installs over https from the published installer', () => {
     expect(product.install.command).toMatch(/^curl -LsSf https:\/\/raw\.githubusercontent\.com\/legesher\/legesher\/main\/install\/install\.sh \| sh$/);
   });
@@ -148,6 +169,12 @@ describe.each(TERMINAL_PAGES.filter((product) => product.recording.file).map((pr
     it('is the file the spec names, opening in the spec\'s language', () => {
       expect(file.name).toBe(spec.FILE_NAME);
       expect(file.language).toBe(spec.FILE_LANGUAGE);
+    });
+
+    // The page reads as one walk through: the file a visitor sees first is one a terminal on the page runs.
+    it('opens in a language one of the page\'s terminals runs', () => {
+      const commands = Object.values(product.recording.sessions).flatMap((session) => session.steps.map((step) => step.command));
+      expect(commands.filter((command) => command.split(' ').includes(file.language) && command.startsWith('legesher run '))).not.toEqual([]);
     });
 
     it('is written in every language with a Language Pack, and no other', () => {
@@ -231,8 +258,9 @@ const SCRIPT_SAMPLES: Record<string, { where: string; text: string; what: string
     { where: 'file:hi', text: '[९०, ८५, ७७]', what: 'Devanagari digits' },
     { where: 'file:hi', text: 'परिभाषितकरना', what: 'Devanagari with vowel signs' },
     { where: 'file:si', text: 'අර්ථදක්වන්න', what: 'Sinhala with virama' },
-    { where: 'run', text: 'القسمة على صفر', what: 'the Arabic error message' },
+    { where: 'run', text: 'división por cero', what: 'the Spanish error message' },
     { where: 'run', text: 'शून्यविभाजनत्रुटि', what: 'the Hindi exception name' },
+    { where: 'run', text: 'शून्य से भाग', what: 'the Hindi error message (Devanagari with vowel signs)' },
   ],
 };
 

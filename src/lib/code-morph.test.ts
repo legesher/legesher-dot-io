@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // public/scripts/code-morph.js, run against a stand-in window with a clock the test moves by hand: the order its
 // versions play in, everything that makes it hold still, and how one version turns into the next. The home page's
-// editor and the picture that closes /features both run on it.
+// editor and the picture that closes /features and /products/cli both run on it.
 
 const root = join(import.meta.dirname, '..', '..');
 const source = readFileSync(join(root, 'public', 'scripts', 'code-morph.js'), 'utf-8');
@@ -350,8 +350,8 @@ builtSuite('the built pages with a window that changes language (needs npm run b
   const count = (html: string, attribute: string) => html.match(new RegExp(`<[^>]*\\s${attribute}(?=[\\s=>])[^>]*>`, 'g'))?.length ?? 0;
   const pages = built.filter(({ html }) => count(html, 'data-cycle') > 0);
 
-  it('are the home page and /features', () => {
-    expect(pages.map(({ page }) => page).sort()).toEqual(['features/index.html', 'index.html']);
+  it('are the home page, /features and /products/cli, which closes as /features does', () => {
+    expect(pages.map(({ page }) => page).sort()).toEqual(['features/index.html', 'index.html', 'products/cli/index.html']);
   });
 
   it('have the script once, a button for each window, and several versions to go through', () => {
