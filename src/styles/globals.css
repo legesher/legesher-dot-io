@@ -149,12 +149,14 @@
   --win-chip: 255 255 255;
   --win-edge: 209 213 219;
   --win-edge-soft: 209 213 219;
-  /* The shadow under a window and the middle of the wash a window stands
-     on. Light keeps the brand navy shadow and the cyan wash; dark takes the
-     plain black shade and the deeper cyan step, so the window reads against
-     its ground. */
+  /* The shadow under a window, and the middle and the far corner of the
+     wash a window stands on. Light keeps the brand navy shadow and the pale
+     cyan and coral washes; dark takes the plain black shade, the deeper cyan
+     step and the deep coral, so the window reads against its ground and the
+     corner reads as coral. */
   --win-shade: 24 39 75;
   --win-ground: 232 246 253;
+  --win-ground-end: 250 189 179;
   --win-deep: 246 246 246;
   --win-panel: 250 250 250;
   --win-ink: 23 23 23;
@@ -296,6 +298,7 @@
     --win-edge-soft: 74 74 74;
     --win-shade: 0 0 0;
     --win-ground: 47 101 119;
+    --win-ground-end: 184 64 47;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;
@@ -425,6 +428,7 @@
     --win-edge-soft: 74 74 74;
     --win-shade: 0 0 0;
     --win-ground: 47 101 119;
+    --win-ground-end: 184 64 47;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;

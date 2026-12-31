@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 // - no dark token is blue-tinted, the two code colours excepted;
 // - a dark grey is a plain grey, with no tint of any hue;
 // - a window's shadow and the wash it stands on are themed, so Light keeps the
-//   navy shadow and the pale wash while Dark takes black and a deeper cyan;
+//   navy shadow and the pale wash while Dark takes black, a deeper cyan and a
+//   deep coral that is still the brand coral's hue;
 // - in dark a window reads against that wash, by its face and by its edge.
 
 const root = join(import.meta.dirname, '..', '..');
@@ -83,14 +84,35 @@ describe.each(DARK_BLOCKS)('the %s tokens', (_, tokens) => {
 });
 
 describe('the shadow under a window and the wash it stands on', () => {
-  it('keep Light as it was: the navy shadow and the pale cyan wash', () => {
+  it('keep Light as it was: the navy shadow and the pale cyan and coral washes', () => {
     expect(token(light, '--win-shade')).toEqual(token(brand, '--shade-navy'));
     expect(token(light, '--win-ground')).toEqual(token(light, '--wash-cyan'));
+    expect(token(light, '--win-ground-end')).toEqual(token(light, '--wash-coral'));
   });
 
-  it('are black and a deeper step of the cyan wash in Dark', () => {
+  it('are black, a deeper step of the cyan wash and the deep coral in Dark', () => {
     expect(token(dark, '--win-shade')).toEqual(token(brand, '--shade'));
     expect(token(dark, '--win-ground')).toEqual(token(dark, '--wash-cyan-edge'));
+    expect(token(dark, '--win-ground-end')).toEqual(token(light, '--tone-coral-deep'));
+  });
+
+  // The corner of the wash is coral in both themes: within 3 degrees of the
+  // brand coral's hue, as the brand's light and background corals are, so not
+  // pink and not orange.
+  it.each([
+    ['Light', light],
+    ['Dark', dark],
+  ] as const)('keep the far corner of the wash a brand coral in %s', (_, tokens) => {
+    const corner = token(tokens, '--win-ground-end');
+    expect(Math.abs(hue(corner) - hue(token(brand, '--brand-coral')))).toBeLessThanOrEqual(3);
+  });
+
+  it('draw the coral corner brighter than the flat coral wash in Dark, and leave a window readable on it', () => {
+    const page = token(dark, '--bg');
+    const corner = over(token(dark, '--win-ground-end'), 0.35, page);
+    expect(luminance(corner)).toBeGreaterThan(2 * luminance(over(token(dark, '--wash-coral'), 0.35, page)));
+    expect(contrast(token(dark, '--win'), corner)).toBeGreaterThanOrEqual(1.2);
+    expect(contrast(token(dark, '--win-deep'), corner)).toBeGreaterThanOrEqual(1.2);
   });
 
   // The wash is drawn at 0.6 over the page. A window's face and its edge
@@ -132,8 +154,9 @@ describe('the templates', () => {
     expect(templates.get(file)).not.toMatch(/--shade-navy\b/);
   });
 
-  it.each(grounds)('%s: the wash behind its window takes the themed middle', (_, gradient) => {
+  it.each(grounds)('%s: the wash behind its window takes the themed middle and corner', (_, gradient) => {
     expect(gradient).toContain('rgb(var(--win-ground)/0.6)_45%');
-    expect(gradient).not.toMatch(/--wash-cyan\b/);
+    expect(gradient).toContain('rgb(var(--win-ground-end)/0.35)');
+    expect(gradient).not.toMatch(/--wash-(?:cyan|coral)\b/);
   });
 });
