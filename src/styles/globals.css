@@ -152,7 +152,7 @@
   /* The shadow under a window, and the middle and the far corner of the
      wash a window stands on. Light keeps the brand navy shadow and the pale
      cyan and coral washes; dark takes the plain black shade, the deeper cyan
-     step and the deep coral, so the window reads against its ground and the
+     step and the brand coral, so the window reads against its ground and the
      corner reads as coral. */
   --win-shade: 24 39 75;
   --win-ground: 232 246 253;
@@ -298,7 +298,7 @@
     --win-edge-soft: 74 74 74;
     --win-shade: 0 0 0;
     --win-ground: 47 101 119;
-    --win-ground-end: 184 64 47;
+    --win-ground-end: 236 103 86;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;
@@ -428,7 +428,7 @@
     --win-edge-soft: 74 74 74;
     --win-shade: 0 0 0;
     --win-ground: 47 101 119;
-    --win-ground-end: 184 64 47;
+    --win-ground-end: 236 103 86;
     --win-deep: 17 17 17;
     --win-panel: 39 39 39;
     --win-ink: 255 255 255;
