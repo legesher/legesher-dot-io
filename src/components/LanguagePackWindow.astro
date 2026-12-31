@@ -1,0 +1,86 @@
+---
+// The window of the open-source section: one short program, a loop that prints whether each number is even, in every
+// language with a Python pack (src/lib/pack-samples.json). It changes from one language to the next as the editor in
+// the page's hero does: each word turns into its own word, the pieces that stay the same slide to their new place,
+// and between a left-to-right and a right-to-left language each line crosses the window whole
+// (public/scripts/code-morph.js, which the page's editor loads).
+//
+// A button elsewhere on the page picks a language: it carries data-cycle-pick, this window's id in aria-controls and
+// the language's place in the samples in data-index. Without the script the first language stays, whole. Under
+// reduced motion nothing moves and there is no pause button; a picked language still shows, at once.
+import packSampleData from '@/lib/pack-samples.json';
+
+interface Props {
+  /** The id the buttons that pick a language name in aria-controls. */
+  id: string;
+}
+
+const { id } = Astro.props;
+const samples = packSampleData.samples;
+type Words = (typeof samples)[number]['words'];
+type Piece = [text: string, color?: string];
+
+const KEYWORD = 'text-syntax-keyword';
+const FN = 'text-syntax-fn';
+const NUMBER = 'text-syntax-brace';
+const OP = 'text-syntax-op';
+/** The program. It has the same pieces on the same lines in every language, which is what lets one version turn into
+    the next. */
+const linesOf = (w: Words): Piece[][] => [
+  [[w.for, KEYWORD], [' '], ['n'], [' '], [w.in, KEYWORD], [' '], [w.range, FN], ['('], ['1', NUMBER], [', '], ['4', NUMBER], ['):']],
+  [['    '], [w.if, KEYWORD], [' '], ['n'], [' '], ['%', OP], [' '], ['2', NUMBER], [' '], ['==', OP], [' '], ['0', NUMBER], [':']],
+  [['        '], [w.print, FN], ['(n, '], [w.true, KEYWORD], [')']],
+  [['    '], [w.else, KEYWORD], [':']],
+  [['        '], [w.print, FN], ['(n, '], [w.false, KEYWORD], [')']],
+];
+/** Every version is in place from the start, so the window has the size of the largest and never changes it. The
+    first shows; the others are out of the keyboard's and a screen reader's way until their turn. */
+const turn = (index: number) => ({ 'data-on': index === 0 ? '' : undefined, inert: index !== 0 });
+---
+
+<figure id={id} class="pack-window relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl" data-cycle>
+  <div class="win-bar">
+    <span class="win-turns min-w-0">
+      {samples.map((s, i) => (
+        <span class="flex flex-wrap items-center gap-x-3 justify-self-start" data-cycle-name {...turn(i)}>
+          <span class="text-sm font-semibold text-win-ink" lang={s.code}>{s.name}</span>
+          <span class="text-xs text-win-muted">{s.english}</span>
+        </span>
+      ))}
+    </span>
+    <div class="ml-auto flex shrink-0 items-center gap-1">
+      <span class="win-turns font-mono text-xs text-win-muted">
+        {samples.map((_, i) => <span class="justify-self-end" data-cycle-name {...turn(i)}>{`${i + 1} / ${samples.length}`}</span>)}
+      </span>
+      <button
+        type="button"
+        class="group/toggle btn btn-quiet btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
+        aria-pressed="false"
+        aria-label="Pause the animation"
+        data-cycle-toggle
+      >
+        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
+    </div>
+  </div>
+  {/* A line that crosses the window may stand past its edge on the way. It is cut off there, inside the box that
+      scrolls, as in the page's editor. */}
+  <div class="win-turns">
+    {samples.map((s, i) => (
+      <div class="win-code min-w-0 overflow-x-auto font-mono text-win-code" lang={s.code} dir={s.dir} data-cycle-item {...turn(i)}>
+        <div class="w-max min-w-full overflow-clip px-5 py-4" dir={s.dir}>
+          {linesOf(s.words).map((line) => <div class="pack-line">{line.map(([text, color]) => <span class={color}>{text}</span>)}</div>)}
+        </div>
+      </div>
+    ))}
+  </div>
+  <figcaption class="sr-only">The same short Python program, a loop that prints whether each number is even, written in each of {samples.length} languages.</figcaption>
+</figure>
+
+<style>
+  .pack-line {
+    min-height: 1lh;
+    white-space: pre;
+  }
+</style>

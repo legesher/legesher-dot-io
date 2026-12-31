@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EDUCATION_EXAMPLE, EDUCATION_FILES, SAMPLES } from './education-example';
+import { textOfHtml } from './html-text';
 
 // The program in the hero window of Legesher for Education (src/lib/education-example.ts), which the home page's
 // editor draws (src/components/CodeEditor.astro) and public/scripts/code-morph.js turns from one language into the
@@ -52,6 +53,41 @@ describe('the education example', () => {
   });
 });
 
+describe('the width of the education hero\u2019s window', () => {
+  const source = readFileSync(join(import.meta.dirname, '..', 'pages', 'for', 'education.astro'), 'utf-8');
+  const styles = source.slice(source.lastIndexOf('<style>')).replace(/\/\*[\s\S]*?\*\//g, '');
+  /** The letters of a line as a reader counts them: a mark that combines with a letter is part of that letter. */
+  const letters = (text: string) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].length;
+  const longest = Math.max(...EDUCATION_EXAMPLE.flatMap((version) => textOf(version).map(letters)));
+
+  it('counts a letter with its combining marks as one', () => {
+    // Devanagari: two letters, the first with a vowel sign. Vocalised Arabic: three letters, two of them with a mark.
+    expect(letters('\u0928\u093e\u092e')).toBe(2);
+    expect(letters('\u0637\u064e\u0628\u0652\u0639')).toBe(3);
+    expect(EDUCATION_EXAMPLE.some((version) => textOf(version).some((line) => letters(line) < [...line].length))).toBe(true);
+  });
+
+  it('is the longest line of the program in any of its languages, at both sizes of the code, with the code\u2019s padding and the window\u2019s edges', () => {
+    // 0.6em is a letter of the code's font; 34px is 16px at each end of a line and the two 1px edges.
+    const rules = [...styles.matchAll(/\.hero-window \{\s*max-width: calc\((\d+) \* 0\.6 \* (\d+)px \+ 34px\);\s*\}/g)].map((match) => ({ letters: Number(match[1]), size: Number(match[2]) }));
+    expect(rules).toEqual([{ letters: longest, size: 13 }, { letters: longest, size: 14 }]);
+    // The larger size starts where the code's does (.win-code in globals.css).
+    expect(styles).toMatch(/@media \(min-width: 1280px\) \{\s*\.hero-window \{\s*max-width: calc\(\d+ \* 0\.6 \* 14px/);
+    const globals = readFileSync(join(import.meta.dirname, '..', 'styles', 'globals.css'), 'utf-8');
+    expect(globals).toMatch(/\.win-code \{\s*font-size: 13px;/);
+    expect(globals).toMatch(/@media \(min-width: 1280px\) \{\s*\.win-code \{\s*font-size: 14px;/);
+  });
+
+  it('is set once for every language, on the box around the window, which sits in the middle of its column beside the headline', () => {
+    expect(source.match(/class="hero-window relative"/g)).toHaveLength(1);
+    expect(source).toMatch(/<div class="hero-window relative">[\s\S]*?<CodeEditor\b/);
+    expect(styles).toMatch(/@media \(min-width: 768px\) \{\s*\.hero-window \{\s*margin-inline: auto;\s*\}\s*\}/);
+    // No language has a width of its own.
+    expect(styles.match(/\.hero-window\b[^{]*\{/g)).toHaveLength(3);
+    expect(styles).not.toMatch(/\.hero-window[^{]*(?:\[lang|:lang|\[dir)/);
+  });
+});
+
 // ------------------------------------------------------------- the built page
 
 const page = join(import.meta.dirname, '..', '..', '.vercel', 'output', 'static', 'for', 'education', 'index.html');
@@ -63,15 +99,7 @@ builtSuite('the built education page (needs npm run build)', () => {
   const hero = html.slice(html.indexOf('<main'), html.indexOf('</section>', html.indexOf('<main')));
   const tags = (within: string, attribute: string) => within.match(new RegExp(`<[^>]*\\s${attribute}(?=[\\s=>])[^>]*>`, 'g')) ?? [];
   const has = (tag: string, attribute: string) => new RegExp(`\\s${attribute}(?=[\\s=>])`).test(tag);
-  const unescaped = (text: string) =>
-    text
-      .replace(/<[^>]*>/g, '')
-      .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
-      .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
-      .replace(/&quot;/g, '"')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&amp;/g, '&');
+  const unescaped = textOfHtml;
   /** Each version of the code as the page holds it: its opening tag, and its lines as text. */
   const versions = () => {
     const starts = [...hero.matchAll(/<[^>]*\sdata-cycle-item(?=[\s=>])[^>]*>/g)];
@@ -83,6 +111,8 @@ builtSuite('the built education page (needs npm run build)', () => {
 
   it('has the home page\u2019s window in its hero, and not a window of its own', () => {
     expect(tags(hero, 'data-cycle')).toHaveLength(1);
+    // The box that gives the window its width is around it.
+    expect(hero).toMatch(/<div class="(?:[^"]*\s)?hero-window(?:\s[^"]*)?"[^>]*>(?:(?!<\/div>\s*<\/div>\s*<\/div>)[\s\S])*?\sdata-cycle(?=[\s=>])/);
     expect(tags(hero, 'data-cycle')[0]).toMatch(/class="(?:[^"]*\s)?editor(?:\s[^"]*)?"/);
     expect(tags(hero, 'data-rotator')).toEqual([]);
     expect(tags(hero, 'data-pane')).toEqual([]);

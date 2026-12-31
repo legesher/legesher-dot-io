@@ -7,17 +7,18 @@
 // attribute and no iframe, so it sits inside the site's Content Security
 // Policy unchanged. The hero's window is the home page's editor
 // (src/components/CodeEditor.astro) with this page's own program
-// (src/lib/education-example.ts), so it looks and moves as that one does. The
-// other animations are CSS in the page's <style> block; the one script steps
-// the language packs' window and gives it a pause button. Astro bundles both
-// into same-origin files the policy allows. The Study Lenses tour is a
-// self-hosted video for the same reason.
+// (src/lib/education-example.ts), so it looks and moves as that one does, and
+// the language packs' window (src/components/LanguagePackWindow.astro) changes
+// language the same way. The other animations are CSS in the page's <style>
+// block, which Astro bundles into a same-origin file the policy allows. The
+// Study Lenses tour is a self-hosted video for the same reason.
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import KeyboardBackdrop from '@/components/KeyboardBackdrop.astro';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
 import CodeEditor from '@/components/CodeEditor.astro';
+import LanguagePackWindow from '@/components/LanguagePackWindow.astro';
 import { EDUCATION_EXAMPLE, EDUCATION_FILES } from '@/lib/education-example';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
@@ -235,7 +236,7 @@ const linkClass =
             </div>
           </div>
           <div class="md:w-1/2 w-full">
-            <div class="relative">
+            <div class="hero-window relative">
               <div class="absolute -top-10 -left-10 w-40 h-40 bg-brand-coral/10 rounded-full blur-3xl"></div>
               <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-brand-cyan/10 rounded-full blur-3xl"></div>
               <!-- The home page's editor, with this page's program: each word
@@ -438,24 +439,7 @@ const linkClass =
               Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
             </p>
           </div>
-          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-win-edge bg-win shadow-xl" data-rotator data-interval="2200">
-            {packSamples.map((s, i) => (
-              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-win ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                <div class="win-bar">
-                  <span class="text-sm font-semibold text-win-ink" lang={s.code}>{s.name}</span>
-                  <span class="text-xs text-win-muted">{s.english}</span>
-                  <span class="ml-auto font-mono text-xs text-win-muted">{i + 1} / {packSamples.length}</span>
-                </div>
-                <pre class="win-code m-0 overflow-x-auto px-5 pb-14 pt-4 font-mono text-win-code" lang={s.code} dir={s.dir}><code><span class="text-syntax-keyword">{s.words.for}</span> n <span class="text-syntax-keyword">{s.words.in}</span> <span class="text-syntax-fn">{s.words.range}</span>(<span class="text-syntax-brace">1</span>, <span class="text-syntax-brace">4</span>):
-    <span class="text-syntax-keyword">{s.words.if}</span> n <span class="text-syntax-op">%</span> <span class="text-syntax-brace">2</span> <span class="text-syntax-op">==</span> <span class="text-syntax-brace">0</span>:
-        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.true}</span>)
-    <span class="text-syntax-keyword">{s.words.else}</span>:
-        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.false}</span>)</code></pre>
-              </div>
-            ))}
-            <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
-            <figcaption class="sr-only">The same short Python program, a loop that prints whether each number is even, written in each of {packSamples.length} languages.</figcaption>
-          </figure>
+          <LanguagePackWindow id="pack-window" />
         </div>
 
         <ul class="mt-12 flex flex-wrap gap-2" aria-label="Languages with a Legesher Python pack. Choose one to show it in the window above.">
@@ -466,9 +450,9 @@ const linkClass =
                 class="language-pill chip"
                 lang={s.code}
                 title={s.english}
-                aria-controls="pack-rotator"
+                aria-controls="pack-window"
                 aria-pressed={i === 0 ? 'true' : 'false'}
-                data-rotator-pill="pack-rotator"
+                data-cycle-pick
                 data-index={i}
               >{s.name}</button>
             </li>
@@ -532,30 +516,27 @@ const linkClass =
 </Layout>
 
 <style>
-  /* Language windows: every pane sits in one grid cell; the script moves
-     is-active along. Without the script the first pane simply stays. */
-  /* The outgoing pane fades out before the next fades in, so two programs
-     (one of them right-to-left, perhaps) never show on top of each other. */
-  /* Hidden panes share the visible pane's grid cell, so they also become
-     visibility: hidden once faded out. Otherwise the topmost invisible pane
-     would take the taps, scrolls and text selection meant for the visible one. */
-  .rotator-pane {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  /* The hero's window is as wide as its program and no wider. The longest line
+     of its eight versions has 43 letters (src/lib/education-example.ts), each
+     0.6em of the code's size: 13px, and 14px from 1280px (.win-code in
+     globals.css). To that come the code's 16px at each end and the window's
+     two 1px edges. Every version has this one width, so the window keeps its
+     size from language to language. Beside the headline it sits in the middle
+     of its column; under the headline, on a narrower screen, it starts where
+     the headline does. Where the column is narrower than the program, the
+     window has the column's width. */
+  .hero-window {
+    max-width: calc(43 * 0.6 * 13px + 34px);
   }
-  .rotator-pane.is-active {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.35s ease 0.25s, visibility 0s linear 0.25s;
+  @media (min-width: 768px) {
+    .hero-window {
+      margin-inline: auto;
+    }
   }
-  /* The pause is the site's small secondary button (globals.css). Only its
-     place is set here. */
-  .rotator-toggle {
-    position: absolute;
-    inset-inline-end: 0.75rem;
-    bottom: 0.75rem;
-    z-index: 1;
+  @media (min-width: 1280px) {
+    .hero-window {
+      max-width: calc(43 * 0.6 * 14px + 34px);
+    }
   }
 
   /* The light bulb above "think". */
@@ -580,63 +561,5 @@ const linkClass =
 
   @media (prefers-reduced-motion: reduce) {
     .bulb { animation: none; }
-    .rotator-pane, .rotator-pane.is-active { transition: none; }
   }
 </style>
-
-<script>
-  // Steps each language window to its next pane. Reduced motion starts it
-  // paused; the button pauses and resumes (WCAG 2.2.2).
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  document.querySelectorAll<HTMLElement>('[data-rotator]').forEach((root) => {
-    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-pane]'));
-    const toggle = root.querySelector<HTMLButtonElement>('[data-rotator-toggle]');
-    // Pills elsewhere on the page that pick a pane in this window.
-    const pills = root.id
-      ? Array.from(document.querySelectorAll<HTMLButtonElement>(`[data-rotator-pill="${root.id}"]`))
-      : [];
-    if (panes.length < 2) return;
-
-    const interval = Number(root.dataset.interval) || 3500;
-    let index = 0;
-    let timer: number | undefined;
-
-    const show = (next: number) => {
-      panes[index].classList.remove('is-active');
-      panes[index].setAttribute('aria-hidden', 'true');
-      pills[index]?.setAttribute('aria-pressed', 'false');
-      index = next;
-      panes[index].classList.add('is-active');
-      panes[index].removeAttribute('aria-hidden');
-      pills[index]?.setAttribute('aria-pressed', 'true');
-    };
-    const start = () => {
-      timer = window.setInterval(() => show((index + 1) % panes.length), interval);
-      if (toggle) toggle.textContent = 'Pause';
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = undefined;
-      if (toggle) toggle.textContent = 'Play';
-    };
-
-    // Choosing a language shows it and holds it there; Play carries on from it.
-    pills.forEach((pill) =>
-      pill.addEventListener('click', () => {
-        stop();
-        show(Number(pill.dataset.index) || 0);
-      }),
-    );
-
-    if (toggle) {
-      toggle.hidden = false;
-      toggle.addEventListener('click', () => (timer === undefined ? start() : stop()));
-    }
-    if (reduceMotion) {
-      if (toggle) toggle.textContent = 'Play';
-    } else {
-      start();
-    }
-  });
-</script>

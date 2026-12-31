@@ -85,6 +85,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Two page titles.** The Privacy Policy and Terms of Service titles, on the page and in the PDF,
   use a pipe.
+- **Legesher for Education: the hero's editor and the languages window.** The window in the hero is
+  the home page's editor with the page's own program, a greeting in eight languages, each under its
+  own file name: every word turns into its own word in the next language, and between a
+  left-to-right and a right-to-left language each line crosses the window whole. The window is as
+  wide as the program's longest line and no wider, the same in every language. The window of the
+  "languages and counting" section changes language the same way, with a pause button in its title
+  bar; a language's button under it still shows that language and holds it. The first change of
+  such a window comes one hold after its script runs, and no longer waits for the whole page to
+  load. Under reduced motion nothing moves, and a language's button shows it at once
+  (`src/lib/education-example.test.ts`, `src/lib/language-pack-window.test.ts`,
+  `src/lib/code-morph.test.ts`).
 - **CLI terminals in Spanish, a home CLI card that translates a file, and a shared closing.** The
   first terminal on `/products/cli` prints `greet.py`, written in Spanish, then runs it with
   `legesher run greet.py --lang es`; the page's terminals show Spanish and Hindi, since a terminal

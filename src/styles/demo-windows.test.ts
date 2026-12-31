@@ -157,6 +157,7 @@ describe('the templates that draw a demo window', () => {
   it('are found', () => {
     expect(windows.map(([file]) => file).sort()).toEqual([
       'src/components/CodeEditor.astro',
+      'src/components/LanguagePackWindow.astro',
       'src/components/PlanSteps.astro',
       'src/components/Products.astro',
       'src/components/features/CodeWindow.astro',
@@ -166,7 +167,6 @@ describe('the templates that draw a demo window', () => {
       'src/components/product/ProgramView.astro',
       'src/components/product/RequestWindow.astro',
       'src/components/product/TerminalReplay.astro',
-      'src/pages/for/education.astro',
     ]);
   });
 

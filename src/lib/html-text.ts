@@ -33,3 +33,17 @@ export function stripTags(html: string): string {
   } while (html !== previous);
   return html;
 }
+
+/**
+ * The text a piece of built HTML shows: its tags removed, then the character references Astro writes
+ * turned back into their characters. "&amp;" goes last, so "&amp;lt;" stays the text "&lt;".
+ */
+export function textOfHtml(html: string): string {
+  return stripTags(html)
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
