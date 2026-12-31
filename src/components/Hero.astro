@@ -82,7 +82,8 @@ import '@/styles/globals.css';
   /* Dark, one column (under 768px, where the hero's halves stack): the section's glow is centred on the hero's right
      edge at half its height, which is where the text is, and light text on it is 1.3:1. So there the section is plain
      and the glow is drawn behind the foot of the window: in a box that starts at the window's top, reaches the page's
-     edges (the container's 1rem) and the section's foot (its 5rem), and is clear again before its own top. Nothing in
+     edges (the container's 1rem) and the section's foot (its 5rem), is clear again before its own top, and fades out
+     under the window before the section's foot. Nothing in
      it can be behind the text, which is over the window. The same rule as the colour tokens: the device's dark unless
      Light is pinned, or a pinned Dark. */
   .hero-window::before {
@@ -93,6 +94,10 @@ import '@/styles/globals.css';
     display: none;
     pointer-events: none;
     background: radial-gradient(ellipse farthest-side at right bottom, rgb(var(--brand-cyan)) 0%, rgb(var(--brand-cyan)) 30%, transparent 70%);
+    /* The glow is at full strength in the box's bottom corner, so it fades out under the window, over the section's
+       own 5rem, and meets the page below with no line. */
+    -webkit-mask-image: linear-gradient(to bottom, rgb(var(--shade)) calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to bottom, rgb(var(--shade)) calc(100% - 5rem), transparent);
   }
   @media screen and (prefers-color-scheme: dark) and (max-width: 767.98px) {
     :global(:root:not([data-theme='light'])) .hero-gradient {

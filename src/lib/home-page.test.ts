@@ -237,6 +237,14 @@ builtSuite('the built home page (needs npm run build)', () => {
         // It is brightest at the foot and gone before the top of its box, and it does not spread past its box.
         expect(glow).toMatch(/background:\s*radial-gradient\(\s*ellipse farthest-side at right bottom,[^;]*transparent 70%\s*\)/);
         expect(glow).not.toMatch(/(?:^|[\s;])(?:filter|box-shadow|transform|top|margin(?:-[a-z]+)?):/);
+        // It fades out under the window, over the section's own 5rem, and is gone at the section's foot: the glow is at
+        // full strength in that corner, so without the fade it would stop on a straight line across the page.
+        const masks = ['-webkit-mask-image', 'mask-image'].map((property) => glow.match(new RegExp(`(?:^|[\\s;])${property}:\\s*([^;]+)`))?.[1]?.trim());
+        expect(masks[0], 'a fade on the glow, for WebKit').toBeTruthy();
+        expect(masks[1], 'the same fade under its standard name').toBe(masks[0]);
+        const fade = masks[1]!.match(/^linear-gradient\(\s*to bottom,\s*rgb\(var\(--shade\)\) calc\(100% - ([\d.]+rem)\),\s*transparent\s*\)$/);
+        expect(fade, 'whole down to the window\'s foot, then clear by the foot of the box').not.toBeNull();
+        expect(`-${fade![1]}`, "the fade is as tall as the box's reach under the window").toBe(inset![2]);
         // The box is the window's: its holder is after the row, holds the window and makes the layer the glow sits under.
         const holder = hero().match(/<div\b[^>]*\bclass="([^"]*\bhero-window\b[^"]*)"[^>]*>/);
         expect(holder, 'the window in .hero-window').not.toBeNull();
