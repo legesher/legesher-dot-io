@@ -9,9 +9,9 @@ data. Page and layout changes are visual work and are reviewed as such.
 
 - `src/pages/`: `index.astro`, `for/education.astro` (the education page; its old address
   `/legesher-for-education` redirects to it in `vercel.json`), `pricing.astro` (renders
-  `src/lib/pricing.ts`), `features.astro` (one block per plan: the example file in each page language
-  beside the list of what the plan localizes, then the error the CLI printed beside its list; renders
-  `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
+  `src/lib/pricing.ts`), `features.astro` (All Features: its heading, the three tools
+  from `Products`, the open-source Language Packs from `OpenSourceLanguages`, and a section to sign
+  up with a picture drawn from `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
   line that renders `src/components/product/ProductPage.astro` with its content file,
   `src/lib/products/cli.ts` or `src/lib/products/api.ts`), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
@@ -41,14 +41,22 @@ data. Page and layout changes are visual work and are reviewed as such.
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
   `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
-  hero, one Python file and under it the command that runs it, in one language after another),
+  hero, one Python file and under it the command that runs it, in one language after another;
+  `Products`, the three tools each with a small window, is mounted by `/features`),
+  `OpenSourceLanguages` (the "N languages and counting" section: one window that steps through
+  every Language Pack with a pill for each, with its own styles and script; `/for/education` and
+  `/features` both mount it, and a page adds what follows the pills through its slot),
   `FoundingPatch` (the pricing page's Founding Member badge, SVG),
   `PlanSteps` (the pricing page's plan steps: one Python file in a code editor, localized step by
   step beside the list of steps; a page about one feature mounts it with `only`),
   `LegalTable` (a legal document's table in its own sideways scroll box),
-  `features/` (the features page's parts: `PlanTabs`, `LanguageMenu`, `PlanWindow`, `CodeWindow` (the sign-up picture's),
+  `features/` (`PlansBlock`, which the home page mounts under its hero: one block per plan, the
+  example file in each page language beside the list of what the plan localizes, then the error the
+  CLI printed beside its list, under the heading "Python in [your language]", whose language menu
+  sets every window in the block. The block carries the root `public/scripts/features.js` reads,
+  its script and its pop-ups. Its parts: `PlanTabs`, `LanguageMenu`, `PlanWindow`, `CodeWindow` (the picture that closes `/features`),
   `CodeLines` and `CodeSegs` for the file, `TraceLines` for the error, `PlanFeatures` for each plan's
-  lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the page's stylesheet,
+  lists, `FeaturePops` for the pop-up of each feature, and `FeaturesStyles`, the stylesheet of both,
   whose own variables are `--ft-*`),
   `product/` (the product page template, `ProductPage`; `TerminalReplay`, a terminal window that
   types out one recorded session; `FileWindow`, a still code window showing the example file in every
@@ -102,16 +110,18 @@ data. Page and layout changes are visual work and are reviewed as such.
   product pages' `terminal-replay.js` (types each recorded session out while it is on screen, with a
   pause button; still under reduced motion), `copy-command.js` (the install command's copy button),
   `file-language.js` (the file window's language menu), `conversation.js` (plays the conversation
-  window on `/products/mcp` and gives it its language menu; see Gotchas), the features page's `features.js` (one
+  window on `/products/mcp` and gives it its language menu; see Gotchas), the plans block's `features.js` (one
   state engine for its language, plan and English switches, the pop-ups, and the lists that open one item at
-  a time as the block scrolls), and `code-morph.js` (a still window whose words change from language to
+  a time as the block scrolls; it runs the first `[data-features]` root of a page), and `code-morph.js` (a still window whose words change from language to
   language, with a pause button in its title bar and no movement under reduced motion: the home page's
   window and the picture that closes the features page. Every version has the same pieces on the same
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
   it still, and what moves, and checks both built pages). `product-demos.js` plays the three small
-  windows in the home page's products section once, each when it comes on screen; without it, or
-  under reduced motion, every line is already there.
+  windows of the products section on `/features`, one after another while they are on screen, and
+  goes round again after a rest. It has no control: a window is whole and still while the pointer is
+  over it, while the keyboard is on its card, and after a tap until the next tap. Without it, or
+  under reduced motion, every line is already there and nothing moves.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
 - `astro.config.mjs`: CSP directives (widened to PostHog's origin only when `PUBLIC_POSTHOG_KEY` is
   set), `env.schema`, sitemap, Vercel adapter, `output: 'static'`, `trailingSlash: 'never'`,
@@ -139,8 +149,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  37 passed (37)` then `      Tests  2136 passed (2136)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  32 passed | 5 skipped (37)` then `      Tests  1399 passed | 337 skipped (1736)`
+- `npm test`: ` Test Files  38 passed (38)` then `      Tests  2169 passed (2169)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  33 passed | 5 skipped (38)` then `      Tests  1421 passed | 348 skipped (1769)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -220,17 +230,26 @@ Facts behind those commands:
   after a tap, and can be scrolled by hand while the keyboard or a tap holds it; still as built and
   under reduced motion; the
   count line and the names with no ground, fill, border or shadow of their own, in the strongest ink, at 4.5:1 or more
-  over the hero's glow in light and dark, with the glow moved behind the foot of the window in dark under 768px), one level-1 heading and the four level-2 headings, the "Code in"
-  block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, each product's window built from the recordings under `src/lib/products/` with
+  over the hero's glow in light and dark, with the glow moved behind the foot of the window in dark under 768px), one level-1 heading and the four level-2 headings in page order (the "Code in" block, the plans block, the five, the closing section), the "Code in"
+  block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, no products section on the home page, each product's window on `/features` built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
   closing section: its charcoal band of keys, the band's text at 7:1 or more, its one link, and
   nothing after it in `<main>`. It also holds the two sign-up labels, the header's on every
   built page and a page's own wherever it has one (the pricing page's Community and Pro cards say
   Get Started, the one named exception), and runs `public/scripts/product-demos.js` against a stand-in row to
-  prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
-  later, leaves every line showing. It runs `public/scripts/language-row.js` the same way: the row
+  prove the windows play one at a time in page order while they are on screen and go round again
+  after a rest, that nothing runs while none is on screen, that the pointer, the keyboard and a tap
+  each hold a window whole and still while the others go on, and that reduced motion, at load or
+  turned on later, leaves every line showing. It runs `public/scripts/language-row.js` the same way: the row
   is armed only where motion is welcome, a tap by finger or pen holds it and the next lets it go
   from its start, a mouse click does nothing, and the script sets no class.
+- `src/lib/features-page.test.ts` holds `/features` to its order (heading, the three tools, the
+  open-source languages, the sign-up) with no plans block, holds the open-source section to one
+  source (written once in `OpenSourceLanguages.astro`, and the same markup on `/features` and
+  `/for/education` down to the last pill), and holds the home page, `/features` and
+  `/for/education` to one level-1 heading with no level skipped. `src/lib/features/model.test.ts`
+  holds the plans block, on the built home page, to one state engine root whose switches all name a
+  state it can reach.
 - `src/lib/footer-newsletter.test.ts` reads every built page and holds the newsletter sign-up to
   the shared footer: one form on each page that has that footer, at its top, and none on the page
   with a footer of its own; no id used twice on a page; the card's words, the fields
@@ -254,7 +273,8 @@ Facts behind those commands:
   variant (`bg-*`) pins that face on hover and press (`hover:!bg-*`, `active:!bg-*`). In every template, no pill, square or 6px
   corner utility, with or without a variant prefix, except the round artwork it names. A page in
   its pending ledger (each entry cites a ticket) is left out until it moves, and the entry fails once
-  it is no longer needed. Each built page has a cyan main button of its own, counted outside the
+  it is no longer needed; the features parts have two entries, the plans block on the home page and
+  the picture that closes `/features`. Each built page has a cyan main button of its own, counted outside the
   header and the shared footer (whose Subscribe is on nearly every page), except the legal pages,
   whose one main action is the header's. It reads
   source and markup, so a colour or layout change still needs a browser look in light and dark.
@@ -303,7 +323,7 @@ Facts behind those commands:
   and that a pause keeps the time left so the line under the step being shown stays with the steps.
   The component takes no switches of its own: `PLAN_STEP_FLAGS` is the one way a step that is not
   live reaches a page. A switch goes on when its feature works for a customer on production: change
-  `PLAN_STEP_FLAGS` and the pin in the test together. `/features` does not mount the plan steps and
+  `PLAN_STEP_FLAGS` and the pin in the test together. The plans block on the home page does not mount the plan steps and
   does not read the switches: it shows every plan's features from `STEPS`, built or not, and marks
   none of them as unreleased.
 

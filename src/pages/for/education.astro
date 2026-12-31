@@ -6,17 +6,19 @@
 // Built from the same sections and buttons as the homepage, with no style
 // attribute and no iframe, so it sits inside the site's Content Security
 // Policy unchanged. The animations are CSS in the page's
-// <style> block; the one script steps the two language windows and gives each a
+// <style> block; the one script steps the hero's language window and gives it a
 // pause button. Astro bundles both into same-origin files the policy allows.
+// The open-source section is src/components/OpenSourceLanguages.astro, with its
+// own styles and script.
 // The Study Lenses tour is a self-hosted video for the same reason.
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import KeyboardBackdrop from '@/components/KeyboardBackdrop.astro';
+import OpenSourceLanguages from '@/components/OpenSourceLanguages.astro';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
 import WindowDots from '@/components/WindowDots.astro';
 import { LINKS } from '@/lib/links';
-import packSampleData from '@/lib/pack-samples.json';
 
 const PACKS_REPO = 'https://github.com/legesher/in-your-language';
 // Until the email-gated download exists (its own ticket), the one-pager is
@@ -196,9 +198,6 @@ const solution = [
     text: 'Everything runs locally and offline, for learners with older computers, unreliable power and limited internet.',
   },
 ];
-
-// The open-source section cycles through every language with a Python pack.
-const packSamples = packSampleData.samples;
 
 const contributions = [
   {
@@ -567,70 +566,20 @@ const linkClass =
       </div>
     </section>
 
-    <!-- Every language Legesher has a Python pack for, cycling through the
-         same program. Each sample was written by `legesher translate` and
-         checked by translating it back and running it (src/lib/pack-samples.json). -->
-    <section id="open-source" class="py-24 scroll-mt-20">
-      <div class="container mx-auto px-4">
-        <div class="grid lg:grid-cols-2 gap-12 items-center">
-          <div class="space-y-6">
-            <p class="font-mono text-sm font-semibold uppercase tracking-widest text-tone-coral">Open source</p>
-            <h2 class="text-3xl md:text-5xl font-bold leading-tight">
-              <span class="text-gradient">{packSamples.length} languages</span> and counting
-            </h2>
-            <p class="text-lg text-muted-foreground">
-              Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
-            </p>
-          </div>
-          <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-win-edge bg-win shadow-xl" data-rotator data-interval="2200">
-            {packSamples.map((s, i) => (
-              <div class={`rotator-pane [grid-area:1/1] min-w-0 bg-win ${i === 0 ? 'is-active' : ''}`} data-pane aria-hidden={i > 0 ? 'true' : undefined}>
-                <div class="win-bar">
-                  <span class="text-sm font-semibold text-win-ink" lang={s.code}>{s.name}</span>
-                  <span class="text-xs text-win-muted">{s.english}</span>
-                  <span class="ml-auto font-mono text-xs text-win-muted">{i + 1} / {packSamples.length}</span>
-                </div>
-                <pre class="win-code m-0 overflow-x-auto px-5 pb-14 pt-4 font-mono text-win-code" lang={s.code} dir={s.dir}><code><span class="text-syntax-keyword">{s.words.for}</span> n <span class="text-syntax-keyword">{s.words.in}</span> <span class="text-syntax-fn">{s.words.range}</span>(<span class="text-syntax-brace">1</span>, <span class="text-syntax-brace">4</span>):
-    <span class="text-syntax-keyword">{s.words.if}</span> n <span class="text-syntax-op">%</span> <span class="text-syntax-brace">2</span> <span class="text-syntax-op">==</span> <span class="text-syntax-brace">0</span>:
-        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.true}</span>)
-    <span class="text-syntax-keyword">{s.words.else}</span>:
-        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.false}</span>)</code></pre>
-              </div>
-            ))}
-            <button type="button" class="rotator-toggle btn btn-secondary btn-sm" data-rotator-toggle hidden>Pause</button>
-            <figcaption class="sr-only">The same short Python program, a loop that prints whether each number is even, written in each of {packSamples.length} languages.</figcaption>
-          </figure>
-        </div>
-
-        <ul class="mt-12 flex flex-wrap gap-2" aria-label="Languages with a Legesher Python pack. Choose one to show it in the window above.">
-          {packSamples.map((s, i) => (
-            <li>
-              <button
-                type="button"
-                class="language-pill chip"
-                lang={s.code}
-                title={s.english}
-                aria-controls="pack-rotator"
-                aria-pressed={i === 0 ? 'true' : 'false'}
-                data-rotator-pill="pack-rotator"
-                data-index={i}
-              >{s.name}</button>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="mt-16 text-2xl font-bold">Help a language grow</h3>
-        <ul class="mt-6 grid md:grid-cols-3 gap-8">
-          {contributions.map((c) => (
-            <li class="border-t-4 border-brand-light-cyan pt-6">
-              <p class="text-xl font-semibold"><span class="mr-2" aria-hidden="true">{c.icon}</span>{c.title}</p>
-              <p class="mt-2 text-muted-foreground">{c.text}</p>
-              <a href={c.href} target="_blank" rel="noopener noreferrer" class={`${linkClass} mt-3 inline-block text-sm`}>{c.cta} →</a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <!-- The open-source Language Packs, in every language: one section, also on /features
+         (src/components/OpenSourceLanguages.astro). The ways to help are this page's own. -->
+    <OpenSourceLanguages>
+      <h3 class="mt-16 text-2xl font-bold">Help a language grow</h3>
+      <ul class="mt-6 grid md:grid-cols-3 gap-8">
+        {contributions.map((c) => (
+          <li class="border-t-4 border-brand-light-cyan pt-6">
+            <p class="text-xl font-semibold"><span class="mr-2" aria-hidden="true">{c.icon}</span>{c.title}</p>
+            <p class="mt-2 text-muted-foreground">{c.text}</p>
+            <a href={c.href} target="_blank" rel="noopener noreferrer" class={`${linkClass} mt-3 inline-block text-sm`}>{c.cta} →</a>
+          </li>
+        ))}
+      </ul>
+    </OpenSourceLanguages>
 
     <section id="contact" class="on-band py-24 bg-band-panel text-band-ink border-t-4 border-brand-coral scroll-mt-20">
       <div class="container mx-auto px-4 grid lg:grid-cols-5 gap-12 items-center">

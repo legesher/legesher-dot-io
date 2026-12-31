@@ -1,106 +1,40 @@
 ---
-// legesher.io/features: every localization feature, plan by plan, in one
-// example file. The plans are broken into their elements as the plan steps on
-// /pricing are, and each plan highlights only its own additions. "your
-// language" in the heading picks the language of every window on the page. One
-// section to sign up closes the page. The words and the recording behind them
-// are in src/lib/features/; public/scripts/features.js runs the page.
+// legesher.io/features: the opening ("Python in your language"), the three
+// tools and where each is used (src/components/Products.astro), the open-source
+// Language Packs in every language (src/components/OpenSourceLanguages.astro,
+// which the education page mounts too), and one section to sign up, which
+// closes the page. The plans, feature by feature, are on the home page
+// (src/components/features/PlansBlock.astro).
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import Products from '@/components/Products.astro';
+import OpenSourceLanguages from '@/components/OpenSourceLanguages.astro';
 import FeaturesStyles from '@/components/features/FeaturesStyles.astro';
-import FeaturePops from '@/components/features/FeaturePops.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import { START_BUILDING } from '@/lib/pricing';
-import LanguageMenu from '@/components/features/LanguageMenu.astro';
-import PlanWindow from '@/components/features/PlanWindow.astro';
-import PlanFeatures from '@/components/features/PlanFeatures.astro';
-import PlanTabs from '@/components/features/PlanTabs.astro';
 import CodeWindow from '@/components/features/CodeWindow.astro';
 import CodeLines from '@/components/features/CodeLines.astro';
-import { LANGUAGES, OPENING_LANGUAGE, PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, PLAN_ORDER, elementsOf, fileAt, planName } from '@/lib/features/model';
-import type { PlanKey } from '@/lib/plan-steps';
+import { PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, fileAt } from '@/lib/features/model';
 
 /** The paragraph under the heading, and the page's description. */
 const INTRO = "With Legesher, code can be fully in your language. Let's explore this whole new world of programming.";
-
-/** Each plan's elements: its features' own, then what it adds to error messages. */
-const ERROR_ELEMENT: Record<PlanKey, string> = {
-  community: '',
-  pro: "Your names, your digits and Python's types in the error",
-  team: "Your organization's terms, your packages' names and Python's frame names in the error",
-};
-const listOfPlan = (plan: PlanKey) => {
-  const groups = elementsOf(plan).map((entry) => ({ name: entry.group.name, slug: entry.group.slug, elements: entry.elements.map((element) => ({ ...element, kind: element.category ? 'words' : element.id })) }));
-  if (plan !== 'community') groups.push({ name: 'Error messages', slug: 'error-messages', elements: [{ id: `error-${plan}`, title: ERROR_ELEMENT[plan], category: undefined, kind: 'trace' }] });
-  return groups;
-};
 ---
 
 <Layout title="Features | Legesher" description={INTRO}>
   <Header />
   <FeaturesStyles />
-  <main class="ft-scripts" data-features data-init={`lang:${OPENING_LANGUAGE} chose:no plan:community en:off`}>
-    {/* The opening, centred. "Python in <language>" does not fade with the paragraph: it comes down into the
-        plans and docks under the header, smaller, for as long as the plans are on screen, so the language can
-        still be changed there. */}
-    <div class="ft-stage">
-      <span class="block h-0" data-dock-sentinel aria-hidden="true"></span>
-      <div class="ft-dock" data-dock>
-        <h1 class="ft-dockh font-display font-extrabold tracking-tight">Python in <LanguageMenu /></h1>
+  <main class="ft-scripts">
+    {/* The opening, centred: the page's heading and its paragraph. */}
+    <section class="pb-4 pt-32 md:pt-40" aria-labelledby="features-heading">
+      <div class="container mx-auto px-4 text-center">
+        <h1 id="features-heading" class="ft-openh font-display font-extrabold tracking-tight">Python in <span class="ft-langword">your language</span></h1>
+        <p class="mx-auto mt-8 max-w-3xl text-lg leading-relaxed text-ink-subtle md:text-xl md:leading-relaxed">{INTRO}</p>
       </div>
-      <section class="ft-hero">
-        <div class="ft-hero-inner container mx-auto px-4 text-center">
-          <p class="mx-auto max-w-3xl text-lg leading-relaxed text-ink-subtle md:text-xl md:leading-relaxed">{INTRO}</p>
-        </div>
-      </section>
+    </section>
 
-      {/* The plans, one after another on one sheet in the colour of the plan in view (it changes when the next
-          plan reaches the top). Each plan is one block with both windows on screen together, in two rows: the
-          editor on the left with its features on the right, then the error's features on the left with the
-          terminal on the right. On a laptop the block stays in place while
-          its features open one at a time as you scroll. On a phone the tabs across the top switch the plan and a
-          tap opens a feature. */}
-      <section class="ft-plans pb-16 pt-8" id="plans">
-        <span class="block h-0" data-stuck-sentinel aria-hidden="true"></span>
-        <div class="ft-rise container mx-auto px-4 lg:grid lg:grid-cols-[56px_minmax(0,1fr)] lg:items-start">
-          <div class="ft-switchbar" data-switchbar><PlanTabs /></div>
-          <div class="ft-sheet min-w-0">
-          {PLAN_ORDER.map((plan) => {
-            const groups = listOfPlan(plan);
-            const editorGroups = groups.filter((group) => group.slug !== 'error-messages');
-            const errorGroups = groups.filter((group) => group.slug === 'error-messages');
-            const count = groups.reduce((m, group) => m + group.elements.length, 0);
-            return (
-              <div class="ft-planblock ft-plan" id={`plan-${plan}`} data-plan-block={plan} data-plan={plan}>
-                <h2 class="sr-only">{planName(plan)}</h2>
-                <div class="ft-track" data-track data-n={count}>
-                  <div class="ft-pin" data-pin>
-                    <div class="ft-pinrow">
-                      <div class="ft-pinwin min-w-0">
-                        {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" /></div>
-                        ))}
-                      </div>
-                      <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={editorGroups} /></div>
-                    </div>
-                    <div class="ft-pinrow ft-pinrow-term">
-                      <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={errorGroups} first={false} /></div>
-                      <div class="ft-pinterm min-w-0">
-                        {LANGUAGES.map((language) => (
-                          <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" /></div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-          </div>
-        </div>
-      </section>
-    </div>
+    <Products />
+    <OpenSourceLanguages />
 
     {/* One section to sign up, on the page's own ground so it runs on into the footer; left-aligned, with a
         picture on the right as on the CLI page: one window with a cut of the file, every word of it localized,
@@ -125,9 +59,7 @@ const listOfPlan = (plan: PlanKey) => {
         </div>
       </div>
     </section>
-    <FeaturePops />
   </main>
   <Footer />
-  <script src="/scripts/features.js" is:inline></script>
   <script src="/scripts/code-morph.js" is:inline></script>
 </Layout>

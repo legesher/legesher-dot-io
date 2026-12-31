@@ -1,0 +1,92 @@
+---
+// The plans block: every localization feature, plan by plan, in one example
+// file. The plans are broken into their elements as the plan steps on /pricing
+// are, and each plan highlights only its own additions. "your language" in the
+// heading picks the language of every window in the block. The home page mounts
+// it (src/pages/index.astro), under the hero.
+//
+// The block is whole by itself: it carries the root the state engine reads
+// (public/scripts/features.js takes the first [data-features] on a page), its
+// stylesheet, the pop-up of each feature and the script. The words and the
+// recording behind them are in src/lib/features/.
+import FeaturesStyles from '@/components/features/FeaturesStyles.astro';
+import FeaturePops from '@/components/features/FeaturePops.astro';
+import LanguageMenu from '@/components/features/LanguageMenu.astro';
+import PlanWindow from '@/components/features/PlanWindow.astro';
+import PlanFeatures from '@/components/features/PlanFeatures.astro';
+import PlanTabs from '@/components/features/PlanTabs.astro';
+import { LANGUAGES, OPENING_LANGUAGE, PLAN_ORDER, elementsOf, planName } from '@/lib/features/model';
+import type { PlanKey } from '@/lib/plan-steps';
+
+/** Each plan's elements: its features' own, then what it adds to error messages. */
+const ERROR_ELEMENT: Record<PlanKey, string> = {
+  community: '',
+  pro: "Your names, your digits and Python's types in the error",
+  team: "Your organization's terms, your packages' names and Python's frame names in the error",
+};
+const listOfPlan = (plan: PlanKey) => {
+  const groups = elementsOf(plan).map((entry) => ({ name: entry.group.name, slug: entry.group.slug, elements: entry.elements.map((element) => ({ ...element, kind: element.category ? 'words' : element.id })) }));
+  if (plan !== 'community') groups.push({ name: 'Error messages', slug: 'error-messages', elements: [{ id: `error-${plan}`, title: ERROR_ELEMENT[plan], category: undefined, kind: 'trace' }] });
+  return groups;
+};
+---
+
+<FeaturesStyles />
+<div class="ft-scripts" data-features data-init={`lang:${OPENING_LANGUAGE} chose:no plan:community en:off`}>
+  {/* "Python in <language>" heads the block at a section heading's size. When it reaches the header it docks
+      there, smaller, for as long as the plans are on screen, so the language can still be changed. */}
+  <section class="ft-stage" aria-labelledby="home-plans-heading">
+    <span class="block h-0" data-dock-sentinel aria-hidden="true"></span>
+    <div class="ft-dock" data-dock>
+      <h2 id="home-plans-heading" class="ft-dockh font-display font-extrabold tracking-tight">Python in <LanguageMenu /></h2>
+    </div>
+
+    {/* The plans, one after another on one sheet in the colour of the plan in view (it changes when the next
+        plan reaches the top). Each plan is one block with both windows on screen together, in two rows: the
+        editor on the left with its features on the right, then the error's features on the left with the
+        terminal on the right. On a laptop the block stays in place while
+        its features open one at a time as you scroll. On a phone the tabs across the top switch the plan and a
+        tap opens a feature. */}
+    <div class="ft-plans pb-16 pt-8" id="plans">
+      <span class="block h-0" data-stuck-sentinel aria-hidden="true"></span>
+      <div class="ft-rise container mx-auto px-4 lg:grid lg:grid-cols-[56px_minmax(0,1fr)] lg:items-start">
+        <div class="ft-switchbar" data-switchbar><PlanTabs /></div>
+        <div class="ft-sheet min-w-0">
+        {PLAN_ORDER.map((plan) => {
+          const groups = listOfPlan(plan);
+          const editorGroups = groups.filter((group) => group.slug !== 'error-messages');
+          const errorGroups = groups.filter((group) => group.slug === 'error-messages');
+          const count = groups.reduce((m, group) => m + group.elements.length, 0);
+          return (
+            <div class="ft-planblock ft-plan" id={`plan-${plan}`} data-plan-block={plan} data-plan={plan}>
+              <h3 class="sr-only">{planName(plan)}</h3>
+              <div class="ft-track" data-track data-n={count}>
+                <div class="ft-pin" data-pin>
+                  <div class="ft-pinrow">
+                    <div class="ft-pinwin min-w-0">
+                      {LANGUAGES.map((language) => (
+                        <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="editor" /></div>
+                      ))}
+                    </div>
+                    <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={editorGroups} /></div>
+                  </div>
+                  <div class="ft-pinrow ft-pinrow-term">
+                    <div class="ft-pinlist min-w-0"><PlanFeatures plan={plan} groups={errorGroups} first={false} /></div>
+                    <div class="ft-pinterm min-w-0">
+                      {LANGUAGES.map((language) => (
+                        <div data-when={`lang:${language.code}`} hidden={language.code !== OPENING_LANGUAGE}><PlanWindow language={language.code} plan={plan} kind="terminal" /></div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        </div>
+      </div>
+    </div>
+  </section>
+  <FeaturePops />
+</div>
+<script src="/scripts/features.js" is:inline></script>
