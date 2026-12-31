@@ -94,8 +94,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   place of four still names. It has no control: it holds still under the pointer, while the
   keyboard is on it and after a tap, and the keyboard or a finger can scroll it while it is held.
   It does not move under reduced motion, where it is a row to scroll by hand.
-  A screen reader gets the names once, as a list. In dark the count and the row stand on a dark
-  ground, which keeps them at 4.5:1 or more over the hero's glow on a phone.
+  A screen reader gets the names once, as a list. The count and the row sit straight on the hero,
+  in the page's strongest ink. In dark under 768px the hero's glow is drawn behind the foot of the
+  code window and no longer behind the text, which keeps the hero's text at 4.5:1 or more.
 - **Legal pages (CORE-3235).** Privacy Policy, Terms of Service and Usage Policy updated: model training
   on Inputs and Outputs is opt-in, a new Enhanced Mode section, and corrections to retention, contact,
   payment, sharing and reporting wording.

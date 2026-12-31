@@ -37,15 +37,16 @@ import '@/styles/globals.css';
         </div>
         <div class="pt-6">
           {/* The number is the count of Language Packs, read from the packs, and under it the packs' own names
-              (LanguageRow). In dark the two stand on a ground of their own (the stylesheet below). */}
-          <div class="hero-languages-ground -mx-3 rounded-lg p-3">
-            <p id="hero-languages" class="text-sm text-muted-foreground">Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!</p>
-            <LanguageRow labelledby="hero-languages" />
-          </div>
+              (LanguageRow). The two sit straight on the hero, with no ground of their own, in the page's strongest
+              ink: the same colour as the muted ink in light, and in dark the one that holds where the edge of the
+              glow reaches them. */}
+          <p id="hero-languages" class="text-sm text-ink">Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!</p>
+          <LanguageRow labelledby="hero-languages" />
         </div>
       </div>
       <div class="w-full md:w-1/2">
-        <div class="relative">
+        {/* isolate: the glow that the stylesheet below draws behind the window stays under it and over the section. */}
+        <div class="hero-window relative isolate">
           <div class="absolute -top-10 -left-10 w-40 h-40 bg-brand-coral/10 rounded-full blur-3xl"></div>
           <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-brand-cyan/10 rounded-full blur-3xl"></div>
           <CodeEditor />
@@ -78,18 +79,35 @@ import '@/styles/globals.css';
 </div>
 
 <style>
-  /* Dark: the hero's cyan glow stays as bright as in light while the text turns light, and on a phone the glow is
-     behind the count line and the names, where light text is 1.3:1. So in dark they stand on the page's own ground.
-     The same rule as the colour tokens: the device's dark unless Light is pinned, or a pinned Dark. In light the
-     dark text is 9.9:1 or more on the glow and needs no ground. */
-  @media screen and (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .hero-languages-ground {
-      background-color: rgb(var(--bg) / 0.9);
+  /* Dark, one column (under 768px, where the hero's halves stack): the section's glow is centred on the hero's right
+     edge at half its height, which is where the text is, and light text on it is 1.3:1. So there the section is plain
+     and the glow is drawn behind the foot of the window: in a box that starts at the window's top, reaches the page's
+     edges (the container's 1rem) and the section's foot (its 5rem), and is clear again before its own top. Nothing in
+     it can be behind the text, which is over the window. The same rule as the colour tokens: the device's dark unless
+     Light is pinned, or a pinned Dark. */
+  .hero-window::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1rem -5rem;
+    z-index: -1;
+    display: none;
+    pointer-events: none;
+    background: radial-gradient(ellipse farthest-side at right bottom, rgb(var(--brand-cyan)) 0%, rgb(var(--brand-cyan)) 30%, transparent 70%);
+  }
+  @media screen and (prefers-color-scheme: dark) and (max-width: 767.98px) {
+    :global(:root:not([data-theme='light'])) .hero-gradient {
+      background: rgb(var(--bg));
+    }
+    :global(:root:not([data-theme='light'])) .hero-window::before {
+      display: block;
     }
   }
-  @media screen {
-    :global(:root[data-theme='dark']) .hero-languages-ground {
-      background-color: rgb(var(--bg) / 0.9);
+  @media screen and (max-width: 767.98px) {
+    :global(:root[data-theme='dark']) .hero-gradient {
+      background: rgb(var(--bg));
+    }
+    :global(:root[data-theme='dark']) .hero-window::before {
+      display: block;
     }
   }
 

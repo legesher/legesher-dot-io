@@ -102,7 +102,10 @@ builtSuite('the built home page (needs npm run build)', () => {
       expect(source).not.toMatch(/any of our \d+ supported/);
     });
 
-    it('keeps the count line and the names at 4.5:1 or more over the cyan glow, in light and in dark', () => {
+    // The count line and the row have no ground of their own, so their ink has to hold against whatever part of the
+    // hero's cyan glow is behind them: dark ink on it in light, and in dark the page's strongest ink where the glow
+    // reaches them (two columns) and no glow behind them at all where it would be at full strength (one column).
+    describe('the count line and the row over the glow', () => {
       const tokens = read('src', 'styles', 'globals.css');
       const values = (token: string) => [...tokens.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
       const light = (rgb: number[]) => {
@@ -110,33 +113,140 @@ builtSuite('the built home page (needs npm run build)', () => {
         return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
       };
       const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
-      // The glow is the brand cyan at full strength at its centre, the same in every theme.
-      const [glow] = values('brand-cyan');
-      expect(values('brand-cyan')).toHaveLength(1);
-      // Light first, then the two dark blocks, which are the same by contract (theme-tokens.test.ts).
-      const [inkLight, ...inkDark] = values('muted-ink');
-      const [, ...groundDark] = values('bg');
-      expect(inkDark).toHaveLength(2);
-      expect(groundDark).toHaveLength(2);
-      // Both are this colour (text-muted-foreground), on a ground of their own.
-      const block = hero().match(/<div\b[^>]*\bclass="[^"]*\bhero-languages-ground\b[^"]*"[^>]*>\s*<p\b[^>]*\bclass="([^"]*)"[^>]*>[^<]*<\/p>\s*<div\b[^>]*\sdata-language-row(?=[\s=>])/);
-      expect(block, 'the count line and the row together on .hero-languages-ground').not.toBeNull();
-      expect(block![1]!.split(/\s+/)).toContain('text-muted-foreground');
-      expect(hero()).toMatch(/<ul\b[^>]*\bclass="[^"]*\btext-muted-foreground\b/);
-      // Light: dark text straight on the glow.
-      expect(contrast(inkLight!, glow!)).toBeGreaterThanOrEqual(4.5);
-      // Dark: light text on the page's dark, laid over the glow at the strength the stylesheet gives it.
-      const css = read('src', 'components', 'Hero.astro').split('<style')[1]!.replace(/\/\*[\s\S]*?\*\//g, '');
-      const grounds = [...css.matchAll(/([^{}]+)\{\s*background-color:\s*rgb\(var\(--bg\) \/ ([\d.]+)\);?\s*\}/g)].map((match) => ({ selector: match[1]!.trim(), strength: Number(match[2]) }));
-      expect(grounds.map(({ selector }) => selector).sort()).toEqual([":global(:root:not([data-theme='light'])) .hero-languages-ground", ":global(:root[data-theme='dark']) .hero-languages-ground"]);
-      for (const { strength } of grounds) {
-        inkDark.forEach((ink, index) => {
-          const behind = groundDark[index]!.map((channel, at) => channel * strength + glow![at]! * (1 - strength));
-          expect(contrast(ink, behind), `dark text over the glow through a ground at ${strength}`).toBeGreaterThanOrEqual(4.5);
-        });
-      }
-      // Without the ground the dark text fails there, which is why it has one.
-      expect(contrast(inkDark[0]!, glow!)).toBeLessThan(4.5);
+      const styleOf = (component: string) => read('src', 'components', component).split('<style')[1]!.replace(/^[^>]*>/, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      const rulesOf = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1]!.trim(), body: match[2]! }));
+      /** A stylesheet's @media blocks, each with its condition and the rules in it, and the rules outside any. */
+      const byMedia = (text: string) => {
+        const blocks: { condition: string; rules: { selector: string; body: string }[] }[] = [];
+        let outside = '';
+        let from = 0;
+        for (const start of text.matchAll(/@media([^{]*)\{/g)) {
+          if (start.index < from) continue;
+          let depth = 1;
+          let at = start.index + start[0].length;
+          const inside = at;
+          for (; at < text.length && depth > 0; at += 1) {
+            if (text[at] === '{') depth += 1;
+            if (text[at] === '}') depth -= 1;
+          }
+          outside += text.slice(from, start.index);
+          blocks.push({ condition: start[1]!.trim(), rules: rulesOf(text.slice(inside, at - 1)) });
+          from = at;
+        }
+        return { blocks, outside: rulesOf(outside + text.slice(from)) };
+      };
+      /** The count line's tag and the whole row after it, as built. */
+      const pair = () => {
+        const block = hero().match(/<div\b[^>]*\bclass="pt-6"[^>]*>\s*(<p\b[^>]*>)[^<]*<\/p>\s*(<div\b[^>]*\sdata-language-row(?=[\s=>])[\s\S]*?)<script\b[^>]*\bsrc="\/scripts\/language-row\.js"/);
+        expect(block, 'the count line and then the row, the two alone in their block').not.toBeNull();
+        return { line: block![1]!, row: block![2]! };
+      };
+      const classes = (markup: string) => [...markup.matchAll(/\bclass="([^"]*)"/g)].flatMap((match) => match[1]!.split(/\s+/).filter(Boolean));
+
+      it('sit straight on the hero: no ground, fill, border or shadow of their own', () => {
+        const { line, row } = pair();
+        expect(line).toMatch(/\sid="hero-languages"/);
+        expect(hero()).not.toContain('hero-languages-ground');
+        // No class that paints, frames or pads, on the line or on anything in the row.
+        const paints = /^(?:[a-z0-9-]+:)*-?(?:bg|border|shadow|ring|outline|rounded|backdrop|drop-shadow|divide|p|px|py|pt|pb|ps|pe|pl|pr)(?:-|$)/;
+        expect(classes(line + row).filter((cls) => paints.test(cls))).toEqual([]);
+        expect(line + row).not.toMatch(/\sstyle=/);
+        // No rule that does it either. The row's own stylesheet draws one thing, the ring of keyboard focus.
+        const rowRules = rulesOf(styleOf('LanguageRow.astro'));
+        expect(rowRules.length).toBeGreaterThan(5);
+        for (const { selector, body } of rowRules) {
+          expect(body, selector).not.toMatch(/(?:^|[\s;])(?:background(?:-[a-z]+)?|box-shadow|text-shadow|-webkit-text-stroke(?:-[a-z]+)?|filter|backdrop-filter|border(?!-radius)(?:-[a-z]+)*):/);
+          if (/(?:^|[\s;])outline:\s*(?!none)/.test(body)) expect(selector, 'an outline is the focus ring only').toMatch(/:focus-visible/);
+        }
+        // The hero's stylesheet has no rule for the line or the row, and gives no text a shadow or an outline.
+        const heroRules = [...byMedia(styleOf('Hero.astro')).blocks.flatMap(({ rules }) => rules), ...byMedia(styleOf('Hero.astro')).outside];
+        expect(heroRules.length).toBeGreaterThan(2);
+        for (const { selector, body } of heroRules) {
+          expect(selector).not.toMatch(/hero-languages|data-language-row|\.language-(?:frame|view|track|list)\b|\b(?:p|ul|li)\b/);
+          expect(body, selector).not.toMatch(/(?:^|[\s;])(?:text-shadow|-webkit-text-stroke(?:-[a-z]+)?):/);
+        }
+      });
+
+      it("are in the page's strongest ink, which holds at 4.5:1 or more over the glow in light and where the glow reaches them in dark", () => {
+        const { line, row } = pair();
+        expect(classes(line)).toContain('text-ink');
+        expect(classes(line)).not.toContain('text-muted-foreground');
+        const lists = [...row.matchAll(/<ul\b[^>]*>/g)].map((match) => classes(match[0]));
+        expect(lists).toHaveLength(2);
+        for (const list of lists) {
+          expect(list).toContain('text-ink');
+          expect(list).not.toContain('text-muted-foreground');
+        }
+        // The glow is the brand cyan at full strength at its centre, the same in every theme.
+        expect(values('brand-cyan')).toHaveLength(1);
+        const [glow] = values('brand-cyan');
+        // Light first, then the two dark blocks, which are the same by contract (theme-tokens.test.ts).
+        const [inkLight, ...inkDark] = values('ink');
+        const [groundLight, ...groundDark] = values('bg');
+        const [, ...mutedDark] = values('muted-ink');
+        expect(inkDark).toHaveLength(2);
+        expect(groundDark).toHaveLength(2);
+        // Light: dark ink on the glow at full strength, and on the page where there is none.
+        expect(contrast(inkLight!, glow!)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(inkLight!, groundLight!)).toBeGreaterThanOrEqual(4.5);
+        // Dark, one column: the glow is not behind the text (the next test), so the ground is the page's dark.
+        inkDark.forEach((ink, theme) => expect(contrast(ink, groundDark[theme]!)).toBeGreaterThanOrEqual(4.5));
+        // Dark, two columns: the edge of the glow reaches the row's far end. The lightest pixel a browser showed behind
+        // the row from 768px to 3840px wide was 63 106 119 (at 3840px). The strongest ink holds on it; the muted ink,
+        // which the line and the names had, does not, and no ink holds on the glow at full strength.
+        const WORST_BEHIND_THE_ROW_IN_DARK = [63, 106, 119];
+        inkDark.forEach((ink) => expect(contrast(ink, WORST_BEHIND_THE_ROW_IN_DARK)).toBeGreaterThanOrEqual(4.5));
+        mutedDark.forEach((ink) => expect(contrast(ink, WORST_BEHIND_THE_ROW_IN_DARK)).toBeLessThan(4.5));
+        inkDark.forEach((ink) => expect(contrast(ink, glow!)).toBeLessThan(4.5));
+      });
+
+      it("in dark under 768px the glow leaves the text: the hero is plain, and the glow is drawn in a box that starts at the window's top", () => {
+        const { blocks, outside } = byMedia(styleOf('Hero.astro'));
+        // The hero is one column until Tailwind's md (768px), which is where its two halves go side by side.
+        expect(hero()).toMatch(/\bclass="[^"]*\bflex-col\b[^"]*\bmd:flex-row\b/);
+        const DARK = [
+          { selector: ":global(:root:not([data-theme='light']))", condition: /^screen and \(prefers-color-scheme:\s*dark\) and \(max-width:\s*767\.98px\)$/ },
+          { selector: ":global(:root[data-theme='dark'])", condition: /^screen and \(max-width:\s*767\.98px\)$/ },
+        ];
+        for (const { selector, condition } of DARK) {
+          const block = blocks.filter((candidate) => condition.test(candidate.condition));
+          expect(block, `one @media block for ${selector}`).toHaveLength(1);
+          const body = (target: string) => block[0]!.rules.filter((rule) => rule.selector === `${selector} ${target}`).map((rule) => rule.body).join(';');
+          // The section's own glow is off: its ground is the page's, with no gradient.
+          expect(body('.hero-gradient'), `${selector} .hero-gradient`).toMatch(/^\s*background:\s*rgb\(var\(--bg\)\);?\s*$/);
+          // And the glow behind the window is on.
+          expect(body('.hero-window::before'), `${selector} .hero-window::before`).toMatch(/^\s*display:\s*block;?\s*$/);
+        }
+        // Outside those two blocks the window's glow is not shown, and nothing else changes the section's ground.
+        const shown = [...blocks.flatMap(({ rules }) => rules), ...outside].filter(({ selector, body }) => /\.hero-window::before$/.test(selector) && /display:\s*block/.test(body));
+        expect(shown).toHaveLength(2);
+        expect(outside.filter(({ selector }) => /\.hero-gradient/.test(selector))).toEqual([]);
+        const glow = outside.filter(({ selector }) => selector === '.hero-window::before').map(({ body }) => body).join(';');
+        expect(glow).toMatch(/(?:^|[\s;])display:\s*none/);
+        expect(glow).toMatch(/(?:^|[\s;])position:\s*absolute/);
+        expect(glow).toMatch(/(?:^|[\s;])z-index:\s*-1/);
+        // The box starts at the window's top and never above it, so nothing it paints can be behind the row, which is
+        // over the window in a column of its own. It reaches the page's edges and the section's foot.
+        const inset = glow.match(/(?:^|[\s;])inset:\s*([^;]+)/)?.[1]?.trim().split(/\s+/);
+        expect(inset, 'inset: top sides bottom').toHaveLength(3);
+        expect(inset![0]).toBe('0');
+        expect(inset![1]).toBe('-1rem');
+        expect(inset![2]).toBe('-5rem');
+        expect(hero(), 'the section ends 5rem under the window').toMatch(/<section\b[^>]*\bclass="[^"]*\bpb-20\b/);
+        expect(hero(), 'the page edge is 1rem from the window').toMatch(/<div\b[^>]*\bclass="container mx-auto px-4"/);
+        // It is brightest at the foot and gone before the top of its box, and it does not spread past its box.
+        expect(glow).toMatch(/background:\s*radial-gradient\(\s*ellipse farthest-side at right bottom,[^;]*transparent 70%\s*\)/);
+        expect(glow).not.toMatch(/(?:^|[\s;])(?:filter|box-shadow|transform|top|margin(?:-[a-z]+)?):/);
+        // The box is the window's: its holder is after the row, holds the window and makes the layer the glow sits under.
+        const holder = hero().match(/<div\b[^>]*\bclass="([^"]*\bhero-window\b[^"]*)"[^>]*>/);
+        expect(holder, 'the window in .hero-window').not.toBeNull();
+        expect(holder![1]!.split(/\s+/)).toEqual(expect.arrayContaining(['relative', 'isolate']));
+        expect(hero().split('hero-window"').length + hero().split('hero-window ').length - 2, 'one holder').toBe(1);
+        const after = hero().slice(holder!.index);
+        expect(holder!.index).toBeGreaterThan(hero().search(/<script\b[^>]*\bsrc="\/scripts\/language-row\.js"/));
+        expect(after).toMatch(/\sdata-cycle-toggle(?=[\s=>])/);
+        expect(after).not.toMatch(/\sdata-language-row(?=[\s=>])|\sid="hero-languages"/);
+      });
     });
 
     describe('the row of languages', () => {

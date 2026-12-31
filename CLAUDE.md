@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2104 passed (2104)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1396 passed | 319 skipped (1715)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2106 passed (2106)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1396 passed | 321 skipped (1717)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -219,7 +219,8 @@ Facts behind those commands:
   loop; no control in the row, which holds still under the pointer, while the keyboard is on it and
   after a tap, and can be scrolled by hand while the keyboard or a tap holds it; still as built and
   under reduced motion; the
-  count line and the names at 4.5:1 or more over the hero's glow in light and dark), one level-1 heading and the four level-2 headings, the "Code in"
+  count line and the names with no ground, fill, border or shadow of their own, in the strongest ink, at 4.5:1 or more
+  over the hero's glow in light and dark, with the glow moved behind the foot of the window in dark under 768px), one level-1 heading and the four level-2 headings, the "Code in"
   block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, each product's window built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
   closing section's ground and links. It also holds the two sign-up labels, the header's on every

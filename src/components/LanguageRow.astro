@@ -24,7 +24,7 @@ const { labelledby } = Astro.props;
     <div class="language-view" role="group" aria-labelledby={labelledby} tabindex="0" data-language-row-view>
       <div class="language-track">
         {[false, true].map((repeat) => (
-          <ul role="list" class="language-list font-medium text-muted-foreground" aria-hidden={repeat ? 'true' : undefined}>
+          <ul role="list" class="language-list font-medium text-ink" aria-hidden={repeat ? 'true' : undefined}>
             {PACK_LANGUAGES.map((language) => <li lang={language.code} dir={language.dir}>{language.native}</li>)}
           </ul>
         ))}
