@@ -42,8 +42,8 @@ const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
 // The ground the product pages put behind their windows.
 const tileClass =
-  'flex min-h-[15rem] items-center justify-center rounded-2xl p-3 min-[375px]:p-5 sm:p-8 lg:h-[21rem] lg:p-5 bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))]';
-const windowClass = 'w-full overflow-hidden rounded-xl border shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]';
+  'flex min-h-[15rem] items-center justify-center rounded-2xl p-3 min-[375px]:p-5 sm:p-8 lg:h-[21rem] lg:p-5 bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--win-ground)/0.6)_45%,rgb(var(--wash-coral)/0.35))]';
+const windowClass = 'w-full overflow-hidden rounded-xl border shadow-[0_24px_60px_-24px_rgb(var(--win-shade)/0.35)]';
 
 // The CLI: the session recorded for this card, `legesher translate` printing a file in Spanish.
 // The CLI page's own terminals show other sessions.
@@ -112,7 +112,7 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
               </figure>
             )}
             {index === 2 && (
-              <figure class:list={[windowClass, 'border-hairline bg-surface text-start']} data-demo="mcp">
+              <figure class:list={[windowClass, 'border-hairline bg-surface text-start dark:border-win-edge']} data-demo="mcp">
                 <div class="flex min-h-[40px] items-center gap-3 border-b border-hairline bg-surface-sunk px-4 py-0.5">
                   <WindowDots />
                   <span class="min-w-0 flex-1 truncate text-center text-xs font-semibold text-ink-emphasis">{MCP.window.assistant}</span>

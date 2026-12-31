@@ -65,7 +65,10 @@ data. Page and layout changes are visual work and are reviewed as such.
   dots) and `ui/`, the shadcn-style React primitives. A demo window takes its colours from the
   `--win-*` and `--syntax-*` tokens, which follow the theme, its sizes from `.win-bar` and
   `.win-code` in `globals.css`, and a terminal's command from `.win-cmd`;
-  `src/styles/demo-windows.test.ts` holds every window to that.
+  `src/styles/demo-windows.test.ts` holds every window to that. In dark every surface, edge and
+  shadow is a plain grey or a brand colour, never navy or a blue-tinted grey: a window's shadow is
+  `--win-shade` and the wash behind it takes `--win-ground` (never `--shade-navy` or `--wash-cyan`
+  directly), and `src/styles/dark-neutrals.test.ts` reads the dark tokens and holds them to it.
 - `src/lib/`: `links.ts` (single source of outbound links), `site-nav.ts` (the header's and footer's link
   lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,

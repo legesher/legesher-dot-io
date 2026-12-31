@@ -76,7 +76,7 @@ const parts = (text: string) => text.split('`').map((part, index) => ({ part, co
               {product.install.platforms} <a href={product.install.other.href} class={linkClass}>{product.install.other.label}</a>
             </p>
           </div>
-          <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
+          <div class="min-w-0 rounded-2xl bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--win-ground)/0.6)_45%,rgb(var(--wash-coral)/0.35))] p-4 sm:p-8 md:p-12">
             {showsRequests(product) ? (
               <RequestWindow id={product.hero.request} exchange={product.requests.exchanges[product.hero.request]} drawing={product.drawings[product.hero.request]} />
             ) : (
