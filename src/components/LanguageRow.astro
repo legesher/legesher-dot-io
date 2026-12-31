@@ -1,0 +1,115 @@
+---
+// The hero's row of languages: every language with a Legesher Language Pack, in its own name, moving sideways without
+// stopping. The names come from the packs (PACK_LANGUAGES), so the row and the count over it cannot disagree.
+//
+// As built the row is still: one list that can be scrolled sideways, which is also what a visitor who asks for reduced
+// motion gets. public/scripts/language-row.js arms it (data-ready) where motion is welcome; only then does the second
+// copy of the list show, to close the loop, and the pause control with it (WCAG 2.2.2). A screen reader gets the first
+// list alone, in a group named by the line over the row. The row also holds still under the pointer and while the
+// keyboard is on it. The row is as tall as the control (min-h-9) before the control shows, so arming it moves nothing.
+import { PACK_LANGUAGES } from '@/lib/pricing';
+
+interface Props {
+  /** The id of the line that names the row. */
+  labelledby: string;
+}
+const { labelledby } = Astro.props;
+---
+
+<div class="mt-4 flex min-h-9 items-center gap-2" data-language-row>
+  <div class="language-frame min-w-0 flex-1">
+    <div class="language-view" role="group" aria-labelledby={labelledby} tabindex="0" data-language-row-view>
+      <div class="language-track">
+        {[false, true].map((repeat) => (
+          <ul role="list" class="language-list font-medium text-muted-foreground" aria-hidden={repeat ? 'true' : undefined}>
+            {PACK_LANGUAGES.map((language) => <li lang={language.code} dir={language.dir}>{language.native}</li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </div>
+  {/* The hero window's pause control, built the same way. Pressed means paused. */}
+  <button
+    type="button"
+    class="group/toggle btn btn-quiet btn-icon btn-sm language-toggle shrink-0"
+    aria-pressed="false"
+    aria-label="Pause the animation"
+    data-language-row-toggle
+  >
+    <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+    <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+  </button>
+</div>
+
+<script src="/scripts/language-row.js" is:inline></script>
+
+<style>
+  /* The row is as wide as the room it is given, never as wide as its names: without this the hero's column, which is
+     sized by what is in it on a phone, would grow to the width of all the names side by side. */
+  .language-frame {
+    contain: inline-size;
+  }
+  /* Still: one row, scrolled sideways by hand. */
+  .language-view {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .language-frame:has(.language-view:focus-visible) {
+    border-radius: 0.125rem;
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+  }
+  .language-view:focus-visible {
+    outline: none;
+  }
+  /* The track runs left to right whatever the page's direction, so the loop below always closes. */
+  .language-track {
+    display: flex;
+    width: max-content;
+    direction: ltr;
+  }
+  .language-list {
+    display: flex;
+    flex: none;
+    gap: 2rem;
+    padding-block: 0.25rem;
+    padding-inline-end: 2rem;
+    white-space: nowrap;
+  }
+  .language-list[aria-hidden='true'],
+  .language-toggle {
+    display: none;
+  }
+  /* Moving: only on a row the script has armed, and only for a visitor who has not asked for reduced motion. The two
+     lists are the same width, so moving the track by half its width brings the second to where the first began. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-language-row][data-ready] .language-view {
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to right, transparent, rgb(var(--shade)) 1.5rem, rgb(var(--shade)) calc(100% - 1.5rem), transparent);
+      mask-image: linear-gradient(to right, transparent, rgb(var(--shade)) 1.5rem, rgb(var(--shade)) calc(100% - 1.5rem), transparent);
+    }
+    [data-language-row][data-ready] .language-list[aria-hidden='true'] {
+      display: flex;
+    }
+    [data-language-row][data-ready] .language-toggle {
+      display: inline-flex;
+    }
+    [data-language-row][data-ready] .language-track {
+      animation: language-row 150s linear infinite;
+    }
+    [data-language-row][data-ready][data-paused] .language-track,
+    [data-language-row][data-ready] .language-view:focus-visible .language-track {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    [data-language-row][data-ready] .language-view:hover .language-track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes language-row {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

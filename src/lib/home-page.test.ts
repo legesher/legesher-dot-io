@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
 import packSamples from './pack-samples.json';
-import { NATURAL_LANGUAGE_COUNT, SUPPORTED_LANGUAGES_DOC } from './pricing';
+import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES, SUPPORTED_LANGUAGES_DOC } from './pricing';
 import { API } from './products/api';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
@@ -100,6 +100,180 @@ builtSuite('the built home page (needs npm run build)', () => {
       const source = read('src', 'components', 'Hero.astro');
       expect(source).toContain('Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!');
       expect(source).not.toMatch(/any of our \d+ supported/);
+    });
+
+    it('keeps the count line and the names at 4.5:1 or more over the cyan glow, in light and in dark', () => {
+      const tokens = read('src', 'styles', 'globals.css');
+      const values = (token: string) => [...tokens.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
+      const light = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
+      // The glow is the brand cyan at full strength at its centre, the same in every theme.
+      const [glow] = values('brand-cyan');
+      expect(values('brand-cyan')).toHaveLength(1);
+      // Light first, then the two dark blocks, which are the same by contract (theme-tokens.test.ts).
+      const [inkLight, ...inkDark] = values('muted-ink');
+      const [, ...groundDark] = values('bg');
+      expect(inkDark).toHaveLength(2);
+      expect(groundDark).toHaveLength(2);
+      // Both are this colour (text-muted-foreground), on a ground of their own.
+      const block = hero().match(/<div\b[^>]*\bclass="[^"]*\bhero-languages-ground\b[^"]*"[^>]*>\s*<p\b[^>]*\bclass="([^"]*)"[^>]*>[^<]*<\/p>\s*<div\b[^>]*\sdata-language-row(?=[\s=>])/);
+      expect(block, 'the count line and the row together on .hero-languages-ground').not.toBeNull();
+      expect(block![1]!.split(/\s+/)).toContain('text-muted-foreground');
+      expect(hero()).toMatch(/<ul\b[^>]*\bclass="[^"]*\btext-muted-foreground\b/);
+      // Light: dark text straight on the glow.
+      expect(contrast(inkLight!, glow!)).toBeGreaterThanOrEqual(4.5);
+      // Dark: light text on the page's dark, laid over the glow at the strength the stylesheet gives it.
+      const css = read('src', 'components', 'Hero.astro').split('<style')[1]!.replace(/\/\*[\s\S]*?\*\//g, '');
+      const grounds = [...css.matchAll(/([^{}]+)\{\s*background-color:\s*rgb\(var\(--bg\) \/ ([\d.]+)\);?\s*\}/g)].map((match) => ({ selector: match[1]!.trim(), strength: Number(match[2]) }));
+      expect(grounds.map(({ selector }) => selector).sort()).toEqual([":global(:root:not([data-theme='light'])) .hero-languages-ground", ":global(:root[data-theme='dark']) .hero-languages-ground"]);
+      for (const { strength } of grounds) {
+        inkDark.forEach((ink, index) => {
+          const behind = groundDark[index]!.map((channel, at) => channel * strength + glow![at]! * (1 - strength));
+          expect(contrast(ink, behind), `dark text over the glow through a ground at ${strength}`).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+      // Without the ground the dark text fails there, which is why it has one.
+      expect(contrast(inkDark[0]!, glow!)).toBeLessThan(4.5);
+    });
+
+    describe('the row of languages', () => {
+      /** The row: from its opening tag to the end of its pause control. */
+      const row = () => {
+        const from = hero().search(/<div\b[^>]*\sdata-language-row(?=[\s=>])/);
+        expect(from, 'the row of languages in the hero').toBeGreaterThan(-1);
+        const rest = hero().slice(from);
+        return rest.slice(0, rest.indexOf('</button>') + '</button>'.length);
+      };
+      const lists = () =>
+        [...row().matchAll(/<ul\b([^>]*)>([\s\S]*?)<\/ul>/g)].map((match) => ({
+          tag: match[1]!,
+          items: [...match[2]!.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)].map((item) => ({
+            lang: item[1]!.match(/\slang="([^"]*)"/)?.[1],
+            dir: item[1]!.match(/\sdir="([^"]*)"/)?.[1],
+            text: words(item[2]!),
+          })),
+        }));
+      const hidden = (tag: string) => /\saria-hidden="true"/.test(tag);
+      const expected = PACK_LANGUAGES.map(({ code, dir, native }) => ({ lang: code, dir, text: native }));
+      const css = () => read('src', 'components', 'LanguageRow.astro').split('<style')[1]!.replace(/^[^>]*>/, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      const rulesOf = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1]!.trim(), body: match[2]! }));
+      /** The stylesheet split in two: what applies only when motion is allowed, and the rest. */
+      const split = () => {
+        const text = css();
+        let moving = '';
+        let rest = '';
+        let from = 0;
+        for (const start of text.matchAll(/@media[^{]*\(prefers-reduced-motion:\s*no-preference\)[^{]*\{/g)) {
+          let depth = 1;
+          let at = start.index + start[0].length;
+          const inside = at;
+          for (; at < text.length && depth > 0; at += 1) {
+            if (text[at] === '{') depth += 1;
+            if (text[at] === '}') depth -= 1;
+          }
+          rest += text.slice(from, start.index);
+          moving += text.slice(inside, at - 1);
+          from = at;
+        }
+        return { moving, rest: rest + text.slice(from) };
+      };
+
+      it('stands directly under the count line, in place of the four still names', () => {
+        const count = `Code in any of our ${NATURAL_LANGUAGE_COUNT} supported languages today!`;
+        expect(hero(), 'the count line with the row as its next element').toMatch(new RegExp(`<p\\b[^>]*>${count}</p>\\s*<div\\b[^>]*\\sdata-language-row(?=[\\s=>])`));
+        // No name is typed in the templates: the row is drawn from the packs.
+        const letters = /[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1000-\u109f\u1200-\u137f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+        expect(read('src', 'components', 'Hero.astro')).not.toMatch(letters);
+        expect(read('src', 'components', 'LanguageRow.astro')).not.toMatch(letters);
+        expect(read('src', 'components', 'LanguageRow.astro')).toContain('PACK_LANGUAGES.map(');
+      });
+
+      it('has every Language Pack once in the list a screen reader reads, and the count line agrees', () => {
+        const exposed = lists().filter(({ tag }) => !hidden(tag));
+        expect(exposed).toHaveLength(1);
+        expect(exposed[0]!.tag).toMatch(/\srole="list"/);
+        expect(exposed[0]!.items).toHaveLength(NATURAL_LANGUAGE_COUNT);
+        expect(exposed[0]!.items).toEqual(expected);
+        // The packs themselves, not only the list made from them: every code once, English among them.
+        expect(exposed[0]!.items.map(({ lang }) => lang).sort()).toEqual(packSamples.samples.map(({ code }) => code).sort());
+        expect(new Set(exposed[0]!.items.map(({ lang }) => lang)).size).toBe(packSamples.samples.length);
+        expect(exposed[0]!.items.map(({ lang }) => lang)).toContain('en');
+        // The list is in a group named by the count line.
+        const id = hero().match(new RegExp(`<p\\b[^>]*\\sid="([^"]*)"[^>]*>Code in any of our ${NATURAL_LANGUAGE_COUNT} supported`))?.[1];
+        expect(id, 'the count line has an id').toBeTruthy();
+        expect(row()).toMatch(new RegExp(`<div\\b(?=[^>]*\\srole="group")(?=[^>]*\\saria-labelledby="${id}")[^>]*>`));
+      });
+
+      it.each(packSamples.samples.map(({ english, code, name, dir }) => [english, code, name, dir] as const))(
+        '%s: in the row once, as its own name, with its language and direction',
+        (_, code, name, dir) => {
+          expect(name.trim(), 'a native name in the pack data').not.toBe('');
+          const exposed = lists().filter(({ tag }) => !hidden(tag)).flatMap(({ items }) => items);
+          expect(exposed.filter(({ lang }) => lang === code)).toEqual([{ lang: code, dir: dir === 'rtl' ? 'rtl' : 'ltr', text: name }]);
+        },
+      );
+
+      it('repeats the list once for the loop, hidden from a screen reader', () => {
+        const repeated = lists().filter(({ tag }) => hidden(tag));
+        expect(lists()).toHaveLength(2);
+        expect(repeated).toHaveLength(1);
+        expect(repeated[0]!.items).toEqual(expected);
+        // Only the row's own group and its control take the keyboard.
+        expect(row().match(/<(?:a|input|select|textarea)\b/g)).toBeNull();
+        expect(row().match(/\stabindex="/g)).toHaveLength(1);
+        // As built the repeat is not shown; it shows only on a row its script has armed.
+        expect(rulesOf(split().rest).some(({ selector, body }) => /\[aria-hidden=['"]true['"]\]/.test(selector) && /display:\s*none/.test(body))).toBe(true);
+      });
+
+      it("has a pause control: a button, built as the hero window's and named as it is", () => {
+        const buttons = [...row().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((match) => ({ tag: match[1]!, body: match[2]! }));
+        expect(buttons).toHaveLength(1);
+        const { tag, body } = buttons[0]!;
+        const windowToggle = hero().match(/<button\b[^>]*\sdata-cycle-toggle(?=[\s=>])[^>]*>/)?.[0] ?? '';
+        const label = windowToggle.match(/\saria-label="([^"]*)"/)?.[1];
+        expect(label, "the hero window's pause control").toBeTruthy();
+        expect(tag).toMatch(/\sdata-language-row-toggle(?=[\s=>])/);
+        expect(tag).toMatch(/\stype="button"/);
+        expect(tag).toContain(`aria-label="${label}"`);
+        // Pressed means paused, which is how its state is announced.
+        expect(tag).toMatch(/\saria-pressed="false"/);
+        for (const cls of ['btn', 'btn-quiet', 'btn-icon', 'btn-sm']) {
+          expect(tag, cls).toMatch(new RegExp(`class="[^"]*(?<![\\w-])${cls}(?![\\w-])`));
+          expect(windowToggle, cls).toMatch(new RegExp(`class="[^"]*(?<![\\w-])${cls}(?![\\w-])`));
+        }
+        expect(tag).not.toMatch(/\sdisabled(?=[\s=>])/);
+        expect(body.match(/<svg\b[^>]*\saria-hidden="true"/g)).toHaveLength(2);
+        expect(words(body)).toBe('');
+        // With nothing moving there is nothing to pause: the control shows only on an armed row.
+        expect(rulesOf(split().rest).some(({ selector, body: declarations }) => /\.language-toggle$/.test(selector) && /display:\s*none/.test(declarations))).toBe(true);
+      });
+
+      it('is still and whole as built: it moves only once its script has armed it, and never under reduced motion', () => {
+        for (const attribute of ['data-ready', 'data-paused', 'hidden', 'inert', 'style']) expect(row(), attribute).not.toMatch(new RegExp(`\\s${attribute}(?=[\\s=>])`));
+        expect(row()).not.toMatch(/\son[a-z]+=/);
+        const { moving, rest } = split();
+        const animates = ({ selector, body }: { selector: string; body: string }) => !selector.startsWith('@') && !/^(?:from|to|\d+%)/.test(selector) && /(?:^|[\s;])animation(?:-name)?:/.test(body);
+        const animated = rulesOf(moving).filter(animates);
+        expect(animated.length, 'a rule that moves the row').toBeGreaterThan(0);
+        // Only an armed row moves, and only for a visitor who has not asked for reduced motion.
+        for (const { selector } of animated) expect(selector).toContain('[data-language-row][data-ready]');
+        expect(rulesOf(rest).filter(animates).map(({ selector }) => selector)).toEqual([]);
+        // It holds still while paused, under the pointer and while the keyboard is on it.
+        const held = rulesOf(moving).filter(({ body }) => /animation-play-state:\s*paused/.test(body)).map(({ selector }) => selector).join(',');
+        expect(held).toContain('[data-paused]');
+        expect(held).toMatch(/:hover/);
+        expect(held).toMatch(/:focus-visible/);
+      });
+
+      it('does not make the hero wider than its column: the row takes the room it is given, not the width of its names', () => {
+        const frame = row().match(/<div\b[^>]*\sclass="([^"]*\blanguage-frame\b[^"]*)"/)?.[1] ?? '';
+        expect(frame.split(/\s+/)).toEqual(expect.arrayContaining(['min-w-0', 'flex-1']));
+        const sized = rulesOf(split().rest).filter(({ selector }) => selector === '.language-frame').map(({ body }) => body).join(';');
+        expect(sized, 'contain: inline-size on .language-frame').toMatch(/(?:^|[\s;])contain:\s*inline-size\s*(?:;|$)/);
+      });
     });
   });
 
@@ -568,5 +742,86 @@ describe('public/scripts/product-demos.js', () => {
     const script = read('public', 'scripts', 'product-demos.js');
     expect(script).not.toMatch(/setInterval|requestAnimationFrame/);
     expect(read('src', 'components', 'Products.astro')).not.toMatch(/<button\b/);
+  });
+});
+
+// --------------------------------------------------------- the row of languages
+
+/** A stand-in for the hero's row and its pause control, enough for public/scripts/language-row.js to run against. */
+function languageRow({ reduce = false, media = true }: { reduce?: boolean; media?: boolean } = {}) {
+  const attributes = () => {
+    const held = new Map<string, string>();
+    return {
+      held,
+      getAttribute: (name: string) => held.get(name) ?? null,
+      setAttribute: (name: string, value: string) => void held.set(name, value),
+      removeAttribute: (name: string) => void held.delete(name),
+      hasAttribute: (name: string) => held.has(name),
+    };
+  };
+  const listeners: Record<string, () => void> = {};
+  const toggle = { ...attributes(), addEventListener: (name: string, run: () => void) => void (listeners[name] = run) };
+  toggle.setAttribute('aria-pressed', 'false');
+  const view = { scrollLeft: 240 };
+  const row = {
+    ...attributes(),
+    className: '',
+    querySelector: (selector: string) => (selector === '[data-language-row-toggle]' ? toggle : selector === '[data-language-row-view]' ? view : null),
+  };
+  const query = { matches: reduce, listener: undefined as (() => void) | undefined, addEventListener: (_: string, run: () => void) => void (query.listener = run) };
+  const window: Record<string, unknown> = {};
+  if (media) window.matchMedia = () => query;
+  runInNewContext(read('public', 'scripts', 'language-row.js'), { document: { querySelectorAll: (selector: string) => (selector === '[data-language-row]' ? [row] : []) }, window });
+  return { row, toggle, view, query, press: () => listeners.click?.() };
+}
+
+describe('public/scripts/language-row.js', () => {
+  it('arms the row, and puts it back at its start', () => {
+    const page = languageRow();
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    expect(page.view.scrollLeft).toBe(0);
+    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('leaves the row still for a visitor who asks for reduced motion', () => {
+    const page = languageRow({ reduce: true });
+    expect([...page.row.held.keys()]).toEqual([]);
+    expect(page.view.scrollLeft).toBe(240);
+  });
+
+  it('leaves the row still where the browser cannot say whether motion is wanted', () => {
+    const page = languageRow({ media: false });
+    expect([...page.row.held.keys()]).toEqual([]);
+  });
+
+  it('pauses on a press and plays on the next, and says so through aria-pressed', () => {
+    const page = languageRow();
+    page.press();
+    expect(page.toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(page.row.hasAttribute('data-paused')).toBe(true);
+    page.press();
+    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(page.row.hasAttribute('data-paused')).toBe(false);
+    expect(page.row.hasAttribute('data-ready')).toBe(true);
+  });
+
+  it('stops when reduced motion is turned on, and starts again when it is turned off', () => {
+    const page = languageRow();
+    page.press();
+    expect(page.query.listener).toBeTypeOf('function');
+    page.query.matches = true;
+    page.query.listener!();
+    expect([...page.row.held.keys()]).toEqual([]);
+    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
+    page.query.matches = false;
+    page.query.listener!();
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+  });
+
+  it('sets no class and no style: a class set only from a script is not in the stylesheet', () => {
+    const page = languageRow();
+    page.press();
+    expect(page.row.className).toBe('');
+    expect(read('public', 'scripts', 'language-row.js')).not.toMatch(/className|classList|\.style\b|setInterval|requestAnimationFrame/);
   });
 });
