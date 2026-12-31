@@ -691,6 +691,13 @@ pre, code {
   * + .win-cmd {
     margin-top: 16px;
   }
+  /* One argument of a command, or a flag with its value (src/lib/products/command-pieces.ts): it stays on
+     one line, so a command wraps only at the spaces between arguments and never inside `--to es`. An
+     argument wider than the window still wraps inside itself. */
+  .win-arg {
+    display: inline-block;
+    max-width: 100%;
+  }
 
   /* A window whose code changes language as you watch (public/scripts/code-morph.js): the versions stack in one
      place, so the window keeps the size of the largest and never moves, and the one with data-on shows. A version

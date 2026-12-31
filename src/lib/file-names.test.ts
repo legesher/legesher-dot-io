@@ -12,13 +12,20 @@ import { PACK_LANGUAGES } from './pricing';
 // and the code of a language with a Language Pack, read from the generated
 // pack samples, so a new pack is covered the day it ships. A recording is
 // fixed by changing its recorder's spec and recording again, never by hand.
+//
+// What it sees: the code after an underscore, a hyphen or a dot, one or
+// several, in either case. What it does not: the code before the name, a
+// language spelled out, a name with no separator, a region after the code,
+// and files that are not Python. A file whose own name ends in a word that
+// is also a language code (an underscore and `id`, `it` or `no`) fails it
+// too: name such a file another way.
 
 const root = join(import.meta.dirname, '..', '..');
 const self = relative(root, import.meta.filename);
 const CODES = PACK_LANGUAGES.map((language) => language.code);
 
-/** A Python file name whose last part is one of `codes`: name_es.py or name-es.py, in any script. */
-const named = (codes: readonly string[]) => new RegExp(`[\\p{L}\\p{M}\\p{N}_-]*[\\p{L}\\p{M}\\p{N}][_-](?:${codes.join('|')})\\.py(?![\\p{L}\\p{M}\\p{N}_])`, 'gu');
+/** A Python file name whose last part is one of `codes`, after an underscore, a hyphen or a dot, in either case and any script. */
+const named = (codes: readonly string[]) => new RegExp(`[\\p{L}\\p{M}\\p{N}_.-]*[\\p{L}\\p{M}\\p{N}][_.-]+(?:${codes.join('|')})\\.py(?![\\p{L}\\p{M}\\p{N}_])`, 'giu');
 const SUFFIXED = named(CODES);
 const found = (text: string) => [...new Set(text.match(SUFFIXED) ?? [])];
 
@@ -48,10 +55,12 @@ describe('the check for a file named after its language', () => {
   });
 
   // The names are put together here so this file holds none itself.
-  it.each(CODES)('sees a file named after %s, with either separator', (code) => {
-    for (const separator of ['_', '-']) {
-      const name = ['greet', code].join(separator) + '.py';
-      expect(found(`$ legesher run ${name} --lang ${code}`), name).toEqual([name]);
+  it.each(CODES)('sees a file named after %s, with each separator, doubled, and in capitals', (code) => {
+    for (const separator of ['_', '-', '.', '__']) {
+      for (const written of [code, code.toUpperCase()]) {
+        const name = ['greet', written].join(separator) + '.py';
+        expect(found(`$ legesher run ${name} --lang ${code}`), name).toEqual([name]);
+      }
     }
     expect(found(`"✓ Translated invoice.py → ${['बिल', code].join('_')}.py"`), 'a name in another script').toEqual([`${['बिल', code].join('_')}.py`]);
   });

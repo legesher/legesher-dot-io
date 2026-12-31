@@ -146,8 +146,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  39 passed (39)` then `      Tests  2231 passed (2231)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  34 passed | 5 skipped (39)` then `      Tests  1476 passed | 345 skipped (1821)`
+- `npm test`: ` Test Files  40 passed (40)` then `      Tests  2267 passed (2267)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  35 passed | 5 skipped (40)` then `      Tests  1507 passed | 350 skipped (1857)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -335,7 +335,8 @@ Facts behind those commands:
   with `--lang es`: a session file given as `{ source, language, words }` is written by the recorder
   (keywords from `legesher translate`, then the author's names and text from `words`, `GREET_WORDS`
   in the spec, drafted, not reviewed by native speakers), and must pass `legesher guard`. A file is
-  never named after its language (a language code before `.py`): `src/lib/file-names.test.ts` reads
+  never named after its language (a language code before `.py`, after an underscore, a hyphen or a
+  dot, in either case): `src/lib/file-names.test.ts` reads
   the codes from the language registry and fails on such a name in the sources, the recorders, the
   recordings, this file or a built page. The home page's CLI card has a session of its own, `card`
   (`CLI.card.session`), which the CLI page does not show: `legesher translate odd.py --to es`
@@ -343,8 +344,16 @@ Facts behind those commands:
   written, so `ODD` in the spec holds only keywords, built-in names, numbers and a one-letter name;
   `src/lib/products.test.ts` fails if a line comes back as it was given or an English word is left.
   The command is 35 characters with its prompt: the card's code is 11px below 375px wide, where the
-  tile and the terminal also give up padding, so it stays on one line from 320px (from 1024 to 1159px
-  wide, three cards in a row, it takes two lines). The recorder pins the CLI, not the Language Packs, so a new recording shows what the
+  tile and the terminal also give up padding, so it stays on one line from 320px (from 1024 to 1145px
+  wide, three cards in a row, it takes two lines, `--to es` on the second). A command in these
+  windows wraps only between whole arguments: `src/lib/products/command-pieces.ts` splits it into
+  pieces (an argument, or a flag with its value), `Products.astro` and `TerminalReplay.astro` draw
+  each as a `.win-arg` element (`globals.css`) with the spaces between as text, and
+  `product-demos.js` and `terminal-replay.js` type into those pieces; a script that writes a command
+  back as plain text brings the break inside `--to es` back once the window has played.
+  `src/lib/command-pieces.test.ts` holds the pieces, the rule, the built pages and
+  `terminal-replay.js`; `home-page.test.ts` holds `product-demos.js`. The terminal's caret takes no
+  room on its line. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
   newest packs print: read the diff before it is committed. Never edit the JSON by hand:
   `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
   differ from the spec, a language's file lacks its names, label or result, the version differs, or a

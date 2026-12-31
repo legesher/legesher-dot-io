@@ -379,8 +379,9 @@ builtSuite('each built product page holds its sessions finished and readable (ne
         expect(classes, `output line ${line + 1} is drawn in the ${tone} colour`).toEqual(expect.arrayContaining(TONE_CLASSES[tone].split(' ')));
       });
 
-      const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?data-typed[^>]*>([\s\S]*?)<\/span>/g)];
-      expect(commands.map((match) => decode(match[2])), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
+      // A command is set out in pieces, an element for each argument (command-pieces.test.ts holds them): its text is the command.
+      const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?<span data-typed[^>]*>((?:<span class="win-arg"[^>]*>[^<]*<\/span>|[^<])*)<\/span>/g)];
+      expect(commands.map((match) => decode(match[2].replace(/<[^>]+>/g, ''))), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
 
       expect(figure, 'each window has its pause button').toMatch(/<button\b[^>]*aria-label="Pause the animation: [^"]+"[^>]*data-replay-toggle/);
 

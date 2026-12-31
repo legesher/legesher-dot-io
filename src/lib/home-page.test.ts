@@ -11,7 +11,9 @@ import { API } from './products/api';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
 import { requestView, type CodeFieldView } from './products/request-view';
+import { commandPieces } from './products/command-pieces';
 import { showsRequests } from './products/types';
+import { StandInNode, typedSpan, wholePieces } from './typed-stand-in';
 
 // The home page: the hero's words and its one button, then the sections below it: their headings, their words, the
 // three small windows of the Products section and the script that plays them once. The words are the page's copy; a change to one is made here in the
@@ -545,7 +547,8 @@ builtSuite('the built home page (needs npm run build)', () => {
         const beats = [...body.matchAll(/<\w+\b([^>]*\sdata-beat(?=[\s=>])[^>]*)>/g)];
         return beats.map((beat, index) => {
           const inside = body.slice(beat.index, beats[index + 1]?.index ?? body.length);
-          const typed = inside.match(/<span data-typed>([^<]*)<\/span>/)?.[1];
+          // A typed command is set out in pieces, an element for each argument: its text is the command.
+          const typed = inside.match(/<span data-typed>((?:<span class="win-arg">[^<]*<\/span>|[^<])*)<\/span>/)?.[1];
           return { wait: beat[1]!.match(/\sdata-wait="(\d+)"/)?.[1], typed: typed === undefined ? undefined : words(typed) };
         });
       });
@@ -696,33 +699,21 @@ const SAMPLE: Beat[][] = [[{ typed: 'legesher translate odd.py --to es' }, { wai
 
 /** A stand-in for the row, its windows and their lines, enough for public/scripts/product-demos.js to run against. */
 function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?: boolean; observer?: boolean; demos?: Beat[][] } = {}) {
-  type Node = { className: string; textContent: string; children: Node[]; attributes: Map<string, string>; previousSibling?: Node };
-  const node = (textContent = ''): Node => ({ className: '', textContent, children: [], attributes: new Map() });
-  const typedElement = (self: Node) => ({
-    get textContent() {
-      return self.children.length ? self.children.map((child) => child.textContent).join('') : self.textContent;
-    },
-    set textContent(value: string) {
-      self.textContent = value;
-      self.children = [];
-    },
-    appendChild(child: Node) {
-      child.previousSibling = self.children[self.children.length - 1];
-      self.children.push(child);
-    },
-  });
-  const element = (self: Node, typed?: Node) => ({
+  type Node = { attributes: Map<string, string> };
+  const node = (): Node => ({ attributes: new Map() });
+  const element = (self: Node, typed?: StandInNode) => ({
     self,
     getAttribute: (name: string) => self.attributes.get(name) ?? null,
     setAttribute: (name: string, value: string) => void self.attributes.set(name, value),
     removeAttribute: (name: string) => void self.attributes.delete(name),
-    querySelector: (selector: string) => (selector === '[data-typed]' && typed ? typedElement(typed) : null),
+    querySelector: (selector: string) => (selector === '[data-typed]' && typed ? typed : null),
   });
   const windows = demos.map((beats) =>
     beats.map((beat) => {
       const self = node();
       if (beat.wait) self.attributes.set('data-wait', beat.wait);
-      return { self, typed: beat.typed === undefined ? undefined : node(beat.typed) };
+      // A typed command is set out as the page sets it out: an element for each argument, the spaces between as text.
+      return { self, typed: beat.typed === undefined ? undefined : typedSpan(beat.typed) };
     }),
   );
   // Each window sits in a tile of its own, its parent.
@@ -737,7 +728,7 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
     ...element(row),
     querySelectorAll: (selector: string) => {
       if (selector === '[data-demo]') return demoElements;
-      if (selector === '.pd-rest') return typedNodes.flatMap((typed) => typed.children.filter((child) => child.className === 'pd-rest'));
+      if (selector === '.pd-rest') return typedNodes.flatMap((typed) => typed.descendants().filter((child) => child.className === 'pd-rest'));
       return [];
     },
   };
@@ -749,7 +740,7 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
   const context: Record<string, unknown> = {
     document: {
       querySelectorAll: (selector: string) => (selector === '[data-product-demos]' ? [rowElement] : []),
-      createElement: () => node(),
+      createElement: () => new StandInNode(),
     },
     window: { matchMedia: () => media },
     setTimeout: (run: () => void, delay = 0) => timers.push({ run, delay }),
@@ -801,9 +792,11 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
     /** How many of a window's lines have come in. */
     shown: (index: number) => windows[index]!.filter(({ self }) => self.attributes.has('data-shown')).length,
     /** What a reader sees of each typed command: the letters typed so far, or all of it where the script never split it. */
-    typedText: () => typedNodes.map((typed) => (typed.children.length ? typed.children.filter((child) => child.className !== 'pd-rest').map((child) => child.textContent).join('') : typed.textContent)),
+    typedText: () => typedNodes.map((typed) => typed.textOutside('pd-rest')),
     /** What is still to be typed, held see-through. */
-    restText: () => typedNodes.map((typed) => typed.children.filter((child) => child.className === 'pd-rest').map((child) => child.textContent).join('')),
+    restText: () => typedNodes.map((typed) => typed.descendants().filter((child) => child.className === 'pd-rest').map((child) => child.textContent).join('')),
+    /** The arguments each typed command holds, typed or still to come: each stays on one line. */
+    pieces: () => typedNodes.map(wholePieces),
   };
 }
 
@@ -837,6 +830,26 @@ describe('public/scripts/product-demos.js', () => {
     expect(page.watching()).toBe(SAMPLE.length);
     expect(page.watch.options?.threshold).toBe(0);
     expect(page.watch.options?.rootMargin).toMatch(/^0px 0px -(?:[1-9]|[1-4]\d)% 0px$/);
+  });
+
+  // The page sets a command out in pieces so it wraps only between whole arguments (.win-arg). The
+  // script types into those pieces: were it to write the command back as one run of text, a narrow
+  // window would break it inside `--to es` once it had played.
+  it('types a command into the pieces the page set it out in, and leaves them whole', () => {
+    const whole = commandPieces(COMMAND).filter((piece) => piece.whole).map((piece) => piece.text);
+    expect(whole, 'the flag keeps its value').toContain('--to es');
+    const page = standIn();
+    expect(page.pieces()).toEqual([whole]);
+    page.onScreen(0);
+    let ticks = 0;
+    while (page.tick() && ticks < 10000) {
+      ticks += 1;
+      expect(page.pieces(), `after ${ticks} steps`).toEqual([whole]);
+      expect(COMMAND.startsWith(page.typedText()[0]!), `after ${ticks} steps the command is typed from its start`).toBe(true);
+    }
+    expect(ticks).toBeGreaterThan(COMMAND.length);
+    expect(page.typedText()).toEqual([COMMAND]);
+    expect(page.pieces()).toEqual([whole]);
   });
 
   it('plays a window the first time it is on screen, to the end, and never again', () => {

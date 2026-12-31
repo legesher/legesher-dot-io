@@ -13,8 +13,9 @@ export const PYTHON = '3.12';
 // this program as a person who writes in Spanish has it, with the CLI's own
 // Spanish words for its keywords and built-ins (`legesher translate`, run for
 // real) and the author's own names and text from GREET_WORDS.
-// Its longest line, once in Spanish, is as long as the command that runs it,
-// so no line of the window wraps on a phone.
+// It is short so the window holds it on a phone: from 364px wide every line
+// is whole. Narrower, the print line and the command that runs the file take
+// two lines, and below 356px the call does too.
 export const GREET = `def greet(names):
     for name in names:
         print("Hello,", name)

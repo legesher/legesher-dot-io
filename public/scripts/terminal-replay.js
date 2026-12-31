@@ -8,6 +8,11 @@
 // screen before it starts. The pause button in each title bar stops and
 // restarts that window, caret included; its name stays the same and
 // aria-pressed says whether it is paused.
+//
+// A command is set out in pieces: each argument, or a flag with its value, in
+// an element of its own that stays on one line (.win-arg), with the spaces
+// between them as text. The command is typed into the same pieces, so it
+// wraps while it is typed, and after, where the finished page wraps it.
 (function () {
   var panels = document.querySelectorAll('[data-replay]');
   if (!panels.length) return;
@@ -18,6 +23,25 @@
   var LINE_MS = 55;
   var AFTER_STEP_MS = 900;
   var HOLD_MS = 3200;
+
+  // The pieces of a command as the page holds it: the text of each, and for an argument its empty element.
+  function pieces(typed) {
+    return Array.prototype.slice.call(typed.childNodes).map(function (node) {
+      return { text: node.textContent, shell: node.nodeType === 1 ? node.cloneNode(false) : null };
+    });
+  }
+  // Writes the first `count` characters of a command, each in its own piece.
+  function write(typed, parts, count) {
+    typed.textContent = '';
+    var left = count;
+    parts.forEach(function (part) {
+      if (left <= 0) return;
+      var holder = part.shell ? part.shell.cloneNode(false) : document.createTextNode('');
+      holder.textContent = part.text.slice(0, left);
+      typed.appendChild(holder);
+      left -= part.text.length;
+    });
+  }
 
   panels.forEach(function (panel) {
     var steps = Array.prototype.slice.call(panel.querySelectorAll('[data-step]'));
@@ -30,14 +54,17 @@
     var visible = false;
     var paused = false;
     var caret = null;
+    var commands = [];
 
     steps.forEach(function (step) {
       var command = step.querySelector('[data-command]');
       var typed = command.querySelector('[data-typed]');
       var caret = command.querySelector('[data-caret]');
-      var text = command.getAttribute('data-command');
+      var parts = pieces(typed);
+      var length = parts.reduce(function (sum, part) { return sum + part.text.length; }, 0);
+      commands.push({ typed: typed, parts: parts, caret: caret });
       actions.push({ show: command, caret: caret, wait: 250 });
-      for (var k = 1; k <= text.length; k++) actions.push({ el: typed, text: text.slice(0, k), wait: TYPE_MS });
+      for (var k = 1; k <= length; k++) actions.push({ el: typed, parts: parts, count: k, wait: TYPE_MS });
       actions.push({ caretOff: caret, wait: AFTER_COMMAND_MS });
       step.querySelectorAll('[data-output]').forEach(function (line) {
         actions.push({ show: line, wait: LINE_MS });
@@ -55,16 +82,16 @@
 
     function finished() {
       lines.forEach(function (line) { line.classList.remove('invisible', 'hidden'); });
-      panel.querySelectorAll('[data-command]').forEach(function (command) {
-        command.querySelector('[data-typed]').textContent = command.getAttribute('data-command');
-        command.querySelector('[data-caret]').classList.add('invisible');
+      commands.forEach(function (command) {
+        write(command.typed, command.parts, Infinity);
+        command.caret.classList.add('invisible');
       });
       follow();
     }
 
     function clear() {
       lines.forEach(function (line) { line.classList.add('hidden'); });
-      panel.querySelectorAll('[data-typed]').forEach(function (typed) { typed.textContent = ''; });
+      commands.forEach(function (command) { command.typed.textContent = ''; });
     }
 
     function stop() {
@@ -87,7 +114,7 @@
         caret = null;
         action.caretOff.classList.add('invisible');
       }
-      if (action.el) action.el.textContent = action.text;
+      if (action.el) write(action.el, action.parts, action.count);
       follow();
       timer = setTimeout(run, action.wait);
     }

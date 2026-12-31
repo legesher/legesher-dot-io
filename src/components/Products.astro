@@ -1,8 +1,9 @@
 ---
 // The home page's way in to the three tools. Each shows one very small window
 // on the ground the product pages put behind theirs, with the tool's name,
-// line and link under it. Every line in a window is recorded: the last run of
-// the CLI page's first terminal, the one line sent to the Legesher Bridge API
+// line and link under it. Every line in a window is recorded: a session the
+// CLI recorder keeps for this card (`legesher translate` printing a file in
+// Spanish), the one line sent to the Legesher Bridge API
 // and the line it sent back, and the opening of the first conversation on the
 // MCP server page with the first thing Legesher did.
 //
@@ -14,6 +15,7 @@ import WindowDots from '@/components/WindowDots.astro';
 import { SYNTAX_CLASSES } from '@/lib/products/highlight';
 import { requestView, type CodeFieldView } from '@/lib/products/request-view';
 import { CLI } from '@/lib/products/cli';
+import { commandPieces } from '@/lib/products/command-pieces';
 import { API } from '@/lib/products/api';
 import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 import { showsRequests } from '@/lib/products/types';
@@ -78,7 +80,7 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
                   <span class="w-12 shrink-0" aria-hidden="true"></span>
                 </div>
                 <div class="pd-code win-code px-3 py-4 min-[375px]:px-5" dir="ltr">
-                  <div class="win-cmd whitespace-pre-wrap break-words" data-beat><span class="select-none">$ </span><span data-typed>{shown.command}</span></div>
+                  <div class="win-cmd whitespace-pre-wrap break-words" data-beat><span class="select-none">$ </span><span data-typed>{commandPieces(shown.command).map((piece) => (piece.whole ? <span class="win-arg">{piece.text}</span> : piece.text))}</span></div>
                   {shown.output.split('\n').map((line) => (
                     <div class="min-h-[1lh] whitespace-pre-wrap break-words text-win-code" data-beat data-wait="90">{line}</div>
                   ))}

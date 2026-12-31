@@ -6,6 +6,12 @@
 // when the visitor asks for reduced motion, all three show in full from the
 // start. A line that has not come in is only made see-through, so each
 // window keeps its size.
+//
+// A typed command is set out in pieces: each argument, or a flag with its
+// value, in an element of its own that stays on one line (.win-arg), with
+// the spaces between them as text. Each piece is typed in place, the letters
+// still to come see-through after the ones typed, so the command wraps while
+// it is typed where the finished page wraps it.
 (function () {
   var rows = document.querySelectorAll('[data-product-demos]');
   if (!rows.length) return;
@@ -23,18 +29,23 @@
           actions.push({ show: beat, wait: wait });
           return;
         }
-        var letters = Array.from(typed.textContent);
-        var done = document.createElement('span');
-        var rest = document.createElement('span');
-        rest.className = 'pd-rest';
-        rest.textContent = typed.textContent;
-        typed.textContent = '';
-        typed.appendChild(done);
-        typed.appendChild(rest);
-        actions.push({ show: beat, wait: 200 });
-        letters.forEach(function (letter, count) {
-          actions.push({ done: done, rest: rest, letters: letters, count: count + 1, wait: count + 1 < letters.length ? TYPE_MS : wait });
+        // Each piece keeps its place: what is typed of it so far, then the rest, see-through.
+        var parts = Array.prototype.slice.call(typed.childNodes).map(function (node) {
+          var holder = node.nodeType === 1 ? node : document.createElement('span');
+          var letters = Array.from(node.textContent);
+          var done = document.createElement('span');
+          var rest = document.createElement('span');
+          rest.className = 'pd-rest';
+          rest.textContent = node.textContent;
+          if (holder !== node) typed.replaceChild(holder, node);
+          holder.textContent = '';
+          holder.appendChild(done);
+          holder.appendChild(rest);
+          return { letters: letters, done: done, rest: rest };
         });
+        var total = parts.reduce(function (sum, part) { return sum + part.letters.length; }, 0);
+        actions.push({ show: beat, wait: 200 });
+        for (var count = 1; count <= total; count++) actions.push({ parts: parts, count: count, wait: count < total ? TYPE_MS : wait });
       });
       return { tile: demo.parentNode, index: index, actions: actions, at: 0 };
     });
@@ -57,9 +68,14 @@
       }
       var action = demo.actions[demo.at++];
       if (action.show) action.show.setAttribute('data-shown', '');
-      if (action.done) {
-        action.done.textContent = action.letters.slice(0, action.count).join('');
-        action.rest.textContent = action.letters.slice(action.count).join('');
+      if (action.parts) {
+        var left = action.count;
+        action.parts.forEach(function (part) {
+          var typed = Math.max(0, Math.min(part.letters.length, left));
+          part.done.textContent = part.letters.slice(0, typed).join('');
+          part.rest.textContent = part.letters.slice(typed).join('');
+          left -= part.letters.length;
+        });
       }
       setTimeout(function () { step(demo); }, action.wait);
     }

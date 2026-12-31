@@ -17,6 +17,7 @@
 // error in red. Colours are the demo windows'
 // (globals.css), so the window follows Light and Dark with the others.
 import WindowDots from '@/components/WindowDots.astro';
+import { commandPieces } from '@/lib/products/command-pieces';
 import type { Session } from '@/lib/products/types';
 import { TONE_CLASSES } from '@/lib/products/tones';
 
@@ -68,7 +69,7 @@ const lines = (step: Session['steps'][number]) =>
     {session.steps.map((step) => (
       <div class="mb-4 last:mb-0" data-step>
         {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
-        <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={step.command}><span class="select-none">$ </span><span data-typed>{step.command}</span><span class="replay-caret invisible" data-caret>▌</span></div>
+        <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={step.command}><span class="select-none">$ </span><span data-typed>{commandPieces(step.command).map((piece) => (piece.whole ? <span class="win-arg">{piece.text}</span> : piece.text))}</span><span class="replay-caret invisible" data-caret>▌</span></div>
         {lines(step).map((line) => (
           <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.tone ? TONE_CLASSES[line.tone] : 'text-win-code']} dir="ltr" data-output data-tone={line.tone}>{line.text}</div>
         ))}
@@ -85,7 +86,11 @@ const lines = (step: Session['steps'][number]) =>
   .replay-screen {
     font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
   }
+  /* The caret takes no room on its line: it is drawn past the last character typed, into the window's
+     padding where a line is full, so it never moves a word to the next line or takes a line of its own. */
   .replay-caret {
+    display: inline-block;
+    width: 0;
     animation: replay-caret-blink 1s steps(1) infinite;
   }
   @keyframes replay-caret-blink {
