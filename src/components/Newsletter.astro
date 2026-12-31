@@ -5,12 +5,11 @@ import { Button } from "@/components/ui/button";
 <!-- The newsletter sign-up: a card at the top of the shared footer
      (Footer.astro places it above the links), so it is on every page that has
      that footer. Its words are on one side and its form on the other from
-     768px; below, they stack. The letter over the heading is a picture for the
-     eye only. -->
+     768px; below, they stack. The letter at the end of the heading's last word
+     is a picture for the eye only. -->
 <section id="newsletter" aria-labelledby="newsletter-heading" class="grid gap-5 rounded-lg border border-hairline bg-surface px-5 py-6 text-ink shadow-xl md:grid-cols-2 md:items-center md:gap-10 md:p-8">
   <div>
-    <span class="newsletter-letter" aria-hidden="true">💌</span>
-    <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our Newsletter</h2>
+    <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our <span class="newsletter-word">Newsletter<span class="newsletter-letter" aria-hidden="true">💌</span></span></h2>
     <p class="mt-2.5 text-muted-foreground">
       Together, we can create digital bridges connecting all the places your heart calls home.
       Get Legesher updates and learn about all the ways to help your language grow.
@@ -82,11 +81,23 @@ import { Button } from "@/components/ui/button";
 <script src="/scripts/newsletter.js" is:inline></script>
 
 <style>
-  /* The letter waves once every few seconds, about the foot of the envelope. */
-  .newsletter-letter {
+  /* The letter is a small mark on the word "Newsletter": raised, just past
+     the word's last letter. It is placed against the word and out of the
+     line, so it takes no room in the heading and goes with the word when the
+     heading takes a second line; the side is the end of the word in the
+     direction of the writing. It waves once every few seconds, about the
+     foot of the envelope. */
+  .newsletter-word {
+    position: relative;
     display: inline-block;
-    margin-bottom: 0.375rem;
-    font-size: 1.75rem;
+    white-space: nowrap;
+  }
+  .newsletter-letter {
+    position: absolute;
+    top: -0.3em;
+    inset-inline-start: 100%;
+    margin-inline-start: 0.1em;
+    font-size: 0.62em;
     line-height: 1;
     transform-origin: 50% 80%;
     animation: newsletter-letter 3.4s ease-in-out infinite;
@@ -125,12 +136,12 @@ import { Button } from "@/components/ui/button";
       flex-direction: row;
     }
   }
-  /* The confirm paragraph is 12px. public/scripts/newsletter.js replaces the
+  /* The confirm paragraph is 11px. public/scripts/newsletter.js replaces the
      paragraph's classes when it reports on a subscription, so the size is set
      by id, and each state it names gets its colour here: a class set only
      from a script in public/ is not in the stylesheet otherwise. */
   #form-message {
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     line-height: 1.45;
   }
   #form-message.text-blue-600 {

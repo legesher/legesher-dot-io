@@ -23,6 +23,8 @@ const builtSuite = pages.length > 0 || process.env.CI ? describe : describe.skip
 
 const html = (path: string) => stripHtmlComments(readFileSync(join(built, ...path.split('/'), 'index.html'), 'utf-8'));
 const words = (markup: string) => stripTags(markup).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** Markup without the pieces a screen reader is told to skip: every span with aria-hidden="true" and what it holds. */
+const spoken = (markup: string) => markup.replace(/<span\b[^>]*\saria-hidden="true"[^>]*>[^<]*<\/span>/g, '');
 /** The shared footer of a page, tags included, or '' where the page has another footer. */
 const sharedFooter = (text: string) => text.match(/<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
 /** The newsletter card: the section with id="newsletter". */
@@ -78,7 +80,7 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
       expect(forms, 'a page without the shared footer has no newsletter form').toEqual([]);
       expect(scripts).toEqual([]);
       for (const id of IDS) expect(text, `id="${id}"`).not.toContain(`id="${id}"`);
-      expect(text).not.toContain(HEADING);
+      expect(words(spoken(text))).not.toContain(HEADING);
       return;
     }
     expect(forms).toHaveLength(1);
@@ -94,7 +96,9 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     expect(footer.indexOf('id="newsletter"')).toBeLessThan(footer.indexOf('aria-label="Footer"'));
     const main = text.slice(text.indexOf('<main'), text.indexOf('</main>'));
     expect(main).not.toContain('id="newsletter');
-    expect(main).not.toContain(HEADING);
+    // The heading is read as it is said, so the letter inside it does not hide it from this check.
+    expect(words(spoken(footer)), 'the heading is in the footer').toContain(HEADING);
+    expect(words(spoken(main)), 'and not in the page\'s own content').not.toContain(HEADING);
   });
 
   describe('the card', () => {
@@ -103,7 +107,8 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
 
     it('says its words: the heading, the two sentences, the two fields, Subscribe and the confirm paragraph', () => {
       expect(body()).toMatch(/<section\b[^>]*\baria-labelledby="newsletter-heading"/);
-      expect(words(body().match(/<h2\b[^>]*\bid="newsletter-heading"[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '')).toBe(HEADING);
+      // The heading as a screen reader says it: the letter on its last word is for the eye only.
+      expect(words(spoken(body().match(/<h2\b[^>]*\bid="newsletter-heading"[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? ''))).toBe(HEADING);
       expect(words(body().match(/<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '')).toBe(INTRO);
       const labels = [...body().matchAll(/<label\b[^>]*\bfor="([^"]*)"[^>]*>([\s\S]*?)<\/label>/g)].map((match) => [match[1], words(match[2]!)]);
       expect(labels).toEqual([['firstName', 'First Name *'], ['email', 'Email Address *']]);
@@ -112,7 +117,7 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     });
 
     it('is the same on every page that has it', () => {
-      for (const path of withFooter) expect(words(card(html(path))), `/${path}`).toBe(words(body()));
+      for (const path of withFooter) expect(card(html(path)).replace(/\s+/g, ' '), `/${path}`).toBe(body().replace(/\s+/g, ' '));
     });
 
     it('keeps the fields the sign-up script and the endpoint read', () => {
@@ -135,15 +140,34 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
       for (const name of ['email', 'firstName', 'website']) expect(script).toContain(`formData.get('${name}')`);
     });
 
-    it('draws the letter for the eye only, and stills it for a visitor who asks for reduced motion', () => {
-      const letter = body().match(/<span\b([^>]*)>\s*💌\s*<\/span>/);
-      expect(letter, 'the letter in a span of its own').not.toBeNull();
-      expect(letter![1], 'the letter is hidden from a screen reader').toMatch(/\saria-hidden="true"/);
-      expect(letter![1]).toMatch(/\bclass="[^"]*\bnewsletter-letter\b/);
+    it('draws the letter for the eye only, as a small mark raised past the end of the word "Newsletter"', () => {
+      const heading = body().match(/<h2\b[^>]*\bid="newsletter-heading"[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '';
+      // The word and its mark are one piece, with nothing between them, so the mark goes with the word when the
+      // heading takes a second line.
+      const marked = heading.match(/^\s*Join Our\s+<span\b([^>]*)>Newsletter<span\b([^>]*)>💌<\/span><\/span>\s*$/);
+      expect(marked, 'the heading as "Join Our", then one span that holds the word "Newsletter" and the letter').not.toBeNull();
+      const [, word, letter] = marked!;
+      expect(word, 'the span around the word').toMatch(/\bclass="[^"]*\bnewsletter-word\b/);
+      expect(letter, 'the letter is hidden from a screen reader').toMatch(/\saria-hidden="true"/);
+      expect(letter, 'the letter').toMatch(/\bclass="[^"]*\bnewsletter-letter\b/);
       expect(page().split('💌'), 'one letter on the page').toHaveLength(2);
+      const css = sheets(page());
+      const held = rules(css, /^\.newsletter-word\b/).join(';');
+      expect(held, 'the word is what the letter is placed against').toMatch(/(?:^|;)position:relative(?:;|$)/);
+      expect(held, 'the word is not broken across lines').toMatch(/(?:^|;)white-space:nowrap(?:;|$)/);
+      const placed = rules(css, /^\.newsletter-letter\b/).join(';');
+      expect(placed, 'out of the line, so it takes no room in the heading and cannot push a word down').toMatch(/(?:^|;)position:absolute(?:;|$)/);
+      expect(placed, 'past the end of the word, whichever way the writing runs').toMatch(/(?:^|;)inset-inline-start:100%(?:;|$)/);
+      expect(placed, 'no side named by left or right, which would not follow the writing').not.toMatch(/(?:^|;)(?:left|right|margin-left|margin-right|inset):/);
+      expect(placed, 'raised above the top of the line').toMatch(/(?:^|;)top:-(?:\d*\.)?\d+em(?:;|$)/);
+      expect(placed, 'smaller than the heading it sits on').toMatch(/(?:^|;)font-size:\.\d+em(?:;|$)/);
+    });
+
+    it('moves the letter, and stills it for a visitor who asks for reduced motion', () => {
       const css = sheets(page());
       const moving = rules(css, /^\.newsletter-letter\b/).filter((declarations) => /(?:^|;)animation:/.test(declarations));
       expect(moving.length, 'a rule that moves the letter').toBeGreaterThan(0);
+      expect(moving.join(';'), 'the letter moves by the newsletter-letter keyframes').toMatch(/(?:^|;)animation:[^;]*\bnewsletter-letter\b/);
       const still = rules(reducedMotion(css), /^\.newsletter-letter\b/);
       expect(still.length, 'a rule for the letter under prefers-reduced-motion: reduce').toBeGreaterThan(0);
       expect(still.join(';'), 'the letter under prefers-reduced-motion: reduce').toMatch(/(?:^|;)animation:none(?:;|$)/);
@@ -151,10 +175,49 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
       expect(body()).not.toMatch(/\s(?:style|on[a-z]+)=/);
     });
 
-    it('sets the confirm paragraph at 12px by its id, so the size holds when the script changes its classes', () => {
+    it('sets the confirm paragraph at 11px by its id, so the size holds when the script changes its classes', () => {
       const css = sheets(page());
       const sized = rules(css, /^#form-message(?:\[[^\]]*\])?$/).join(';');
-      expect(sized, 'a font-size on #form-message alone, with no class in the selector').toMatch(/(?:^|;)font-size:\.75rem(?:;|$)/);
+      expect(sized, 'a font-size on #form-message alone, with no class in the selector').toMatch(/(?:^|;)font-size:\.6875rem(?:;|$)/);
+    });
+
+    // The paragraph is small, so each colour it can take is held to 4.5:1 against the card, as written and after the
+    // script reports: light, dark by the device's setting and dark by the visitor's choice.
+    describe('the confirm paragraph against the card', () => {
+      const tokens = read('src', 'styles', 'globals.css');
+      const values = (token: string) => [...tokens.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
+      const light = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
+      /** The tokens the built rules give the paragraph: its own class as written, and each state the script sets. */
+      const inks = () => {
+        const css = sheets(page());
+        const written = body().match(/<p\b[^>]*\bid="form-message"[^>]*\bclass="([^"]*)"/)?.[1] ?? '';
+        const named = [...rules(css, /^#form-message(?:\[[^\]]*\])?\.text-[a-z]+-\d+(?:\[[^\]]*\])?$/).join(';').matchAll(/color:rgb\(var\(--([a-z-]+)\)\)/g)].map((match) => match[1]!);
+        return { written, named: [...new Set(named)].sort() };
+      };
+
+      it('is written in the quiet ink, sits on the surface, and the script can give it two more inks', () => {
+        expect(inks().written.split(/\s+/)).toContain('text-ink-subtle');
+        expect(card(page())).toMatch(/<section\b[^>]*\bclass="[^"]*\bbg-surface\b/);
+        expect(inks().named).toEqual(['check-ink', 'error', 'ink-subtle']);
+        // The card is above the footer's band, not on it, so the band's own tokens do not reach it.
+        const footer = sharedFooter(page());
+        expect(footer.slice(0, footer.indexOf('id="newsletter"'))).not.toMatch(/\bclass="[^"]*\bon-band\b/);
+      });
+
+      it.each(['ink-subtle', 'check-ink', 'error'])('--%s is 4.5:1 or more on --surface in light and in both darks', (ink) => {
+        // The first three values of a token are the page's: light, dark by the device, dark by choice. A fourth, where
+        // there is one, is the band's (.on-band), which the card is not on.
+        const grounds = values('surface');
+        const colours = values(ink).slice(0, 3);
+        expect(grounds, 'light, dark by the device, dark by choice').toHaveLength(3);
+        expect(colours, `--${ink}: light, dark by the device, dark by choice`).toHaveLength(3);
+        expect(colours[1], 'the two darks agree').toEqual(colours[2]);
+        colours.forEach((colour, theme) => expect(contrast(colour, grounds[theme]!), `--${ink} in theme ${theme}`).toBeGreaterThanOrEqual(4.5));
+      });
     });
 
     it('ships a colour for every state the script puts on the message', () => {
