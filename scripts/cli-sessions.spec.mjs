@@ -9,15 +9,30 @@
 export const VERSION = '0.31.1';
 export const PYTHON = '3.12';
 
-const GREET = `def greet(names):
+// greet.py in English. The page never shows this version: the hero's file is
+// this program as a person who writes in Spanish has it, with the CLI's own
+// Spanish words for its keywords and built-ins (`legesher translate`, run for
+// real) and the author's own names and text from GREET_WORDS.
+// Its longest line, once in Spanish, is as long as the command that runs it,
+// so no line of the window wraps on a phone.
+export const GREET = `def greet(names):
     for name in names:
-        if len(name) > 3:
-            print("Hello,", name)
-        else:
-            print(name)
+        print("Hello,", name)
 
 greet(["Amina", "Li", "Ravi"])
 `;
+
+// The author's own words in greet.py, by language: each English name or text
+// and what replaces it, as whole words. Drafted for this page, not reviewed
+// by native speakers. The people greeted keep their names.
+export const GREET_WORDS = {
+  es: [
+    ['greet', 'saludar'],
+    ['names', 'nombres'],
+    ['name', 'nombre'],
+    ['Hello,', 'Hola,'],
+  ],
+};
 
 // The example program, in English. Every language's average.py is this file
 // written in that language: the CLI's own words for its keywords and
@@ -118,8 +133,15 @@ const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n'
 // language would read out of order there (src/lib/products.test.ts holds the
 // recording to that). The file window sets each language in its own direction.
 //
+// A file is named as its author would name it, never after its language
+// (greet.py, not a name with a language code on its end): a session shows a
+// file written in a language and runs it with --lang, and where it has two
+// languages each has its own folder (src/lib/file-names.test.ts).
+//
 // Each session: files written before it starts (not shown; `{ language }` is
-// average.py written in that language), setup commands run before it starts
+// average.py written in that language, and `{ source, language, words }` is
+// `source` with the CLI's words for that language and the author's own words
+// from `words`), setup commands run before it starts
 // (not shown), then the steps the page types out. Each step names the exit
 // status it must end with and a piece of text its output must contain; the
 // script stops instead of recording a run that does not show what its step
@@ -131,12 +153,11 @@ const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n'
 // highlighted; an 'error' line is drawn in red.
 export const SESSIONS = {
   hero: {
-    label: 'Translating greet.py into Spanish, printing the Spanish file, then running it',
-    files: { 'greet.py': GREET },
+    label: 'Printing greet.py, a program written in Spanish, then running it: it greets in Spanish',
+    files: { 'greet.py': { source: GREET, language: 'es', words: GREET_WORDS.es } },
     steps: [
-      { command: 'legesher translate greet.py --to es --output greet_es.py', exit: 0 },
-      { command: 'cat greet_es.py', exit: 0, includes: 'definir greet' },
-      { command: 'legesher run greet_es.py --lang es', exit: 0, includes: 'Hello, Amina' },
+      { command: 'cat greet.py', exit: 0, includes: 'definir saludar(nombres):' },
+      { command: 'legesher run greet.py --lang es', exit: 0, includes: 'Hola, Amina' },
     ],
   },
   setup: {

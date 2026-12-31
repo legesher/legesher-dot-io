@@ -144,8 +144,9 @@ interface PageWords {
   /** The heading above the steps. Without one, the steps follow the hero directly. */
   stepsHeading?: string;
   /**
-   * The closing card: a heading, a line, the way to an account and a link to read on. A page without one closes
-   * with the section to sign up that closes /features (src/components/StartInYourLanguage.astro).
+   * The closing card: a heading, a line, the way to an account and a link to read on. A page without one passes
+   * its closing to the template's "closing" slot: the CLI's page passes the section to sign up that closes
+   * /features (src/components/StartInYourLanguage.astro).
    */
   handoff?: Handoff;
 }

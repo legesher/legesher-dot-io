@@ -21,7 +21,7 @@
 // - The throwaway working folder's absolute path is shown as ~/demo. The script
 //   stops if any other trace of the throwaway folder reaches the output.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -87,7 +87,11 @@ try {
     throw new Error(`expected the Legesher packages ${JSON.stringify(pinned)}, got: ${JSON.stringify(packages)}`);
   }
 
-  /** Runs one command in a fresh folder holding invoice.py, and checks how it ended. */
+  /**
+   * Runs one command in a fresh folder holding invoice.py, and checks how it ended. With `written`, the
+   * command prints a file (`legesher translate` with no --output prints the localized file and writes
+   * nothing), and what it printed is kept as that file.
+   */
   const run = (id, file, command, exit, includes, written) => {
     const work = join(scratch, `work-${id}`);
     mkdirSync(work);
@@ -101,7 +105,7 @@ try {
     const leak = LEAKS.find((trace) => shown.includes(trace));
     if (leak) throw new Error(`${id}: "${command}" printed a throwaway path (${leak}):\n${shown}`);
     const record = { file, command, output: shown, exit: result.exit };
-    return written ? { ...record, written: readFileSync(join(work, written), 'utf-8') } : record;
+    return written ? { ...record, written: `${shown}\n` } : record;
   };
 
   const english = fileText();
@@ -110,8 +114,8 @@ try {
     english: run('english', english, `python ${FILE_NAME}`, 0, '118.0'),
     // What the Language Packs localize: keywords, built-in functions,
     // exception names and implicit parameters.
-    localizeHindi: run('localize-hi', english, `legesher translate ${FILE_NAME} --to hi --output invoice_hi.py`, 0, 'invoice_hi.py', 'invoice_hi.py'),
-    localizeSpanish: run('localize-es', english, `legesher translate ${FILE_NAME} --to es --output invoice_es.py`, 0, 'invoice_es.py', 'invoice_es.py'),
+    localizeHindi: run('localize-hi', english, `legesher translate ${FILE_NAME} --to hi`, 0, 'परिभाषितकरना', true),
+    localizeSpanish: run('localize-es', english, `legesher translate ${FILE_NAME} --to es`, 0, 'definir', true),
     // The Hindi file with every category a visitor can have today: it runs.
     hindi: run('hi', fileText({ on: TODAY }), `legesher run ${FILE_NAME} --lang hi`, 0, '118.0'),
     // The same file with the mistake, so the recording shows which parts of

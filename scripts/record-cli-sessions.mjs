@@ -10,7 +10,10 @@
 // Standard error is merged into standard output, as a terminal shows them,
 // and Python runs unbuffered so the two keep their order.
 //
-// It records two things, both described in scripts/cli-sessions.spec.mjs:
+// It records two things, both described in scripts/cli-sessions.spec.mjs. A
+// session can also start with a file of its own written in a language: the
+// spec's English source with the CLI's words (`legesher translate`, run for
+// real) and the author's own words the spec gives, checked by the guard.
 //
 // - average.py written in every language with a Language Pack. Each file is
 //   the English example with the CLI's own words for its keywords and
@@ -35,6 +38,8 @@ import { dirname, join } from 'node:path';
 
 import packSamples from '../src/lib/pack-samples.json' with { type: 'json' };
 import { AVERAGE, FILE_LANGUAGE, FILE_NAME, NAMES, PYTHON, RESULT, SESSIONS, VERSION, markedLines } from './cli-sessions.spec.mjs';
+
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const root = join(import.meta.dirname, '..');
 const outPath = join(root, 'src', 'lib', 'products', 'cli-sessions.json');
@@ -144,13 +149,37 @@ try {
     files[code] = { text, run: { exit: run.exit, result } };
   }
 
+  // A session's own file written in a language: the English source with the
+  // CLI's words for its keywords and built-ins (`legesher translate`, run for
+  // real, in a folder of its own that no session shows), then the author's
+  // words, each as a whole word. The guard must find nothing in it.
+  let written = 0;
+  const writtenIn = ({ source, language, words }, name) => {
+    written += 1;
+    const work = join(scratch, `written-${written}`);
+    mkdirSync(work);
+    writeFileSync(join(work, 'english.py'), source);
+    const { output, exit } = sh(`legesher translate english.py --to ${language} --output keywords.py`, work);
+    if (exit !== 0) throw new Error(`${name}: legesher translate exited ${exit}:\n${output}`);
+    let text = readFileSync(join(work, 'keywords.py'), 'utf-8');
+    for (const [english, own] of words) {
+      const whole = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])${escaped(english)}(?![\\p{L}\\p{M}\\p{N}_])`, 'gu');
+      if (!whole.test(text)) throw new Error(`${name}: "${english}" is not in the file after legesher translate:\n${text}`);
+      text = text.replace(whole, own);
+    }
+    writeFileSync(join(work, 'own.py'), text);
+    const guard = sh(`legesher guard own.py --language ${language}`, work);
+    if (guard.exit !== 0) throw new Error(`${name}: legesher guard found something in the file:\n${guard.output}`);
+    return text;
+  };
+
   const sessions = {};
   for (const [id, spec] of Object.entries(SESSIONS)) {
     const work = join(scratch, `work-${id}`);
     mkdirSync(work);
     for (const [name, content] of Object.entries(spec.files ?? {})) {
       mkdirSync(dirname(join(work, name)), { recursive: true });
-      writeFileSync(join(work, name), typeof content === 'string' ? content : files[content.language].text);
+      writeFileSync(join(work, name), typeof content === 'string' ? content : content.source ? writtenIn(content, name) : files[content.language].text);
     }
     for (const command of spec.setup ?? []) {
       const { output, exit } = sh(command, work);

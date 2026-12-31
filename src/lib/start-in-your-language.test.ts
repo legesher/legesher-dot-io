@@ -8,8 +8,9 @@ import { PRODUCTS } from './products';
 
 // The section to sign up that closes /features also closes a product page
 // with no closing card of its own (today /products/cli). It is one component,
-// src/components/StartInYourLanguage.astro, mounted by both, so the two pages
-// cannot drift apart. These guards hold that: the words live in one template,
+// src/components/StartInYourLanguage.astro, mounted by both (a product page
+// passes it to the template's "closing" slot), so the two pages cannot drift
+// apart. These guards hold that: the words live in one template,
 // a product page closes with exactly one of the two closings, and on the built
 // site every page that mounts the section carries the same markup.
 
@@ -30,9 +31,13 @@ describe('the section to sign up, in the source', () => {
     expect(holders).toEqual([COMPONENT]);
   });
 
-  it('is mounted by /features and by the product page template, and nowhere else', () => {
+  // A product page mounts it itself, in the template's "closing" slot, so a product page with a closing card of
+  // its own does not load the section's stylesheet.
+  it('is mounted by /features and by each product page without a closing card, and nowhere else', () => {
     const mounts = templates('src').filter((path) => /<StartInYourLanguage\b/.test(readFileSync(join(root, path), 'utf-8')));
-    expect(mounts.sort()).toEqual(['src/components/product/ProductPage.astro', 'src/pages/features.astro']);
+    const closed = PRODUCTS.filter((product) => !product.handoff).map((product) => `src/pages/products/${product.slug}.astro`);
+    expect(mounts.sort()).toEqual(['src/pages/features.astro', ...closed].sort());
+    for (const path of closed) expect(readFileSync(join(root, path), 'utf-8'), path).toMatch(/<StartInYourLanguage slot="closing" \/>/);
   });
 
   it('closes at least one product page, and every product page has one closing', () => {
@@ -87,11 +92,17 @@ builtSuite('the section to sign up, on the built pages (needs npm run build)', (
     expect(html).not.toContain('product-handoff-heading');
   });
 
-  it('leaves a product page with a closing card of its own as it was', () => {
-    for (const product of PRODUCTS.filter((entry) => entry.handoff)) {
+  it('leaves a product page with a closing card of its own as it was, without the section or its stylesheet', () => {
+    const sheets = (html: string) => [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]).sort();
+    const own = PRODUCTS.filter((entry) => entry.handoff);
+    expect(own.length).toBeGreaterThan(0);
+    const withSection = sheets(built.find(({ page }) => page === expected.find((entry) => entry.startsWith('products/')))?.html ?? '');
+    for (const product of own) {
       const html = built.find(({ page }) => page === `products/${product.slug}/index.html`)?.html ?? '';
       expect(html, product.slug).toContain('product-handoff-heading');
       expect(sectionOf(html), product.slug).toBe('');
+      // The page with the section loads a stylesheet this one does not.
+      expect(withSection.filter((sheet) => !sheets(html).includes(sheet)).length, `${product.slug}: the section's stylesheet`).toBeGreaterThan(0);
     }
   });
 });

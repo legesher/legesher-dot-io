@@ -406,21 +406,16 @@
   },
   "sessions": {
     "hero": {
-      "label": "Translating greet.py into Spanish, printing the Spanish file, then running it",
+      "label": "Printing greet.py, a program written in Spanish, then running it: it greets in Spanish",
       "steps": [
         {
-          "command": "legesher translate greet.py --to es --output greet_es.py",
-          "output": "✓ Translated greet.py → greet_es.py",
+          "command": "cat greet.py",
+          "output": "definir saludar(nombres):\n    por nombre en nombres:\n        imprimir(\"Hola,\", nombre)\n\nsaludar([\"Amina\", \"Li\", \"Ravi\"])",
           "exit": 0
         },
         {
-          "command": "cat greet_es.py",
-          "output": "definir greet(names):\n    por name en names:\n        si longitud(name) > 3:\n            imprimir(\"Hello,\", name)\n        sino:\n            imprimir(name)\n\ngreet([\"Amina\", \"Li\", \"Ravi\"])",
-          "exit": 0
-        },
-        {
-          "command": "legesher run greet_es.py --lang es",
-          "output": "Hello, Amina\nLi\nHello, Ravi",
+          "command": "legesher run greet.py --lang es",
+          "output": "Hola, Amina\nHola, Li\nHola, Ravi",
           "exit": 0
         }
       ]

@@ -14,7 +14,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   `src/lib/features/`), `products/cli.astro` and `products/api.astro` (the product pages: each one
   line that renders `src/components/product/ProductPage.astro` with its content file,
   `src/lib/products/cli.ts` or `src/lib/products/api.ts`; a product with no `handoff` in its content
-  file, today the CLI, closes with `StartInYourLanguage`, the section that closes `/features`), `products/mcp.astro`
+  file, today the CLI, passes its closing to the template's `closing` slot: `cli.astro` passes
+  `StartInYourLanguage`, the section that closes `/features`, so only that page loads its stylesheet), `products/mcp.astro`
   (the MCP server's page, with its own layout: a conversation window from
   `src/components/product/ConversationWindow.astro`, what building in your own language changes (each
   example in `src/components/product/ExampleWindow.astro`, the code window or the terminal of the other
@@ -330,7 +331,13 @@ Facts behind those commands:
   as the CLI prints it, so the sessions translate into and run languages written left to right
   (Spanish and Hindi today) and the file window, which sets each version in its own direction, opens
   in one of them (`FILE_LANGUAGE`); `src/lib/products.test.ts` fails on a right-to-left letter in a
-  session. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
+  session. The page's first terminal prints a file written in Spanish and runs it by its own name
+  with `--lang es`: a session file given as `{ source, language, words }` is written by the recorder
+  (keywords from `legesher translate`, then the author's names and text from `words`, `GREET_WORDS`
+  in the spec, drafted, not reviewed by native speakers), and must pass `legesher guard`. A file is
+  never named after its language (a language code before `.py`): `src/lib/file-names.test.ts` reads
+  the codes from the language registry and fails on such a name in the sources, the recorders, the
+  recordings, this file or a built page. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
   newest packs print: read the diff before it is committed. Never edit the JSON by hand:
   `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
   differ from the spec, a language's file lacks its names, label or result, the version differs, or a
@@ -438,7 +445,8 @@ Facts behind those commands:
   not `https://` or `mailto:`.
 - `src/lib/plan-steps.recorded.json` is generated: `npm run record:plan-steps`
   (`scripts/record-plan-steps.mjs`) installs the published Legesher CLI with `uv`, runs it on the
-  example file of the plan steps, and writes what it printed. It reads the CLI version, the Python
+  example file of the plan steps, and writes what it printed (each localized file is what
+  `legesher translate` printed to standard output, so no second file is written or named). It reads the CLI version, the Python
   version and `PACKAGES` (the packages the CLI brings, the Language Packs among them, which the CLI
   accepts at any release below 1.0) from `src/lib/features/example-recording.mjs`, the one place both
   recorders take them from, and the file names every Legesher package the run used. Raise them there and

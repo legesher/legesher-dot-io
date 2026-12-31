@@ -29,7 +29,7 @@ type Spec = {
   FILE_LANGUAGE: string;
   NAMES: Record<string, [string, string, string]>;
   RESULT: string;
-  SESSIONS: Record<string, { label: string; steps: { command: string; exit: number; mark?: Mark }[] }>;
+  SESSIONS: Record<string, { label: string; files?: Record<string, string | { language: string; source?: string; words?: [string, string][] }>; steps: { command: string; exit: number; mark?: Mark }[] }>;
   markedLines: (output: string, mark?: Mark) => number[];
 };
 
@@ -150,6 +150,24 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
     const rtl = PACK_LANGUAGES.filter((language) => language.dir === 'rtl').map((language) => language.code);
     expect(rtl.length, 'there are right-to-left Language Packs').toBeGreaterThan(0);
     for (const code of rtl) expect(file?.languages[code]?.text ?? '', `the ${code} file`).toMatch(RIGHT_TO_LEFT);
+  });
+
+  // A session can start with a file of its own, written in a language: the page prints it, and it must read
+  // as its author wrote it, their own names and text included, not as the English it was drafted from.
+  it('prints a file written in a language with its author\'s own words, not the English ones', () => {
+    const whole = (word: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_])`, 'u');
+    const own = Object.entries(spec.SESSIONS).flatMap(([id, session]) =>
+      Object.entries(session.files ?? {}).flatMap(([name, content]) => (typeof content !== 'string' && content.words ? [{ id, name, words: content.words }] : [])),
+    );
+    for (const { id, name, words } of own) {
+      const printed = sessions[id]?.steps.find((step) => step.command === `cat ${name}`)?.output;
+      expect(printed, `${id}: the session prints ${name}`).toBeTruthy();
+      for (const [english, written] of words) {
+        expect(printed, `${id}: ${name} has "${written}"`).toMatch(whole(written));
+        expect(printed, `${id}: ${name} still has the English "${english}"`).not.toMatch(whole(english));
+      }
+    }
+    if (product.slug === 'cli') expect(own.map((file) => file.id), 'the hero shows a file written in a language').toContain(product.hero.session);
   });
 
   it('installs over https from the published installer', () => {
