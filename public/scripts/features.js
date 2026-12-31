@@ -1,5 +1,6 @@
-// /features (src/pages/features.astro): one small state engine for the page,
-// the feature pop-ups, and the plans' lists that open one at a time.
+// The plans block (src/components/features/PlansBlock.astro, on the home page):
+// one small state engine for the block, the feature pop-ups, and the plans'
+// lists that open one at a time. It runs the first [data-features] root of a page.
 //
 // - [data-init] on the root holds the opening state ("lang:hi plan:community").
 // - A [data-set="key:value"] button sets one key; every

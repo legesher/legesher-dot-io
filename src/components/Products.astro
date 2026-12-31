@@ -1,20 +1,25 @@
 ---
-// The home page's way in to the three tools. Each shows one very small window
-// on the ground the product pages put behind theirs, with the tool's name,
-// line and link under it. Every line in a window is recorded: the last run of
-// the CLI page's first terminal, the one line sent to the Legesher Bridge API
-// and the line it sent back, and the opening of the first conversation on the
-// MCP server page with the first thing Legesher did.
+// The way in to the three tools, on /features. Each shows one very small
+// window on the ground the product pages put behind theirs, with the tool's
+// name, line and link under it. Two of the windows are recorded: the last run
+// of the CLI page's first terminal, and the opening of the first conversation
+// on the MCP server page with the first thing Legesher did. The Legesher
+// Bridge API window is written by hand, not recorded
+// (src/lib/products/api-card.ts): the API page's first request, asking for the
+// names in the code as well, and the reply in the shape the API gives.
 //
 // The HTML holds every window finished. public/scripts/product-demos.js
-// brings each window's lines in once, the first time that window is on screen,
-// and then nothing moves again. Without the script, or for a
-// visitor who asks for reduced motion, all three show in full from the start.
+// brings each window's lines in when it is on screen, one window after
+// another, and goes round again for as long as one is on screen. There is no
+// control: a window is whole and still while the pointer is over it, while the
+// keyboard is on its card, and after a tap until the next tap. Without the
+// script, or for a visitor who asks for reduced motion, all three show in full
+// from the start and nothing moves.
 import WindowDots from '@/components/WindowDots.astro';
 import { SYNTAX_CLASSES } from '@/lib/products/highlight';
 import { requestView, type CodeFieldView } from '@/lib/products/request-view';
 import { CLI } from '@/lib/products/cli';
-import { API } from '@/lib/products/api';
+import { API_CARD } from '@/lib/products/api-card';
 import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 import { showsRequests } from '@/lib/products/types';
 
@@ -49,9 +54,9 @@ const run = session?.steps[session.steps.length - 1];
 // The title bar names the file the command runs.
 const runFile = run?.command.split(' ').find((word) => word.endsWith('.py')) ?? (!showsRequests(CLI) ? CLI.hero.window : undefined);
 
-// The API: the code sent and the code sent back.
-const exchange = API.requests.exchanges[API.hero.request];
-const view = requestView(exchange, API.drawings[API.hero.request]);
+// The API: the code sent and the code sent back, as the hand-written exchange holds them.
+const { exchange } = API_CARD;
+const view = requestView(exchange, API_CARD.drawing);
 const sent = view.request.find((field): field is CodeFieldView => field.kind === 'code');
 const back = view.response.find((field): field is CodeFieldView => field.kind === 'code');
 
@@ -61,9 +66,9 @@ const check = conversation.ask.checks.find((entry) => entry.ok) ?? conversation.
 const marked = (text: string) => text.split('`').map((part, index) => ({ part, code: index % 2 === 1 }));
 ---
 
-<section id="products" class="scroll-mt-24 pt-24" aria-labelledby="home-products-heading">
+<section id="products" class="scroll-mt-24 pt-24" aria-labelledby="products-heading">
   <div class="container mx-auto px-4">
-    <h2 id="home-products-heading" class="mb-12 text-center text-3xl font-bold md:text-4xl">Legesher, however you work</h2>
+    <h2 id="products-heading" class="mb-12 text-center text-3xl font-bold md:text-4xl">For wherever you work.</h2>
     <ul class="grid gap-12 lg:grid-cols-3 lg:gap-6" data-product-demos>
       {products.map((product, index) => (
         <li class="flex min-w-0 flex-col" data-product={product.link.href}>
@@ -159,7 +164,8 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
   .pd-chat {
     font-family: 'Noto Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif;
   }
-  /* Only while product-demos.js is playing: a line that has not come in is see-through, so each window keeps its size. */
+  /* Only while product-demos.js is playing: a line that has not come in, or that waits for its window's next
+     turn, is see-through, so each window keeps its size. */
   @media screen {
     [data-product-demos][data-armed] [data-beat][data-shown] {
       transition:

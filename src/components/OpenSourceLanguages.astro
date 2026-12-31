@@ -1,0 +1,153 @@
+---
+// The open-source Language Packs: every language Legesher has a Python pack
+// for, cycling through the same program, with a pill for each language under
+// the window. Each sample was written by `legesher translate` and checked by
+// translating it back and running it (src/lib/pack-samples.json).
+//
+// One section, mounted by the education page and by /features. A page adds
+// what follows the pills through the slot (the education page's ways to help);
+// without a slot the section ends on the pills.
+//
+// The first language shows without the script. The script steps the window
+// from language to language and gives it a pause button (WCAG 2.2.2); under
+// reduced motion it starts paused. Choosing a pill shows that language and
+// holds it there; Play carries on from it.
+import packSampleData from '@/lib/pack-samples.json';
+
+const packSamples = packSampleData.samples;
+---
+
+<section id="open-source" class="py-24 scroll-mt-20">
+  <div class="container mx-auto px-4">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="space-y-6">
+        <p class="font-mono text-sm font-semibold uppercase tracking-widest text-tone-coral">Open source</p>
+        <h2 class="text-3xl md:text-5xl font-bold leading-tight">
+          <span class="text-gradient">{packSamples.length} languages</span> and counting
+        </h2>
+        <p class="text-lg text-muted-foreground">
+          Legesher's open-source language packs bring Python to {packSamples.length} languages, with JavaScript on the way. Our partners' courses run on the same packs anyone can use. They are experimental, with community validation underway, and they grow with every person who lends their language.
+        </p>
+      </div>
+      <figure id="pack-rotator" class="relative grid rounded-xl overflow-hidden border border-win-edge bg-win shadow-xl" data-pack-rotator data-interval="2200">
+        {packSamples.map((s, i) => (
+          <div class={`pack-pane [grid-area:1/1] min-w-0 bg-win ${i === 0 ? 'is-active' : ''}`} data-pack-pane aria-hidden={i > 0 ? 'true' : undefined}>
+            <div class="win-bar">
+              <span class="text-sm font-semibold text-win-ink" lang={s.code}>{s.name}</span>
+              <span class="text-xs text-win-muted">{s.english}</span>
+              <span class="ml-auto font-mono text-xs text-win-muted">{i + 1} / {packSamples.length}</span>
+            </div>
+            <pre class="win-code m-0 overflow-x-auto px-5 pb-14 pt-4 font-mono text-win-code" lang={s.code} dir={s.dir}><code><span class="text-syntax-keyword">{s.words.for}</span> n <span class="text-syntax-keyword">{s.words.in}</span> <span class="text-syntax-fn">{s.words.range}</span>(<span class="text-syntax-brace">1</span>, <span class="text-syntax-brace">4</span>):
+    <span class="text-syntax-keyword">{s.words.if}</span> n <span class="text-syntax-op">%</span> <span class="text-syntax-brace">2</span> <span class="text-syntax-op">==</span> <span class="text-syntax-brace">0</span>:
+        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.true}</span>)
+    <span class="text-syntax-keyword">{s.words.else}</span>:
+        <span class="text-syntax-fn">{s.words.print}</span>(n, <span class="text-syntax-keyword">{s.words.false}</span>)</code></pre>
+          </div>
+        ))}
+        <button type="button" class="pack-toggle btn btn-secondary btn-sm" data-pack-toggle hidden>Pause</button>
+        <figcaption class="sr-only">The same short Python program, a loop that prints whether each number is even, written in each of {packSamples.length} languages.</figcaption>
+      </figure>
+    </div>
+
+    <ul class="mt-12 flex flex-wrap gap-2" aria-label="Languages with a Legesher Python pack. Choose one to show it in the window above.">
+      {packSamples.map((s, i) => (
+        <li>
+          <button
+            type="button"
+            class="language-pill chip"
+            lang={s.code}
+            title={s.english}
+            aria-controls="pack-rotator"
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            data-pack-pill
+            data-index={i}
+          >{s.name}</button>
+        </li>
+      ))}
+    </ul>
+
+    <slot />
+  </div>
+</section>
+
+<style>
+  /* Every pane sits in one grid cell; the script moves is-active along. Without the script the first pane
+     simply stays. The outgoing pane fades out before the next fades in, so two programs (one of them
+     right-to-left, perhaps) never show on top of each other. Hidden panes share the visible pane's grid cell,
+     so they also become visibility: hidden once faded out. Otherwise the topmost invisible pane would take the
+     taps, scrolls and text selection meant for the visible one. */
+  .pack-pane {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+  .pack-pane.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.35s ease 0.25s, visibility 0s linear 0.25s;
+  }
+  /* The pause is the site's small secondary button (globals.css). Only its place is set here. */
+  .pack-toggle {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pack-pane, .pack-pane.is-active { transition: none; }
+  }
+</style>
+
+<script>
+  // Steps the window to its next language. Reduced motion starts it paused; the button pauses and resumes.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-pack-rotator]').forEach((root) => {
+    const panes = Array.from(root.querySelectorAll<HTMLElement>('[data-pack-pane]'));
+    const toggle = root.querySelector<HTMLButtonElement>('[data-pack-toggle]');
+    // The pills under the window, each of which picks a pane in it.
+    const pills = Array.from(root.closest('section')?.querySelectorAll<HTMLButtonElement>('[data-pack-pill]') ?? []);
+    if (panes.length < 2) return;
+
+    const interval = Number(root.dataset.interval) || 3500;
+    let index = 0;
+    let timer: number | undefined;
+
+    const show = (next: number) => {
+      panes[index].classList.remove('is-active');
+      panes[index].setAttribute('aria-hidden', 'true');
+      pills[index]?.setAttribute('aria-pressed', 'false');
+      index = next;
+      panes[index].classList.add('is-active');
+      panes[index].removeAttribute('aria-hidden');
+      pills[index]?.setAttribute('aria-pressed', 'true');
+    };
+    const start = () => {
+      timer = window.setInterval(() => show((index + 1) % panes.length), interval);
+      if (toggle) toggle.textContent = 'Pause';
+    };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      if (toggle) toggle.textContent = 'Play';
+    };
+
+    // Choosing a language shows it and holds it there; Play carries on from it.
+    pills.forEach((pill) =>
+      pill.addEventListener('click', () => {
+        stop();
+        show(Number(pill.dataset.index) || 0);
+      }),
+    );
+
+    if (toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => (timer === undefined ? start() : stop()));
+    }
+    if (reduceMotion) {
+      if (toggle) toggle.textContent = 'Play';
+    } else {
+      start();
+    }
+  });
+</script>

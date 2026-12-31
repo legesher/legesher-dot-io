@@ -8,12 +8,13 @@ import { RECORDING, SOURCE_LANGUAGE } from './example';
 import { NATIVE_DIGITS, PACKAGES, PACK_CATEGORIES, PYTHON, RECORDED_LANGUAGES, VERSION, checkMistake, englishRunCommand, localizeCommand, runCommand } from './example-recording.mjs';
 import { DIGIT_LANGUAGES, FEATURE_GROUPS, OPENING_LANGUAGE, PAGE_LANGUAGES, PICTURE_LANGUAGES, PICTURE_LINES, PICTURE_PLAN, PLAN_ORDER, digitsInto, elementsOf, fileAt, onAt, traceAt, traceWords, wordsOf } from './model';
 
-// Guards for /features (src/pages/features.astro). The page shows one Python
+// Guards for the plans block (src/components/features/PlansBlock.astro, on the
+// home page) and the picture that closes /features. The block shows one Python
 // file on each plan, in each of its languages, and the error the published CLI
 // printed when the file ran. These hold it to four things: every word a plan
 // localizes reads in every page language, the error each plan shows quotes
 // the file as that plan writes it, numbers convert between the scripts that
-// have digits of their own and the ones that write 0 to 9, and the built page
+// have digits of their own and the ones that write 0 to 9, and the built block
 // is one state engine whose switches all name a state it can reach.
 
 const root = join(import.meta.dirname, '..', '..', '..');
@@ -196,7 +197,7 @@ describe('the sign-up picture', () => {
   });
 });
 
-describe('the page\'s stylesheet and script', () => {
+describe('the block\'s stylesheet and script', () => {
   const styles = read('src', 'components', 'features', 'FeaturesStyles.astro');
   const script = read('public', 'scripts', 'features.js');
   const templates = [
@@ -224,15 +225,28 @@ describe('the page\'s stylesheet and script', () => {
   });
 });
 
-// ------------------------------------------------------------ the built page
+// ----------------------------------------------------------- the built block
 
-const page = join(root, '.vercel', 'output', 'static', 'features', 'index.html');
+const page = join(root, '.vercel', 'output', 'static', 'index.html');
+const featuresPage = join(root, '.vercel', 'output', 'static', 'features', 'index.html');
 const builtSuite = existsSync(page) || process.env.CI ? describe : describe.skip;
 
-builtSuite('the built /features page (needs npm run build)', () => {
+builtSuite('the built plans block, on the home page (needs npm run build)', () => {
   // Read only when built: a skipped suite still collects. In CI a missing page
   // reads as empty, and the first check below fails by name.
-  const html = existsSync(page) ? readFileSync(page, 'utf-8') : '';
+  const whole = existsSync(page) ? readFileSync(page, 'utf-8') : '';
+  // The block is the element the state engine takes as its root, to the end of the page's own content.
+  const html = whole.slice(Math.max(0, whole.search(/<div\b[^>]*\sdata-features(?=[\s=>])/)), whole.indexOf('</main>'));
+
+  // public/scripts/features.js runs the first [data-features] root of a page, and only that one.
+  it('is the one state engine root of its page, with its script, and /features has neither', () => {
+    expect(whole.match(/<\w+\b[^>]*\sdata-features(?=[\s=>])/g)).toHaveLength(1);
+    expect(whole.match(/<script\b[^>]*\ssrc="\/scripts\/features\.js"/g)).toHaveLength(1);
+    const features = existsSync(featuresPage) ? readFileSync(featuresPage, 'utf-8') : '';
+    expect(features).toContain('<main');
+    expect(features).not.toMatch(/\sdata-(?:features|when|set|pop|plan-block)(?=[\s=>])/);
+    expect(features).not.toContain('/scripts/features.js');
+  });
   const script = read('public', 'scripts', 'features.js');
   const pairs = (attribute: string) => [...html.matchAll(new RegExp(`${attribute}="([^"]*)"`, 'g'))].flatMap((match) => match[1].split(' ').filter(Boolean));
 

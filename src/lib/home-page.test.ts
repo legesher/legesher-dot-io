@@ -8,14 +8,16 @@ import { LINKS } from './links';
 import packSamples from './pack-samples.json';
 import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES, SUPPORTED_LANGUAGES_DOC } from './pricing';
 import { API } from './products/api';
+import { API_CARD } from './products/api-card';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
 import { requestView, type CodeFieldView } from './products/request-view';
 import { showsRequests } from './products/types';
 
-// The home page: the hero's words and its one button, then the sections below it: their headings, their words, the
-// three small windows of the Products section and the script that plays them once. The words are the page's copy; a change to one is made here in the
-// same commit.
+// The home page: the hero's words and its one button, then the sections below it: their headings and their words.
+// The Products section and its three small windows are on /features; they are held here, beside the stand-in that
+// runs the script that plays them, round and round. The words are the pages' copy; a change to one is made here in
+// the same commit.
 
 const root = join(import.meta.dirname, '..', '..');
 const built = join(root, '.vercel', 'output', 'static');
@@ -36,6 +38,9 @@ const PRODUCTS = [
   { demo: 'api', name: 'Legesher Bridge API', text: 'Python in your language, for whatever you build.', label: 'Explore the API', href: '/products/api' },
   { demo: 'mcp', name: 'Legesher MCP server', text: 'Python in your language, with your AI assistant.', label: 'Explore the MCP server', href: '/products/mcp' },
 ];
+const PRODUCTS_TITLE = 'For wherever you work.';
+// The heading of the plans block opens on these words; its language menu follows them inside the heading.
+const PLANS_TITLE = 'Python in your language';
 const FIVE_TITLE = "Legesher's Localization Layer";
 const FIVE = [
   ['Creation', 'Write code in your own language, and understand what went wrong when it breaks. Your program runs the same way.'],
@@ -49,30 +54,50 @@ const SIGN_UP = 'Start Building in Your Language';
 const HEADER_SIGN_UP = 'Get Started';
 
 const homeFile = builtPage('');
+const featuresFile = builtPage('features');
 const builtSuite = existsSync(homeFile) || process.env.CI ? describe : describe.skip;
 
 builtSuite('the built home page (needs npm run build)', () => {
   const html = existsSync(homeFile) ? stripHtmlComments(readFileSync(homeFile, 'utf-8')) : '';
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   /** The section that names this heading as its label, tags included. */
-  const section = (heading: string) => {
-    const from = main.indexOf(`aria-labelledby="${heading}"`);
+  const section = (heading: string, within = main) => {
+    const from = within.indexOf(`aria-labelledby="${heading}"`);
     expect(from, `a section labelled by #${heading}`).toBeGreaterThan(-1);
-    const start = main.lastIndexOf('<section', from);
-    const body = main.slice(start, main.indexOf('</section>', from) + '</section>'.length);
+    const start = within.lastIndexOf('<section', from);
+    const body = within.slice(start, within.indexOf('</section>', from) + '</section>'.length);
     expect(body, `the heading #${heading} inside the section it labels`).toContain(`<h2 id="${heading}"`);
     return body;
   };
-  const products = () => section('home-products-heading');
+  // The Products section, on /features.
+  const featuresHtml = existsSync(featuresFile) ? stripHtmlComments(readFileSync(featuresFile, 'utf-8')) : '';
+  const featuresMain = featuresHtml.slice(featuresHtml.indexOf('<main'), featuresHtml.indexOf('</main>'));
+  const products = () => section('products-heading', featuresMain);
   const five = () => section('home-features-heading');
   const closing = () => section('home-closing-heading');
-  const codeIn = () => main.slice(main.indexOf('language-cycler'), main.indexOf('<section', main.indexOf('language-cycler')));
+  // The "Code in" block runs to the plans block, which opens on the root the state engine reads.
+  const codeIn = () => {
+    const from = main.indexOf('language-cycler');
+    const plans = main.indexOf(' data-features ', from);
+    expect(plans, 'the plans block after the "Code in" block').toBeGreaterThan(from);
+    return main.slice(from, main.lastIndexOf('<', plans));
+  };
 
-  it('has one top-level heading, and its sections are headed in page order', () => {
+  it('has one top-level heading, and its sections are headed in page order: the plans block under the hero', () => {
     expect(texts(main, 'h1')).toEqual(['Technology finally speaks our language']);
-    const headings = texts(main, 'h2');
-    const wanted = ['Code in + build the future.', 'Legesher, however you work', FIVE_TITLE, CLOSING];
-    expect(headings.filter((heading) => wanted.includes(heading))).toEqual(wanted);
+    const headings = texts(main, 'h2').map((heading) => (heading.startsWith(`${PLANS_TITLE} `) ? PLANS_TITLE : heading));
+    expect(headings).toEqual(['Code in + build the future.', PLANS_TITLE, FIVE_TITLE, CLOSING]);
+    // The plans are one labelled section, with a level-3 heading for each plan under the block's own.
+    const plans = section('home-plans-heading');
+    expect(plans).toMatch(/<div\b[^>]*\sid="plans"/);
+    expect(texts(plans, 'h3')).toHaveLength(3);
+    expect(main.indexOf('id="home-plans-heading"')).toBeLessThan(main.indexOf('id="home-features-heading"'));
+  });
+
+  it('has no Products section: the three windows are on /features', () => {
+    expect(main).not.toMatch(/\sdata-(?:product-demos|demo|product)(?=[\s=>])/);
+    expect(html).not.toContain('/scripts/product-demos.js');
+    expect(texts(main, 'h2')).not.toContain(PRODUCTS_TITLE);
   });
 
   describe('the hero', () => {
@@ -446,7 +471,7 @@ builtSuite('the built home page (needs npm run build)', () => {
     expect(block).not.toMatch(/<button\b/);
   });
 
-  describe('the Products section', () => {
+  describe('the Products section, on /features', () => {
     const items = () => [...products().matchAll(/<li\b[^>]*\sdata-product="([^"]*)"[^>]*>([\s\S]*?)<\/li>/g)].map((match) => ({ href: match[1]!, body: match[2]! }));
     const windowOf = (demo: string) => {
       const body = products();
@@ -455,7 +480,9 @@ builtSuite('the built home page (needs npm run build)', () => {
       return body.slice(body.lastIndexOf('<figure', from), body.indexOf('</figure>', from));
     };
 
-    it('shows each product as one window with its name, its line and its link under it', () => {
+    it('is headed "For wherever you work." and shows each product as one window with its name, its line and its link under it', () => {
+      expect(texts(products(), 'h2')).toEqual([PRODUCTS_TITLE]);
+      expect(featuresHtml.match(/<script\b[^>]*\ssrc="\/scripts\/product-demos\.js"/g)).toHaveLength(1);
       expect(items().map(({ href }) => href)).toEqual(PRODUCTS.map(({ href }) => href));
       items().forEach(({ body }, index) => {
         const product = PRODUCTS[index]!;
@@ -478,9 +505,9 @@ builtSuite('the built home page (needs npm run build)', () => {
       expect(windowOf('cli').match(/<span class="[^"]*\btruncate\b[^"]*"[^>]*>([^<]*)<\/span>/)?.[1]).toBe(run.command.split(' ').find((word) => word.endsWith('.py')));
     });
 
-    it('API: the window is the recorded request and its reply, each in its language and direction', () => {
-      const exchange = API.requests.exchanges[API.hero.request]!;
-      const view = requestView(exchange, API.drawings[API.hero.request]!);
+    it('API: the window is the hand-written request and its reply, each in its language and direction', () => {
+      const { exchange } = API_CARD;
+      const view = requestView(exchange, API_CARD.drawing);
       const code = (fields: typeof view.request) => fields.find((field): field is CodeFieldView => field.kind === 'code')!;
       const shown = [...windowOf('api').matchAll(/<div class="[^"]*\bbg-win-deep\b[^"]*" lang="([^"]*)" dir="([^"]*)">([\s\S]*?)<\/div>\s*<\/div>/g)];
       expect(shown.map((match) => ({ lang: match[1], dir: match[2], text: words(match[3]!) }))).toEqual(
@@ -532,7 +559,7 @@ builtSuite('the built home page (needs npm run build)', () => {
       for (const { body } of items()) expect(body).toMatch(/<div\b[^>]*\sdata-demo-tile(?=[\s=>])[^>]*>\s*<figure\b[^>]*\sdata-demo="/);
     });
 
-    it('takes under five seconds to bring in all three, so there is nothing to pause', () => {
+    it('takes under five seconds to bring in all three the first time, and then goes round again', () => {
       const demos = PRODUCTS.map(({ demo }) => {
         const body = windowOf(demo);
         const beats = [...body.matchAll(/<\w+\b([^>]*\sdata-beat(?=[\s=>])[^>]*)>/g)];
@@ -546,13 +573,20 @@ builtSuite('the built home page (needs npm run build)', () => {
       expect(demos.flat().filter(({ typed }) => typed !== undefined)).toHaveLength(1);
       const page = standIn({ demos });
       page.onScreen(0, 1, 2);
-      page.settle();
+      const whole = () => demos.every((beats, index) => page.shown(index) === beats.length);
+      page.until(whole);
       expect(demos.map((_, index) => page.shown(index))).toEqual(demos.map((beats) => beats.length));
       // The last line still fades in after its timer.
       const fade = Number(read('src', 'components', 'Products.astro').match(/\bopacity ([\d.]+)s/)?.[1]) * 1000;
       expect(fade).toBeGreaterThan(0);
       expect(page.waited() + fade).toBeLessThan(5000);
       expect(page.waited()).toBeGreaterThan(1000);
+      // The round goes on: the first window plays again, after a rest long enough to read all three.
+      const first = page.waited();
+      page.until(() => page.shown(0) < demos[0]!.length);
+      expect(page.waited() - first).toBeGreaterThanOrEqual(3000);
+      page.until(whole);
+      expect(page.timers.length).toBeGreaterThan(0);
     });
   });
 
@@ -681,11 +715,11 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
   });
 });
 
-// --------------------------------------------------------- the play-once script
+// ------------------------------------------------- the script that plays the windows
 
 type Beat = { wait?: string; typed?: string };
 // Two windows: a command that is typed with two lines of output, and two lines that come in whole.
-const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet_ar.py --lang ar' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
+const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet.py --lang ar' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
 
 /** A stand-in for the row, its windows and their lines, enough for public/scripts/product-demos.js to run against. */
 function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?: boolean; observer?: boolean; demos?: Beat[][] } = {}) {
@@ -718,8 +752,19 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
       return { self, typed: beat.typed === undefined ? undefined : node(beat.typed) };
     }),
   );
-  // Each window sits in a tile of its own, its parent.
-  const tiles = windows.map((_, index) => ({ tile: index }));
+  /** Something the script can listen on: a window's tile, or the card the tile and the link are in. */
+  type Listener = (event: { pointerType?: string }) => void;
+  const listening = () => {
+    const listeners: Record<string, Listener[]> = {};
+    return {
+      listeners,
+      addEventListener: (name: string, run: Listener) => void (listeners[name] ??= []).push(run),
+      send: (name: string, event: { pointerType?: string } = {}) => (listeners[name] ?? []).forEach((run) => run(event)),
+    };
+  };
+  // Each window sits in a tile of its own, its parent, and the tile in a card.
+  const cards = windows.map(() => listening());
+  const tiles = windows.map((_, index) => ({ ...listening(), parentNode: cards[index] }));
   const demoElements = windows.map((beats, index) => ({
     parentNode: tiles[index],
     querySelectorAll: (selector: string) => (selector === '[data-beat]' ? beats.map(({ self, typed }) => element(self, typed)) : []),
@@ -734,8 +779,9 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
       return [];
     },
   };
-  const timers: { run: () => void; delay: number }[] = [];
-  let waited = 0;
+  // The page's clock: a timer runs when its time comes, the earliest first.
+  const timers: { run: () => void; at: number }[] = [];
+  let now = 0;
   type Entry = { isIntersecting: boolean; target: unknown };
   const watch = { made: 0, options: undefined as { rootMargin?: string; threshold?: number } | undefined, callback: (_: Entry[]) => {}, watching: new Set<unknown>() };
   const media = { matches: reduce, listener: undefined as (() => void) | undefined, addEventListener: (_: string, listener: () => void) => void (media.listener = listener) };
@@ -745,7 +791,7 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
       createElement: () => node(),
     },
     window: { matchMedia: () => media },
-    setTimeout: (run: () => void, delay = 0) => timers.push({ run, delay }),
+    setTimeout: (run: () => void, delay = 0) => timers.push({ run, at: now + delay }),
   };
   if (observer) {
     context.IntersectionObserver = class {
@@ -767,14 +813,23 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
     (context.window as Record<string, unknown>).IntersectionObserver = context.IntersectionObserver;
   }
   runInNewContext(read('public', 'scripts', 'product-demos.js'), context);
-  /** Runs one waiting timer, and says whether there was one. */
+  /** Runs the next timer due, and says whether there was one. */
   const tick = () => {
-    const timer = timers.shift();
-    if (!timer) return false;
-    waited += timer.delay;
-    timer.run();
+    if (!timers.length) return false;
+    const next = timers.reduce((first, timer) => (timer.at < first.at ? timer : first));
+    timers.splice(timers.indexOf(next), 1);
+    now = next.at;
+    next.run();
     return true;
   };
+  /** How many of a window's lines have come in. */
+  const shown = (index: number) => windows[index]!.filter(({ self }) => self.attributes.has('data-shown')).length;
+  /** What a reader sees of each typed command: the letters typed so far, or all of it where the script never split it. */
+  const typedText = () => typedNodes.map((typed) => (typed.children.length ? typed.children.filter((child) => child.className !== 'pd-rest').map((child) => child.textContent).join('') : typed.textContent));
+  /** Whether every line of a window, and every letter of its command, is there. */
+  const whole = (index: number) =>
+    shown(index) === windows[index]!.length &&
+    windows[index]!.every(({ typed }) => !typed || typed.children.filter((child) => child.className === 'pd-rest').every((child) => child.textContent === ''));
   return {
     row,
     watch,
@@ -784,23 +839,49 @@ function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?:
     settle: () => {
       for (let rounds = 0; rounds < 10000 && tick(); rounds += 1);
     },
-    /** How long everything played so far took, in milliseconds. */
-    waited: () => waited,
+    /** Runs timers until this is so, and fails if it never is. */
+    until: (so: () => boolean, what = 'what was waited for') => {
+      for (let rounds = 0; rounds < 20000 && !so(); rounds += 1) expect(tick(), `${what}: nothing is left to run`).toBe(true);
+      expect(so(), what).toBe(true);
+    },
+    /** Runs the timers of the next stretch of time, looking after each one. */
+    during: (ms: number, look: () => void = () => {}) => {
+      const end = now + ms;
+      while (timers.some((timer) => timer.at <= end)) {
+        tick();
+        look();
+      }
+      now = end;
+    },
+    /** How long the page has been running, in milliseconds. */
+    waited: () => now,
     /** The browser reports the tiles of these windows, in this order, as on screen. */
     onScreen: (...indexes: number[]) => watch.callback(indexes.map((index) => ({ isIntersecting: true, target: tiles[index] }))),
+    /** The browser reports the tiles of these windows as gone from the screen. */
+    offScreen: (...indexes: number[]) => watch.callback(indexes.map((index) => ({ isIntersecting: false, target: tiles[index] }))),
+    /** The pointer comes over a window's tile, or leaves it. */
+    pointer: (index: number, over: boolean, pointerType = 'mouse') => tiles[index]!.send(over ? 'pointerenter' : 'pointerleave', { pointerType }),
+    /** A press on a window's tile with a finger, a pen or the mouse: the pointer goes down, then the click follows. */
+    press: (index: number, pointerType: string) => {
+      tiles[index]!.send('pointerdown', { pointerType });
+      tiles[index]!.send('click');
+    },
+    /** The keyboard comes to the link in a window's card, or leaves it. */
+    keyboard: (index: number, on: boolean) => cards[index]!.send(on ? 'focusin' : 'focusout'),
     /** Whether each window's tile is being watched. */
     watched: () => tiles.map((tile) => watch.watching.has(tile)),
     watching: () => watch.watching.size,
-    /** How many of a window's lines have come in. */
-    shown: (index: number) => windows[index]!.filter(({ self }) => self.attributes.has('data-shown')).length,
-    /** What a reader sees of each typed command: the letters typed so far, or all of it where the script never split it. */
-    typedText: () => typedNodes.map((typed) => (typed.children.length ? typed.children.filter((child) => child.className !== 'pd-rest').map((child) => child.textContent).join('') : typed.textContent)),
+    shown,
+    typedText,
+    whole,
     /** What is still to be typed, held see-through. */
     restText: () => typedNodes.map((typed) => typed.children.filter((child) => child.className === 'pd-rest').map((child) => child.textContent).join('')),
   };
 }
 
 const COMMAND = SAMPLE[0]![0]!.typed!;
+/** Long enough for every window of the sample to have had several turns. */
+const A_WHILE = 60000;
 
 describe('public/scripts/product-demos.js', () => {
   it('leaves the windows whole for a visitor who asks for reduced motion', () => {
@@ -809,6 +890,7 @@ describe('public/scripts/product-demos.js', () => {
     expect(page.watch.made).toBe(0);
     expect(page.typedText()).toEqual([COMMAND]);
     expect(page.restText()).toEqual(['']);
+    expect(page.timers).toEqual([]);
   });
 
   it('leaves the windows whole where the browser cannot tell it when a window is on screen', () => {
@@ -816,6 +898,7 @@ describe('public/scripts/product-demos.js', () => {
     expect([...page.row.attributes.keys()]).toEqual([]);
     expect(page.typedText()).toEqual([COMMAND]);
     expect(page.restText()).toEqual(['']);
+    expect(page.timers).toEqual([]);
   });
 
   // A share of the row, or of a window, can be more than a short screen holds, and then it would never
@@ -832,40 +915,42 @@ describe('public/scripts/product-demos.js', () => {
     expect(page.watch.options?.rootMargin).toMatch(/^0px 0px -(?:[1-9]|[1-4]\d)% 0px$/);
   });
 
-  it('plays a window the first time it is on screen, to the end, and never again', () => {
+  it('plays a window when it is on screen, to the end, and again after a rest, and goes on watching it', () => {
     const page = standIn();
     // Off screen: nothing starts.
-    page.watch.callback([{ isIntersecting: false, target: undefined }]);
-    page.settle();
+    page.offScreen(0, 1);
+    expect(page.timers).toEqual([]);
     expect([page.shown(0), page.shown(1)]).toEqual([0, 0]);
     expect(page.typedText()).toEqual(['']);
-    // The first window is on screen: it plays through, it is not watched any more, and the second waits.
+    // The first window is on screen: it plays through, and the second waits.
     page.onScreen(0);
-    expect(page.watched()).toEqual([false, true]);
-    page.settle();
-    expect([page.shown(0), page.shown(1)]).toEqual([SAMPLE[0]!.length, 0]);
+    page.until(() => page.whole(0), 'the first window, whole');
     expect(page.typedText()).toEqual([COMMAND]);
     expect(page.restText()).toEqual(['']);
-    // The second window, when its turn comes.
-    page.onScreen(1);
-    expect(page.watched()).toEqual([false, false]);
-    page.settle();
-    expect([page.shown(0), page.shown(1)]).toEqual([SAMPLE[0]!.length, SAMPLE[1]!.length]);
-    expect(page.timers).toEqual([]);
+    expect(page.shown(1)).toBe(0);
+    expect(page.watched()).toEqual([true, true]);
+    // It rests, whole, and then plays again from its first line.
+    const finished = page.waited();
+    page.until(() => !page.whole(0), 'the first window, cleared for its next turn');
+    expect(page.waited() - finished).toBeGreaterThanOrEqual(3000);
+    expect(page.shown(0)).toBe(1);
+    expect(page.typedText()).toEqual(['']);
+    expect(page.restText()).toEqual([COMMAND]);
+    page.until(() => page.whole(0), 'the first window, whole again');
+    expect(page.shown(1)).toBe(0);
   });
 
   it('plays windows that are on screen together one after another, in page order', () => {
     const page = standIn();
     page.onScreen(1, 0);
     let steps = 0;
-    while (page.shown(0) < SAMPLE[0]!.length || page.typedText()[0] !== COMMAND) {
+    while (!page.whole(0)) {
       expect(page.shown(1), 'the second window waits for the first').toBe(0);
       expect(page.tick()).toBe(true);
       expect((steps += 1)).toBeLessThan(1000);
     }
-    page.settle();
-    expect(page.shown(1)).toBe(SAMPLE[1]!.length);
-    expect(page.timers).toEqual([]);
+    page.until(() => page.whole(1), 'the second window, whole');
+    expect(page.whole(0)).toBe(true);
   });
 
   it('lets a window finish before one that comes on screen while it plays', () => {
@@ -875,15 +960,108 @@ describe('public/scripts/product-demos.js', () => {
     expect(page.shown(0)).toBe(1);
     page.onScreen(1);
     let steps = 0;
-    while (page.shown(0) < SAMPLE[0]!.length || page.typedText()[0] !== COMMAND) {
+    while (!page.whole(0)) {
       expect(page.shown(1), 'the second window waits for the one that is playing').toBe(0);
       expect(page.tick()).toBe(true);
       expect((steps += 1)).toBeLessThan(1000);
     }
     expect(steps).toBeGreaterThan(COMMAND.length);
+    page.until(() => page.whole(1), 'the second window, whole');
+  });
+
+  it('goes round in page order, one window at a time, and every other window stays whole meanwhile', () => {
+    const page = standIn();
+    page.onScreen(0, 1);
+    page.until(() => page.whole(0) && page.whole(1), 'the first time round');
+    // From here on, the windows that start a turn, in the order they start.
+    const turns: number[] = [];
+    let playing = -1;
+    page.during(A_WHILE, () => {
+      const unfinished = [0, 1].filter((index) => !page.whole(index));
+      expect(unfinished.length, 'two windows play at once').toBeLessThanOrEqual(1);
+      const next = unfinished[0] ?? -1;
+      if (next !== -1 && next !== playing) turns.push(next);
+      playing = next;
+    });
+    expect(turns.length).toBeGreaterThanOrEqual(6);
+    expect(turns).toEqual(turns.map((_, at) => at % 2));
+  });
+
+  it('stops when no window is on screen, with every window whole, and starts again when one comes back', () => {
+    const page = standIn();
+    page.onScreen(0, 1);
+    page.until(() => page.whole(0) && page.whole(1), 'the first time round');
+    // The first window is caught in its next turn when both leave the screen: it finishes, and nothing follows.
+    page.until(() => !page.whole(0), 'the first window in its next turn');
+    page.offScreen(0, 1);
     page.settle();
-    expect(page.shown(1)).toBe(SAMPLE[1]!.length);
     expect(page.timers).toEqual([]);
+    expect([page.whole(0), page.whole(1)]).toEqual([true, true]);
+    page.onScreen(1);
+    expect(page.timers.length).toBeGreaterThan(0);
+    page.until(() => !page.whole(1), 'the second window in a turn of its own');
+    page.until(() => page.whole(1), 'the second window, whole');
+    expect(page.whole(0)).toBe(true);
+  });
+
+  // The three things that hold a window. Each makes it whole at once, even in the middle of a turn, keeps
+  // it out of the round while the other window goes on, and gives it back its turns when it ends.
+  const HOLDS: [string, (page: ReturnType<typeof standIn>, index: number) => void, (page: ReturnType<typeof standIn>, index: number) => void][] = [
+    ['the pointer over it', (page, index) => page.pointer(index, true), (page, index) => page.pointer(index, false)],
+    ['the keyboard on its card', (page, index) => page.keyboard(index, true), (page, index) => page.keyboard(index, false)],
+    ['a tap by finger, until the next tap', (page, index) => page.press(index, 'touch'), (page, index) => page.press(index, 'touch')],
+    ['a tap by pen, until the next tap', (page, index) => page.press(index, 'pen'), (page, index) => page.press(index, 'pen')],
+  ];
+  it.each(HOLDS)('holds a window whole and still with %s, while the other goes on, and plays it again after', (_, hold, letGo) => {
+    const page = standIn();
+    page.onScreen(0, 1);
+    page.until(() => page.whole(0) && page.whole(1), 'the first time round');
+    // The first window is held in the middle of its command.
+    page.until(() => page.typedText()[0] !== COMMAND && page.typedText()[0] !== '', 'the first window in the middle of its command');
+    hold(page, 0);
+    expect(page.whole(0)).toBe(true);
+    expect(page.typedText()).toEqual([COMMAND]);
+    let turnsOfOther = 0;
+    let otherWhole = true;
+    page.during(A_WHILE, () => {
+      expect(page.whole(0), 'the held window moved').toBe(true);
+      if (otherWhole && !page.whole(1)) turnsOfOther += 1;
+      otherWhole = page.whole(1);
+    });
+    expect(turnsOfOther).toBeGreaterThanOrEqual(3);
+    letGo(page, 0);
+    page.until(() => !page.whole(0), 'the first window in a turn again');
+    page.until(() => page.whole(0), 'the first window, whole');
+  });
+
+  it('holds the only window on screen, so nothing moves, and starts again when it is let go', () => {
+    const page = standIn();
+    page.onScreen(0);
+    page.until(() => page.whole(0), 'the first time round');
+    page.pointer(0, true);
+    page.settle();
+    expect(page.timers).toEqual([]);
+    expect(page.whole(0)).toBe(true);
+    page.pointer(0, false);
+    expect(page.timers.length).toBeGreaterThan(0);
+    page.until(() => !page.whole(0), 'the window in a turn again');
+  });
+
+  it('shows a held window whole at once even before its first turn', () => {
+    const page = standIn();
+    expect(page.shown(1)).toBe(0);
+    page.keyboard(1, true);
+    expect(page.whole(1)).toBe(true);
+    expect(page.timers).toEqual([]);
+  });
+
+  it('is not held by a mouse click, nor by a finger that only passes over it', () => {
+    const page = standIn();
+    page.onScreen(0);
+    page.until(() => page.whole(0), 'the first time round');
+    page.press(0, 'mouse');
+    page.pointer(0, true, 'touch');
+    page.until(() => !page.whole(0), 'the window in its next turn');
   });
 
   it.each([
@@ -910,12 +1088,25 @@ describe('public/scripts/product-demos.js', () => {
     expect([page.shown(0), page.shown(1)]).toEqual(shown);
     expect(page.typedText()).toEqual([COMMAND]);
     expect(page.timers).toEqual([]);
+    // Nothing that held a window starts anything again.
+    page.pointer(0, true);
+    page.pointer(0, false);
+    page.press(1, 'touch');
+    page.press(1, 'touch');
+    expect(page.timers).toEqual([]);
   });
 
-  it('has no loop and no pause control to need', () => {
+  it('has no control, and sets nothing the stylesheet does not already know', () => {
     const script = read('public', 'scripts', 'product-demos.js');
     expect(script).not.toMatch(/setInterval|requestAnimationFrame/);
-    expect(read('src', 'components', 'Products.astro')).not.toMatch(/<button\b/);
+    const source = read('src', 'components', 'Products.astro');
+    expect(source).not.toMatch(/<button\b/);
+    // One class, on the letters still to be typed, and the attributes the row's rules read; no style is written.
+    expect(script).not.toMatch(/classList|\.style\b|setProperty/);
+    expect([...script.matchAll(/className = '([^']*)'/g)].map((match) => match[1])).toEqual(['pd-rest']);
+    const styles = source.split('<style')[1]!;
+    expect(styles).toContain('.pd-rest');
+    for (const [, attribute] of script.matchAll(/(?:set|remove)Attribute\('([^']+)'/g)) expect(styles, attribute).toContain(`[${attribute}]`);
   });
 });
 

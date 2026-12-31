@@ -146,7 +146,10 @@ const page = join(root, '.vercel', 'output', 'static', 'index.html');
 const builtSuite = existsSync(page) || process.env.CI ? describe : describe.skip;
 
 builtSuite('the built home page (needs npm run build)', () => {
-  const html = existsSync(page) ? readFileSync(page, 'utf-8') : '';
+  const whole = existsSync(page) ? readFileSync(page, 'utf-8') : '';
+  // The hero, which is the page down to the plans block: that block has windows of its own (features/model.test.ts).
+  const PLANS = ' data-features ';
+  const html = whole.slice(0, Math.max(0, whole.indexOf(PLANS)));
   const versions = (attribute: string) => [...html.matchAll(new RegExp(`<\\w+\\b[^>]*\\sdata-cycle-${attribute}\\b[^>]*>`, 'g'))].map((match) => match[0]);
   const has = (tag: string, attribute: string) => new RegExp(`\\s${attribute}(?=[\\s=>])`).test(tag);
   const ENTITIES: Record<string, string> = { '&quot;': '"', '&#34;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
@@ -178,8 +181,8 @@ builtSuite('the built home page (needs npm run build)', () => {
   });
 
   it('shows one window: the files that were run, line for line, each with the command that ran it', () => {
-    // The Products section under the hero has small windows of its own (home-page.test.ts).
-    expect(html.slice(0, html.indexOf('id="products"')).match(/class="win-bar"/g)).toHaveLength(1);
+    expect(whole.indexOf(PLANS), 'the plans block, which ends the hero').toBeGreaterThan(-1);
+    expect(html.match(/class="win-bar"/g)).toHaveLength(1);
     expect(html).toContain(`>${FILE_NAME}</span>`);
     expect(selectable(/<div class="line"[^>]*>([\s\S]*?)<\/div>/g).map((line) => line.trimEnd())).toEqual(CODES.flatMap((code) => recording(code).file.trimEnd().split('\n')));
     expect(selectable(/<div class="line win-cmd"[^>]*>([\s\S]*?)<\/div>/g)).toEqual(CODES.map((code) => recording(code).run.command));

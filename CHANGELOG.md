@@ -83,6 +83,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Plans on the home page, the three tools on All Features.** The block that shows what each plan
+  localizes, plan by plan in one Python file, moves from `/features` to the home page, under the
+  hero, headed "Python in [your language]" with the same language menu; the heading docks under the
+  header, smaller, while the plans are on screen. The three tools and their small windows move from
+  the home page to `/features` under the heading "For wherever you work.", and `/features` opens on
+  "Python in your language" as plain words with its paragraph. The open-source section of the
+  education page, "56 languages and counting" with a pill for every Language Pack, is now one
+  component and is on `/features` as well; "Help a language grow" stays on the education page. The
+  three small windows now play round and round while they are on screen, one at a time with a rest
+  between. They have no control: a window is whole and still while the pointer is over it, while
+  the keyboard is on its card, and after a tap until the next tap; under reduced motion, and
+  without the script, every window is whole and nothing moves. On a narrow phone the language menu
+  of the plans block centres on the screen, so opening it no longer makes the page scroll sideways.
+  The Legesher Bridge API window on `/features` now shows the line sent back with its name in
+  Arabic as well as Python's words. That request and reply are written by hand, not recorded
+  (`src/lib/products/api-card.written.json` says so in its data): the recorder sends no key and
+  cannot record them. `src/lib/api-card.test.ts` holds that nothing else on the site is
+  hand-written and that `/products/api`, which is unchanged, shows its recording only.
 - **Closing section and newsletter sign-up.** The home page's closing section is a charcoal band of
   keyboard keys, dark in both themes, with its line at the start and the button at the end, and no
   "See plans" link. The newsletter sign-up is a card at the top of the shared footer, so it is on

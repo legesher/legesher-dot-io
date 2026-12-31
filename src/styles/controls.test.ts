@@ -344,13 +344,23 @@ const ROUND: { name: string; match: RegExp; why: string }[] = [
 // control look: its built tags (`page`, `tag`) and its template lines
 // (`source`) are left out of the checks. Each entry must still be needed,
 // so it fails once the page has moved and the entry can go.
+// The features parts are on two pages: the plans block on the home page, and
+// the picture that closes /features. Both are drawn by the templates under
+// src/components/features/, so the two entries share their `source`.
 const PENDING: { name: string; ticket: string; page: RegExp; tag: RegExp; source: RegExp }[] = [
   {
-    name: 'the /features page',
+    name: "the plans block on the home page",
+    ticket: 'CORE-3265',
+    page: /^index\.html$/,
+    tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b/,
+    source: /^src\/components\/features\//,
+  },
+  {
+    name: "the picture that closes /features",
     ticket: 'CORE-3265',
     page: /^features\//,
-    tag: /\bft-(?:switchopt|langbtn|menuitem|slideopt|acchead|tok)\b|\bgroup\/toggle\b/,
-    source: /^src\/(?:pages\/features\.astro|components\/features\/)/,
+    tag: /\bgroup\/toggle\b/,
+    source: /^src\/components\/features\//,
   },
 ];
 // A corner utility, with or without variant prefixes (sm:, hover:,

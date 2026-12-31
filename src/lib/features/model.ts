@@ -1,4 +1,5 @@
-// What /features shows (src/pages/features.astro): the example file on each
+// What the plans block shows (src/components/features/PlansBlock.astro, on the home page), and the picture that
+// closes /features: the example file on each
 // plan in each of the page's languages, the recorded error the terminal shows,
 // and the words each feature localizes. The Language Packs' words come from the
 // recording of the published CLI (example.recorded.json); the words a model

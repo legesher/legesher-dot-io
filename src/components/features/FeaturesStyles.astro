@@ -1,7 +1,8 @@
 ---
-// The styles of /features (src/pages/features.astro). Global, because the
-// state engine (public/scripts/features.js) sets data-s-<key> on the page's
-// root and the rules read it across components.
+// The styles of the plans block (src/components/features/PlansBlock.astro, on
+// the home page) and of the code windows /features draws with the same parts.
+// Global, because the state engine (public/scripts/features.js) sets
+// data-s-<key> on the block's root and the rules read it across components.
 ---
 
 <style is:global>
@@ -504,32 +505,18 @@
   :root[data-theme='dark'] .ft-switchopt[aria-current='true'] .ft-switchtext {
     color: rgb(var(--band-deep));
   }
-  /* The opening ("Python in your language") is centred. As you scroll, it drifts up
-     at half the page's speed and fades, and the plans slide up over it: the plans section has the page's own
-     ground and paints above the opening. Browsers without scroll-linked animation simply scroll. */
+  /* The plans section has the page's own ground, and its pieces stack inside it. */
   .ft-plans {
     position: relative;
     background-color: rgb(var(--bg));
   }
-  .ft-hero { position: relative; }
   .ft-menu {
     left: 50%;
     translate: -50% 0;
     text-align: start;
   }
-  @supports (animation-timeline: scroll()) {
+  @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .ft-hero-inner {
-        animation: ft-hero-drift linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 34vh;
-      }
-      @keyframes ft-hero-drift {
-        to {
-          transform: translateY(16vh);
-          opacity: 0;
-        }
-      }
       /* The tabs and the sheet rise together, a little faster than the page, as they come in. */
       .ft-rise {
         animation: ft-rise linear both;
@@ -541,22 +528,22 @@
       }
     }
   }
-  /* "Python in <language>" comes down into the plans: it sticks under the header for as long as the plans are on
-     screen and shrinks as it docks, so the language can still be changed there. Its band takes the page's ground
-     once it is docked. A browser without scroll-linked animation (or a visitor who asks for reduced motion)
-     gets the small size the moment it docks. */
+  /* "Python in <language>" heads the plans at a section heading's size, with a section's room above it. When it
+     reaches the header it sticks there for as long as the plans are on screen, at a smaller size, so the language
+     can still be changed. Its band takes the page's ground once it is docked. features.js marks the band docked;
+     the size follows the mark, at once for a visitor who asks for reduced motion. On a narrow phone the heading
+     takes two lines before it docks: the band keeps its height and the lines reach into the room above and below. */
   .ft-stage {
     --ft-dockh: 52px;
-    --ft-h1fs: 2.75rem;
+    --ft-headfs: 1.875rem;
     --ft-dockfs: 1.25rem;
-    --ft-dockat: 14vh;
-    padding-top: calc(64px + var(--ft-dockat));
+    padding-top: 6rem;
   }
   @media (min-width: 768px) {
-    .ft-stage { --ft-h1fs: 3.75rem; --ft-dockfs: 1.5rem; }
+    .ft-stage { --ft-headfs: 2.25rem; --ft-dockfs: 1.5rem; }
   }
   @media (min-width: 1024px) {
-    .ft-stage { --ft-dockh: 60px; --ft-h1fs: 4.25rem; --ft-dockfs: 1.75rem; --ft-dockat: 16vh; }
+    .ft-stage { --ft-dockh: 60px; --ft-dockfs: 1.75rem; }
   }
   .ft-dock {
     position: sticky;
@@ -575,39 +562,33 @@
   }
   .ft-dockh {
     margin: 0;
-    font-size: var(--ft-h1fs);
+    font-size: var(--ft-headfs);
     line-height: 1.08;
     text-align: center;
     text-wrap: balance;
   }
-  .ft-hero {
-    padding-top: 2.5rem;
-    padding-bottom: 22vh;
+  .ft-dock.is-docked .ft-dockh { font-size: var(--ft-dockfs); }
+  /* On a narrow phone the menu is wider than the room either side of the word, so it centres on the band, which
+     is as wide as the screen, and not on the word. */
+  @media (max-width: 479.98px) {
+    .ft-dock .ft-langwrap { position: static; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ft-dockh { transition: font-size 260ms ease; }
+  }
+
+  /* The heading that opens /features: the same words, with no picker. */
+  .ft-openh {
+    margin: 0;
+    font-size: 2.75rem;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) {
+    .ft-openh { font-size: 3.75rem; }
   }
   @media (min-width: 1024px) {
-    .ft-hero { padding-top: 1.75rem; }
-  }
-  @supports not (animation-timeline: scroll()) {
-    .ft-dock.is-docked .ft-dockh { font-size: var(--ft-dockfs); }
-    @media (prefers-reduced-motion: no-preference) {
-      .ft-dockh { transition: font-size 260ms ease; }
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ft-dock.is-docked .ft-dockh { font-size: var(--ft-dockfs); }
-  }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ft-dockh {
-        animation: ft-dock-shrink linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 calc(var(--ft-dockat) + 6vh);
-      }
-      @keyframes ft-dock-shrink {
-        from { font-size: var(--ft-h1fs); }
-        to { font-size: var(--ft-dockfs); }
-      }
-    }
+    .ft-openh { font-size: 4.25rem; }
   }
 
   /* Each plan in one block with both windows on screen together, in two rows: the editor on the left with its
