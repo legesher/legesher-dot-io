@@ -83,6 +83,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Home page hero and pricing card labels.** The hero paragraph ends "rewriting who gets to build
+  the digital future." and the hero has one button, "Start Building in Your Language"; View on
+  GitHub is gone from it. Its small line reads "Code in any of our 56 supported languages today!",
+  with the number counted from the Language Packs. In the "Code in [language]" block the first
+  sentence is bold and the link reads "See our supported languages" with an arrow. The Education
+  row no longer opens its link with "Teaching?". The Community and Pro buttons on `/pricing` say
+  "Get Started" again; the button that closes `/features` keeps "Start Building in Your Language".
 - **Legal pages (CORE-3235).** Privacy Policy, Terms of Service and Usage Policy updated: model training
   on Inputs and Outputs is opt-in, a new Enhanced Mode section, and corrections to retention, contact,
   payment, sharing and reporting wording.

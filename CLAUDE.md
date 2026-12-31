@@ -133,14 +133,14 @@ npm run check              # astro check
 npm run build              # astro build
 ```
 
-Summary lines to expect (counts as of 2026-12-30). They grow with new tests and shrink only when a
+Summary lines to expect (counts as of 2026-12-31). They grow with new tests and shrink only when a
 page, a source file or a row of button links is removed: four built-page guards run once per built
 page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2022 passed (2022)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1383 passed | 249 skipped (1632)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2026 passed (2026)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1383 passed | 254 skipped (1637)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -209,15 +209,17 @@ Facts behind those commands:
 - `src/lib/button-rows.test.ts` reads every built page (comments removed) and holds each `<div>`
   whose only children are two or more `<a>` links carrying `whitespace-nowrap` to an unprefixed
   `flex-wrap` or `flex-col`, so the row can wrap or stack on a 320px phone; it fails if it stops
-  finding the home page hero's Start Building and View on GitHub row. It does not prove a row fits (one very long
+  finding the CLI page's Start Building and Read the docs row (the home page hero has one button). It does not prove a row fits (one very long
   label still overflows) and does not see buttons wrapped in another element, `<button>`s or
   `<ul>`/`<li>` rows, so a page or layout change still needs a browser check at 320 to 767px.
 - `src/lib/home-page.test.ts` reads the built home page and holds its sections to their copy and
-  order: one level-1 heading and the four level-2 headings, the "Code in" block ending on one text
-  link, each product's window built from the recordings under `src/lib/products/` with
+  order: the hero's paragraph, its one button and its count of supported languages (read from the
+  Language Packs, never typed), one level-1 heading and the four level-2 headings, the "Code in"
+  block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, each product's window built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
   closing section's ground and links. It also holds the two sign-up labels, the header's on every
-  built page and a page's own wherever it has one, and runs `public/scripts/product-demos.js` against a stand-in row to
+  built page and a page's own wherever it has one (the pricing page's Community and Pro cards say
+  Get Started, the one named exception), and runs `public/scripts/product-demos.js` against a stand-in row to
   prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
   later, leaves every line showing.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on

@@ -381,12 +381,12 @@ describe('pricing.ts', () => {
     }
   });
 
-  // Community and Pro: one "Start Building in Your Language" to the app's sign-up page. Team and
+  // Community and Pro: one "Get Started" to the app's sign-up page. Team and
   // Enterprise is Custom, with Contact Sales.
-  it('sends the self-serve plans to sign-up with Start Building in Your Language, and Team and Enterprise to sales', () => {
+  it('sends the self-serve plans to sign-up with Get Started, and Team and Enterprise to sales', () => {
     const selfServe = PLANS.filter((plan) => plan.id !== 'team').map((plan) => plan.cta);
     expect(selfServe).toHaveLength(2);
-    for (const cta of selfServe) expect(cta).toEqual({ label: 'Start Building in Your Language', href: LINKS.appSignup });
+    for (const cta of selfServe) expect(cta).toEqual({ label: 'Get Started', href: LINKS.appSignup });
     const team = PLANS.find((plan) => plan.id === 'team');
     expect(team?.price).toEqual({ label: 'Custom' });
     expect(team?.cta.label).toBe('Contact Sales');

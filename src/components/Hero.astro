@@ -2,7 +2,7 @@
 import ButtonLink from './ButtonLink.astro';
 import CodeEditor from './CodeEditor.astro';
 import { LINKS } from '@/lib/links';
-import { SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
+import { NATURAL_LANGUAGE_COUNT, SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
 import '@/styles/globals.css';
 ---
 
@@ -19,14 +19,12 @@ import '@/styles/globals.css';
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground">
           Write code in your native language, collaborate globally, and make programming truly universal.
-          Our open source developer solutions bridge language gaps, rewriting who gets to write the future.
+          Our open source developer solutions bridge language gaps, rewriting who gets to build the digital future.
         </p>
-        <!-- The main action in the brand cyan, to sign-up, then GitHub in the
-             white outlined variant. On a phone part of the hero's cyan
-             gradient sits behind the main button, where its deep cyan focus
-             edge is under 3:1, so it also draws a ring in its text colour.
-             flex-wrap: the labels stay on one line, so on a phone the second
-             button wraps under the first (src/lib/button-rows.test.ts). -->
+        <!-- The hero's one button: the main action in the brand cyan, to
+             sign-up. On a phone part of the hero's cyan gradient sits behind
+             it, where its deep cyan focus edge is under 3:1, so it also draws
+             a ring in its text colour. -->
         <div class="flex flex-wrap gap-4">
           <ButtonLink
             href={LINKS.appSignup}
@@ -35,18 +33,10 @@ import '@/styles/globals.css';
           >
             Start Building in Your Language
           </ButtonLink>
-          <ButtonLink
-            href={LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="secondary"
-            size="lg"
-          >
-            View on GitHub
-          </ButtonLink>
         </div>
         <div class="pt-6">
-          <p class="text-sm text-muted-foreground">Code in your language</p>
+          {/* The number is the count of Language Packs, read from the packs. */}
+          <p class="text-sm text-muted-foreground">Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!</p>
           <div class="flex flex-wrap gap-8 items-center mt-4">
             {['عربي', 'తెలుగు', 'Español', '普通话'].map((language) => (
               <div class="text-muted-foreground font-medium">{language}</div>
@@ -77,11 +67,11 @@ import '@/styles/globals.css';
         <span class="block text-center">+ build the future.</span>
       </h2>
       <p class="mt-6 text-center text-lg text-muted-foreground">
-        Legesher is the localization layer for code.<br />
+        <strong class="font-bold">Legesher is the localization layer for code.</strong><br />
         We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
       </p>
       <p class="mt-6 text-center text-lg">
-        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See the supported languages</a>
+        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See our supported languages <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </div>
