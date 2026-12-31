@@ -140,12 +140,17 @@ builtSuite('the built home page (needs npm run build)', () => {
     });
 
     describe('the row of languages', () => {
-      /** The row: from its opening tag to the end of its pause control. */
+      /** The row: from its opening tag to the tag that closes it, with everything in it. */
       const row = () => {
         const from = hero().search(/<div\b[^>]*\sdata-language-row(?=[\s=>])/);
         expect(from, 'the row of languages in the hero').toBeGreaterThan(-1);
         const rest = hero().slice(from);
-        return rest.slice(0, rest.indexOf('</button>') + '</button>'.length);
+        let depth = 0;
+        for (const tag of rest.matchAll(/<div\b|<\/div>/g)) {
+          depth += tag[0] === '</div>' ? -1 : 1;
+          if (depth === 0) return rest.slice(0, tag.index + tag[0].length);
+        }
+        throw new Error('the row of languages is not closed');
       };
       const lists = () =>
         [...row().matchAll(/<ul\b([^>]*)>([\s\S]*?)<\/ul>/g)].map((match) => ({
@@ -221,34 +226,29 @@ builtSuite('the built home page (needs npm run build)', () => {
         expect(lists()).toHaveLength(2);
         expect(repeated).toHaveLength(1);
         expect(repeated[0]!.items).toEqual(expected);
-        // Only the row's own group and its control take the keyboard.
-        expect(row().match(/<(?:a|input|select|textarea)\b/g)).toBeNull();
+        // Only the row's own group takes the keyboard.
+        expect(row().match(/<(?:a|button|input|select|textarea)\b/g)).toBeNull();
         expect(row().match(/\stabindex="/g)).toHaveLength(1);
         // As built the repeat is not shown; it shows only on a row its script has armed.
         expect(rulesOf(split().rest).some(({ selector, body }) => /\[aria-hidden=['"]true['"]\]/.test(selector) && /display:\s*none/.test(body))).toBe(true);
       });
 
-      it("has a pause control: a button, built as the hero window's and named as it is", () => {
-        const buttons = [...row().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map((match) => ({ tag: match[1]!, body: match[2]! }));
-        expect(buttons).toHaveLength(1);
-        const { tag, body } = buttons[0]!;
-        const windowToggle = hero().match(/<button\b[^>]*\sdata-cycle-toggle(?=[\s=>])[^>]*>/)?.[0] ?? '';
-        const label = windowToggle.match(/\saria-label="([^"]*)"/)?.[1];
-        expect(label, "the hero window's pause control").toBeTruthy();
-        expect(tag).toMatch(/\sdata-language-row-toggle(?=[\s=>])/);
-        expect(tag).toMatch(/\stype="button"/);
-        expect(tag).toContain(`aria-label="${label}"`);
-        // Pressed means paused, which is how its state is announced.
-        expect(tag).toMatch(/\saria-pressed="false"/);
-        for (const cls of ['btn', 'btn-quiet', 'btn-icon', 'btn-sm']) {
-          expect(tag, cls).toMatch(new RegExp(`class="[^"]*(?<![\\w-])${cls}(?![\\w-])`));
-          expect(windowToggle, cls).toMatch(new RegExp(`class="[^"]*(?<![\\w-])${cls}(?![\\w-])`));
-        }
-        expect(tag).not.toMatch(/\sdisabled(?=[\s=>])/);
-        expect(body.match(/<svg\b[^>]*\saria-hidden="true"/g)).toHaveLength(2);
-        expect(words(body)).toBe('');
-        // With nothing moving there is nothing to pause: the control shows only on an armed row.
-        expect(rulesOf(split().rest).some(({ selector, body: declarations }) => /\.language-toggle$/.test(selector) && /display:\s*none/.test(declarations))).toBe(true);
+      it('has no control of its own and no words beside its names, and the hero window keeps its pause control', () => {
+        // Nothing to press in the row: no button, nothing that plays one, no pressed state, no picture.
+        expect(row()).not.toMatch(/<(?:button|svg|summary)\b/);
+        expect(row()).not.toMatch(/\s(?:role="(?:button|switch)"|aria-pressed|aria-label|title|data-language-row-toggle)(?=[\s=>])/);
+        // Nothing to read but the names, each list holding only its items.
+        expect(words(row().replace(/<ul\b[\s\S]*?<\/ul>/g, ''))).toBe('');
+        // What was only the control's is gone from the component and from its script.
+        expect(read('src', 'components', 'LanguageRow.astro')).not.toMatch(/<button\b|<svg\b|language-toggle|aria-pressed|aria-label(?!ledby)/);
+        expect(read('public', 'scripts', 'language-row.js')).not.toMatch(/toggle|aria-pressed/i);
+        // The window's control is as it was, and its name is on the page's hero once.
+        const windowToggles = [...hero().matchAll(/<button\b[^>]*\sdata-cycle-toggle(?=[\s=>])[^>]*>/g)].map((match) => match[0]);
+        expect(windowToggles).toHaveLength(1);
+        const label = windowToggles[0]!.match(/\saria-label="([^"]*)"/)?.[1];
+        expect(label, "the hero window's pause control has a name").toBeTruthy();
+        expect(windowToggles[0]).toMatch(/\saria-pressed="false"/);
+        expect(hero().split(`aria-label="${label}"`), 'one control with that name in the hero').toHaveLength(2);
       });
 
       it('is still and whole as built: it moves only once its script has armed it, and never under reduced motion', () => {
@@ -261,11 +261,46 @@ builtSuite('the built home page (needs npm run build)', () => {
         // Only an armed row moves, and only for a visitor who has not asked for reduced motion.
         for (const { selector } of animated) expect(selector).toContain('[data-language-row][data-ready]');
         expect(rulesOf(rest).filter(animates).map(({ selector }) => selector)).toEqual([]);
-        // It holds still while paused, under the pointer and while the keyboard is on it.
-        const held = rulesOf(moving).filter(({ body }) => /animation-play-state:\s*paused/.test(body)).map(({ selector }) => selector).join(',');
-        expect(held).toContain('[data-paused]');
-        expect(held).toMatch(/:hover/);
-        expect(held).toMatch(/:focus-visible/);
+      });
+
+      // The row moves for longer than five seconds and has no control, so each kind of input has its own way to stop
+      // it (WCAG 2.2.2): the pointer over it, the keyboard on it, a tap on it.
+      it('holds still under the pointer, while the keyboard is on it, and after a tap', () => {
+        const selectors = (pattern: RegExp) =>
+          rulesOf(split().moving)
+            .filter(({ body }) => pattern.test(body))
+            .flatMap(({ selector }) => selector.split(',').map((part) => part.trim()));
+        const held = selectors(/animation-play-state:\s*paused/);
+        const each = (wanted: RegExp) => held.filter((selector) => wanted.test(selector));
+        expect(each(/\[data-paused\]/), 'held after a tap').not.toEqual([]);
+        expect(each(/\.language-view:hover\b/), 'held under the pointer').not.toEqual([]);
+        expect(each(/\.language-view:focus-visible\b/), 'held while the keyboard is on it').not.toEqual([]);
+        // Every held state is a state of an armed row, and what it holds is the track that moves.
+        for (const selector of held) {
+          expect(selector).toMatch(/^\[data-language-row\]\[data-ready\]/);
+          expect(selector).toMatch(/\.language-track$/);
+        }
+        // The pointer's hold is asked for only where there is a pointer that can rest on the row.
+        const text = css();
+        const hover = text.match(/@media[^{]*\(hover:\s*hover\)[^{]*\{/);
+        expect(hover, 'a rule set for a pointer that hovers').not.toBeNull();
+        expect(hover![0]).toMatch(/\(prefers-reduced-motion:\s*no-preference\)/);
+        expect(text.slice(0, hover!.index)).not.toMatch(/:hover/);
+      });
+
+      it('can be scrolled by hand while the keyboard or a tap holds it, and not while it moves', () => {
+        const moving = rulesOf(split().moving).map(({ selector, body }) => ({ selectors: selector.split(',').map((part) => part.trim()), body }));
+        const view = (wanted: RegExp) => moving.filter(({ selectors }) => selectors.some((selector) => wanted.test(selector)));
+        // Moving: the names past the edges are cut off, with no bar to drag.
+        const armed = view(/^\[data-language-row\]\[data-ready\] \.language-view$/).map(({ body }) => body).join(';');
+        expect(armed).toMatch(/(?:^|[\s;])overflow:\s*hidden/);
+        // Held by the keyboard or by a tap: the arrow keys and a finger move it.
+        for (const state of [/^\[data-language-row\]\[data-ready\] \.language-view:focus-visible$/, /^\[data-language-row\]\[data-ready\]\[data-paused\] \.language-view$/]) {
+          const scrolled = view(state).map(({ body }) => body).join(';');
+          expect(scrolled, String(state)).toMatch(/(?:^|[\s;])overflow-x:\s*auto/);
+        }
+        // The group is what the keyboard lands on, so it is what the keys scroll.
+        expect(row()).toMatch(/<div\b(?=[^>]*\sclass="[^"]*\blanguage-view\b)(?=[^>]*\stabindex="0")(?=[^>]*\sdata-language-row-view(?=[\s=>]))[^>]*>/);
       });
 
       it('does not make the hero wider than its column: the row takes the room it is given, not the width of its names', () => {
@@ -747,32 +782,30 @@ describe('public/scripts/product-demos.js', () => {
 
 // --------------------------------------------------------- the row of languages
 
-/** A stand-in for the hero's row and its pause control, enough for public/scripts/language-row.js to run against. */
+/** A stand-in for the hero's row, enough for public/scripts/language-row.js to run against. */
 function languageRow({ reduce = false, media = true }: { reduce?: boolean; media?: boolean } = {}) {
-  const attributes = () => {
-    const held = new Map<string, string>();
-    return {
-      held,
-      getAttribute: (name: string) => held.get(name) ?? null,
-      setAttribute: (name: string, value: string) => void held.set(name, value),
-      removeAttribute: (name: string) => void held.delete(name),
-      hasAttribute: (name: string) => held.has(name),
-    };
-  };
-  const listeners: Record<string, () => void> = {};
-  const toggle = { ...attributes(), addEventListener: (name: string, run: () => void) => void (listeners[name] = run) };
-  toggle.setAttribute('aria-pressed', 'false');
-  const view = { scrollLeft: 240 };
+  const held = new Map<string, string>();
+  const listeners: Record<string, (event: { pointerType?: string }) => void> = {};
+  const view = { scrollLeft: 240, addEventListener: (name: string, run: (event: { pointerType?: string }) => void) => void (listeners[name] = run) };
   const row = {
-    ...attributes(),
+    held,
     className: '',
-    querySelector: (selector: string) => (selector === '[data-language-row-toggle]' ? toggle : selector === '[data-language-row-view]' ? view : null),
+    getAttribute: (name: string) => held.get(name) ?? null,
+    setAttribute: (name: string, value: string) => void held.set(name, value),
+    removeAttribute: (name: string) => void held.delete(name),
+    hasAttribute: (name: string) => held.has(name),
+    querySelector: (selector: string) => (selector === '[data-language-row-view]' ? view : null),
   };
   const query = { matches: reduce, listener: undefined as (() => void) | undefined, addEventListener: (_: string, run: () => void) => void (query.listener = run) };
   const window: Record<string, unknown> = {};
   if (media) window.matchMedia = () => query;
   runInNewContext(read('public', 'scripts', 'language-row.js'), { document: { querySelectorAll: (selector: string) => (selector === '[data-language-row]' ? [row] : []) }, window });
-  return { row, toggle, view, query, press: () => listeners.click?.() };
+  /** A press on the row with a finger, a pen or the mouse: the pointer goes down, then the click follows. */
+  const press = (pointerType: string) => {
+    listeners.pointerdown?.({ pointerType });
+    listeners.click?.({});
+  };
+  return { row, view, query, press, listeners, leave: () => listeners.blur?.({}) };
 }
 
 describe('public/scripts/language-row.js', () => {
@@ -780,11 +813,14 @@ describe('public/scripts/language-row.js', () => {
     const page = languageRow();
     expect([...page.row.held.keys()]).toEqual(['data-ready']);
     expect(page.view.scrollLeft).toBe(0);
-    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('leaves the row still for a visitor who asks for reduced motion', () => {
     const page = languageRow({ reduce: true });
+    expect([...page.row.held.keys()]).toEqual([]);
+    expect(page.view.scrollLeft).toBe(240);
+    // Nothing moves, so a tap has nothing to hold.
+    page.press('touch');
     expect([...page.row.held.keys()]).toEqual([]);
     expect(page.view.scrollLeft).toBe(240);
   });
@@ -794,25 +830,45 @@ describe('public/scripts/language-row.js', () => {
     expect([...page.row.held.keys()]).toEqual([]);
   });
 
-  it('pauses on a press and plays on the next, and says so through aria-pressed', () => {
+  it.each(['touch', 'pen'])('holds the row on a tap by %s and lets it move on the next, from its start', (pointerType) => {
     const page = languageRow();
-    page.press();
-    expect(page.toggle.getAttribute('aria-pressed')).toBe('true');
+    page.press(pointerType);
+    expect([...page.row.held.keys()].sort()).toEqual(['data-paused', 'data-ready']);
+    // Held, the row is scrolled by hand; it keeps its place until it is let go.
+    page.view.scrollLeft = 180;
+    page.leave();
+    expect(page.view.scrollLeft).toBe(180);
+    page.press(pointerType);
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    expect(page.view.scrollLeft).toBe(0);
+  });
+
+  it('does nothing on a click of the mouse, whose pointer already holds the row while it is over it', () => {
+    const page = languageRow();
+    page.press('mouse');
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    // A tap, then a mouse click: the click does not let go what the tap held.
+    page.press('touch');
+    page.press('mouse');
     expect(page.row.hasAttribute('data-paused')).toBe(true);
-    page.press();
-    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
-    expect(page.row.hasAttribute('data-paused')).toBe(false);
-    expect(page.row.hasAttribute('data-ready')).toBe(true);
+  });
+
+  it('puts a row the keyboard scrolled back at its start when the keyboard leaves it', () => {
+    const page = languageRow();
+    expect(page.listeners.blur).toBeTypeOf('function');
+    page.view.scrollLeft = 320;
+    page.leave();
+    expect(page.view.scrollLeft).toBe(0);
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
   });
 
   it('stops when reduced motion is turned on, and starts again when it is turned off', () => {
     const page = languageRow();
-    page.press();
+    page.press('touch');
     expect(page.query.listener).toBeTypeOf('function');
     page.query.matches = true;
     page.query.listener!();
     expect([...page.row.held.keys()]).toEqual([]);
-    expect(page.toggle.getAttribute('aria-pressed')).toBe('false');
     page.query.matches = false;
     page.query.listener!();
     expect([...page.row.held.keys()]).toEqual(['data-ready']);
@@ -820,7 +876,7 @@ describe('public/scripts/language-row.js', () => {
 
   it('sets no class and no style: a class set only from a script is not in the stylesheet', () => {
     const page = languageRow();
-    page.press();
+    page.press('touch');
     expect(page.row.className).toBe('');
     expect(read('public', 'scripts', 'language-row.js')).not.toMatch(/className|classList|\.style\b|setInterval|requestAnimationFrame/);
   });

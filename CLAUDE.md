@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2099 passed (2099)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1393 passed | 317 skipped (1710)`
+- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2104 passed (2104)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1396 passed | 319 skipped (1715)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -216,7 +216,9 @@ Facts behind those commands:
   order: the hero's paragraph, its one button and its count of supported languages (read from the
   Language Packs, never typed), the row of languages under the count (every pack once, in its own
   name with its `lang` and direction, in the list a screen reader reads; a hidden repeat for the
-  loop; a pause button built as the hero window's; still as built and under reduced motion; the
+  loop; no control in the row, which holds still under the pointer, while the keyboard is on it and
+  after a tap, and can be scrolled by hand while the keyboard or a tap holds it; still as built and
+  under reduced motion; the
   count line and the names at 4.5:1 or more over the hero's glow in light and dark), one level-1 heading and the four level-2 headings, the "Code in"
   block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, each product's window built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
@@ -225,8 +227,8 @@ Facts behind those commands:
   Get Started, the one named exception), and runs `public/scripts/product-demos.js` against a stand-in row to
   prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
   later, leaves every line showing. It runs `public/scripts/language-row.js` the same way: the row
-  is armed only where motion is welcome, a press pauses it and says so through `aria-pressed`, and
-  the script sets no class.
+  is armed only where motion is welcome, a tap by finger or pen holds it and the next lets it go
+  from its start, a mouse click does nothing, and the script sets no class.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with

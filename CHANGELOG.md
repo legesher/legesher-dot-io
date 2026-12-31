@@ -91,8 +91,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   row no longer opens its link with "Teaching?". The Community and Pro buttons on `/pricing` say
   "Get Started" again; the button that closes `/features` keeps "Start Building in Your Language".
   Under the hero's count, a row of every supported language in its own name moves sideways in
-  place of four still names. It has a pause button, holds still under the pointer and while the
-  keyboard is on it, and does not move under reduced motion, where it is a row to scroll by hand.
+  place of four still names. It has no control: it holds still under the pointer, while the
+  keyboard is on it and after a tap, and the keyboard or a finger can scroll it while it is held.
+  It does not move under reduced motion, where it is a row to scroll by hand.
   A screen reader gets the names once, as a list. In dark the count and the row stand on a dark
   ground, which keeps them at 4.5:1 or more over the hero's glow on a phone.
 - **Legal pages (CORE-3235).** Privacy Policy, Terms of Service and Usage Policy updated: model training
