@@ -11,8 +11,13 @@
 //
 // A command is set out in pieces: each argument, or a flag with its value, in
 // an element of its own that stays on one line (.win-arg), with the spaces
-// between them as text. The command is typed into the same pieces, so it
-// wraps while it is typed, and after, where the finished page wraps it.
+// between them as text. While a command is typed the whole of it is in
+// place from the first letter: what is typed so far shows, and the letters
+// still to come follow it see-through, which cannot be selected or copied.
+// So a line breaks where the finished page breaks it, and no word moves to
+// the next line as it grows. The caret is moved to sit right after the last
+// letter typed, and cannot be selected either. Once its last letter is typed
+// a command is the page's own markup again, the caret after it.
 (function () {
   var panels = document.querySelectorAll('[data-replay]');
   if (!panels.length) return;
@@ -24,23 +29,39 @@
   var AFTER_STEP_MS = 900;
   var HOLD_MS = 3200;
 
+  // Letters still to come: in place, so the line keeps its breaks, but not drawn and not selectable.
+  var REST = 'invisible select-none';
+
   // The pieces of a command as the page holds it: the text of each, and for an argument its empty element.
   function pieces(typed) {
     return Array.prototype.slice.call(typed.childNodes).map(function (node) {
       return { text: node.textContent, shell: node.nodeType === 1 ? node.cloneNode(false) : null };
     });
   }
-  // Writes the first `count` characters of a command, each in its own piece.
-  function write(typed, parts, count) {
+  // Sets a command out with its first `count` characters typed and the others see-through after them,
+  // each in its own piece: an argument in its element, a space straight in the line. The caret,
+  // shown or not, goes right after the last character typed; after a whole command that is its place on the page.
+  function write(command, count) {
+    var typed = command.typed;
+    var caret = command.caret;
     typed.textContent = '';
-    var left = count;
-    parts.forEach(function (part) {
-      if (left <= 0) return;
-      var holder = part.shell ? part.shell.cloneNode(false) : document.createTextNode('');
-      holder.textContent = part.text.slice(0, left);
-      typed.appendChild(holder);
-      left -= part.text.length;
+    if (count <= 0) typed.appendChild(caret);
+    var start = 0;
+    command.parts.forEach(function (part) {
+      var length = part.text.length;
+      var shown = Math.max(0, Math.min(length, count - start));
+      var into = part.shell ? typed.appendChild(part.shell.cloneNode(false)) : typed;
+      if (shown > 0) into.appendChild(document.createTextNode(part.text.slice(0, shown)));
+      if (count > start && count <= start + length) into.appendChild(caret);
+      if (shown < length) {
+        var rest = document.createElement('span');
+        rest.className = REST;
+        rest.textContent = part.text.slice(shown);
+        into.appendChild(rest);
+      }
+      start += length;
     });
+    if (count >= command.length) command.line.appendChild(caret);
   }
 
   panels.forEach(function (panel) {
@@ -62,9 +83,10 @@
       var caret = command.querySelector('[data-caret]');
       var parts = pieces(typed);
       var length = parts.reduce(function (sum, part) { return sum + part.text.length; }, 0);
-      commands.push({ typed: typed, parts: parts, caret: caret });
+      var whole = { line: command, typed: typed, parts: parts, length: length, caret: caret };
+      commands.push(whole);
       actions.push({ show: command, caret: caret, wait: 250 });
-      for (var k = 1; k <= length; k++) actions.push({ el: typed, parts: parts, count: k, wait: TYPE_MS });
+      for (var k = 1; k <= length; k++) actions.push({ type: whole, count: k, wait: TYPE_MS });
       actions.push({ caretOff: caret, wait: AFTER_COMMAND_MS });
       step.querySelectorAll('[data-output]').forEach(function (line) {
         actions.push({ show: line, wait: LINE_MS });
@@ -82,8 +104,9 @@
 
     function finished() {
       lines.forEach(function (line) { line.classList.remove('invisible', 'hidden'); });
+      // Each command whole, as the page wrote it, its caret back after it.
       commands.forEach(function (command) {
-        write(command.typed, command.parts, Infinity);
+        write(command, command.length);
         command.caret.classList.add('invisible');
       });
       follow();
@@ -91,7 +114,8 @@
 
     function clear() {
       lines.forEach(function (line) { line.classList.add('hidden'); });
-      commands.forEach(function (command) { command.typed.textContent = ''; });
+      // Nothing typed yet: every letter in place and see-through, the caret at the start.
+      commands.forEach(function (command) { write(command, 0); });
     }
 
     function stop() {
@@ -114,7 +138,7 @@
         caret = null;
         action.caretOff.classList.add('invisible');
       }
-      if (action.el) write(action.el, action.parts, action.count);
+      if (action.type) write(action.type, action.count);
       follow();
       timer = setTimeout(run, action.wait);
     }

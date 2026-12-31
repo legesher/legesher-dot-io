@@ -15,12 +15,14 @@
 //   its text unchanged, so a copy gives the command as recorded;
 // - the two scripts that type a command (public/scripts/product-demos.js is
 //   held in home-page.test.ts, public/scripts/terminal-replay.js here) type
-//   into the pieces and leave them whole.
+//   into the pieces, every letter in place from the first, and leave them
+//   whole.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
+import { stripTags } from './html-text';
 import { CLI } from './products/cli';
 import { commandPieces } from './products/command-pieces';
 import { showsRequests, type TerminalPage } from './products/types';
@@ -37,15 +39,6 @@ const SESSIONS = PAGE.recording.sessions;
 // Every command the CLI recorder holds: the CLI page's terminals and the home page's card.
 const COMMANDS = [...new Set(Object.values(SESSIONS).flatMap((session) => session.steps.map((step) => step.command)))];
 const whole = (command: string) => commandPieces(command).filter((piece) => piece.whole).map((piece) => piece.text);
-/** The arguments of a command when only its first `length` characters are typed: each piece as far as it is typed. */
-function wholeSoFar(command: string, length: number): string[] {
-  let left = length;
-  return commandPieces(command).flatMap((piece) => {
-    const text = left > 0 ? piece.text.slice(0, left) : undefined;
-    left -= piece.text.length;
-    return piece.whole && text !== undefined ? [text] : [];
-  });
-}
 
 describe('the pieces of a command', () => {
   it('finds the recorded commands, with flags that take a value among them', () => {
@@ -118,7 +111,7 @@ built('a command on a built page is set out in its pieces (needs npm run build)'
     const html = readFileSync(join(output, page), 'utf-8');
     return [...html.matchAll(/<span data-typed[^>]*>([\s\S]*?)<\/span>(?=<span class="replay-caret|<\/div>)/g)].map((match) => ({
       inside: match[1]!,
-      text: decode(match[1]!.replace(/<[^>]+>/g, '')),
+      text: decode(stripTags(match[1]!)),
       whole: [...match[1]!.matchAll(/<span class="win-arg"[^>]*>([^<]*)<\/span>/g)].map((piece) => decode(piece[1]!)),
     }));
   };
@@ -141,6 +134,20 @@ built('a command on a built page is set out in its pieces (needs npm run build)'
     }
   });
 
+  // terminal-replay.js marks the letters still to come with two classes and has no style of its own.
+  // Were either rule missing from the page, those letters would show, or be copied with a selection.
+  it('gives the CLI page the two rules its script hides the letters to come with, and a caret that cannot be selected', () => {
+    const html = readFileSync(join(output, 'products', 'cli', 'index.html'), 'utf-8');
+    const script = readFileSync(join(root, 'public', 'scripts', 'terminal-replay.js'), 'utf-8');
+    expect(script).toContain(`var REST = 'invisible select-none';`);
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)].map((match) => readFileSync(join(output, match[1]!), 'utf-8')).join('\n');
+    expect(sheets).toMatch(/\.invisible\{visibility:hidden\}/);
+    expect(sheets).toMatch(/\.select-none\{[^}]*user-select:none\}/);
+    const carets = [...html.matchAll(/<span class="([^"]*)" data-caret/g)].map((match) => match[1]!.split(' '));
+    expect(carets.length).toBe(shownOn[join('products', 'cli', 'index.html')]!.length);
+    for (const classes of carets) expect(classes).toEqual(expect.arrayContaining(['replay-caret', 'invisible', 'select-none']));
+  });
+
   it('keeps --to es whole on the home page and --lang es whole on the CLI page', () => {
     expect(typed('index.html').flatMap((command) => command.whole)).toContain('--to es');
     expect(typed(join('products', 'cli', 'index.html')).flatMap((command) => command.whole)).toContain('--lang es');
@@ -149,26 +156,30 @@ built('a command on a built page is set out in its pieces (needs npm run build)'
 
 // -------------------------------------------- public/scripts/terminal-replay.js
 
+// What the script marks letters still to come with, and the caret's own class.
+const TO_COME = 'invisible';
+const CARET = 'replay-caret';
+
 /** A stand-in for one terminal window on a product page, enough for terminal-replay.js to run against. */
 function terminal(commands: string[], { reduce = false }: { reduce?: boolean } = {}) {
-  const classes = () => {
-    const names = new Set<string>();
-    return { add: (...added: string[]) => added.forEach((name) => names.add(name)), remove: (...removed: string[]) => removed.forEach((name) => names.delete(name)), has: (name: string) => names.has(name) };
-  };
   const steps = commands.map((command) => {
     const typed = typedSpan(command);
-    const caret = { classList: classes() };
-    const line = {
-      classList: classes(),
+    const caret = new StandInNode(1, '▌');
+    caret.className = `${CARET} invisible select-none`;
+    // The line as TerminalReplay.astro writes it: the typed span, then the caret.
+    const line = Object.assign(new StandInNode(), {
       getAttribute: (name: string) => (name === 'data-command' ? command : null),
       querySelector: (selector: string) => (selector === '[data-typed]' ? typed : selector === '[data-caret]' ? caret : null),
-    };
-    return { typed, line, querySelector: (selector: string) => (selector === '[data-command]' ? line : null), querySelectorAll: () => [] };
+    });
+    line.appendChild(typed);
+    line.appendChild(caret);
+    return { typed, caret, line, querySelector: (selector: string) => (selector === '[data-command]' ? line : null), querySelectorAll: () => [] };
   });
   const screen = { scrollTop: 0, scrollHeight: 0, toggleAttribute: () => false };
   const panel = {
     querySelector: (selector: string) => (selector === '[data-replay-screen]' ? screen : null),
-    querySelectorAll: (selector: string) => (selector === '[data-step]' ? steps : selector.includes('[data-command]') ? steps.map((step) => step.line) : []),
+    querySelectorAll: (selector: string) =>
+      selector === '[data-step]' ? steps : selector === '[data-caret]' ? steps.map((step) => step.caret) : selector.includes('[data-command]') ? steps.map((step) => step.line) : [],
   };
   let timers: { id: number; run: () => void }[] = [];
   let ids = 0;
@@ -176,6 +187,7 @@ function terminal(commands: string[], { reduce = false }: { reduce?: boolean } =
     document: {
       querySelectorAll: (selector: string) => (selector === '[data-replay]' ? [panel] : []),
       createTextNode: (text: string) => new StandInNode(3, text),
+      createElement: () => new StandInNode(),
     },
     // No IntersectionObserver: the script then counts the window as on screen.
     window: { matchMedia: () => ({ matches: reduce }) },
@@ -190,7 +202,7 @@ function terminal(commands: string[], { reduce = false }: { reduce?: boolean } =
   };
   runInNewContext(readFileSync(join(root, 'public', 'scripts', 'terminal-replay.js'), 'utf-8'), context);
   return {
-    typed: steps.map((step) => step.typed),
+    steps,
     /** Runs one waiting timer, and says whether there was one. */
     tick: () => {
       const timer = timers.shift();
@@ -202,35 +214,64 @@ function terminal(commands: string[], { reduce = false }: { reduce?: boolean } =
 
 describe('public/scripts/terminal-replay.js', () => {
   const shown = SESSIONS[PAGE.hero.session]!.steps.map((step) => step.command);
+  /** What a reader sees typed of a command: not the letters still to come, not the caret. */
+  const typedSoFar = (typed: StandInNode) => typed.textOutside(TO_COME, CARET);
 
-  it('leaves each command in its pieces for a visitor who asks for reduced motion', () => {
+  it('leaves each command as the page wrote it for a visitor who asks for reduced motion', () => {
     const window = terminal(shown, { reduce: true });
-    expect(window.typed.map((typed) => typed.textContent)).toEqual(shown);
-    expect(window.typed.map(wholePieces)).toEqual(shown.map(whole));
+    window.steps.forEach((step, at) => {
+      expect(step.typed.textContent).toBe(shown[at]);
+      expect(wholePieces(step.typed)).toEqual(whole(shown[at]!));
+      expect(step.typed.descendants().filter((node) => node.classList.contains(TO_COME)), 'nothing see-through is left').toEqual([]);
+      // The caret is back after the typed span, hidden.
+      expect(step.line.childNodes).toEqual([step.typed, step.caret]);
+      expect(step.caret.classList.contains('invisible')).toBe(true);
+    });
   });
 
-  // Were the script to write a command back as one run of text, a narrow window would break it inside
-  // `--lang es` once it had played. It types into the pieces: at every step what is typed so far is the
-  // start of the command, set out in the start of its pieces.
-  it('types each command into its pieces, and leaves them whole when it is done', () => {
+  // A line's breaks depend on the text in it and on the pieces that hold it. Were the script to grow a
+  // command a letter at a time, a piece would start on one line and drop to the next when it grew too
+  // wide, up to 23 characters at once. So every letter is in place from the first: what is typed shows,
+  // the letters to come follow it see-through, and the pieces never change. This has no layout to
+  // measure with; it holds what the layout depends on.
+  it('keeps the whole command in place from the first letter, so a line breaks where the finished page breaks it', () => {
     const window = terminal(shown);
-    expect(window.typed.map((typed) => typed.textContent), 'cleared before it plays').toEqual(shown.map(() => ''));
     const seen = shown.map(() => new Set<string>());
     let ticks = 0;
-    // One pass over the session: until the last command is typed in full.
-    while (window.typed[shown.length - 1]!.textContent !== shown[shown.length - 1] && ticks < 10000 && window.tick()) {
-      ticks += 1;
-      window.typed.forEach((typed, at) => {
-        const text = typed.textContent;
-        seen[at]!.add(text);
-        expect(shown[at]!.startsWith(text), `"${text}" is the start of the command`).toBe(true);
-        expect(wholePieces(typed), `"${text}" in its pieces`).toEqual(wholeSoFar(shown[at]!, text.length));
-        expect(typed.childNodes.every((node) => node.className === 'win-arg' || /^ *$/.test(node.textContent)), `"${text}": only spaces outside the pieces`).toBe(true);
+    const look = () =>
+      window.steps.forEach((step, at) => {
+        const command = shown[at]!;
+        const so = typedSoFar(step.typed);
+        seen[at]!.add(so);
+        expect(command.startsWith(so), `"${so}" is the start of the command`).toBe(true);
+        expect(step.typed.textOutside(CARET), `after "${so}": every letter of the command is in place`).toBe(command);
+        expect(wholePieces(step.typed), `after "${so}": the pieces are the finished ones`).toEqual(whole(command));
+        expect(step.typed.childNodes.every((node) => node === step.caret || node.className === 'win-arg' || /^ *$/.test(node.textContent)), `after "${so}": only spaces outside the pieces`).toBe(true);
+        // What is still to come can be neither seen nor selected.
+        for (const node of step.typed.descendants().filter((node) => node.classList.contains(TO_COME) && node !== step.caret))
+          expect(node.classList.contains('select-none'), `after "${so}": "${node.textContent}" cannot be selected`).toBe(true);
+        // The caret, while it shows, sits right after the last letter typed: all that comes before it
+        // in the line is what is typed, and none of what is still to come.
+        if (!step.caret.classList.contains('invisible')) expect(step.line.textBefore(step.caret), `the caret after "${so}"`).toBe(so);
+        // Once its last letter is typed the command is the page's own markup again, the caret after it.
+        if (so === command) {
+          expect(step.line.childNodes, `"${so}" typed in full: the caret is back after the command`).toEqual([step.typed, step.caret]);
+          expect(step.typed.descendants().filter((node) => node.classList.contains(TO_COME)), `"${so}" typed in full: nothing see-through is left`).toEqual([]);
+        } else {
+          expect(step.typed.descendants().includes(step.caret), `after "${so}": the caret is in the command`).toBe(true);
+        }
       });
+    look();
+    // One pass over the session: until the last command is typed in full.
+    while (typedSoFar(window.steps[shown.length - 1]!.typed) !== shown[shown.length - 1] && ticks < 10000 && window.tick()) {
+      ticks += 1;
+      look();
     }
-    expect(window.typed.map((typed) => typed.textContent)).toEqual(shown);
-    expect(window.typed.map(wholePieces)).toEqual(shown.map(whole));
+    window.steps.forEach((step, at) => {
+      expect(typedSoFar(step.typed)).toBe(shown[at]);
+      expect(step.typed.descendants().filter((node) => node.classList.contains(TO_COME) && node !== step.caret && node.textContent !== ''), 'nothing is still to come').toEqual([]);
+    });
     // It was typed a character at a time, not written at once.
-    shown.forEach((command, at) => expect(seen[at]!.size, command).toBeGreaterThanOrEqual(command.length));
+    shown.forEach((command, at) => expect(seen[at]!.size, command).toBeGreaterThan(command.length));
   });
 });

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import * as cliSpec from '../../scripts/cli-sessions.spec.mjs';
+import { stripTags } from './html-text';
 import { PACK_LANGUAGES } from './pricing';
 import { PRODUCTS } from './products';
 import { SYNTAX_CLASSES, highlightLike } from './products/highlight';
@@ -381,7 +382,7 @@ builtSuite('each built product page holds its sessions finished and readable (ne
 
       // A command is set out in pieces, an element for each argument (command-pieces.test.ts holds them): its text is the command.
       const commands = [...figure.matchAll(/data-command="([^"]*)"[^>]*>[\s\S]*?<span data-typed[^>]*>((?:<span class="win-arg"[^>]*>[^<]*<\/span>|[^<])*)<\/span>/g)];
-      expect(commands.map((match) => decode(match[2].replace(/<[^>]+>/g, ''))), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
+      expect(commands.map((match) => decode(stripTags(match[2]))), 'each command is typed out in full').toEqual(session.steps.map((step) => step.command));
 
       expect(figure, 'each window has its pause button').toMatch(/<button\b[^>]*aria-label="Pause the animation: [^"]+"[^>]*data-replay-toggle/);
 

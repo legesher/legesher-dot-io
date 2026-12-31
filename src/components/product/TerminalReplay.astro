@@ -69,7 +69,7 @@ const lines = (step: Session['steps'][number]) =>
     {session.steps.map((step) => (
       <div class="mb-4 last:mb-0" data-step>
         {/* One line, no whitespace between the tags: the line keeps its spaces (pre-wrap). */}
-        <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={step.command}><span class="select-none">$ </span><span data-typed>{commandPieces(step.command).map((piece) => (piece.whole ? <span class="win-arg">{piece.text}</span> : piece.text))}</span><span class="replay-caret invisible" data-caret>▌</span></div>
+        <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={step.command}><span class="select-none">$ </span><span data-typed>{commandPieces(step.command).map((piece) => (piece.whole ? <span class="win-arg">{piece.text}</span> : piece.text))}</span><span class="replay-caret invisible select-none" data-caret>▌</span></div>
         {lines(step).map((line) => (
           <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.tone ? TONE_CLASSES[line.tone] : 'text-win-code']} dir="ltr" data-output data-tone={line.tone}>{line.text}</div>
         ))}

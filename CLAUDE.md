@@ -146,8 +146,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  40 passed (40)` then `      Tests  2267 passed (2267)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  35 passed | 5 skipped (40)` then `      Tests  1507 passed | 350 skipped (1857)`
+- `npm test`: ` Test Files  40 passed (40)` then `      Tests  2268 passed (2268)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  35 passed | 5 skipped (40)` then `      Tests  1507 passed | 351 skipped (1858)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -350,10 +350,16 @@ Facts behind those commands:
   pieces (an argument, or a flag with its value), `Products.astro` and `TerminalReplay.astro` draw
   each as a `.win-arg` element (`globals.css`) with the spaces between as text, and
   `product-demos.js` and `terminal-replay.js` type into those pieces; a script that writes a command
-  back as plain text brings the break inside `--to es` back once the window has played.
+  back as plain text brings the break inside `--to es` back once the window has played. Both scripts
+  keep the whole command in place while it is typed, the letters still to come see-through after the
+  typed ones (`.pd-rest` on the card; the classes `invisible select-none` in the terminals, which
+  have no style of their own), so a line breaks where the finished page breaks it from the first
+  letter; a script that grows a piece a letter at a time drops it to the next line part way.
   `src/lib/command-pieces.test.ts` holds the pieces, the rule, the built pages and
-  `terminal-replay.js`; `home-page.test.ts` holds `product-demos.js`. The terminal's caret takes no
-  room on its line. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
+  `terminal-replay.js`; `home-page.test.ts` holds `product-demos.js`. Those tests have no layout:
+  after a change to either script, watch a terminal type in a browser at 320 and 356px. The
+  terminal's caret takes no room on its line, cannot be selected, is moved to sit right after the
+  last letter typed, and is back after the command once it is whole. The recorder pins the CLI, not the Language Packs, so a new recording shows what the
   newest packs print: read the diff before it is committed. Never edit the JSON by hand:
   `src/lib/products.test.ts` fails when its sessions, labels, commands, exit statuses or marked lines
   differ from the spec, a language's file lacks its names, label or result, the version differs, or a

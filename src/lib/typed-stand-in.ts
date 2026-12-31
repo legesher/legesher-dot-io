@@ -37,7 +37,19 @@ export class StandInNode {
     return siblings[siblings.indexOf(this) - 1] ?? null;
   }
 
+  /** The classes as a browser's classList gives them, kept in className. */
+  get classList() {
+    const names = () => this.className.split(/\s+/).filter(Boolean);
+    return {
+      add: (...added: string[]) => void (this.className = [...new Set([...names(), ...added])].join(' ')),
+      remove: (...removed: string[]) => void (this.className = names().filter((name) => !removed.includes(name)).join(' ')),
+      contains: (name: string) => names().includes(name),
+    };
+  }
+
+  /** A node has one parent: appending it somewhere else takes it from where it was. */
   appendChild(child: StandInNode): StandInNode {
+    if (child.parent) child.parent.kids = child.parent.kids.filter((kid) => kid !== child);
     child.parent = this;
     this.text = '';
     this.kids.push(child);
@@ -64,10 +76,22 @@ export class StandInNode {
     return this.kids.flatMap((kid) => [kid, ...kid.descendants()]);
   }
 
-  /** The text a reader sees: everything but what sits in an element of this class. */
-  textOutside(className: string): string {
-    if (this.className === className) return '';
-    return this.kids.length ? this.kids.map((kid) => kid.textOutside(className)).join('') : this.text;
+  /** The text a reader sees: everything but what sits in an element with one of these classes. */
+  textOutside(...classNames: string[]): string {
+    if (classNames.some((name) => this.classList.contains(name))) return '';
+    return this.kids.length ? this.kids.map((kid) => kid.textOutside(...classNames)).join('') : this.text;
+  }
+
+  /** The text that comes before `target` in page order, outside those classes; undefined when `target` is not under this node. */
+  textBefore(target: StandInNode, ...classNames: string[]): string | undefined {
+    let text = '';
+    for (const kid of this.kids) {
+      if (kid === target) return text;
+      const inside = kid.textBefore(target, ...classNames);
+      if (inside !== undefined) return text + inside;
+      text += kid.textOutside(...classNames);
+    }
+    return undefined;
   }
 }
 
@@ -82,7 +106,7 @@ export function typedSpan(command: string): StandInNode {
   return typed;
 }
 
-/** The arguments a typed span holds, each with all of its text: what stays on one line. */
+/** The arguments a typed span holds, each with all of its text, typed or still to come: what stays on one line. A caret inside one is not its text. */
 export function wholePieces(typed: StandInNode): string[] {
-  return typed.childNodes.filter((node) => node.className === 'win-arg').map((node) => node.textContent);
+  return typed.childNodes.filter((node) => node.className === 'win-arg').map((node) => node.textOutside('replay-caret'));
 }

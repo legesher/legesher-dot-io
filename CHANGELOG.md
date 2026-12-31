@@ -90,7 +90,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   menu. The home page's CLI card shows `legesher translate odd.py --to es` and the file it prints,
   from a recorded session of its own. No file is named after its language, on a page or in a
   recording; `src/lib/file-names.test.ts` holds that. A command in these windows wraps only between
-  whole arguments, a flag staying with its value (`src/lib/command-pieces.test.ts`). In dark, the
+  whole arguments, a flag staying with its value, and keeps its line breaks while it is typed: the
+  letters still to come hold their place, unseen (`src/lib/command-pieces.test.ts`). In dark, the
   copy button beside a command on the three product pages has no edge, face or shadow at rest, a
   soft face under the pointer and the same focus ring. `/products/cli` closes with the section to
   sign up that closes `/features`, in place of its own card: the "Read the docs" button and the
