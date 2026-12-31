@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 // public/scripts/code-morph.js, run against a stand-in window with a clock the test moves by hand: the order its
 // versions play in, everything that makes it hold still, and how one version turns into the next. The home page's
-// editor and the picture that closes /features and /products/cli both run on it.
+// editor, the same editor in the hero of Legesher for Education, and the picture that closes /features and
+// /products/cli all run on it.
 
 const root = join(import.meta.dirname, '..', '..');
 const source = readFileSync(join(root, 'public', 'scripts', 'code-morph.js'), 'utf-8');
@@ -64,8 +65,10 @@ const FILES: { code: string; dir?: string; lines: string[][] }[] = [
   { code: 'ar', dir: 'rtl', lines: [['تعريف', ' ', 'إضافة', '(', 'الاسم', '):'], []] },
 ];
 
-/** A window as the home page opens it, or (once and wait off) as /features does: with every version in place from the start. */
-const unloaded = ({ reduce = false, once = true, wait = true, animates = true, readyState = 'loading' } = {}) => {
+/** A window as the home page opens it, or (once and wait off) as /features does: with every version in place from the
+    start. With ownFiles it is the education page's: each version has a file name of its own in the title bar, all of
+    them in place from the start, beside the language's name. */
+const unloaded = ({ reduce = false, once = true, wait = true, animates = true, readyState = 'loading', ownFiles = false } = {}) => {
   const place = (versions: Element[]) => {
     put(new Element(), versions);
     versions.forEach((one, i) => {
@@ -78,6 +81,8 @@ const unloaded = ({ reduce = false, once = true, wait = true, animates = true, r
   const files = place(FILES.map(({ lines, dir }) => version(lines, dir)));
   const commands = place(FILES.map(({ code }) => version([['$ ', 'legesher run team.py --lang ', code]])));
   const names = place(FILES.map(({ code }) => new Element(code)));
+  const fileNames = ownFiles ? place(FILES.map(({ code }) => new Element(`${code === 'hi' ? 'नमस्ते' : code === 'ar' ? 'تَرْحِيب' : 'hello'}.py`))) : [];
+  fileNames.forEach((one) => { one.hidden = false; });
   if (once) files[0]!.setAttribute('data-cycle-once', '');
   const toggle = new Element();
   if (!animates) toggle.animate = undefined;
@@ -85,7 +90,7 @@ const unloaded = ({ reduce = false, once = true, wait = true, animates = true, r
   const visitor = { hover: false, keyboard: null as Element | null, selected: null as 'in the window' | 'elsewhere' | null };
   const pointers: ((event: { pointerType: string }) => void)[] = [];
   const cycle = {
-    querySelectorAll: (selector: string) => ({ '[data-cycle-item]': [...files, ...commands], '[data-cycle-name]': names })[selector],
+    querySelectorAll: (selector: string) => ({ '[data-cycle-item]': [...files, ...commands], '[data-cycle-name]': [...fileNames, ...names] })[selector],
     querySelector: (selector: string) => ({ '[data-cycle-toggle]': toggle, ':focus-visible': visitor.keyboard })[selector],
     matches: (selector: string) => selector === ':hover' && visitor.hover,
     addEventListener: (type: string, fn: (event: { pointerType: string }) => void) => void (type === 'pointerover' && pointers.push(fn)),
@@ -104,11 +109,11 @@ const unloaded = ({ reduce = false, once = true, wait = true, animates = true, r
     document,
     setInterval: (fn: () => void, ms: number) => void clock.push({ fn, ms }),
   });
-  const all = [...files, ...commands, ...names, ...[...files, ...commands].flatMap((one) => one.code!.children.flatMap((line) => [line, ...line.children]))];
+  const all = [...files, ...commands, ...names, ...fileNames, ...[...files, ...commands].flatMap((one) => one.code!.children.flatMap((line) => [line, ...line.children]))];
   /** The version on show: the same one in every place, and the only one the keyboard can reach. */
   const shown = () => {
-    const [on, ...others] = [files, commands, names].map((versions) => versions.map((one, i) => (one.hasAttribute('data-on') ? i : -1)).filter((i) => i >= 0));
-    expect(others).toEqual([on, on]);
+    const [on, ...others] = [files, commands, names, ...(ownFiles ? [fileNames] : [])].map((versions) => versions.map((one, i) => (one.hasAttribute('data-on') ? i : -1)).filter((i) => i >= 0));
+    expect(others).toEqual(others.map(() => on));
     expect(on).toHaveLength(1);
     expect(files[on![0]!]!.hidden).toBe(false);
     for (const place of [files, commands]) expect(place.map((one) => one.inert)).toEqual(place.map((_, i) => i !== on![0]));
@@ -120,7 +125,7 @@ const unloaded = ({ reduce = false, once = true, wait = true, animates = true, r
   };
   return {
     load: () => loaded.forEach((fn) => fn()),
-    files, commands, names, toggle, visitor, document, clock, shown, step,
+    files, commands, names, fileNames, toggle, visitor, document, clock, shown, step,
     press: () => toggle.clicks.forEach((fn) => fn()),
     /** A mouse or a finger comes onto the window. A finger leaves its hover behind when it is gone. */
     point: (pointerType: 'mouse' | 'touch') => { pointers.forEach((fn) => fn({ pointerType })); visitor.hover = true; },
@@ -298,6 +303,24 @@ describe('code-morph.js: one version turning into the next', () => {
     expect([names[0]!, names[1]!].map(did)).toEqual([[], []]);
   });
 
+  it('changes a file name that each version has its own of, in step with the code, and only where it reads differently', () => {
+    const { step, fileNames, names, shown, still } = open({ once: false, ownFiles: true });
+    // hello.py in English and in Spanish, then one in Devanagari and one in vocalised Arabic.
+    expect(fileNames.map((one) => one.textContent)).toEqual(['hello.py', 'hello.py', 'नमस्ते.py', 'تَرْحِيب.py']);
+    expect(shown()).toBe('en');
+    expect(step()).toBe('es');
+    expect([fileNames[0]!, fileNames[1]!].map(did)).toEqual([[], []]);
+    expect([names[0]!, names[1]!].map(did)).toEqual([['fades out'], ['fades in']]);
+    still();
+    expect(step()).toBe('hi');
+    expect([fileNames[1]!, fileNames[2]!].map(did)).toEqual([['fades out'], ['fades in']]);
+    still();
+    expect(step()).toBe('ar');
+    expect([fileNames[2]!, fileNames[3]!].map(did)).toEqual([['fades out'], ['fades in']]);
+    // Round to the first again: every place is on the same version.
+    expect(step()).toBe('en');
+  });
+
   it('moves a line across the window whole between a left-to-right and a right-to-left file', () => {
     const { step, files, still } = open();
     step(2);
@@ -350,8 +373,8 @@ builtSuite('the built pages with a window that changes language (needs npm run b
   const count = (html: string, attribute: string) => html.match(new RegExp(`<[^>]*\\s${attribute}(?=[\\s=>])[^>]*>`, 'g'))?.length ?? 0;
   const pages = built.filter(({ html }) => count(html, 'data-cycle') > 0);
 
-  it('are the home page, /features and /products/cli, which closes as /features does', () => {
-    expect(pages.map(({ page }) => page).sort()).toEqual(['features/index.html', 'index.html', 'products/cli/index.html']);
+  it('are the home page, Legesher for Education, /features and /products/cli, which closes as /features does', () => {
+    expect(pages.map(({ page }) => page).sort()).toEqual(['features/index.html', 'for/education/index.html', 'index.html', 'products/cli/index.html']);
   });
 
   it('have the script once, a button for each window, and several versions to go through', () => {
@@ -359,8 +382,12 @@ builtSuite('the built pages with a window that changes language (needs npm run b
       expect(html.match(/<script\b[^>]*\ssrc="\/scripts\/code-morph\.js"/g), page).toHaveLength(1);
       expect(count(html, 'data-cycle-toggle'), page).toBe(count(html, 'data-cycle'));
       expect(count(html, 'data-cycle-item'), page).toBeGreaterThan(count(html, 'data-cycle'));
-      // Every place holds all the versions, stacked: the code in one or more, and the name in the title bar.
-      const places = count(html, 'data-cycle-item') / count(html, 'data-cycle-name') + 1;
+      // Every place holds all the versions, stacked, and opens with one of them on show: the code in one or more
+      // places, and in the title bar the language's name and, where each version has its own, the file's.
+      const versions = html.match(/<[^>]*\sdata-cycle-(?:item|name)(?=[\s=>])[^>]*>/g) ?? [];
+      const places = versions.filter((tag) => /\sdata-on(?=[\s=>])/.test(tag)).length;
+      expect(places, page).toBeGreaterThanOrEqual(2 * count(html, 'data-cycle'));
+      expect(versions.length % places, page).toBe(0);
       expect(html.match(/<\w+ class="(?:[^"]*\s)?win-turns(?:\s[^"]*)?"[^>]*>\s*<\w+\b[^>]*\sdata-cycle-(?:item|name)(?=[\s=>])/g), page).toHaveLength(places);
     }
   });

@@ -43,7 +43,8 @@ data. Page and layout changes are visual work and are reviewed as such.
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
   `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
-  hero, one Python file and under it the command that runs it, in one language after another),
+  hero, one Python file and under it the command that runs it, in one language after another; given another
+  example as props it is the same window on another page, as in the hero of the education page),
   `StartInYourLanguage` (the section to sign up that closes `/features` and `/products/cli`: its
   words, the main action, and the features page's window whose words change from language to
   language; it brings `FeaturesStyles` and `code-morph.js` with it, so a page mounts it once and adds
@@ -83,7 +84,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   that file; see Gotchas), `home-example-file.mjs` (the file in the home page's window, piece by piece,
   with its author's words in every language), `home-example.recorded.json` (that file as the published
   CLI localized and ran it; see Gotchas) and `home-example.ts`, which reads the window's versions out of
-  the recording, `products/` (each product page's words, `types.ts` for their shape,
+  the recording, `education-example.ts` (the program in the education page's hero window, in each of its
+  languages, as the pieces `CodeEditor` draws; `education-example.test.ts` holds every version to the same
+  pieces on the same lines and the built page to each program whole), `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
   replays and its example file in every language, `highlight.ts`, which colours each version by lining
   it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
@@ -116,10 +119,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   state engine for its language, plan and English switches, the pop-ups, and the lists that open one item at
   a time as the block scrolls), and `code-morph.js` (a still window whose words change from language to
   language, with a pause button in its title bar and no movement under reduced motion: the home page's
-  window and the picture in `StartInYourLanguage`, which closes the features page and `/products/cli`. Every version has the same pieces on the same
+  window, the same window in the education page's hero, and the picture in `StartInYourLanguage`, which
+  closes the features page and `/products/cli`. Every version has the same pieces on the same
   lines, and the versions stack in one place, `.win-turns` in `globals.css`;
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
-  it still, and what moves, and checks the three built pages). `product-demos.js` plays the three small
+  it still, and what moves, and checks the four built pages). `product-demos.js` plays the three small
   windows in the home page's products section once, each when it comes on screen; without it, or
   under reduced motion, every line is already there.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
