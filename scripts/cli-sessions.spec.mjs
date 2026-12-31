@@ -128,6 +128,16 @@ const ACCESS = 'def is_admin(user):\n    if user.role == "user\u202e \u2066":  #
 
 const PYPROJECT = '[project]\nname = "my-project"\nrequires-python = ">=3.12"\n';
 
+// odd.py, the file the home page's CLI card translates. `legesher translate`
+// changes keywords and built-in names and leaves an author's own names and
+// text as written, so this file has none: every word in it is one the CLI
+// translates, and each line it prints differs from the line it was given.
+// The file name is short so the command fits the card on one line on a phone.
+export const ODD = `for n in range(1, 6):
+    if n % 2 == 1:
+        print(n)
+`;
+
 // A terminal window draws every line left to right, as the CLI prints it, so
 // a session shows only languages written left to right: a right-to-left
 // language would read out of order there (src/lib/products.test.ts holds the
@@ -192,7 +202,17 @@ export const SESSIONS = {
       },
     ],
   },
+  // The home page's card, not the CLI page: one command, printed to the
+  // terminal, with no second file written.
+  card: {
+    label: 'legesher translate printing odd.py with its keywords and built-in names in Spanish',
+    files: { 'odd.py': ODD },
+    steps: [{ command: 'legesher translate odd.py --to es', exit: 0, includes: 'por n en rango(1, 6):' }],
+  },
 };
+
+/** The session the home page's card shows; the CLI page shows the others. */
+export const CARD_SESSION = 'card';
 
 /** The indices of the output lines a step's `mark` picks. */
 export function markedLines(output, mark) {

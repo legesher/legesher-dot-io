@@ -166,6 +166,8 @@ export interface TerminalPage extends PageWords {
   install: PageWords['install'] & { platforms: string };
   stepsHeading: string;
   hero: { session: string; window: string };
+  /** The session the home page's card for this product shows: one of its own, which the page itself does not show. */
+  card: { session: string };
   steps: ProductStep[];
   recording: Recording;
 }

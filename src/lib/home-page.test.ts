@@ -468,14 +468,21 @@ builtSuite('the built home page (needs npm run build)', () => {
       });
     });
 
-    it('CLI: the window is the last run of the CLI page\'s first terminal, command and output', () => {
+    // The card has a session of its own (scripts/cli-sessions.spec.mjs), so it does not repeat the CLI page's
+    // first terminal: `legesher translate` prints a file in Spanish, and writes no second file.
+    it('CLI: the window is the card\'s own recorded session, legesher translate printing a file in Spanish', () => {
       if (showsRequests(CLI)) throw new Error('the CLI page has no terminal recording');
-      const steps = CLI.recording.sessions[CLI.hero.session]!.steps;
-      const run = steps[steps.length - 1]!;
+      const session = CLI.recording.sessions[CLI.card.session]!;
+      expect(CLI.card.session, 'not the CLI page\'s first terminal').not.toBe(CLI.hero.session);
+      expect(session.steps, 'one command').toHaveLength(1);
+      const shown = session.steps[0]!;
+      const file = shown.command.split(' ').find((word) => word.endsWith('.py'));
+      expect(shown.command).toBe(`legesher translate ${file} --to es`);
       const lines = [...windowOf('cli').matchAll(/<div class="[^"]*"[^>]*\sdata-beat[^>]*>([\s\S]*?)<\/div>/g)].map((match) => words(match[1]!));
-      expect(lines).toEqual([`$ ${run.command}`, ...run.output.split('\n').map((line) => line.trim())]);
-      // The title bar names the file the command runs.
-      expect(windowOf('cli').match(/<span class="[^"]*\btruncate\b[^"]*"[^>]*>([^<]*)<\/span>/)?.[1]).toBe(run.command.split(' ').find((word) => word.endsWith('.py')));
+      expect(lines).toEqual([`$ ${shown.command}`, ...shown.output.split('\n').map((line) => line.trim())]);
+      // The title bar names the file the command reads, and the window's name for a screen reader is the session's.
+      expect(windowOf('cli').match(/<span class="[^"]*\btruncate\b[^"]*"[^>]*>([^<]*)<\/span>/)?.[1]).toBe(file);
+      expect(texts(windowOf('cli'), 'figcaption')).toEqual([`${session.label}.`]);
     });
 
     it('API: the window is the recorded request and its reply, each in its language and direction', () => {
@@ -685,7 +692,7 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
 
 type Beat = { wait?: string; typed?: string };
 // Two windows: a command that is typed with two lines of output, and two lines that come in whole.
-const SAMPLE: Beat[][] = [[{ typed: 'legesher run greet.py --lang es' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
+const SAMPLE: Beat[][] = [[{ typed: 'legesher translate odd.py --to es' }, { wait: '90' }, {}], [{ wait: '700' }, { wait: '500' }]];
 
 /** A stand-in for the row, its windows and their lines, enough for public/scripts/product-demos.js to run against. */
 function standIn({ reduce = false, observer = true, demos = SAMPLE }: { reduce?: boolean; observer?: boolean; demos?: Beat[][] } = {}) {

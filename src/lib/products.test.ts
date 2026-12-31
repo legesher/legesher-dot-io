@@ -75,8 +75,11 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
   const { sessions, recorded, file } = product.recording;
   const spec = SPECS[product.slug];
 
-  it('shows only recorded sessions, and every recorded session', () => {
-    const used = usedSessions(product);
+  // The page shows every session but one: the home page's card has its own, so a change to the card
+  // never changes the page.
+  it('shows only recorded sessions, and every recorded session, the home page\'s card taking one of its own', () => {
+    expect(usedSessions(product), 'the card\'s session is not on the page').not.toContain(product.card.session);
+    const used = [...usedSessions(product), product.card.session];
     for (const id of used) expect(Object.keys(sessions), `session "${id}" is recorded`).toContain(id);
     expect(new Set(used).size, 'no session is shown twice').toBe(used.length);
     expect(Object.keys(sessions).sort()).toEqual([...used].sort());
@@ -168,6 +171,28 @@ describe.each(TERMINAL_PAGES.map((product) => [product.slug, product] as const))
       }
     }
     if (product.slug === 'cli') expect(own.map((file) => file.id), 'the hero shows a file written in a language').toContain(product.hero.session);
+  });
+
+  // The home page's card: `legesher translate` changes keywords and built-in names and leaves an author's
+  // own names and text as written, so the card's file has none. Every line it prints must differ from the
+  // line it was given, or English would show in the file the card says is in another language.
+  it('gives the home page\'s card one translate command, printed to the terminal, with no line left as it was given', () => {
+    const card = sessions[product.card.session]!;
+    const files = Object.entries(spec.SESSIONS[product.card.session]?.files ?? {});
+    expect(files, 'one file').toHaveLength(1);
+    const [name, source] = files[0]!;
+    if (typeof source !== 'string') throw new Error(`${name} is not a file given as written`);
+    expect(card.steps, 'one command').toHaveLength(1);
+    const { command, output } = card.steps[0]!;
+    expect(command).toMatch(new RegExp(`^legesher translate ${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} --to [a-z-]+$`));
+    const given = source.split('\n').filter((line) => line.trim());
+    const printed = output.split('\n').filter((line) => line.trim());
+    expect(printed.length, 'a line printed for each line given').toBe(given.length);
+    expect(printed.length, 'three or four lines, so the window fits the card').toBeGreaterThanOrEqual(3);
+    expect(printed.length, 'three or four lines, so the window fits the card').toBeLessThanOrEqual(4);
+    given.forEach((line, at) => expect(printed[at], `line ${at + 1} of ${name} is printed as it was given`).not.toBe(line));
+    // Nothing of the English file is left: each word it had is gone from the printed file.
+    for (const word of new Set(source.match(/[A-Za-z_]{2,}/g))) expect(output, `${name} still has "${word}"`).not.toMatch(new RegExp(`\\b${word}\\b`));
   });
 
   it('installs over https from the published installer', () => {

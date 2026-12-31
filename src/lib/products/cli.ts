@@ -33,6 +33,7 @@ export const CLI: ProductPage = {
     other: { label: 'Other ways to install, from PyPI', href: CLI_PYPI },
   },
   hero: { session: 'hero', window: 'greet.py' },
+  card: { session: 'card' },
   stepsHeading: 'Set it up, write in your language, run it.',
   steps: [
     {

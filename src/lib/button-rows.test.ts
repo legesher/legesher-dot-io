@@ -52,9 +52,11 @@ built('rows of button links on the built pages (needs npm run build)', () => {
   // for, now has one button). If the pattern stops seeing it (a wrapper
   // around each button, a change of element), this fails instead of the row
   // quietly dropping out of the check below.
-  it("finds the CLI page's Start Building and Read the docs row, so the check below is not vacuous", () => {
-    const found = rows.filter((r) => r.file === join('products', 'cli', 'index.html')).map((r) => r.buttons);
-    expect(found.some((buttons) => buttons === 'Start Building in Your Language + Read the docs'), `rows found on products/cli/index.html: ${found.join(' | ') || 'none'}`).toBe(true);
+  // The API page's closing card holds it: the CLI page, which held the row
+  // this looked for before, now closes with the section that closes /features.
+  it("finds the API page's Start Building and Read the API guide row, so the check below is not vacuous", () => {
+    const found = rows.filter((r) => r.file === join('products', 'api', 'index.html')).map((r) => r.buttons);
+    expect(found.some((buttons) => buttons === 'Start Building in Your Language + Read the API guide'), `rows found on products/api/index.html: ${found.join(' | ') || 'none'}`).toBe(true);
   });
 
   // Unprefixed flex-wrap or flex-col: the row wraps or stacks on the

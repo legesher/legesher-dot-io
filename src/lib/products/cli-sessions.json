@@ -473,6 +473,16 @@
           ]
         }
       ]
+    },
+    "card": {
+      "label": "legesher translate printing odd.py with its keywords and built-in names in Spanish",
+      "steps": [
+        {
+          "command": "legesher translate odd.py --to es",
+          "output": "por n en rango(1, 6):\n    si n % 2 == 1:\n        imprimir(n)",
+          "exit": 0
+        }
+      ]
     }
   }
 }

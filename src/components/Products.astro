@@ -40,14 +40,15 @@ const linkClass =
   'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
 // The ground the product pages put behind their windows.
 const tileClass =
-  'flex min-h-[15rem] items-center justify-center rounded-2xl p-5 sm:p-8 lg:h-[21rem] lg:p-5 bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))]';
+  'flex min-h-[15rem] items-center justify-center rounded-2xl p-3 min-[375px]:p-5 sm:p-8 lg:h-[21rem] lg:p-5 bg-[radial-gradient(ellipse_at_top_right,rgb(var(--brand-cyan)/0.45),rgb(var(--wash-cyan)/0.6)_45%,rgb(var(--wash-coral)/0.35))]';
 const windowClass = 'w-full overflow-hidden rounded-xl border shadow-[0_24px_60px_-24px_rgb(var(--shade-navy)/0.35)]';
 
-// The CLI: the last step of the page's first terminal, a file in Spanish being run.
-const session = !showsRequests(CLI) ? CLI.recording.sessions[CLI.hero.session] : undefined;
-const run = session?.steps[session.steps.length - 1];
-// The title bar names the file the command runs.
-const runFile = run?.command.split(' ').find((word) => word.endsWith('.py')) ?? (!showsRequests(CLI) ? CLI.hero.window : undefined);
+// The CLI: the session recorded for this card, `legesher translate` printing a file in Spanish.
+// The CLI page's own terminals show other sessions.
+const session = !showsRequests(CLI) ? CLI.recording.sessions[CLI.card.session] : undefined;
+const shown = session?.steps[0];
+// The title bar names the file the command reads.
+const shownFile = shown?.command.split(' ').find((word) => word.endsWith('.py'));
 
 // The API: the code sent and the code sent back.
 const exchange = API.requests.exchanges[API.hero.request];
@@ -68,16 +69,17 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
       {products.map((product, index) => (
         <li class="flex min-w-0 flex-col" data-product={product.link.href}>
           <div class={tileClass} data-demo-tile>
-            {index === 0 && run && (
+            {index === 0 && session && shown && (
               <figure class:list={[windowClass, 'border-win-edge bg-win-deep']} data-demo="cli">
+                <figcaption class="sr-only">{session.label}.</figcaption>
                 <div class="win-bar">
                   <WindowDots />
-                  <span class="flex-1 truncate text-center font-mono text-xs text-win-muted">{runFile}</span>
+                  <span class="flex-1 truncate text-center font-mono text-xs text-win-muted">{shownFile}</span>
                   <span class="w-12 shrink-0" aria-hidden="true"></span>
                 </div>
-                <div class="pd-code win-code px-5 py-4" dir="ltr">
-                  <div class="win-cmd whitespace-pre-wrap break-words" data-beat><span class="select-none">$ </span><span data-typed>{run.command}</span></div>
-                  {run.output.split('\n').map((line) => (
+                <div class="pd-code win-code px-3 py-4 min-[375px]:px-5" dir="ltr">
+                  <div class="win-cmd whitespace-pre-wrap break-words" data-beat><span class="select-none">$ </span><span data-typed>{shown.command}</span></div>
+                  {shown.output.split('\n').map((line) => (
                     <div class="min-h-[1lh] whitespace-pre-wrap break-words text-win-code" data-beat data-wait="90">{line}</div>
                   ))}
                 </div>
@@ -145,7 +147,8 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
   .pd-code {
     font-family: 'Noto Sans Mono Variable', 'Noto Sans Arabic Variable', monospace;
   }
-  /* A card is narrower than a product page's window: the code is 13px, and 12px on a phone, so each line stays whole. */
+  /* A card is narrower than a product page's window: the code is 13px, 12px on a phone, and 11px on the
+     narrowest phones (where the tile and the terminal also give up some padding), so each line stays whole. */
   .pd-code.win-code {
     font-size: 13px;
     line-height: 21px;
@@ -154,6 +157,12 @@ const marked = (text: string) => text.split('`').map((part, index) => ({ part, c
     .pd-code.win-code {
       font-size: 12px;
       line-height: 20px;
+    }
+  }
+  @media (max-width: 374px) {
+    .pd-code.win-code {
+      font-size: 11px;
+      line-height: 19px;
     }
   }
   .pd-chat {
