@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  37 passed (37)` then `      Tests  2047 passed (2047)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 6 skipped (37)` then `      Tests  1383 passed | 263 skipped (1646)`
+- `npm test`: ` Test Files  37 passed (37)` then `      Tests  2136 passed (2136)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  32 passed | 5 skipped (37)` then `      Tests  1399 passed | 337 skipped (1736)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -236,8 +236,11 @@ Facts behind those commands:
   with a footer of its own; no id used twice on a page; the card's words, the fields
   `public/scripts/newsletter.js` reads, the letter hidden from screen readers, placed past the end
   of the heading's last word and still under reduced motion, the confirm paragraph sized by its id
-  and at 4.5:1 or more against the card in each colour it takes, and a colour in the page's styles
-  for every state class the script puts on the message.
+  and at 4.5:1 or more against the card in each colour it takes, a colour in the page's styles
+  for every state class the script puts on the message, an error at the 14px of `text-sm`, and the
+  message as one polite live region. Without build output it still runs the script against a
+  stand-in page and holds each result to one write into the message after the line shown while it
+  works.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with

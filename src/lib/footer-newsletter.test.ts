@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments, stripTags } from './html-text';
@@ -181,6 +182,38 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
       expect(sized, 'a font-size on #form-message alone, with no class in the selector').toMatch(/(?:^|;)font-size:\.6875rem(?:;|$)/);
     });
 
+    it('keeps an error at the size the script names for it, the 14px of text-sm, and not the 11px of the confirm paragraph', () => {
+      const script = read('public', 'scripts', 'newsletter.js');
+      const css = sheets(page());
+      const set = [...script.matchAll(/messageElement\.className = '([^']*)'/g)].map((match) => match[1]!.split(/\s+/));
+      const stateRule = (state: string) => rules(css, new RegExp(`^#form-message(?:\\[[^\\]]*\\])?\\.${state}(?:\\[[^\\]]*\\])?$`)).join(';');
+      // An error state is one the stylesheet colours with the error ink.
+      const errors = [...new Set(set.flat().filter((cls) => /^text-[a-z]+-\d+$/.test(cls)))].filter((state) => /(?:^|;)color:rgb\(var\(--error\)\)/.test(stateRule(state)));
+      expect(errors, 'the script has an error state').not.toEqual([]);
+      const named = rules(css, /^\.text-sm$/).join(';');
+      const size = named.match(/(?:^|;)font-size:([^;]+)/)?.[1];
+      const leading = named.match(/(?:^|;)line-height:([^;]+)/)?.[1];
+      expect(size, 'the size of text-sm').toBe('.875rem');
+      expect(leading, 'the line height of text-sm').toBe('1.25rem');
+      for (const state of errors) {
+        // The script names the size beside the state, and the id's own 11px would win over that class, so the state's
+        // rule on the id says the size again.
+        for (const classes of set.filter((list) => list.includes(state))) expect(classes, `the classes set with ${state}`).toContain('text-sm');
+        expect(stateRule(state), `.${state} on the message`).toMatch(new RegExp(`(?:^|;)font-size:${size!.replace('.', '\\.')}(?:;|$)`));
+        expect(stateRule(state), `.${state} on the message`).toMatch(new RegExp(`(?:^|;)line-height:${leading!.replace('.', '\\.')}(?:;|$)`));
+      }
+    });
+
+    it('is a polite live region, read whole, so a screen reader is told what the form reports', () => {
+      const tag = body().match(/<p\b[^>]*\bid="form-message"[^>]*>/)?.[0] ?? '';
+      expect(tag, 'the message paragraph').not.toBe('');
+      expect(tag, 'told when the visitor is free, not over what is being read').toMatch(/\saria-live="polite"/);
+      expect(tag, 'read as one piece').toMatch(/\saria-atomic="true"/);
+      expect(tag, 'no role that would cut in').not.toMatch(/\srole="alert"/);
+      // One live region in the card: two would say the same report twice.
+      expect(body().match(/\s(?:aria-live=|role="(?:status|alert|log)")/g) ?? []).toHaveLength(1);
+    });
+
     // The paragraph is small, so each colour it can take is held to 4.5:1 against the card, as written and after the
     // script reports: light, dark by the device's setting and dark by the visitor's choice.
     describe('the confirm paragraph against the card', () => {
@@ -230,5 +263,76 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
         expect(coloured, `a colour for .${state} on the message`).toMatch(/(?:^|;)color:rgb\(var\(--[a-z-]+\)\)/);
       }
     });
+  });
+});
+
+// The script writes its report into the message paragraph, which is a live region, so every write is said. This runs
+// the script against a stand-in page and holds each result to one write: the line while it works, then the result.
+describe('public/scripts/newsletter.js, what it writes into the message', () => {
+  const source = read('public', 'scripts', 'newsletter.js');
+  const WORKING = 'Processing your subscription...';
+  const REFUSED = 'Please enter a valid email address.';
+
+  async function submit(outcome: 'subscribed' | 'refused' | 'unreachable') {
+    const said: string[] = [];
+    const touched = new Set<string>();
+    const message = new Proxy<Record<string, unknown>>(
+      {},
+      {
+        set(target, prop: string, value) {
+          touched.add(prop);
+          if (prop === 'textContent') said.push(String(value));
+          target[prop] = value;
+          return true;
+        },
+        get(target, prop: string) {
+          if (!(prop in target)) touched.add(prop);
+          return target[prop];
+        },
+      },
+    );
+    class HTMLFormElement {
+      listeners: Record<string, (e: unknown) => Promise<void>> = {};
+      button = { disabled: false, textContent: 'Subscribe' };
+      addEventListener(type: string, fn: (e: unknown) => Promise<void>) {
+        this.listeners[type] = fn;
+      }
+      querySelector() {
+        return this.button;
+      }
+      reset() {}
+    }
+    const form = new HTMLFormElement();
+    const fields: Record<string, string> = { email: 'reader@example.invalid', firstName: 'Reader', website: '' };
+    runInNewContext(source, {
+      document: { getElementById: (id: string) => (id === 'newsletter-form' ? form : id === 'form-message' ? message : null) },
+      window: { location: { search: '' } },
+      HTMLFormElement,
+      FormData: class {
+        get(name: string) {
+          return fields[name] ?? null;
+        }
+      },
+      URLSearchParams,
+      fetch: async () => {
+        if (outcome === 'unreachable') throw new Error('no network');
+        return { ok: outcome === 'subscribed', json: async () => (outcome === 'refused' ? { message: REFUSED } : {}) };
+      },
+    });
+    await form.listeners.submit!({ preventDefault() {}, target: form });
+    return { said, touched, classes: String(message.className) };
+  }
+
+  it.each([
+    ['subscribed', 'Check your email to confirm your subscription!', 'text-green-600'],
+    ['refused', REFUSED, 'text-red-600'],
+    ['unreachable', 'An error occurred. Please try again.', 'text-red-600'],
+  ] as const)('%s: the line while it works, then the result, each written once', async (outcome, result, state) => {
+    const { said, touched, classes } = await submit(outcome);
+    expect(said).toEqual([WORKING, result]);
+    expect(classes.split(/\s+/)).toContain(state);
+    // The script sets the words and the classes and nothing else, so the paragraph keeps the attributes that make it
+    // a live region.
+    expect([...touched].sort()).toEqual(['className', 'textContent']);
   });
 });

@@ -72,7 +72,7 @@ import { Button } from "@/components/ui/button";
         Subscribe
       </Button>
     </form>
-    <p id="form-message" class="text-sm text-ink-subtle mt-4">
+    <p id="form-message" class="text-sm text-ink-subtle mt-4" aria-live="polite" aria-atomic="true">
       Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
     </p>
   </div>
@@ -139,7 +139,10 @@ import { Button } from "@/components/ui/button";
   /* The confirm paragraph is 11px. public/scripts/newsletter.js replaces the
      paragraph's classes when it reports on a subscription, so the size is set
      by id, and each state it names gets its colour here: a class set only
-     from a script in public/ is not in the stylesheet otherwise. */
+     from a script in public/ is not in the stylesheet otherwise. An error is
+     the size the script names for it, the 14px of text-sm, which the id's
+     size would otherwise win over. The paragraph is a polite live region, so
+     each line the script writes into it is said once by a screen reader. */
   #form-message {
     font-size: 0.6875rem;
     line-height: 1.45;
@@ -151,6 +154,8 @@ import { Button } from "@/components/ui/button";
     color: rgb(var(--check-ink));
   }
   #form-message.text-red-600 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: rgb(var(--error));
   }
 </style>
