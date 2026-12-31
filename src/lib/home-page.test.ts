@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
 import packSamples from './pack-samples.json';
-import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES, SUPPORTED_LANGUAGES_DOC } from './pricing';
+import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES } from './pricing';
 import { API } from './products/api';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
@@ -15,9 +15,10 @@ import { commandPieces } from './products/command-pieces';
 import { showsRequests } from './products/types';
 import { StandInNode, typedSpan, wholePieces } from './typed-stand-in';
 
-// The home page: the hero's words and its one button, then the sections below it: their headings, their words, the
-// three small windows of the Products section and the script that plays them once. The words are the page's copy; a change to one is made here in the
-// same commit.
+// The home page: the hero's words and its one button, then the sections below it in their order (the five, then the
+// products): their headings, their words, the three small windows of the Products section and the script that plays
+// them once. The page has no closing section of its own: the closing line and its button are the first row of the
+// shared footer (footer-band.test.ts). The words are the page's copy; a change to one is made here in the same commit.
 
 const root = join(import.meta.dirname, '..', '..');
 const built = join(root, '.vercel', 'output', 'static');
@@ -67,14 +68,33 @@ builtSuite('the built home page (needs npm run build)', () => {
   };
   const products = () => section('home-products-heading');
   const five = () => section('home-features-heading');
-  const closing = () => section('home-closing-heading');
   const codeIn = () => main.slice(main.indexOf('language-cycler'), main.indexOf('<section', main.indexOf('language-cycler')));
 
   it('has one top-level heading, and its sections are headed in page order', () => {
     expect(texts(main, 'h1')).toEqual(['Technology finally speaks our language']);
     const headings = texts(main, 'h2');
-    const wanted = ['Code in + build the future.', 'Legesher, however you work', FIVE_TITLE, CLOSING];
-    expect(headings.filter((heading) => wanted.includes(heading))).toEqual(wanted);
+    const wanted = ['Code in + build the future.', FIVE_TITLE, 'Legesher, however you work'];
+    expect(headings).toEqual(wanted);
+  });
+
+  it('orders its sections: the hero, the five, then the products, and nothing after them', () => {
+    const order = ['language-cycler', 'aria-labelledby="home-features-heading"', 'aria-labelledby="home-products-heading"'].map((mark) => main.indexOf(mark));
+    expect(order.every((at) => at > -1), 'the "Code in" block, the five and the products are on the page').toBe(true);
+    expect(order).toEqual([...order].sort((one, other) => one - other));
+    expect(main.indexOf('<h1')).toBeLessThan(order[0]!);
+    // The products are the last of the page's own content: the footer follows.
+    const last = products();
+    const after = main.slice(main.indexOf(last) + last.length);
+    expect(main.indexOf(last)).toBeGreaterThan(-1);
+    expect(after).not.toMatch(/<(?:section|form|h2|a)\b/);
+  });
+
+  it('has no closing section of its own: the closing line and its button are in the footer', () => {
+    expect(html).not.toContain('home-closing-heading');
+    expect(words(main)).not.toContain(CLOSING);
+    expect(main).not.toMatch(/\bkeyboard-backdrop\b/);
+    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+    expect(words(footer)).toContain(`${CLOSING} ${SIGN_UP}`);
   });
 
   describe('the hero', () => {
@@ -437,15 +457,12 @@ builtSuite('the built home page (needs npm run build)', () => {
     expect(codeIn()).toMatch(/<strong class="[^"]*\bfont-bold\b[^"]*"[^>]*>Legesher is the localization layer for code\.<\/strong>/);
   });
 
-  it('ends the "Code in" block on one text link to the supported languages, with an arrow a screen reader skips, and no button', () => {
+  it('ends the "Code in" block on its paragraph, with no link and no button under it', () => {
     const block = codeIn();
-    const links = [...block.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ tag: match[1]!, body: match[2]!, text: words(match[2]!) }));
-    expect(links.map(({ text }) => text)).toEqual(['See our supported languages →']);
-    // The arrow is decoration: the link's name is its words.
-    expect(links[0]!.body).toMatch(/^See our supported languages <span aria-hidden="true"[^>]*>→<\/span>$/);
-    expect(links[0]!.tag).toContain(`href="${SUPPORTED_LANGUAGES_DOC}"`);
-    expect(links[0]!.tag).not.toMatch(/class="[^"]*\bbtn\b/);
-    expect(block).not.toMatch(/<button\b/);
+    expect(texts(block, 'p')).toHaveLength(1);
+    expect(texts(block, 'p')[0]).toMatch(/^Legesher is the localization layer for code\. .* lost in translation\.$/);
+    expect(block).not.toMatch(/<(?:a|button)\b/);
+    expect(words(main)).not.toContain('See our supported languages');
   });
 
   describe('the Products section', () => {
@@ -588,54 +605,12 @@ builtSuite('the built home page (needs npm run build)', () => {
       expect(five()).toMatch(/<a href="\/for\/education"[^>]*>See Legesher for Education<\/a>/);
     });
   });
-
-  describe('the closing section', () => {
-    it('stands on the charcoal band of keys, dark in both themes, not on the pale cyan wash', () => {
-      const body = closing();
-      const tag = body.slice(0, body.indexOf('>') + 1);
-      expect(tag).toMatch(/class="[^"]*\bbg-band-deep\b/);
-      expect(tag).toMatch(/class="[^"]*\btext-band-ink\b/);
-      // On a band the main button takes the dark control tokens and its focus ring (controls.test.ts).
-      expect(tag).toMatch(/class="[^"]*(?<![\w-])on-band(?![\w-])/);
-      // The keys are a picture behind the words, and say nothing to a screen reader.
-      expect(body).toMatch(/<div\b(?=[^>]*\bclass="[^"]*\bkeyboard-backdrop\b)(?=[^>]*\saria-hidden="true")[^>]*>/);
-      expect(body).not.toMatch(/(?:^|[\s"])(?:on-wash|bg-wash-[a-z-]+)(?=[\s"])/);
-    });
-
-    it("keeps the band's text at 7:1 or more against it, in every theme", () => {
-      const css = read('src', 'styles', 'globals.css');
-      const values = (token: string) => [...css.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
-      const light = (rgb: number[]) => {
-        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-      };
-      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
-      // One value each: the band does not change with the theme.
-      expect(values('band-deep')).toHaveLength(1);
-      expect(values('band-ink')).toHaveLength(1);
-      expect(contrast(values('band-ink')[0]!, values('band-deep')[0]!)).toBeGreaterThanOrEqual(7);
-    });
-
-    it('is its line and the main action to sign-up, with no link to the plans, and the last section of the page', () => {
-      const body = closing();
-      expect(texts(body, 'h2')).toEqual([CLOSING]);
-      const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ tag: match[1]!, text: words(match[2]!) }));
-      expect(links.map(({ text }) => text)).toEqual([SIGN_UP]);
-      expect(links[0]!.tag).toContain(`href="${LINKS.appSignup}"`);
-      expect(links[0]!.tag).toMatch(/class="[^"]*\bbtn-main\b/);
-      expect(body).not.toContain('href="/pricing"');
-      expect(main.indexOf('aria-labelledby="home-closing-heading"')).toBeGreaterThan(main.indexOf('aria-labelledby="home-features-heading"'));
-      // Nothing follows it in the page's own content: the newsletter is in the footer (footer-newsletter.test.ts).
-      const after = main.slice(main.indexOf(body) + body.length);
-      expect(main.indexOf(body)).toBeGreaterThan(-1);
-      expect(after).not.toMatch(/<(?:section|form|h2)\b/);
-    });
-  });
 });
 
 // ------------------------------------------------------ the sign-up buttons
 
-// Two labels: Get Started in the header, on every page, and one label on a page's own button.
+// Two labels: Get Started in the header, on every page, and one label on a page's own button and on the button
+// beside the closing line in the shared footer. A page's own buttons are the ones outside the header and the footer.
 // These pages have a button of their own; any other built page that gains one is held to the label too.
 // The pricing page is the one named exception: the buttons on its Community and Pro cards say Get Started.
 const OWN_SIGN_UP_LABEL: Record<string, string> = { pricing: HEADER_SIGN_UP };
@@ -650,10 +625,16 @@ const builtPages = (dir = built): string[] =>
 builtSuite('the sign-up buttons (needs npm run build)', () => {
   const pages = existsSync(built) ? builtPages() : [];
   const buttons = (path: string) => {
-    const all = [...stripHtmlComments(readFileSync(builtPage(path), 'utf-8')).matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
-      .map((match) => ({ tag: match[1]!, text: words(match[2]!) }))
+    const text = stripHtmlComments(readFileSync(builtPage(path), 'utf-8'));
+    // The shared footer, where the page has it: from its opening tag to its end.
+    const from = text.search(/<footer\b[^>]*\bclass="[^"]*\bsite-footer\b/);
+    const to = from < 0 ? -1 : text.indexOf('</footer>', from);
+    const all = [...text.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+      .map((match) => ({ tag: match[1]!, text: words(match[2]!), footer: match.index > from && match.index < to }))
       .filter(({ tag }) => tag.includes(`href="${LINKS.appSignup}`) && /class="[^"]*(?<![\w-])btn(?![\w-])/.test(tag));
-    return { header: all.filter(({ tag }) => /\bbtn-signup\b/.test(tag)), own: all.filter(({ tag }) => !/\bbtn-signup\b/.test(tag)) };
+    const header = all.filter(({ tag }) => /\bbtn-signup\b/.test(tag));
+    const footer = all.filter((button) => button.footer && !header.includes(button));
+    return { header, footer, own: all.filter((button) => !header.includes(button) && !footer.includes(button)), shared: from > -1 };
   };
 
   it('the header says Get Started on every built page', () => {
@@ -663,6 +644,12 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
       expect(header.length, `/${path}: the header button`).toBeGreaterThan(0);
       expect([...new Set(header.map(({ text }) => text))], `/${path}`).toEqual([HEADER_SIGN_UP]);
     }
+  });
+
+  it('the shared footer says Start Building in Your Language, once, on every built page that has that footer', () => {
+    const withFooter = pages.filter((path) => buttons(path).shared);
+    expect(withFooter.length).toBeGreaterThanOrEqual(pages.length - 1);
+    for (const path of pages) expect(buttons(path).footer.map(({ text }) => text), `/${path}`).toEqual(withFooter.includes(path) ? [SIGN_UP] : []);
   });
 
   it.each(OWN_SIGN_UP_PAGES)("/%s has a sign-up button of its own", (path) => {

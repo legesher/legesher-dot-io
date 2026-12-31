@@ -3,7 +3,7 @@ import ButtonLink from './ButtonLink.astro';
 import CodeEditor from './CodeEditor.astro';
 import LanguageRow from './LanguageRow.astro';
 import { LINKS } from '@/lib/links';
-import { NATURAL_LANGUAGE_COUNT, SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
+import { NATURAL_LANGUAGE_COUNT } from '@/lib/pricing';
 import '@/styles/globals.css';
 ---
 
@@ -70,9 +70,6 @@ import '@/styles/globals.css';
       <p class="mt-6 text-center text-lg text-muted-foreground">
         <strong class="font-bold">Legesher is the localization layer for code.</strong><br />
         We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
-      </p>
-      <p class="mt-6 text-center text-lg">
-        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See our supported languages <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </div>

@@ -3,12 +3,15 @@ import { join, relative, sep } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
+import { contrast, lightestGround, svgColours, tokenValues, type Rgb } from './band-ground';
 import { stripHtmlComments, stripTags } from './html-text';
 
-// The newsletter sign-up is a card at the top of the shared footer (Newsletter.astro, placed by Footer.astro), so it
-// is on every page that has that footer and on no other. This holds the built pages to it: one form to a page, each
-// id used once, the words as written, and the pieces public/scripts/newsletter.js needs. The words are the site's
-// copy; a change to one is made here in the same commit.
+// The newsletter sign-up is the second row of the charcoal band of keys at the top of the shared footer
+// (Newsletter.astro, placed by Footer.astro under the closing line), so it is on every page that has that footer and
+// on no other. This holds the built pages to it: one form to a page, each id used once, the words as written, the
+// pieces public/scripts/newsletter.js needs, and every ink it can take to 4.5:1 or more against the band. The order
+// of the footer's parts and the band itself are held by footer-band.test.ts. The words are the site's copy; a change
+// to one is made here in the same commit.
 
 const root = join(import.meta.dirname, '..', '..');
 const built = join(root, '.vercel', 'output', 'static');
@@ -28,8 +31,8 @@ const words = (markup: string) => stripTags(markup).replace(/&amp;/g, '&').repla
 const spoken = (markup: string) => markup.replace(/<span\b[^>]*\saria-hidden="true"[^>]*>[^<]*<\/span>/g, '');
 /** The shared footer of a page, tags included, or '' where the page has another footer. */
 const sharedFooter = (text: string) => text.match(/<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? '';
-/** The newsletter card: the section with id="newsletter". */
-const card = (text: string) => text.match(/<section\b[^>]*\bid="newsletter"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+/** The newsletter sign-up: the section with id="newsletter". */
+const signUp = (text: string) => text.match(/<section\b[^>]*\bid="newsletter"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
 /** The styles a page ships, joined: the stylesheets it links and the ones the build wrote into the page. */
 const sheets = (text: string) =>
   [
@@ -54,7 +57,7 @@ const reducedMotion = (css: string) => {
   return bodies.join('\n');
 };
 
-// The ids the card and its form own. Each is on a page once, or not at all.
+// The ids the sign-up and its form own. Each is on a page once, or not at all.
 const IDS = ['newsletter', 'newsletter-heading', 'newsletter-form', 'firstName', 'email', 'form-message'];
 const HEADING = 'Join Our Newsletter';
 const INTRO =
@@ -73,7 +76,7 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     expect(pages.filter((path) => !withFooter.includes(path))).toEqual(OWN_FOOTER);
   });
 
-  it.each(pages)('/%s: one newsletter form at the top of the shared footer, or none, and no id twice', (path) => {
+  it.each(pages)('/%s: one newsletter form in the band at the top of the shared footer, or none, and no id twice', (path) => {
     const text = html(path);
     const forms = text.match(/<form\b[^>]*\bid="newsletter-form"/g) ?? [];
     const scripts = text.match(/<script\b[^>]*\bsrc="\/scripts\/newsletter\.js"/g) ?? [];
@@ -87,13 +90,14 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     expect(forms).toHaveLength(1);
     expect(scripts).toHaveLength(1);
     for (const id of IDS) expect(text.split(`id="${id}"`).length - 1, `id="${id}"`).toBe(1);
-    // Every id on the page, the card's and any other, is used once.
+    // Every id on the page, the sign-up's and any other, is used once.
     const ids = [...text.matchAll(/<[a-zA-Z][^>]*?\sid="([^"]*)"/g)].map((match) => match[1]!);
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
-    // The card is in the footer, before its links, and not in the page's own content.
+    // The sign-up is in the footer, on its band and before its links, and not in the page's own content.
     const footer = sharedFooter(text);
-    expect(card(footer)).not.toBe('');
-    expect(card(footer)).toContain('id="newsletter-form"');
+    expect(footer.slice(0, footer.indexOf('id="newsletter"')), 'the band the sign-up stands on').toMatch(/<div\b[^>]*\bclass="[^"]*(?<![\w-])on-band(?![\w-])[^"]*\bbg-band-deep\b/);
+    expect(signUp(footer)).not.toBe('');
+    expect(signUp(footer)).toContain('id="newsletter-form"');
     expect(footer.indexOf('id="newsletter"')).toBeLessThan(footer.indexOf('aria-label="Footer"'));
     const main = text.slice(text.indexOf('<main'), text.indexOf('</main>'));
     expect(main).not.toContain('id="newsletter');
@@ -102,9 +106,9 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     expect(words(spoken(main)), 'and not in the page\'s own content').not.toContain(HEADING);
   });
 
-  describe('the card', () => {
+  describe('the sign-up', () => {
     const page = () => html('');
-    const body = () => card(page());
+    const body = () => signUp(page());
 
     it('says its words: the heading, the two sentences, the two fields, Subscribe and the confirm paragraph', () => {
       expect(body()).toMatch(/<section\b[^>]*\baria-labelledby="newsletter-heading"/);
@@ -118,7 +122,7 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
     });
 
     it('is the same on every page that has it', () => {
-      for (const path of withFooter) expect(card(html(path)).replace(/\s+/g, ' '), `/${path}`).toBe(body().replace(/\s+/g, ' '));
+      for (const path of withFooter) expect(signUp(html(path)).replace(/\s+/g, ' '), `/${path}`).toBe(body().replace(/\s+/g, ' '));
     });
 
     it('keeps the fields the sign-up script and the endpoint read', () => {
@@ -214,16 +218,19 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
       expect(body().match(/\s(?:aria-live=|role="(?:status|alert|log)")/g) ?? []).toHaveLength(1);
     });
 
-    // The paragraph is small, so each colour it can take is held to 4.5:1 against the card, as written and after the
-    // script reports: light, dark by the device's setting and dark by the visitor's choice.
-    describe('the confirm paragraph against the card', () => {
+    // The band is dark in both themes, so every ink on it is one the themes do not change: a band ink, or a control
+    // token as the band sets it (.on-band, the fourth value of the token after light and the two darks). Each is held
+    // to 4.5:1 or more against the band at its lightest, where a key of the picture shows through.
+    describe('its inks against the band', () => {
       const tokens = read('src', 'styles', 'globals.css');
-      const values = (token: string) => [...tokens.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
-      const light = (rgb: number[]) => {
-        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
-        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      const ground = (): Rgb => {
+        const rows = sharedFooter(page());
+        const opacity = Number(rules(sheets(page()), /^\.keyboard-backdrop\b/).join(';').match(/(?:^|;)opacity:([\d.]+)/)?.[1]);
+        const shade = Math.min(...[...rows.matchAll(/rgb\(var\(--band-deep\)\/([\d.]+)\)/g)].map((match) => Number(match[1])));
+        expect(opacity, 'the opacity of the keys picture').toBeGreaterThan(0);
+        expect(shade, 'the thinnest point of the shade over the keys').toBeGreaterThan(0);
+        return lightestGround(tokenValues(tokens, 'band-deep')[0]!, svgColours(read('public', 'education', 'keyboard.svg')), opacity, shade);
       };
-      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
       /** The tokens the built rules give the paragraph: its own class as written, and each state the script sets. */
       const inks = () => {
         const css = sheets(page());
@@ -232,24 +239,47 @@ builtSuite('the newsletter sign-up in the shared footer (needs npm run build)', 
         return { written, named: [...new Set(named)].sort() };
       };
 
-      it('is written in the quiet ink, sits on the surface, and the script can give it two more inks', () => {
-        expect(inks().written.split(/\s+/)).toContain('text-ink-subtle');
-        expect(card(page())).toMatch(/<section\b[^>]*\bclass="[^"]*\bbg-surface\b/);
-        expect(inks().named).toEqual(['check-ink', 'error', 'ink-subtle']);
-        // The card is above the footer's band, not on it, so the band's own tokens do not reach it.
-        const footer = sharedFooter(page());
-        expect(footer.slice(0, footer.indexOf('id="newsletter"'))).not.toMatch(/\bclass="[^"]*\bon-band\b/);
+      it("writes the confirm paragraph in the band's soft ink, and the script can give it two more of the band's inks", () => {
+        expect(inks().written.split(/\s+/)).toContain('text-band-ink-soft');
+        expect(inks().named).toEqual(['band-check', 'band-ink-soft', 'error']);
       });
 
-      it.each(['ink-subtle', 'check-ink', 'error'])('--%s is 4.5:1 or more on --surface in light and in both darks', (ink) => {
-        // The first three values of a token are the page's: light, dark by the device, dark by choice. A fourth, where
-        // there is one, is the band's (.on-band), which the card is not on.
-        const grounds = values('surface');
-        const colours = values(ink).slice(0, 3);
-        expect(grounds, 'light, dark by the device, dark by choice').toHaveLength(3);
-        expect(colours, `--${ink}: light, dark by the device, dark by choice`).toHaveLength(3);
-        expect(colours[1], 'the two darks agree').toEqual(colours[2]);
-        colours.forEach((colour, theme) => expect(contrast(colour, grounds[theme]!), `--${ink} in theme ${theme}`).toBeGreaterThanOrEqual(4.5));
+      it('is not a card: no ground, edge, corner or shadow of its own, and no ink that a theme changes', () => {
+        const body = signUp(page());
+        const classes = [...body.matchAll(/\sclass="([^"]*)"/g)].flatMap((match) => match[1]!.split(/\s+/));
+        expect(classes).toEqual(expect.arrayContaining(['text-band-ink', 'text-band-ink-soft', 'newsletter-required']));
+        // The page's own inks and grounds are dark on light in the light theme, and the band is dark in both.
+        expect(classes.filter((cls) => /^(?:[a-z-]+:)*(?:bg-(?:surface|background|card|muted)|border-hairline(?:-[a-z]+)?|shadow(?:-[a-z0-9]+)?|rounded(?:-[a-z0-9]+)?|text-(?:ink(?:-[a-z]+)?|foreground|muted-foreground|mark-[a-z]+))$/.test(cls))).toEqual([]);
+        const section = body.slice(0, body.indexOf('>') + 1);
+        expect(section).toMatch(/\bclass="[^"]*\btext-band-ink\b/);
+      });
+
+      it("draws the star of a required field in the band's error ink", () => {
+        const stars = [...signUp(page()).matchAll(/<span\b[^>]*\bclass="([^"]*)"[^>]*>\*<\/span>/g)].map((match) => match[1]!.split(/\s+/));
+        expect(stars).toHaveLength(2);
+        for (const classes of stars) expect(classes).toEqual(['newsletter-required']);
+        expect(rules(sheets(page()), /^\.newsletter-required(?:\[[^\]]*\])?$/).join(';')).toMatch(/(?:^|;)color:rgb\(var\(--error\)\)(?:;|$)/);
+      });
+
+      // What each ink is for. A band ink has one value; a control token has four, the last the band's.
+      it.each([
+        ['band-ink', 'the heading', 0, 1],
+        ['band-ink-soft', 'the two sentences, the confirm paragraph and the line while the form works', 0, 1],
+        ['band-check', 'the report that it worked', 0, 1],
+        ['error', 'the report that it did not, and the star of a required field', 3, 4],
+        ['control-soft', 'a label inside its field', 3, 4],
+        ['accent-foreground', 'what is typed into a field', 3, 4],
+        ['ring', 'the label of the field the keyboard is in', 3, 4],
+      ] as const)('--%s (%s) is 4.5:1 or more against the band at its lightest', (ink, _use, at, count) => {
+        const colours = tokenValues(tokens, ink);
+        expect(colours, `the values of --${ink}`).toHaveLength(count);
+        expect(contrast(colours[at]!, ground())).toBeGreaterThanOrEqual(4.5);
+      });
+
+      it("takes the success ink from the dark themes' check ink, so the report looks the same on the band as on a dark page", () => {
+        const [, deviceDark, pinnedDark] = tokenValues(tokens, 'check-ink');
+        expect(tokenValues(tokens, 'band-check')).toEqual([deviceDark]);
+        expect(pinnedDark).toEqual(deviceDark);
       });
     });
 

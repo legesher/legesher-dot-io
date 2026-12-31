@@ -578,25 +578,27 @@ built('controls on every built page (needs npm run build)', () => {
     for (const tag of steps) expect(classesOf(tag).filter((cls) => CORNER.test(cls))).toEqual(['rounded-lg']);
   });
 
-  // The header's Get Started is on every page, and the newsletter's Subscribe
-  // is in the shared footer of all but one, so a page's own main action is
-  // counted outside both: a cyan main button, or on the pages listed in
-  // HEADER_ONLY_MAIN the header's Get Started alone.
+  // The header's Get Started is on every page, and the closing line's button
+  // and the newsletter's Subscribe are in the shared footer of all but one, so
+  // a page's own main action is counted outside both: a cyan main button, or
+  // on the pages listed in HEADER_ONLY_MAIN the header's Get Started alone.
   const buttonsIn = (text: string) => [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
   const outsideHeader = (text: string) => text.replace(/<header\b[^>]*\bid="main-header"[^>]*>[\s\S]*?<\/header>/, '');
   const SHARED_FOOTER = /<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/;
   const outsideFooter = (text: string) => text.replace(SHARED_FOOTER, '');
 
-  // The shared footer is found, and its Subscribe is the one main button it
-  // sets aside, so the count below is of the page's own content and no more.
-  it("sets aside the shared footer's Subscribe, one cyan main button, on every page that has that footer", () => {
+  // The shared footer is found, and the two main buttons it sets aside are
+  // the closing line's link and then Subscribe, so the count below is of the
+  // page's own content and no more.
+  it("sets aside the shared footer's two cyan main buttons, the closing line's link and Subscribe, on every page that has that footer", () => {
     const withFooter = pages.filter((file) => SHARED_FOOTER.test(html(file)));
     expect(withFooter.length).toBeGreaterThanOrEqual(pages.length - 1);
     for (const file of HEADER_ONLY_MAIN) expect(withFooter, file).toContain(file);
     for (const file of withFooter) {
       const inFooter = buttonsIn(html(file).match(SHARED_FOOTER)![0]).filter((tag) => classesOf(tag).includes('btn-main'));
-      expect(inFooter, file).toHaveLength(1);
-      expect(inFooter[0], file).toMatch(/^<button\b[^>]*\stype="submit"/);
+      expect(inFooter, file).toHaveLength(2);
+      expect(inFooter[0], file).toMatch(/^<a\b[^>]*\shref="https?:\/\/[^"]+"/);
+      expect(inFooter[1], file).toMatch(/^<button\b[^>]*\stype="submit"/);
     }
   });
 

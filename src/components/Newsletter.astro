@@ -2,15 +2,18 @@
 import { Button } from "@/components/ui/button";
 ---
 
-<!-- The newsletter sign-up: a card at the top of the shared footer
-     (Footer.astro places it above the links), so it is on every page that has
-     that footer. Its words are on one side and its form on the other from
-     768px; below, they stack. The letter at the end of the heading's last word
-     is a picture for the eye only. -->
-<section id="newsletter" aria-labelledby="newsletter-heading" class="grid gap-5 rounded-lg border border-hairline bg-surface px-5 py-6 text-ink shadow-xl md:grid-cols-2 md:items-center md:gap-10 md:p-8">
+<!-- The newsletter sign-up: the second row of the shared footer's charcoal
+     band of keys (Footer.astro places it under the closing line and above the
+     links), so it is on every page that has that footer. The band is dark in
+     both themes, so the words are in the band's inks and the fields and the
+     button take the dark control tokens from the band (`on-band`). Its words
+     are on one side and its form on the other from 768px; below, they stack.
+     The letter at the end of the heading's last word is a picture for the eye
+     only. -->
+<section id="newsletter" aria-labelledby="newsletter-heading" class="grid gap-6 py-10 text-band-ink md:grid-cols-2 md:items-center md:gap-10 md:py-12">
   <div>
     <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our <span class="newsletter-word">Newsletter<span class="newsletter-letter" aria-hidden="true">💌</span></span></h2>
-    <p class="mt-2.5 text-muted-foreground">
+    <p class="mt-2.5 text-band-ink-soft">
       Together, we can create digital bridges connecting all the places your heart calls home.
       Get Legesher updates and learn about all the ways to help your language grow.
     </p>
@@ -24,7 +27,7 @@ import { Button } from "@/components/ui/button";
       <div class="newsletter-fields flex flex-col gap-4">
         <div class="field flex-1">
           <label for="firstName" class="field-label">
-            First Name <span class="text-mark-danger">*</span>
+            First Name <span class="newsletter-required">*</span>
           </label>
           <input
             id="firstName"
@@ -39,7 +42,7 @@ import { Button } from "@/components/ui/button";
         </div>
         <div class="field flex-1">
           <label for="email" class="field-label">
-            Email Address <span class="text-mark-danger">*</span>
+            Email Address <span class="newsletter-required">*</span>
           </label>
           <input
             id="email"
@@ -72,7 +75,7 @@ import { Button } from "@/components/ui/button";
         Subscribe
       </Button>
     </form>
-    <p id="form-message" class="text-sm text-ink-subtle mt-4" aria-live="polite" aria-atomic="true">
+    <p id="form-message" class="text-sm text-band-ink-soft mt-4" aria-live="polite" aria-atomic="true">
       Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
     </p>
   </div>
@@ -136,22 +139,29 @@ import { Button } from "@/components/ui/button";
       flex-direction: row;
     }
   }
+  /* The star of a required field, in the band's error ink: the page's own
+     red is 3.7:1 on the band in the light theme. */
+  .newsletter-required {
+    color: rgb(var(--error));
+  }
   /* The confirm paragraph is 11px. public/scripts/newsletter.js replaces the
      paragraph's classes when it reports on a subscription, so the size is set
      by id, and each state it names gets its colour here: a class set only
-     from a script in public/ is not in the stylesheet otherwise. An error is
-     the size the script names for it, the 14px of text-sm, which the id's
-     size would otherwise win over. The paragraph is a polite live region, so
-     each line the script writes into it is said once by a screen reader. */
+     from a script in public/ is not in the stylesheet otherwise. The colours
+     are the band's, the same in both themes: the page's own inks are dark in
+     the light theme, and the band is not. An error is the size the script
+     names for it, the 14px of text-sm, which the id's size would otherwise
+     win over. The paragraph is a polite live region, so each line the script
+     writes into it is said once by a screen reader. */
   #form-message {
     font-size: 0.6875rem;
     line-height: 1.45;
   }
   #form-message.text-blue-600 {
-    color: rgb(var(--ink-subtle));
+    color: rgb(var(--band-ink-soft));
   }
   #form-message.text-green-600 {
-    color: rgb(var(--check-ink));
+    color: rgb(var(--band-check));
   }
   #form-message.text-red-600 {
     font-size: 0.875rem;

@@ -54,6 +54,8 @@
   --band-panel: 39 39 39;
   --band-ink: 255 255 255;
   --band-ink-soft: 217 221 224;
+  /* A message that something worked, on a band: the dark themes' check ink. */
+  --band-check: 167 243 208;
 
   /* ------------------------------------- controls (both themes) */
   /* Buttons, fields, chips, menus and the segmented control (CORE-3258):
