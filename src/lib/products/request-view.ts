@@ -2,7 +2,8 @@
 // reply (src/components/product/RequestWindow.astro): each field by name, a
 // field that holds code as code, a list of rows as a table. Nothing is added
 // to what was recorded, and a field the drawing names that the recording lacks
-// stops the build.
+// stops the build. The card on /features sets out its hand-written exchange
+// (api-card.ts) the same way: nothing is added to what that file holds.
 import { PACK_LANGUAGES } from '../pricing';
 import { highlightLike, type HighlightedPart } from './highlight';
 import type { CodeField, Exchange, Json, RequestDrawing } from './types';

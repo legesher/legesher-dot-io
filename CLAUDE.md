@@ -42,7 +42,8 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
   `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
   hero, one Python file and under it the command that runs it, in one language after another;
-  `Products`, the three tools each with a small window, is mounted by `/features`),
+  `Products`, the three tools each with a small window, is mounted by `/features`; its Legesher
+  Bridge API window is written by hand, see Gotchas),
   `OpenSourceLanguages` (the "N languages and counting" section: one window that steps through
   every Language Pack with a pill for each, with its own styles and script; `/for/education` and
   `/features` both mount it, and a page adds what follows the pills through its slot),
@@ -88,7 +89,9 @@ data. Page and layout changes are visual work and are reviewed as such.
   holds every page that replays a terminal to its recording; `api-requests.json`, the requests
   `/products/api` shows and the replies production gave, `request-view.ts`, which sets one of them
   out for `RequestWindow`, and `products-requests.test.ts`, which holds every page that shows
-  requests to its recording; `/products/mcp` is not one of those: its words are
+  requests to its recording; `api-card.written.json`, the one request and reply on the site that are
+  written by hand, `api-card.ts`, which hands them to the Legesher Bridge API card on `/features`,
+  and `api-card.test.ts`, which holds them (see Gotchas); `/products/mcp` is not one of those: its words are
   `mcp.ts`, `conversation.ts` works out what its window shows from `mcp-chats.json` and
   `mcp-sessions.json`, and `mcp-page.test.ts` holds it to them), `features/` (the features page: `index.ts`, the six
   features and what each says; `example.ts`, the plan steps' example file in every page language,
@@ -149,8 +152,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  38 passed (38)` then `      Tests  2169 passed (2169)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  33 passed | 5 skipped (38)` then `      Tests  1421 passed | 348 skipped (1769)`
+- `npm test`: ` Test Files  39 passed (39)` then `      Tests  2190 passed (2190)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  34 passed | 5 skipped (39)` then `      Tests  1440 passed | 350 skipped (1790)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -405,6 +408,21 @@ Facts behind those commands:
   around all three still needs a reader.
   Code in a window is coloured by lining it up with its English text (`highlight.ts`), so a reply
   whose words split differently stops the build, as on `/products/cli`.
+- The Legesher Bridge API card on `/features` is the one window on the site that is not recorded.
+  `src/lib/products/api-card.written.json` holds its request and reply, written by hand, under a
+  `written` block that says so (`by: "hand"`) and names the recorded request it is built on
+  (`from`). The request is that recorded request with `enhanced: true` added, which asks for the
+  names in the code to be translated as well as Python's words; the recorder sends no key and the
+  API refuses that request when it carries none, so `npm run record:api` cannot record it, and it
+  neither reads nor writes this file. The reply has the fields of the recorded reply, the Python
+  words production sent, each name as `metadata.identifier_glossary` lists it, and counts that fit
+  the line. `src/lib/products/api-card.ts` stops the build when the request drifts from the recorded
+  one, and `src/lib/api-card.test.ts` fails when a second hand-written file or exchange appears, a
+  hand-written exchange reaches `api-requests.json` or a page that shows recorded requests, a
+  recorded request or reply no longer matches the spec, or the reply's fields, words, names or
+  counts stop fitting the line. A change to the line is made in the spec, recorded, then written
+  here to match. No test can tell whether the API answers this request with this reply: that is
+  checked by sending it with a key. `/products/api` shows the recording and nothing from this file.
 - The Noto fonts are served from the site: `src/styles/globals.css` imports the
   `@fontsource-variable` packages (exact-pinned), and the families are named `Noto Sans Variable`,
   `Noto Sans Display Variable`, `Noto Sans Arabic Variable` and `Noto Sans Mono Variable`. The

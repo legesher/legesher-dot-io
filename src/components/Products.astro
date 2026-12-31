@@ -1,10 +1,12 @@
 ---
 // The way in to the three tools, on /features. Each shows one very small
 // window on the ground the product pages put behind theirs, with the tool's
-// name, line and link under it. Every line in a window is recorded: the last
-// run of the CLI page's first terminal, the one line sent to the Legesher
-// Bridge API and the line it sent back, and the opening of the first
-// conversation on the MCP server page with the first thing Legesher did.
+// name, line and link under it. Two of the windows are recorded: the last run
+// of the CLI page's first terminal, and the opening of the first conversation
+// on the MCP server page with the first thing Legesher did. The Legesher
+// Bridge API window is written by hand, not recorded
+// (src/lib/products/api-card.ts): the API page's first request, asking for the
+// names in the code as well, and the reply in the shape the API gives.
 //
 // The HTML holds every window finished. public/scripts/product-demos.js
 // brings each window's lines in when it is on screen, one window after
@@ -17,7 +19,7 @@ import WindowDots from '@/components/WindowDots.astro';
 import { SYNTAX_CLASSES } from '@/lib/products/highlight';
 import { requestView, type CodeFieldView } from '@/lib/products/request-view';
 import { CLI } from '@/lib/products/cli';
-import { API } from '@/lib/products/api';
+import { API_CARD } from '@/lib/products/api-card';
 import { CONVERSATIONS, MCP } from '@/lib/products/mcp';
 import { showsRequests } from '@/lib/products/types';
 
@@ -52,9 +54,9 @@ const run = session?.steps[session.steps.length - 1];
 // The title bar names the file the command runs.
 const runFile = run?.command.split(' ').find((word) => word.endsWith('.py')) ?? (!showsRequests(CLI) ? CLI.hero.window : undefined);
 
-// The API: the code sent and the code sent back.
-const exchange = API.requests.exchanges[API.hero.request];
-const view = requestView(exchange, API.drawings[API.hero.request]);
+// The API: the code sent and the code sent back, as the hand-written exchange holds them.
+const { exchange } = API_CARD;
+const view = requestView(exchange, API_CARD.drawing);
 const sent = view.request.find((field): field is CodeFieldView => field.kind === 'code');
 const back = view.response.find((field): field is CodeFieldView => field.kind === 'code');
 

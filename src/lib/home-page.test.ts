@@ -8,6 +8,7 @@ import { LINKS } from './links';
 import packSamples from './pack-samples.json';
 import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES, SUPPORTED_LANGUAGES_DOC } from './pricing';
 import { API } from './products/api';
+import { API_CARD } from './products/api-card';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
 import { requestView, type CodeFieldView } from './products/request-view';
@@ -504,9 +505,9 @@ builtSuite('the built home page (needs npm run build)', () => {
       expect(windowOf('cli').match(/<span class="[^"]*\btruncate\b[^"]*"[^>]*>([^<]*)<\/span>/)?.[1]).toBe(run.command.split(' ').find((word) => word.endsWith('.py')));
     });
 
-    it('API: the window is the recorded request and its reply, each in its language and direction', () => {
-      const exchange = API.requests.exchanges[API.hero.request]!;
-      const view = requestView(exchange, API.drawings[API.hero.request]!);
+    it('API: the window is the hand-written request and its reply, each in its language and direction', () => {
+      const { exchange } = API_CARD;
+      const view = requestView(exchange, API_CARD.drawing);
       const code = (fields: typeof view.request) => fields.find((field): field is CodeFieldView => field.kind === 'code')!;
       const shown = [...windowOf('api').matchAll(/<div class="[^"]*\bbg-win-deep\b[^"]*" lang="([^"]*)" dir="([^"]*)">([\s\S]*?)<\/div>\s*<\/div>/g)];
       expect(shown.map((match) => ({ lang: match[1], dir: match[2], text: words(match[3]!) }))).toEqual(

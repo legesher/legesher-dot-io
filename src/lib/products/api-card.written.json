@@ -1,0 +1,49 @@
+{
+  "written": {
+    "by": "hand",
+    "date": "2026-12-31",
+    "from": "snippet",
+    "note": "Not a recording. The request is the recorded request named in \"from\" (api-requests.json) with one field added, which asks for the names in the code to be translated as well as Python's words. The recorder sends no key and the API refuses that request when it carries none, so there is no recorded reply to show. The reply is written in the shape the API gives such an answer: its Python words are the ones the recorded reply holds, and its one name is in Arabic, as the glossary in its metadata lists it."
+  },
+  "exchanges": {
+    "names": {
+      "label": "One line of Python sent to the Legesher Bridge API, and the same line sent back with its Python words and its names in Arabic",
+      "request": {
+        "method": "POST",
+        "path": "/v1/translate/snippet",
+        "body": {
+          "source": "print(sum(scores) / len(scores))",
+          "source_lang": "en",
+          "target_lang": "ar",
+          "enhanced": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "translated_source": "طَبْع(المجموع(الدرجات) / الطول(الدرجات))",
+          "source_lang": "en",
+          "target_lang": "ar",
+          "python_version": "3.13",
+          "pivoted": false,
+          "mode_used": "enhanced",
+          "mode_fallback": false,
+          "fallback_reason": null,
+          "metadata": {
+            "cultural_comments": null,
+            "enhanced_elements": {
+              "identifiers": 1,
+              "comments": 0,
+              "docstrings": 0,
+              "strings": 0
+            },
+            "enhanced_untranslated": 0,
+            "identifier_glossary": {
+              "scores": "الدرجات"
+            }
+          }
+        }
+      }
+    }
+  }
+}
