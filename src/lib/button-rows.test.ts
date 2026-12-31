@@ -48,12 +48,13 @@ built('rows of button links on the built pages (needs npm run build)', () => {
     })),
   );
 
-  // The row this guard was written for. If the pattern stops seeing it (a
-  // wrapper around each button, a change of element), this fails instead of
-  // the row quietly dropping out of the check below.
-  it("finds the home page hero's Start Building and View on GitHub row, so the check below is not vacuous", () => {
-    const found = rows.filter((r) => r.file === 'index.html').map((r) => r.buttons);
-    expect(found.some((buttons) => buttons === 'Start Building in Your Language + View on GitHub'), `rows found on index.html: ${found.join(' | ') || 'none'}`).toBe(true);
+  // A row the guard must find (the home page hero's, which it was written
+  // for, now has one button). If the pattern stops seeing it (a wrapper
+  // around each button, a change of element), this fails instead of the row
+  // quietly dropping out of the check below.
+  it("finds the CLI page's Start Building and Read the docs row, so the check below is not vacuous", () => {
+    const found = rows.filter((r) => r.file === join('products', 'cli', 'index.html')).map((r) => r.buttons);
+    expect(found.some((buttons) => buttons === 'Start Building in Your Language + Read the docs'), `rows found on products/cli/index.html: ${found.join(' | ') || 'none'}`).toBe(true);
   });
 
   // Unprefixed flex-wrap or flex-col: the row wraps or stacks on the

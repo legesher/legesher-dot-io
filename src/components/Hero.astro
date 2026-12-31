@@ -1,8 +1,9 @@
 ---
 import ButtonLink from './ButtonLink.astro';
 import CodeEditor from './CodeEditor.astro';
+import LanguageRow from './LanguageRow.astro';
 import { LINKS } from '@/lib/links';
-import { SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
+import { NATURAL_LANGUAGE_COUNT, SUPPORTED_LANGUAGES_DOC } from '@/lib/pricing';
 import '@/styles/globals.css';
 ---
 
@@ -19,14 +20,12 @@ import '@/styles/globals.css';
         </h1>
         <p class="text-lg md:text-xl text-muted-foreground">
           Write code in your native language, collaborate globally, and make programming truly universal.
-          Our open source developer solutions bridge language gaps, rewriting who gets to write the future.
+          Our open source developer solutions bridge language gaps, rewriting who gets to build the digital future.
         </p>
-        <!-- The main action in the brand cyan, to sign-up, then GitHub in the
-             white outlined variant. On a phone part of the hero's cyan
-             gradient sits behind the main button, where its deep cyan focus
-             edge is under 3:1, so it also draws a ring in its text colour.
-             flex-wrap: the labels stay on one line, so on a phone the second
-             button wraps under the first (src/lib/button-rows.test.ts). -->
+        <!-- The hero's one button: the main action in the brand cyan, to
+             sign-up. On a phone part of the hero's cyan gradient sits behind
+             it, where its deep cyan focus edge is under 3:1, so it also draws
+             a ring in its text colour. -->
         <div class="flex flex-wrap gap-4">
           <ButtonLink
             href={LINKS.appSignup}
@@ -35,27 +34,19 @@ import '@/styles/globals.css';
           >
             Start Building in Your Language
           </ButtonLink>
-          <ButtonLink
-            href={LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="secondary"
-            size="lg"
-          >
-            View on GitHub
-          </ButtonLink>
         </div>
         <div class="pt-6">
-          <p class="text-sm text-muted-foreground">Code in your language</p>
-          <div class="flex flex-wrap gap-8 items-center mt-4">
-            {['عربي', 'తెలుగు', 'Español', '普通话'].map((language) => (
-              <div class="text-muted-foreground font-medium">{language}</div>
-            ))}
-          </div>
+          {/* The number is the count of Language Packs, read from the packs, and under it the packs' own names
+              (LanguageRow). The two sit straight on the hero, with no ground of their own, in the page's strongest
+              ink: the same colour as the muted ink in light, and in dark the one that holds where the edge of the
+              glow reaches them. */}
+          <p id="hero-languages" class="text-sm text-ink">Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!</p>
+          <LanguageRow labelledby="hero-languages" />
         </div>
       </div>
       <div class="w-full md:w-1/2">
-        <div class="relative">
+        {/* isolate: the glow that the stylesheet below draws behind the window stays under it and over the section. */}
+        <div class="hero-window relative isolate">
           <div class="absolute -top-10 -left-10 w-40 h-40 bg-brand-coral/10 rounded-full blur-3xl"></div>
           <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-brand-cyan/10 rounded-full blur-3xl"></div>
           <CodeEditor />
@@ -77,17 +68,54 @@ import '@/styles/globals.css';
         <span class="block text-center">+ build the future.</span>
       </h2>
       <p class="mt-6 text-center text-lg text-muted-foreground">
-        Legesher is the localization layer for code.<br />
+        <strong class="font-bold">Legesher is the localization layer for code.</strong><br />
         We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
       </p>
       <p class="mt-6 text-center text-lg">
-        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See the supported languages</a>
+        <a href={SUPPORTED_LANGUAGES_DOC} class="font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300">See our supported languages <span aria-hidden="true">→</span></a>
       </p>
     </div>
   </div>
 </div>
 
 <style>
+  /* Dark, one column (under 768px, where the hero's halves stack): the section's glow is centred on the hero's right
+     edge at half its height, which is where the text is, and light text on it is 1.3:1. So there the section is plain
+     and the glow is drawn behind the foot of the window: in a box that starts at the window's top, reaches the page's
+     edges (the container's 1rem) and the section's foot (its 5rem), is clear again before its own top, and fades out
+     under the window before the section's foot. Nothing in
+     it can be behind the text, which is over the window. The same rule as the colour tokens: the device's dark unless
+     Light is pinned, or a pinned Dark. */
+  .hero-window::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1rem -5rem;
+    z-index: -1;
+    display: none;
+    pointer-events: none;
+    background: radial-gradient(ellipse farthest-side at right bottom, rgb(var(--brand-cyan)) 0%, rgb(var(--brand-cyan)) 30%, transparent 70%);
+    /* The glow is at full strength in the box's bottom corner, so it fades out under the window, over the section's
+       own 5rem, and meets the page below with no line. */
+    -webkit-mask-image: linear-gradient(to bottom, rgb(var(--shade)) calc(100% - 5rem), transparent);
+    mask-image: linear-gradient(to bottom, rgb(var(--shade)) calc(100% - 5rem), transparent);
+  }
+  @media screen and (prefers-color-scheme: dark) and (max-width: 767.98px) {
+    :global(:root:not([data-theme='light'])) .hero-gradient {
+      background: rgb(var(--bg));
+    }
+    :global(:root:not([data-theme='light'])) .hero-window::before {
+      display: block;
+    }
+  }
+  @media screen and (max-width: 767.98px) {
+    :global(:root[data-theme='dark']) .hero-gradient {
+      background: rgb(var(--bg));
+    }
+    :global(:root[data-theme='dark']) .hero-window::before {
+      display: block;
+    }
+  }
+
   .language-cycler {
     display: inline-block;
     position: relative;

@@ -5,15 +5,16 @@ import { describe, expect, it } from 'vitest';
 
 import { stripHtmlComments, stripTags } from './html-text';
 import { LINKS } from './links';
-import { SUPPORTED_LANGUAGES_DOC } from './pricing';
+import packSamples from './pack-samples.json';
+import { NATURAL_LANGUAGE_COUNT, PACK_LANGUAGES, SUPPORTED_LANGUAGES_DOC } from './pricing';
 import { API } from './products/api';
 import { CLI } from './products/cli';
 import { CONVERSATIONS, MCP } from './products/mcp';
 import { requestView, type CodeFieldView } from './products/request-view';
 import { showsRequests } from './products/types';
 
-// The home page's sections below the hero: their headings, their words, the three small windows of the Products
-// section and the script that plays them once. The words are the page's copy; a change to one is made here in the
+// The home page: the hero's words and its one button, then the sections below it: their headings, their words, the
+// three small windows of the Products section and the script that plays them once. The words are the page's copy; a change to one is made here in the
 // same commit.
 
 const root = join(import.meta.dirname, '..', '..');
@@ -50,7 +51,7 @@ const HEADER_SIGN_UP = 'Get Started';
 const homeFile = builtPage('');
 const builtSuite = existsSync(homeFile) || process.env.CI ? describe : describe.skip;
 
-builtSuite('the built home page below the hero (needs npm run build)', () => {
+builtSuite('the built home page (needs npm run build)', () => {
   const html = existsSync(homeFile) ? stripHtmlComments(readFileSync(homeFile, 'utf-8')) : '';
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   /** The section that names this heading as its label, tags included. */
@@ -74,10 +75,372 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
     expect(headings.filter((heading) => wanted.includes(heading))).toEqual(wanted);
   });
 
-  it('ends the "Code in" block on one text link to the supported languages, and no button', () => {
+  describe('the hero', () => {
+    const hero = () => main.slice(main.indexOf('<section'), main.indexOf('</section>'));
+
+    it('is the first section, and its paragraph ends on who gets to build the digital future', () => {
+      expect(texts(hero(), 'h1')).toEqual(['Technology finally speaks our language']);
+      const paragraph = texts(hero(), 'p')[0]!;
+      expect(paragraph.endsWith('rewriting who gets to build the digital future.'), paragraph).toBe(true);
+    });
+
+    it('has one button, the main action to sign-up', () => {
+      const buttons = [...hero().matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+        .map((match) => ({ tag: match[1]!, text: words(match[2]!) }))
+        .filter(({ tag }) => /class="[^"]*(?<![\w-])btn(?![\w-])/.test(tag));
+      expect(buttons.map(({ text }) => text)).toEqual([SIGN_UP]);
+      expect(buttons[0]!.tag).toContain(`href="${LINKS.appSignup}"`);
+      expect(buttons[0]!.tag).toMatch(/class="[^"]*\bbtn-main\b/);
+    });
+
+    it('says how many languages are supported, counted from the Language Packs', () => {
+      expect(NATURAL_LANGUAGE_COUNT).toBe(packSamples.samples.length);
+      expect(texts(hero(), 'p')).toContain(`Code in any of our ${NATURAL_LANGUAGE_COUNT} supported languages today!`);
+      // The component reads the count; it does not type a number.
+      const source = read('src', 'components', 'Hero.astro');
+      expect(source).toContain('Code in any of our {NATURAL_LANGUAGE_COUNT} supported languages today!');
+      expect(source).not.toMatch(/any of our \d+ supported/);
+    });
+
+    // The count line and the row have no ground of their own, so their ink has to hold against whatever part of the
+    // hero's cyan glow is behind them: dark ink on it in light, and in dark the page's strongest ink where the glow
+    // reaches them (two columns) and no glow behind them at all where it would be at full strength (one column).
+    describe('the count line and the row over the glow', () => {
+      const tokens = read('src', 'styles', 'globals.css');
+      const values = (token: string) => [...tokens.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
+      const light = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
+      const styleOf = (component: string) => read('src', 'components', component).split('<style')[1]!.replace(/^[^>]*>/, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      const rulesOf = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1]!.trim(), body: match[2]! }));
+      /** A stylesheet's @media blocks, each with its condition and the rules in it, and the rules outside any. */
+      const byMedia = (text: string) => {
+        const blocks: { condition: string; rules: { selector: string; body: string }[] }[] = [];
+        let outside = '';
+        let from = 0;
+        for (const start of text.matchAll(/@media([^{]*)\{/g)) {
+          if (start.index < from) continue;
+          let depth = 1;
+          let at = start.index + start[0].length;
+          const inside = at;
+          for (; at < text.length && depth > 0; at += 1) {
+            if (text[at] === '{') depth += 1;
+            if (text[at] === '}') depth -= 1;
+          }
+          outside += text.slice(from, start.index);
+          blocks.push({ condition: start[1]!.trim(), rules: rulesOf(text.slice(inside, at - 1)) });
+          from = at;
+        }
+        return { blocks, outside: rulesOf(outside + text.slice(from)) };
+      };
+      /** The count line's tag and the whole row after it, as built. */
+      const pair = () => {
+        const block = hero().match(/<div\b[^>]*\bclass="pt-6"[^>]*>\s*(<p\b[^>]*>)[^<]*<\/p>\s*(<div\b[^>]*\sdata-language-row(?=[\s=>])[\s\S]*?)<script\b[^>]*\bsrc="\/scripts\/language-row\.js"/);
+        expect(block, 'the count line and then the row, the two alone in their block').not.toBeNull();
+        return { line: block![1]!, row: block![2]! };
+      };
+      const classes = (markup: string) => [...markup.matchAll(/\bclass="([^"]*)"/g)].flatMap((match) => match[1]!.split(/\s+/).filter(Boolean));
+
+      it('sit straight on the hero: no ground, fill, border or shadow of their own', () => {
+        const { line, row } = pair();
+        expect(line).toMatch(/\sid="hero-languages"/);
+        expect(hero()).not.toContain('hero-languages-ground');
+        // No class that paints, frames or pads, on the line or on anything in the row.
+        const paints = /^(?:[a-z0-9-]+:)*-?(?:bg|border|shadow|ring|outline|rounded|backdrop|drop-shadow|divide|p|px|py|pt|pb|ps|pe|pl|pr)(?:-|$)/;
+        expect(classes(line + row).filter((cls) => paints.test(cls))).toEqual([]);
+        expect(line + row).not.toMatch(/\sstyle=/);
+        // No rule that does it either. The row's own stylesheet draws one thing, the ring of keyboard focus.
+        const rowRules = rulesOf(styleOf('LanguageRow.astro'));
+        expect(rowRules.length).toBeGreaterThan(5);
+        for (const { selector, body } of rowRules) {
+          expect(body, selector).not.toMatch(/(?:^|[\s;])(?:background(?:-[a-z]+)?|box-shadow|text-shadow|-webkit-text-stroke(?:-[a-z]+)?|filter|backdrop-filter|border(?!-radius)(?:-[a-z]+)*):/);
+          if (/(?:^|[\s;])outline:\s*(?!none)/.test(body)) expect(selector, 'an outline is the focus ring only').toMatch(/:focus-visible/);
+        }
+        // The hero's stylesheet has no rule for the line or the row, and gives no text a shadow or an outline.
+        const heroRules = [...byMedia(styleOf('Hero.astro')).blocks.flatMap(({ rules }) => rules), ...byMedia(styleOf('Hero.astro')).outside];
+        expect(heroRules.length).toBeGreaterThan(2);
+        for (const { selector, body } of heroRules) {
+          expect(selector).not.toMatch(/hero-languages|data-language-row|\.language-(?:frame|view|track|list)\b|\b(?:p|ul|li)\b/);
+          expect(body, selector).not.toMatch(/(?:^|[\s;])(?:text-shadow|-webkit-text-stroke(?:-[a-z]+)?):/);
+        }
+      });
+
+      it("are in the page's strongest ink, which holds at 4.5:1 or more over the glow in light and where the glow reaches them in dark", () => {
+        const { line, row } = pair();
+        expect(classes(line)).toContain('text-ink');
+        expect(classes(line)).not.toContain('text-muted-foreground');
+        const lists = [...row.matchAll(/<ul\b[^>]*>/g)].map((match) => classes(match[0]));
+        expect(lists).toHaveLength(2);
+        for (const list of lists) {
+          expect(list).toContain('text-ink');
+          expect(list).not.toContain('text-muted-foreground');
+        }
+        // The glow is the brand cyan at full strength at its centre, the same in every theme.
+        expect(values('brand-cyan')).toHaveLength(1);
+        const [glow] = values('brand-cyan');
+        // Light first, then the two dark blocks, which are the same by contract (theme-tokens.test.ts).
+        const [inkLight, ...inkDark] = values('ink');
+        const [groundLight, ...groundDark] = values('bg');
+        const [, ...mutedDark] = values('muted-ink');
+        expect(inkDark).toHaveLength(2);
+        expect(groundDark).toHaveLength(2);
+        // Light: dark ink on the glow at full strength, and on the page where there is none.
+        expect(contrast(inkLight!, glow!)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(inkLight!, groundLight!)).toBeGreaterThanOrEqual(4.5);
+        // Dark, one column: the glow is not behind the text (the next test), so the ground is the page's dark.
+        inkDark.forEach((ink, theme) => expect(contrast(ink, groundDark[theme]!)).toBeGreaterThanOrEqual(4.5));
+        // Dark, two columns: the edge of the glow reaches the row's far end. The lightest pixel a browser showed behind
+        // the row from 768px to 3840px wide was 63 106 119 (at 3840px). The strongest ink holds on it; the muted ink,
+        // which the line and the names had, does not, and no ink holds on the glow at full strength.
+        const WORST_BEHIND_THE_ROW_IN_DARK = [63, 106, 119];
+        inkDark.forEach((ink) => expect(contrast(ink, WORST_BEHIND_THE_ROW_IN_DARK)).toBeGreaterThanOrEqual(4.5));
+        mutedDark.forEach((ink) => expect(contrast(ink, WORST_BEHIND_THE_ROW_IN_DARK)).toBeLessThan(4.5));
+        inkDark.forEach((ink) => expect(contrast(ink, glow!)).toBeLessThan(4.5));
+      });
+
+      it("in dark under 768px the glow leaves the text: the hero is plain, and the glow is drawn in a box that starts at the window's top", () => {
+        const { blocks, outside } = byMedia(styleOf('Hero.astro'));
+        // The hero is one column until Tailwind's md (768px), which is where its two halves go side by side.
+        expect(hero()).toMatch(/\bclass="[^"]*\bflex-col\b[^"]*\bmd:flex-row\b/);
+        const DARK = [
+          { selector: ":global(:root:not([data-theme='light']))", condition: /^screen and \(prefers-color-scheme:\s*dark\) and \(max-width:\s*767\.98px\)$/ },
+          { selector: ":global(:root[data-theme='dark'])", condition: /^screen and \(max-width:\s*767\.98px\)$/ },
+        ];
+        for (const { selector, condition } of DARK) {
+          const block = blocks.filter((candidate) => condition.test(candidate.condition));
+          expect(block, `one @media block for ${selector}`).toHaveLength(1);
+          const body = (target: string) => block[0]!.rules.filter((rule) => rule.selector === `${selector} ${target}`).map((rule) => rule.body).join(';');
+          // The section's own glow is off: its ground is the page's, with no gradient.
+          expect(body('.hero-gradient'), `${selector} .hero-gradient`).toMatch(/^\s*background:\s*rgb\(var\(--bg\)\);?\s*$/);
+          // And the glow behind the window is on.
+          expect(body('.hero-window::before'), `${selector} .hero-window::before`).toMatch(/^\s*display:\s*block;?\s*$/);
+        }
+        // Outside those two blocks the window's glow is not shown, and nothing else changes the section's ground.
+        const shown = [...blocks.flatMap(({ rules }) => rules), ...outside].filter(({ selector, body }) => /\.hero-window::before$/.test(selector) && /display:\s*block/.test(body));
+        expect(shown).toHaveLength(2);
+        expect(outside.filter(({ selector }) => /\.hero-gradient/.test(selector))).toEqual([]);
+        const glow = outside.filter(({ selector }) => selector === '.hero-window::before').map(({ body }) => body).join(';');
+        expect(glow).toMatch(/(?:^|[\s;])display:\s*none/);
+        expect(glow).toMatch(/(?:^|[\s;])position:\s*absolute/);
+        expect(glow).toMatch(/(?:^|[\s;])z-index:\s*-1/);
+        // The box starts at the window's top and never above it, so nothing it paints can be behind the row, which is
+        // over the window in a column of its own. It reaches the page's edges and the section's foot.
+        const inset = glow.match(/(?:^|[\s;])inset:\s*([^;]+)/)?.[1]?.trim().split(/\s+/);
+        expect(inset, 'inset: top sides bottom').toHaveLength(3);
+        expect(inset![0]).toBe('0');
+        expect(inset![1]).toBe('-1rem');
+        expect(inset![2]).toBe('-5rem');
+        expect(hero(), 'the section ends 5rem under the window').toMatch(/<section\b[^>]*\bclass="[^"]*\bpb-20\b/);
+        expect(hero(), 'the page edge is 1rem from the window').toMatch(/<div\b[^>]*\bclass="container mx-auto px-4"/);
+        // It is brightest at the foot and gone before the top of its box, and it does not spread past its box.
+        expect(glow).toMatch(/background:\s*radial-gradient\(\s*ellipse farthest-side at right bottom,[^;]*transparent 70%\s*\)/);
+        expect(glow).not.toMatch(/(?:^|[\s;])(?:filter|box-shadow|transform|top|margin(?:-[a-z]+)?):/);
+        // It fades out under the window, over the section's own 5rem, and is gone at the section's foot: the glow is at
+        // full strength in that corner, so without the fade it would stop on a straight line across the page.
+        const masks = ['-webkit-mask-image', 'mask-image'].map((property) => glow.match(new RegExp(`(?:^|[\\s;])${property}:\\s*([^;]+)`))?.[1]?.trim());
+        expect(masks[0], 'a fade on the glow, for WebKit').toBeTruthy();
+        expect(masks[1], 'the same fade under its standard name').toBe(masks[0]);
+        const fade = masks[1]!.match(/^linear-gradient\(\s*to bottom,\s*rgb\(var\(--shade\)\) calc\(100% - ([\d.]+rem)\),\s*transparent\s*\)$/);
+        expect(fade, 'whole down to the window\'s foot, then clear by the foot of the box').not.toBeNull();
+        expect(`-${fade![1]}`, "the fade is as tall as the box's reach under the window").toBe(inset![2]);
+        // The box is the window's: its holder is after the row, holds the window and makes the layer the glow sits under.
+        const holder = hero().match(/<div\b[^>]*\bclass="([^"]*\bhero-window\b[^"]*)"[^>]*>/);
+        expect(holder, 'the window in .hero-window').not.toBeNull();
+        expect(holder![1]!.split(/\s+/)).toEqual(expect.arrayContaining(['relative', 'isolate']));
+        expect(hero().split('hero-window"').length + hero().split('hero-window ').length - 2, 'one holder').toBe(1);
+        const after = hero().slice(holder!.index);
+        expect(holder!.index).toBeGreaterThan(hero().search(/<script\b[^>]*\bsrc="\/scripts\/language-row\.js"/));
+        expect(after).toMatch(/\sdata-cycle-toggle(?=[\s=>])/);
+        expect(after).not.toMatch(/\sdata-language-row(?=[\s=>])|\sid="hero-languages"/);
+      });
+    });
+
+    describe('the row of languages', () => {
+      /** The row: from its opening tag to the tag that closes it, with everything in it. */
+      const row = () => {
+        const from = hero().search(/<div\b[^>]*\sdata-language-row(?=[\s=>])/);
+        expect(from, 'the row of languages in the hero').toBeGreaterThan(-1);
+        const rest = hero().slice(from);
+        let depth = 0;
+        for (const tag of rest.matchAll(/<div\b|<\/div>/g)) {
+          depth += tag[0] === '</div>' ? -1 : 1;
+          if (depth === 0) return rest.slice(0, tag.index + tag[0].length);
+        }
+        throw new Error('the row of languages is not closed');
+      };
+      const lists = () =>
+        [...row().matchAll(/<ul\b([^>]*)>([\s\S]*?)<\/ul>/g)].map((match) => ({
+          tag: match[1]!,
+          items: [...match[2]!.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/g)].map((item) => ({
+            lang: item[1]!.match(/\slang="([^"]*)"/)?.[1],
+            dir: item[1]!.match(/\sdir="([^"]*)"/)?.[1],
+            text: words(item[2]!),
+          })),
+        }));
+      const hidden = (tag: string) => /\saria-hidden="true"/.test(tag);
+      const expected = PACK_LANGUAGES.map(({ code, dir, native }) => ({ lang: code, dir, text: native }));
+      const css = () => read('src', 'components', 'LanguageRow.astro').split('<style')[1]!.replace(/^[^>]*>/, '').replace(/\/\*[\s\S]*?\*\//g, '');
+      const rulesOf = (text: string) => [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((match) => ({ selector: match[1]!.trim(), body: match[2]! }));
+      /** The stylesheet split in two: what applies only when motion is allowed, and the rest. */
+      const split = () => {
+        const text = css();
+        let moving = '';
+        let rest = '';
+        let from = 0;
+        for (const start of text.matchAll(/@media[^{]*\(prefers-reduced-motion:\s*no-preference\)[^{]*\{/g)) {
+          let depth = 1;
+          let at = start.index + start[0].length;
+          const inside = at;
+          for (; at < text.length && depth > 0; at += 1) {
+            if (text[at] === '{') depth += 1;
+            if (text[at] === '}') depth -= 1;
+          }
+          rest += text.slice(from, start.index);
+          moving += text.slice(inside, at - 1);
+          from = at;
+        }
+        return { moving, rest: rest + text.slice(from) };
+      };
+
+      it('stands directly under the count line, in place of the four still names', () => {
+        const count = `Code in any of our ${NATURAL_LANGUAGE_COUNT} supported languages today!`;
+        expect(hero(), 'the count line with the row as its next element').toMatch(new RegExp(`<p\\b[^>]*>${count}</p>\\s*<div\\b[^>]*\\sdata-language-row(?=[\\s=>])`));
+        // No name is typed in the templates: the row is drawn from the packs.
+        const letters = /[\u0370-\u03ff\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u1000-\u109f\u1200-\u137f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+        expect(read('src', 'components', 'Hero.astro')).not.toMatch(letters);
+        expect(read('src', 'components', 'LanguageRow.astro')).not.toMatch(letters);
+        expect(read('src', 'components', 'LanguageRow.astro')).toContain('PACK_LANGUAGES.map(');
+      });
+
+      it('has every Language Pack once in the list a screen reader reads, and the count line agrees', () => {
+        const exposed = lists().filter(({ tag }) => !hidden(tag));
+        expect(exposed).toHaveLength(1);
+        expect(exposed[0]!.tag).toMatch(/\srole="list"/);
+        expect(exposed[0]!.items).toHaveLength(NATURAL_LANGUAGE_COUNT);
+        expect(exposed[0]!.items).toEqual(expected);
+        // The packs themselves, not only the list made from them: every code once, English among them.
+        expect(exposed[0]!.items.map(({ lang }) => lang).sort()).toEqual(packSamples.samples.map(({ code }) => code).sort());
+        expect(new Set(exposed[0]!.items.map(({ lang }) => lang)).size).toBe(packSamples.samples.length);
+        expect(exposed[0]!.items.map(({ lang }) => lang)).toContain('en');
+        // The list is in a group named by the count line.
+        const id = hero().match(new RegExp(`<p\\b[^>]*\\sid="([^"]*)"[^>]*>Code in any of our ${NATURAL_LANGUAGE_COUNT} supported`))?.[1];
+        expect(id, 'the count line has an id').toBeTruthy();
+        expect(row()).toMatch(new RegExp(`<div\\b(?=[^>]*\\srole="group")(?=[^>]*\\saria-labelledby="${id}")[^>]*>`));
+      });
+
+      it.each(packSamples.samples.map(({ english, code, name, dir }) => [english, code, name, dir] as const))(
+        '%s: in the row once, as its own name, with its language and direction',
+        (_, code, name, dir) => {
+          expect(name.trim(), 'a native name in the pack data').not.toBe('');
+          const exposed = lists().filter(({ tag }) => !hidden(tag)).flatMap(({ items }) => items);
+          expect(exposed.filter(({ lang }) => lang === code)).toEqual([{ lang: code, dir: dir === 'rtl' ? 'rtl' : 'ltr', text: name }]);
+        },
+      );
+
+      it('repeats the list once for the loop, hidden from a screen reader', () => {
+        const repeated = lists().filter(({ tag }) => hidden(tag));
+        expect(lists()).toHaveLength(2);
+        expect(repeated).toHaveLength(1);
+        expect(repeated[0]!.items).toEqual(expected);
+        // Only the row's own group takes the keyboard.
+        expect(row().match(/<(?:a|button|input|select|textarea)\b/g)).toBeNull();
+        expect(row().match(/\stabindex="/g)).toHaveLength(1);
+        // As built the repeat is not shown; it shows only on a row its script has armed.
+        expect(rulesOf(split().rest).some(({ selector, body }) => /\[aria-hidden=['"]true['"]\]/.test(selector) && /display:\s*none/.test(body))).toBe(true);
+      });
+
+      it('has no control of its own and no words beside its names, and the hero window keeps its pause control', () => {
+        // Nothing to press in the row: no button, nothing that plays one, no pressed state, no picture.
+        expect(row()).not.toMatch(/<(?:button|svg|summary)\b/);
+        expect(row()).not.toMatch(/\s(?:role="(?:button|switch)"|aria-pressed|aria-label|title|data-language-row-toggle)(?=[\s=>])/);
+        // Nothing to read but the names, each list holding only its items.
+        expect(words(row().replace(/<ul\b[\s\S]*?<\/ul>/g, ''))).toBe('');
+        // What was only the control's is gone from the component and from its script.
+        expect(read('src', 'components', 'LanguageRow.astro')).not.toMatch(/<button\b|<svg\b|language-toggle|aria-pressed|aria-label(?!ledby)/);
+        expect(read('public', 'scripts', 'language-row.js')).not.toMatch(/toggle|aria-pressed/i);
+        // The window's control is as it was, and its name is on the page's hero once.
+        const windowToggles = [...hero().matchAll(/<button\b[^>]*\sdata-cycle-toggle(?=[\s=>])[^>]*>/g)].map((match) => match[0]);
+        expect(windowToggles).toHaveLength(1);
+        const label = windowToggles[0]!.match(/\saria-label="([^"]*)"/)?.[1];
+        expect(label, "the hero window's pause control has a name").toBeTruthy();
+        expect(windowToggles[0]).toMatch(/\saria-pressed="false"/);
+        expect(hero().split(`aria-label="${label}"`), 'one control with that name in the hero').toHaveLength(2);
+      });
+
+      it('is still and whole as built: it moves only once its script has armed it, and never under reduced motion', () => {
+        for (const attribute of ['data-ready', 'data-paused', 'hidden', 'inert', 'style']) expect(row(), attribute).not.toMatch(new RegExp(`\\s${attribute}(?=[\\s=>])`));
+        expect(row()).not.toMatch(/\son[a-z]+=/);
+        const { moving, rest } = split();
+        const animates = ({ selector, body }: { selector: string; body: string }) => !selector.startsWith('@') && !/^(?:from|to|\d+%)/.test(selector) && /(?:^|[\s;])animation(?:-name)?:/.test(body);
+        const animated = rulesOf(moving).filter(animates);
+        expect(animated.length, 'a rule that moves the row').toBeGreaterThan(0);
+        // Only an armed row moves, and only for a visitor who has not asked for reduced motion.
+        for (const { selector } of animated) expect(selector).toContain('[data-language-row][data-ready]');
+        expect(rulesOf(rest).filter(animates).map(({ selector }) => selector)).toEqual([]);
+      });
+
+      // The row moves for longer than five seconds and has no control, so each kind of input has its own way to stop
+      // it (WCAG 2.2.2): the pointer over it, the keyboard on it, a tap on it.
+      it('holds still under the pointer, while the keyboard is on it, and after a tap', () => {
+        const selectors = (pattern: RegExp) =>
+          rulesOf(split().moving)
+            .filter(({ body }) => pattern.test(body))
+            .flatMap(({ selector }) => selector.split(',').map((part) => part.trim()));
+        const held = selectors(/animation-play-state:\s*paused/);
+        const each = (wanted: RegExp) => held.filter((selector) => wanted.test(selector));
+        expect(each(/\[data-paused\]/), 'held after a tap').not.toEqual([]);
+        expect(each(/\.language-view:hover\b/), 'held under the pointer').not.toEqual([]);
+        expect(each(/\.language-view:focus-visible\b/), 'held while the keyboard is on it').not.toEqual([]);
+        // Every held state is a state of an armed row, and what it holds is the track that moves.
+        for (const selector of held) {
+          expect(selector).toMatch(/^\[data-language-row\]\[data-ready\]/);
+          expect(selector).toMatch(/\.language-track$/);
+        }
+        // The pointer's hold is asked for only where there is a pointer that can rest on the row.
+        const text = css();
+        const hover = text.match(/@media[^{]*\(hover:\s*hover\)[^{]*\{/);
+        expect(hover, 'a rule set for a pointer that hovers').not.toBeNull();
+        expect(hover![0]).toMatch(/\(prefers-reduced-motion:\s*no-preference\)/);
+        expect(text.slice(0, hover!.index)).not.toMatch(/:hover/);
+      });
+
+      it('can be scrolled by hand while the keyboard or a tap holds it, and not while it moves', () => {
+        const moving = rulesOf(split().moving).map(({ selector, body }) => ({ selectors: selector.split(',').map((part) => part.trim()), body }));
+        const view = (wanted: RegExp) => moving.filter(({ selectors }) => selectors.some((selector) => wanted.test(selector)));
+        // Moving: the names past the edges are cut off, with no bar to drag.
+        const armed = view(/^\[data-language-row\]\[data-ready\] \.language-view$/).map(({ body }) => body).join(';');
+        expect(armed).toMatch(/(?:^|[\s;])overflow:\s*hidden/);
+        // Held by the keyboard or by a tap: the arrow keys and a finger move it.
+        for (const state of [/^\[data-language-row\]\[data-ready\] \.language-view:focus-visible$/, /^\[data-language-row\]\[data-ready\]\[data-paused\] \.language-view$/]) {
+          const scrolled = view(state).map(({ body }) => body).join(';');
+          expect(scrolled, String(state)).toMatch(/(?:^|[\s;])overflow-x:\s*auto/);
+        }
+        // The group is what the keyboard lands on, so it is what the keys scroll.
+        expect(row()).toMatch(/<div\b(?=[^>]*\sclass="[^"]*\blanguage-view\b)(?=[^>]*\stabindex="0")(?=[^>]*\sdata-language-row-view(?=[\s=>]))[^>]*>/);
+      });
+
+      it('does not make the hero wider than its column: the row takes the room it is given, not the width of its names', () => {
+        const frame = row().match(/<div\b[^>]*\sclass="([^"]*\blanguage-frame\b[^"]*)"/)?.[1] ?? '';
+        expect(frame.split(/\s+/)).toEqual(expect.arrayContaining(['min-w-0', 'flex-1']));
+        const sized = rulesOf(split().rest).filter(({ selector }) => selector === '.language-frame').map(({ body }) => body).join(';');
+        expect(sized, 'contain: inline-size on .language-frame').toMatch(/(?:^|[\s;])contain:\s*inline-size\s*(?:;|$)/);
+      });
+    });
+  });
+
+  it('opens the "Code in" paragraph on its first sentence in bold', () => {
+    expect(texts(codeIn(), 'strong')).toEqual(['Legesher is the localization layer for code.']);
+    expect(codeIn()).toMatch(/<strong class="[^"]*\bfont-bold\b[^"]*"[^>]*>Legesher is the localization layer for code\.<\/strong>/);
+  });
+
+  it('ends the "Code in" block on one text link to the supported languages, with an arrow a screen reader skips, and no button', () => {
     const block = codeIn();
-    const links = [...block.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ tag: match[1]!, text: words(match[2]!) }));
-    expect(links.map(({ text }) => text)).toEqual(['See the supported languages']);
+    const links = [...block.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ tag: match[1]!, body: match[2]!, text: words(match[2]!) }));
+    expect(links.map(({ text }) => text)).toEqual(['See our supported languages →']);
+    // The arrow is decoration: the link's name is its words.
+    expect(links[0]!.body).toMatch(/^See our supported languages <span aria-hidden="true"[^>]*>→<\/span>$/);
     expect(links[0]!.tag).toContain(`href="${SUPPORTED_LANGUAGES_DOC}"`);
     expect(links[0]!.tag).not.toMatch(/class="[^"]*\bbtn\b/);
     expect(block).not.toMatch(/<button\b/);
@@ -202,12 +565,12 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
       expect(texts(body, 'h3')).toEqual(FIVE.map(([title]) => title));
     });
 
-    it('say their words, one row each, with the way on for teachers under Education', () => {
+    it('say their words, one row each, with the link to the education page under Education', () => {
       const rows = [...five().matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1]!);
       expect(rows).toHaveLength(FIVE.length);
       rows.forEach((row, index) => {
         const [title, sentence] = FIVE[index]!;
-        const more = title === 'Education' ? ' Teaching? See Legesher for Education' : '';
+        const more = title === 'Education' ? ' See Legesher for Education' : '';
         expect(words(row)).toBe(`${title} ${sentence}${more}`);
         // Each drawing is there twice, once for each theme, and says nothing to a screen reader.
         expect(row.match(/<img\b[^>]*\salt=""[^>]*>/g), title).toHaveLength(2);
@@ -243,6 +606,8 @@ builtSuite('the built home page below the hero (needs npm run build)', () => {
 
 // Two labels: Get Started in the header, on every page, and one label on a page's own button.
 // These pages have a button of their own; any other built page that gains one is held to the label too.
+// The pricing page is the one named exception: the buttons on its Community and Pro cards say Get Started.
+const OWN_SIGN_UP_LABEL: Record<string, string> = { pricing: HEADER_SIGN_UP };
 const OWN_SIGN_UP_PAGES = ['', 'products/cli', 'products/api', 'products/mcp', 'pricing', 'features'];
 /** Every built page, as its path under the site root ('' is the home page). */
 const builtPages = (dir = built): string[] =>
@@ -273,8 +638,17 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
     expect(buttons(path).own.length).toBeGreaterThan(0);
   });
 
-  it("a page's own sign-up button says Start Building in Your Language, on every built page that has one", () => {
-    for (const path of pages) expect([...new Set(buttons(path).own.map(({ text }) => text))], `/${path}`).toEqual(buttons(path).own.length ? [SIGN_UP] : []);
+  it("a page's own sign-up button says Start Building in Your Language, on every built page that has one but the pricing page", () => {
+    for (const path of Object.keys(OWN_SIGN_UP_LABEL)) expect(pages, `/${path} is named as an exception`).toContain(path);
+    for (const path of pages) {
+      const label = OWN_SIGN_UP_LABEL[path] ?? SIGN_UP;
+      expect([...new Set(buttons(path).own.map(({ text }) => text))], `/${path}`).toEqual(buttons(path).own.length ? [label] : []);
+    }
+  });
+
+  it('the pricing page says Get Started on its Community and Pro cards, and nowhere else outside the header', () => {
+    const { own } = buttons('pricing');
+    expect(own.map(({ text }) => text)).toEqual([HEADER_SIGN_UP, HEADER_SIGN_UP]);
   });
 
   it('the Legesher Bridge API page is described with the words of its headline', () => {
@@ -521,5 +895,107 @@ describe('public/scripts/product-demos.js', () => {
     const script = read('public', 'scripts', 'product-demos.js');
     expect(script).not.toMatch(/setInterval|requestAnimationFrame/);
     expect(read('src', 'components', 'Products.astro')).not.toMatch(/<button\b/);
+  });
+});
+
+// --------------------------------------------------------- the row of languages
+
+/** A stand-in for the hero's row, enough for public/scripts/language-row.js to run against. */
+function languageRow({ reduce = false, media = true }: { reduce?: boolean; media?: boolean } = {}) {
+  const held = new Map<string, string>();
+  const listeners: Record<string, (event: { pointerType?: string }) => void> = {};
+  const view = { scrollLeft: 240, addEventListener: (name: string, run: (event: { pointerType?: string }) => void) => void (listeners[name] = run) };
+  const row = {
+    held,
+    className: '',
+    getAttribute: (name: string) => held.get(name) ?? null,
+    setAttribute: (name: string, value: string) => void held.set(name, value),
+    removeAttribute: (name: string) => void held.delete(name),
+    hasAttribute: (name: string) => held.has(name),
+    querySelector: (selector: string) => (selector === '[data-language-row-view]' ? view : null),
+  };
+  const query = { matches: reduce, listener: undefined as (() => void) | undefined, addEventListener: (_: string, run: () => void) => void (query.listener = run) };
+  const window: Record<string, unknown> = {};
+  if (media) window.matchMedia = () => query;
+  runInNewContext(read('public', 'scripts', 'language-row.js'), { document: { querySelectorAll: (selector: string) => (selector === '[data-language-row]' ? [row] : []) }, window });
+  /** A press on the row with a finger, a pen or the mouse: the pointer goes down, then the click follows. */
+  const press = (pointerType: string) => {
+    listeners.pointerdown?.({ pointerType });
+    listeners.click?.({});
+  };
+  return { row, view, query, press, listeners, leave: () => listeners.blur?.({}) };
+}
+
+describe('public/scripts/language-row.js', () => {
+  it('arms the row, and puts it back at its start', () => {
+    const page = languageRow();
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    expect(page.view.scrollLeft).toBe(0);
+  });
+
+  it('leaves the row still for a visitor who asks for reduced motion', () => {
+    const page = languageRow({ reduce: true });
+    expect([...page.row.held.keys()]).toEqual([]);
+    expect(page.view.scrollLeft).toBe(240);
+    // Nothing moves, so a tap has nothing to hold.
+    page.press('touch');
+    expect([...page.row.held.keys()]).toEqual([]);
+    expect(page.view.scrollLeft).toBe(240);
+  });
+
+  it('leaves the row still where the browser cannot say whether motion is wanted', () => {
+    const page = languageRow({ media: false });
+    expect([...page.row.held.keys()]).toEqual([]);
+  });
+
+  it.each(['touch', 'pen'])('holds the row on a tap by %s and lets it move on the next, from its start', (pointerType) => {
+    const page = languageRow();
+    page.press(pointerType);
+    expect([...page.row.held.keys()].sort()).toEqual(['data-paused', 'data-ready']);
+    // Held, the row is scrolled by hand; it keeps its place until it is let go.
+    page.view.scrollLeft = 180;
+    page.leave();
+    expect(page.view.scrollLeft).toBe(180);
+    page.press(pointerType);
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    expect(page.view.scrollLeft).toBe(0);
+  });
+
+  it('does nothing on a click of the mouse, whose pointer already holds the row while it is over it', () => {
+    const page = languageRow();
+    page.press('mouse');
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+    // A tap, then a mouse click: the click does not let go what the tap held.
+    page.press('touch');
+    page.press('mouse');
+    expect(page.row.hasAttribute('data-paused')).toBe(true);
+  });
+
+  it('puts a row the keyboard scrolled back at its start when the keyboard leaves it', () => {
+    const page = languageRow();
+    expect(page.listeners.blur).toBeTypeOf('function');
+    page.view.scrollLeft = 320;
+    page.leave();
+    expect(page.view.scrollLeft).toBe(0);
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+  });
+
+  it('stops when reduced motion is turned on, and starts again when it is turned off', () => {
+    const page = languageRow();
+    page.press('touch');
+    expect(page.query.listener).toBeTypeOf('function');
+    page.query.matches = true;
+    page.query.listener!();
+    expect([...page.row.held.keys()]).toEqual([]);
+    page.query.matches = false;
+    page.query.listener!();
+    expect([...page.row.held.keys()]).toEqual(['data-ready']);
+  });
+
+  it('sets no class and no style: a class set only from a script is not in the stylesheet', () => {
+    const page = languageRow();
+    page.press('touch');
+    expect(page.row.className).toBe('');
+    expect(read('public', 'scripts', 'language-row.js')).not.toMatch(/className|classList|\.style\b|setInterval|requestAnimationFrame/);
   });
 });
