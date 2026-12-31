@@ -110,6 +110,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sign-up button on the CLI, Bridge API and MCP server pages reads "Start Building in Your
   Language", and the Bridge API page's description ends "to whatever you build".
   `src/lib/home-page.test.ts` holds the built pages to this.
+- **Closing section and newsletter sign-up.** The home page's closing section is a charcoal band of
+  keyboard keys, dark in both themes, with its line at the start and the button at the end, and no
+  "See plans" link. The newsletter sign-up is a card at the top of the shared footer, so it is on
+  every page with that footer and the home page has no newsletter section of its own; the form, its
+  fields and its messages are the same. A letter over the card's heading waves every few seconds
+  and stays still under reduced motion, and the confirm paragraph is 12px. The messages the form
+  shows while it works, on success and on failure now have a colour each. `--newsletter-band` is
+  gone. `src/lib/footer-newsletter.test.ts` holds the built pages to one form each.
 - **Home page copy and buttons.** The hero has View on GitHub beside "Start Building in Your
   Language". The "Code in [language]" block has a new paragraph and no buttons. A products section,
   "Legesher, however you work", links the CLI, Bridge API and MCP server pages. The "Bridging

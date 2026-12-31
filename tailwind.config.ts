@@ -106,7 +106,6 @@ export default {
         'on-action': tok('on-action'),
         'on-brand': tok('on-brand'),
         'lead-band': tok('lead-band'),
-        'newsletter-band': tok('newsletter-band'),
         'on-coral': tok('on-coral'),
         shade: tok('shade'),
         // The demo windows and the code in them.

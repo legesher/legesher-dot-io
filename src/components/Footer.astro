@@ -2,6 +2,7 @@
 import { LINKS } from '@/lib/links';
 import { builtPages, isSubgroup, liveFooter } from '@/lib/site-nav';
 import { ChevronDown } from 'lucide-react';
+import Newsletter from './Newsletter.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
 const currentYear = new Date().getFullYear();
@@ -29,10 +30,12 @@ const columns = [
      that opens on a click, from the keyboard, or while a mouse is over it
      (public/scripts/header.js). The copyright row sits at the
      very bottom, over the space. The picture, the words and the bottom row
-     share one grid cell, each aligned to its foot. -->
+     share one grid cell, each aligned to its foot. The newsletter sign-up is
+     a card at the top of the words, above the links. -->
 <footer class="site-footer grid">
   <div class="footer-art col-start-1 row-start-1 self-end"></div>
   <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
+    <div class="footer-newsletter"><Newsletter /></div>
     <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
       {columns.map((column) => (
         <div class={column.className}>
@@ -144,6 +147,10 @@ const columns = [
   .footer-words {
     padding-bottom: calc(42.9% + 1.5rem);
   }
+  /* The newsletter card: its edges line up with the links' under it. */
+  .footer-newsletter {
+    margin: 0 1rem 3rem;
+  }
   .footer-brand {
     grid-column: 1 / -1;
   }
@@ -156,6 +163,9 @@ const columns = [
   @media (min-width: 768px) {
     .footer-words {
       padding-bottom: calc(30.3% + 1.25rem);
+    }
+    .footer-newsletter {
+      margin-inline: max(1rem, calc(50cqw - 700px + 1rem));
     }
     .footer-words nav {
       grid-template-columns: 40% 16% minmax(0, 1fr);

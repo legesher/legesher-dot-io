@@ -1,17 +1,21 @@
 ---
-// The home page's closing section, before the newsletter: one line, the same
-// main action as the hero, and a quiet link to the plans. It stands on the
-// pale cyan wash, which is light on a light page and dark on a dark one, so
-// its text and controls take the page's own colours. `on-wash` gives the main
-// button its focus ring on this ground.
+// The home page's closing section, the last before the footer: one line and
+// the same main action as the hero. It stands on a charcoal band of keyboard
+// keys, dark in both themes, so its text is the band's ink. `on-band` gives
+// the main button the dark control tokens and its focus ring. From 768px the
+// line is at the start and the button at the end; below, they stack.
 import ButtonLink from './ButtonLink.astro';
+import KeyboardBackdrop from './KeyboardBackdrop.astro';
 import { LINKS } from '@/lib/links';
 ---
 
-<section class="on-wash bg-wash-cyan py-24" aria-labelledby="home-closing-heading">
-  <div class="container mx-auto flex flex-col items-center px-4 text-center">
-    <h2 id="home-closing-heading" class="max-w-3xl text-3xl font-bold leading-tight md:text-4xl">Legesher is a movement to rewrite who gets to build the digital future</h2>
-    <ButtonLink href={LINKS.appSignup} size="lg" class="mt-8">Start Building in Your Language</ButtonLink>
-    <a href="/pricing" class="mt-6 font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 transition-colors duration-300 hover:text-tone-coral-deep">See plans</a>
+<section class="on-band relative overflow-hidden bg-band-deep py-24 text-band-ink md:py-28" aria-labelledby="home-closing-heading">
+  <KeyboardBackdrop />
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--band-deep)/0.2),rgb(var(--band-deep)/0.85)_75%)]" aria-hidden="true"></div>
+  <div class="container relative mx-auto px-4 md:px-8">
+    <div class="mx-auto flex max-w-[67.5rem] flex-col items-start gap-8 md:flex-row md:items-center md:justify-between md:gap-12">
+      <h2 id="home-closing-heading" class="max-w-[40rem] text-balance text-[2rem] font-bold leading-tight md:text-[2.75rem]">Legesher is a movement to rewrite who gets to build the digital future</h2>
+      <ButtonLink href={LINKS.appSignup} size="lg" class="shrink-0">Start Building in Your Language</ButtonLink>
+    </div>
   </div>
 </section>

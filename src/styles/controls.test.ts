@@ -439,7 +439,8 @@ const LEDGER: { name: string; match: RegExp; why: string }[] = [
 // Pages whose only main action is the header's Get Started (.btn-signup, the
 // coral sign-up button since CORE-3273): the legal pages, whose own button is
 // the secondary PDF download. Every other page has a cyan main button outside
-// the header. An entry that gains one must leave this list.
+// the header and the shared footer. An entry that gains one must leave this
+// list.
 const HEADER_ONLY_MAIN = ['cookies/index.html', 'privacy/index.html', 'terms/index.html', 'usage-policy/index.html'];
 
 built('controls on every built page (needs npm run build)', () => {
@@ -498,11 +499,27 @@ built('controls on every built page (needs npm run build)', () => {
     for (const tag of steps) expect(classesOf(tag).filter((cls) => CORNER.test(cls))).toEqual(['rounded-lg']);
   });
 
-  // The header's Get Started is on every page, so a page's own main action is
-  // counted outside the header: a cyan main button, or on the pages listed in
+  // The header's Get Started is on every page, and the newsletter's Subscribe
+  // is in the shared footer of all but one, so a page's own main action is
+  // counted outside both: a cyan main button, or on the pages listed in
   // HEADER_ONLY_MAIN the header's Get Started alone.
   const buttonsIn = (text: string) => [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
   const outsideHeader = (text: string) => text.replace(/<header\b[^>]*\bid="main-header"[^>]*>[\s\S]*?<\/header>/, '');
+  const SHARED_FOOTER = /<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/;
+  const outsideFooter = (text: string) => text.replace(SHARED_FOOTER, '');
+
+  // The shared footer is found, and its Subscribe is the one main button it
+  // sets aside, so the count below is of the page's own content and no more.
+  it("sets aside the shared footer's Subscribe, one cyan main button, on every page that has that footer", () => {
+    const withFooter = pages.filter((file) => SHARED_FOOTER.test(html(file)));
+    expect(withFooter.length).toBeGreaterThanOrEqual(pages.length - 1);
+    for (const file of HEADER_ONLY_MAIN) expect(withFooter, file).toContain(file);
+    for (const file of withFooter) {
+      const inFooter = buttonsIn(html(file).match(SHARED_FOOTER)![0]).filter((tag) => classesOf(tag).includes('btn-main'));
+      expect(inFooter, file).toHaveLength(1);
+      expect(inFooter[0], file).toMatch(/^<button\b[^>]*\stype="submit"/);
+    }
+  });
 
   it('lists only built pages as having the header as their one main action', () => {
     for (const file of HEADER_ONLY_MAIN) expect(pages, file).toContain(file);
@@ -511,7 +528,7 @@ built('controls on every built page (needs npm run build)', () => {
   it.each(pages)('%s: has a main action, and no button in coral or a gradient', (file) => {
     const text = html(file);
     const buttons = buttonsIn(text);
-    const ownMain = buttonsIn(outsideHeader(text)).filter((tag) => classesOf(tag).includes('btn-main')).length;
+    const ownMain = buttonsIn(outsideFooter(outsideHeader(text))).filter((tag) => classesOf(tag).includes('btn-main')).length;
     if (HEADER_ONLY_MAIN.includes(file)) {
       expect(ownMain, `${file} has a main button of its own: take it off HEADER_ONLY_MAIN`).toBe(0);
       expect(buttons.filter((tag) => classesOf(tag).includes('btn-signup')).length, file).toBeGreaterThan(0);
