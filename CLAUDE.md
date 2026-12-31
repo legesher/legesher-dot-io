@@ -139,8 +139,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  36 passed (36)` then `      Tests  2106 passed (2106)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  31 passed | 5 skipped (36)` then `      Tests  1396 passed | 321 skipped (1717)`
+- `npm test`: ` Test Files  37 passed (37)` then `      Tests  2136 passed (2136)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  32 passed | 5 skipped (37)` then `      Tests  1399 passed | 337 skipped (1736)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -223,13 +223,24 @@ Facts behind those commands:
   over the hero's glow in light and dark, with the glow moved behind the foot of the window in dark under 768px), one level-1 heading and the four level-2 headings, the "Code in"
   block opening on a bold sentence and ending on one text link whose arrow a screen reader skips, each product's window built from the recordings under `src/lib/products/` with
   nothing hidden in the markup, the five rows with a heading each, and the
-  closing section's ground and links. It also holds the two sign-up labels, the header's on every
+  closing section: its charcoal band of keys, the band's text at 7:1 or more, its one link, and
+  nothing after it in `<main>`. It also holds the two sign-up labels, the header's on every
   built page and a page's own wherever it has one (the pricing page's Community and Pro cards say
   Get Started, the one named exception), and runs `public/scripts/product-demos.js` against a stand-in row to
   prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
   later, leaves every line showing. It runs `public/scripts/language-row.js` the same way: the row
   is armed only where motion is welcome, a tap by finger or pen holds it and the next lets it go
   from its start, a mouse click does nothing, and the script sets no class.
+- `src/lib/footer-newsletter.test.ts` reads every built page and holds the newsletter sign-up to
+  the shared footer: one form on each page that has that footer, at its top, and none on the page
+  with a footer of its own; no id used twice on a page; the card's words, the fields
+  `public/scripts/newsletter.js` reads, the letter hidden from screen readers, placed past the end
+  of the heading's last word and still under reduced motion, the confirm paragraph sized by its id
+  and at 4.5:1 or more against the card in each colour it takes, a colour in the page's styles
+  for every state class the script puts on the message, an error at the 14px of `text-sm`, and the
+  message as one polite live region. Without build output it still runs the script against a
+  stand-in page and holds each result to one write into the message after the line shown while it
+  works.
 - `src/styles/controls.test.ts` holds the controls to their look: 8px corners on a control and 4px on
   a piece inside one (no other corner, and no `@apply` corner utility, on a control class or a
   button variant in `globals.css`), the main action painted from `--primary` as the brand cyan with
@@ -243,7 +254,9 @@ Facts behind those commands:
   variant (`bg-*`) pins that face on hover and press (`hover:!bg-*`, `active:!bg-*`). In every template, no pill, square or 6px
   corner utility, with or without a variant prefix, except the round artwork it names. A page in
   its pending ledger (each entry cites a ticket) is left out until it moves, and the entry fails once
-  it is no longer needed. It reads
+  it is no longer needed. Each built page has a cyan main button of its own, counted outside the
+  header and the shared footer (whose Subscribe is on nearly every page), except the legal pages,
+  whose one main action is the header's. It reads
   source and markup, so a colour or layout change still needs a browser look in light and dark.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page
   and asserts the loader is present exactly when the policy carries PostHog's origin, sits in

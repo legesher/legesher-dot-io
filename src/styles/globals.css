@@ -224,9 +224,6 @@
   --field-line: rgb(var(--glint) / 0.78);
   --chip-line: rgb(var(--glint) / 0.78);
   --menu-line: rgb(var(--glint) / 0.78);
-  /* The home page's newsletter band: the brand light cyan in light; in dark
-     the deep band, the same as the Legesher for Education page's. */
-  --newsletter-band: 144 215 235;
 }
 
 /* Dark: the same names, flipped. Applied when the device asks for it, unless
@@ -357,7 +354,6 @@
     --field-line: rgb(var(--glint) / 0.16);
     --chip-line: rgb(var(--glint) / 0.16);
     --menu-line: rgb(var(--glint) / 0.16);
-    --newsletter-band: 17 17 17;
   }
 }
 
@@ -485,7 +481,6 @@
     --field-line: rgb(var(--glint) / 0.16);
     --chip-line: rgb(var(--glint) / 0.16);
     --menu-line: rgb(var(--glint) / 0.16);
-    --newsletter-band: 17 17 17;
   }
 }
 

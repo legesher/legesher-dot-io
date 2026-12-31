@@ -1,82 +1,161 @@
 ---
 import { Button } from "@/components/ui/button";
-import KeyboardBackdrop from "@/components/KeyboardBackdrop.astro";
 ---
 
-<!-- The Legesher for Education page's keyboard on a band: light cyan in light,
-     the deep band in dark. The overlay is even across the whole band, with no
-     fade towards the edges. The text and the form sit on a card over it. -->
-<section class="relative overflow-hidden py-24 bg-newsletter-band" id="newsletter">
-  <KeyboardBackdrop />
-  <div class="absolute inset-0 bg-newsletter-band/20" aria-hidden="true"></div>
-  <div class="relative container mx-auto px-4">
-    <div class="max-w-2xl mx-auto text-center rounded-2xl border border-hairline bg-surface text-ink shadow-xl px-5 py-10 sm:px-10 md:py-12">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4">Join Our Newsletter</h2>
-      <p class="text-lg text-muted-foreground mb-8">
-        Together, we can create digital bridges connecting all the places your heart calls home.
-        Get Legesher updates and learn about all the ways to help your language grow.
-      </p>
-      <form id="newsletter-form" class="flex flex-col gap-4 max-w-md mx-auto text-left">
-        <!-- The site's fields (globals.css, CORE-3258): each label sits inside
-             its field until the field has focus or a value, then moves onto
-             the top edge. placeholder=" " (one space) is what tells the label
-             the field is empty. -->
-        <div class="flex flex-col sm:flex-row gap-4">
-          <div class="field flex-1">
-            <label for="firstName" class="field-label">
-              First Name <span class="text-mark-danger">*</span>
-            </label>
-            <input
-              id="firstName"
-              type="text"
-              name="firstName"
-              placeholder=" "
-              class="field-input"
-              maxlength="150"
-              required
-              aria-required="true"
-            />
-          </div>
-          <div class="field flex-1">
-            <label for="email" class="field-label">
-              Email Address <span class="text-mark-danger">*</span>
-            </label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              placeholder=" "
-              class="field-input"
-              maxlength="150"
-              required
-              aria-required="true"
-            />
-          </div>
+<!-- The newsletter sign-up: a card at the top of the shared footer
+     (Footer.astro places it above the links), so it is on every page that has
+     that footer. Its words are on one side and its form on the other from
+     768px; below, they stack. The letter at the end of the heading's last word
+     is a picture for the eye only. -->
+<section id="newsletter" aria-labelledby="newsletter-heading" class="grid gap-5 rounded-lg border border-hairline bg-surface px-5 py-6 text-ink shadow-xl md:grid-cols-2 md:items-center md:gap-10 md:p-8">
+  <div>
+    <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our <span class="newsletter-word">Newsletter<span class="newsletter-letter" aria-hidden="true">💌</span></span></h2>
+    <p class="mt-2.5 text-muted-foreground">
+      Together, we can create digital bridges connecting all the places your heart calls home.
+      Get Legesher updates and learn about all the ways to help your language grow.
+    </p>
+  </div>
+  <div class="newsletter-form">
+    <form id="newsletter-form" class="flex flex-col gap-4">
+      <!-- The site's fields (globals.css, CORE-3258): each label sits inside
+           its field until the field has focus or a value, then moves onto
+           the top edge. placeholder=" " (one space) is what tells the label
+           the field is empty. -->
+      <div class="newsletter-fields flex flex-col gap-4">
+        <div class="field flex-1">
+          <label for="firstName" class="field-label">
+            First Name <span class="text-mark-danger">*</span>
+          </label>
+          <input
+            id="firstName"
+            type="text"
+            name="firstName"
+            placeholder=" "
+            class="field-input"
+            maxlength="150"
+            required
+            aria-required="true"
+          />
         </div>
+        <div class="field flex-1">
+          <label for="email" class="field-label">
+            Email Address <span class="text-mark-danger">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder=" "
+            class="field-input"
+            maxlength="150"
+            required
+            aria-required="true"
+          />
+        </div>
+      </div>
 
-        <!-- Honeypot field for bot protection -->
-        <input
-          type="text"
-          name="website"
-          value=""
-          class="sr-only absolute -left-[9999px]"
-          tabindex="-1"
-          autocomplete="off"
-          aria-hidden="true"
-        />
+      <!-- Honeypot field for bot protection -->
+      <input
+        type="text"
+        name="website"
+        value=""
+        class="sr-only absolute -left-[9999px]"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+      />
 
-        <Button
-          type="submit"
-          className="mt-2"
-        >
-          Subscribe
-        </Button>
-      </form>
-      <p id="form-message" class="text-sm text-muted-foreground mt-4">
-        Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
-      </p>
-    </div>
+      <Button
+        type="submit"
+        className="mt-2"
+      >
+        Subscribe
+      </Button>
+    </form>
+    <p id="form-message" class="text-sm text-ink-subtle mt-4" aria-live="polite" aria-atomic="true">
+      Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
+    </p>
   </div>
 </section>
 
-<script src="/scripts/newsletter.js" is:inline></script> 
+<script src="/scripts/newsletter.js" is:inline></script>
+
+<style>
+  /* The letter is a small mark on the word "Newsletter": raised, just past
+     the word's last letter. It is placed against the word and out of the
+     line, so it takes no room in the heading and goes with the word when the
+     heading takes a second line; the side is the end of the word in the
+     direction of the writing. It waves once every few seconds, about the
+     foot of the envelope. */
+  .newsletter-word {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .newsletter-letter {
+    position: absolute;
+    top: -0.3em;
+    inset-inline-start: 100%;
+    margin-inline-start: 0.1em;
+    font-size: 0.62em;
+    line-height: 1;
+    transform-origin: 50% 80%;
+    animation: newsletter-letter 3.4s ease-in-out infinite;
+  }
+  @keyframes newsletter-letter {
+    0%,
+    62%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    70% {
+      transform: translateY(-5px) rotate(-9deg);
+    }
+    78% {
+      transform: translateY(0) rotate(7deg);
+    }
+    86% {
+      transform: translateY(-2px) rotate(-4deg);
+    }
+    93% {
+      transform: translateY(0) rotate(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .newsletter-letter {
+      animation: none;
+    }
+  }
+  /* The two fields sit side by side once the form's own column has the room
+     for both, whatever the width of the page. */
+  .newsletter-form {
+    container-type: inline-size;
+  }
+  @container (min-width: 26rem) {
+    .newsletter-fields {
+      flex-direction: row;
+    }
+  }
+  /* The confirm paragraph is 11px. public/scripts/newsletter.js replaces the
+     paragraph's classes when it reports on a subscription, so the size is set
+     by id, and each state it names gets its colour here: a class set only
+     from a script in public/ is not in the stylesheet otherwise. An error is
+     the size the script names for it, the 14px of text-sm, which the id's
+     size would otherwise win over. The paragraph is a polite live region, so
+     each line the script writes into it is said once by a screen reader. */
+  #form-message {
+    font-size: 0.6875rem;
+    line-height: 1.45;
+  }
+  #form-message.text-blue-600 {
+    color: rgb(var(--ink-subtle));
+  }
+  #form-message.text-green-600 {
+    color: rgb(var(--check-ink));
+  }
+  #form-message.text-red-600 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: rgb(var(--error));
+  }
+</style>

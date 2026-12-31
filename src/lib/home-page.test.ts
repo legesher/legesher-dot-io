@@ -580,24 +580,45 @@ builtSuite('the built home page (needs npm run build)', () => {
   });
 
   describe('the closing section', () => {
-    it('stands on the pale cyan wash, not on a dark band', () => {
-      const tag = closing().slice(0, closing().indexOf('>') + 1);
-      expect(tag).toMatch(/class="[^"]*\bbg-wash-cyan\b/);
-      // On this ground the main button's focus takes the ring (controls.test.ts).
-      expect(tag).toMatch(/class="[^"]*(?<![\w-])on-wash(?![\w-])/);
-      expect(closing()).not.toMatch(/(?:^|[\s"])(?:on-band|[a-z]+-band(?:-[a-z-]+)?)(?=[\s"])/);
+    it('stands on the charcoal band of keys, dark in both themes, not on the pale cyan wash', () => {
+      const body = closing();
+      const tag = body.slice(0, body.indexOf('>') + 1);
+      expect(tag).toMatch(/class="[^"]*\bbg-band-deep\b/);
+      expect(tag).toMatch(/class="[^"]*\btext-band-ink\b/);
+      // On a band the main button takes the dark control tokens and its focus ring (controls.test.ts).
+      expect(tag).toMatch(/class="[^"]*(?<![\w-])on-band(?![\w-])/);
+      // The keys are a picture behind the words, and say nothing to a screen reader.
+      expect(body).toMatch(/<div\b(?=[^>]*\bclass="[^"]*\bkeyboard-backdrop\b)(?=[^>]*\saria-hidden="true")[^>]*>/);
+      expect(body).not.toMatch(/(?:^|[\s"])(?:on-wash|bg-wash-[a-z-]+)(?=[\s"])/);
     });
 
-    it('is its line, the main action to sign-up and a link to the plans, before the newsletter', () => {
+    it("keeps the band's text at 7:1 or more against it, in every theme", () => {
+      const css = read('src', 'styles', 'globals.css');
+      const values = (token: string) => [...css.matchAll(new RegExp(`--${token}:\\s*(\\d+) (\\d+) (\\d+);`, 'g'))].map((match) => match.slice(1, 4).map(Number));
+      const light = (rgb: number[]) => {
+        const [r, g, b] = rgb.map((channel) => (channel / 255 <= 0.03928 ? channel / 255 / 12.92 : ((channel / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (one: number[], other: number[]) => (Math.max(light(one), light(other)) + 0.05) / (Math.min(light(one), light(other)) + 0.05);
+      // One value each: the band does not change with the theme.
+      expect(values('band-deep')).toHaveLength(1);
+      expect(values('band-ink')).toHaveLength(1);
+      expect(contrast(values('band-ink')[0]!, values('band-deep')[0]!)).toBeGreaterThanOrEqual(7);
+    });
+
+    it('is its line and the main action to sign-up, with no link to the plans, and the last section of the page', () => {
       const body = closing();
       expect(texts(body, 'h2')).toEqual([CLOSING]);
       const links = [...body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => ({ tag: match[1]!, text: words(match[2]!) }));
-      expect(links.map(({ text }) => text)).toEqual([SIGN_UP, 'See plans']);
+      expect(links.map(({ text }) => text)).toEqual([SIGN_UP]);
       expect(links[0]!.tag).toContain(`href="${LINKS.appSignup}"`);
       expect(links[0]!.tag).toMatch(/class="[^"]*\bbtn-main\b/);
-      expect(links[1]!.tag).toContain('href="/pricing"');
+      expect(body).not.toContain('href="/pricing"');
       expect(main.indexOf('aria-labelledby="home-closing-heading"')).toBeGreaterThan(main.indexOf('aria-labelledby="home-features-heading"'));
-      expect(main.indexOf('Join Our Newsletter')).toBeGreaterThan(main.indexOf('aria-labelledby="home-closing-heading"'));
+      // Nothing follows it in the page's own content: the newsletter is in the footer (footer-newsletter.test.ts).
+      const after = main.slice(main.indexOf(body) + body.length);
+      expect(main.indexOf(body)).toBeGreaterThan(-1);
+      expect(after).not.toMatch(/<(?:section|form|h2)\b/);
     });
   });
 });

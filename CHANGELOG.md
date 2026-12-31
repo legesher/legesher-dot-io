@@ -83,6 +83,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Closing section and newsletter sign-up.** The home page's closing section is a charcoal band of
+  keyboard keys, dark in both themes, with its line at the start and the button at the end, and no
+  "See plans" link. The newsletter sign-up is a card at the top of the shared footer, so it is on
+  every page with that footer and the home page has no newsletter section of its own; the form, its
+  fields and its messages are the same. A letter sits as a small mark at the end of the word
+  "Newsletter" in the card's heading; it waves every few seconds and stays still under reduced
+  motion. The confirm paragraph is 11px; an error stays 14px. The messages the form
+  shows while it works, on success and on failure now have a colour each, and the message is a
+  polite live region, so a screen reader says each one. `--newsletter-band` is
+  gone. `src/lib/footer-newsletter.test.ts` holds the built pages to one form each.
 - **Home page hero and pricing card labels.** The hero paragraph ends "rewriting who gets to build
   the digital future." and the hero has one button, "Start Building in Your Language"; View on
   GitHub is gone from it. Its small line reads "Code in any of our 56 supported languages today!",
