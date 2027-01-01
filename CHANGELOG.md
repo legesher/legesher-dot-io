@@ -83,9 +83,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Home page description and two page titles.** The home page's search and social description now
-  says what Legesher builds (code localization tools), the README's opening line matches, and the
-  Privacy Policy and Terms of Service titles, on the page and in the PDF, use a pipe.
+- **Two page titles.** The Privacy Policy and Terms of Service titles, on the page and in the PDF,
+  use a pipe.
 - **CLI terminals in Spanish, a home CLI card that translates a file, and a shared closing.** The
   first terminal on `/products/cli` prints `greet.py`, written in Spanish, then runs it with
   `legesher run greet.py --lang es`; the page's terminals show Spanish and Hindi, since a terminal
