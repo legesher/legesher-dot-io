@@ -11,6 +11,6 @@ if (!entry) throw new Error('src/content/legal/terms.mdx is missing');
 const { Content, headings } = await render(entry);
 ---
 
-<LegalLayout entry={entry} headings={headings} lastUpdated={LAST_UPDATED.terms} pageTitle="Terms of Service — Legesher">
+<LegalLayout entry={entry} headings={headings} lastUpdated={LAST_UPDATED.terms} pageTitle="Terms of Service | Legesher">
   <Content components={{ table: LegalTable }} />
 </LegalLayout>
