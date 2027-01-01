@@ -1,0 +1,51 @@
+---
+// A program and what running it printed: a file bar, the code coloured line
+// by line, and a terminal strip with the command and its output, in the colours
+// of the site's other code windows. The code is set in its
+// language's direction; the terminal reads left to right, as a terminal does.
+//
+// With `plays`, each line, the command and each line of output is marked so
+// public/scripts/conversation.js can bring them in one at a time, and the
+// code and the terminal each carry the moment of the conversation they
+// belong to.
+import { SYNTAX_CLASSES } from '@/lib/products/highlight';
+import type { Program } from '@/lib/products/conversation';
+import type { PackLanguage } from '@/lib/pricing';
+
+interface Props {
+  program: Program;
+  language: PackLanguage;
+  plays?: { code: string; run: string };
+  /** Less room round the code, for a program shown inside a message. */
+  compact?: boolean;
+  class?: string;
+}
+
+const { program, language, plays, compact = false, class: className } = Astro.props;
+const pad = compact ? 'px-3 py-2.5' : 'px-5 py-4';
+const mark = plays ? '' : undefined;
+---
+
+<div class:list={['flex min-w-0 flex-col bg-win', className]} data-program={program.file}>
+  <div class="win-bar">
+    <span class="min-w-0 flex-1 truncate font-mono text-xs text-win-muted">{program.file}</span>
+    <span class="shrink-0 rounded bg-win-chip px-2.5 py-0.5 text-[11px] font-semibold text-win-ink">
+      <span lang={language.code} dir={language.dir}>{language.native}</span><span class="sr-only"> ({language.english})</span>
+    </span>
+  </div>
+  <div class:list={['cw-code win-code flex-1 text-win-code', pad]} lang={language.code} dir={language.dir} data-code data-at={plays?.code}>
+    {program.lines.map((line) => (
+      <div class="min-h-[1lh] whitespace-pre-wrap break-words" data-line={mark}>{line.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
+    ))}
+  </div>
+  <div class:list={['cw-code win-code border-t border-win-edge bg-win-deep', compact ? 'px-3 py-2.5' : 'px-5 py-3']} data-terminal data-at={plays?.run}>
+    <div class="win-cmd whitespace-pre-wrap break-words" dir="ltr" data-command={mark}><span class="select-none" aria-hidden="true">$ </span><span class="sr-only">Run: </span><span data-typed={mark}>{program.command}</span></div>
+    {program.output.map((text, index) => (
+      <div
+        class:list={['min-h-[1lh] whitespace-pre-wrap break-words', program.failed && index === program.output.length - 1 ? 'text-win-error' : 'text-win-code']}
+        dir="ltr"
+        data-output={mark}
+      >{text}</div>
+    ))}
+  </div>
+</div>

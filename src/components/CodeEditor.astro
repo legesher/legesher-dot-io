@@ -1,189 +1,99 @@
-<div class="code-editor-container">
-  <!-- Editor Header -->
-  <div class="code-editor-header">
-    <!-- Window Controls and File Tab -->
-    <div class="code-editor-window-controls">
-      <div class="flex items-center space-x-2">
-        <div class="code-editor-control-button bg-red-400"></div>
-        <div class="code-editor-control-button bg-brand-yellow"></div>
-        <div class="code-editor-control-button bg-emerald-400"></div>
-      </div>
-      <div class="code-editor-file-tab ltr-file-tab">
-        <span class="text-xs text-gray-400 font-noto-mono code-editor-element" id="file-name">welcome_user.py</span>
-      </div>
-    </div>
+---
+// The home page's editor: one Python file, localized to the last word and digit, and under it the command that runs it.
+// The window opens on the file in English; then it turns into the first language, and from there into one language
+// after another, while the command names each. Every version is a file that was run with the command under it
+// (src/lib/home-example-file.mjs). public/scripts/code-morph.js turns one version into the next; under reduced motion
+// the window rests on the first language.
+import WindowDots from './WindowDots.astro';
+import { COMMAND, EXAMPLE, FILE, type Piece } from '@/lib/home-example';
 
-    <!-- Language Indicator -->
-    <div class="flex items-center space-x-2">
-      <div class="code-editor-file-tab rtl-file-tab hidden">
-        <span class="text-xs text-gray-400 font-noto-mono code-editor-element" id="file-name-rtl">welcome_user.py</span>
-      </div>
-      <div class="code-editor-language-indicator">
-        <div class="text-xs text-gray-400 font-noto-mono code-editor-element" id="language-indicator">English</div>
-      </div>
+const SYNTAX: Partial<Record<Piece['syn'], string>> = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-win-muted',
+  op: 'text-syntax-op',
+};
+/** The first version shows. The others wait `hidden`, so the page opens without the fonts of their scripts. */
+const turn = (index: number) => ({ 'data-on': index === 0 ? '' : undefined, hidden: index !== 0 });
+/** In a right-to-left file a string or a comment is one piece in its own direction, a <bdi>; the other pieces take
+    part in their line's order. */
+const drawn = (lines: Piece[][], dir: string) =>
+  lines.map((line) => line.map(({ syn, text }) => ({ Tag: dir === 'rtl' && (syn === 'string' || syn === 'comment') ? ('bdi' as const) : ('span' as const), color: SYNTAX[syn], text })));
+---
+
+<div class="editor relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl" data-cycle role="group" aria-label={`${FILE}, a Python program, and the command that runs it, in one language after another`}>
+  <div class="win-bar">
+    <WindowDots />
+    <span class="scripts inline-flex shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{FILE}</span>
+    <div class="ml-auto flex items-center gap-1">
+      <span class="scripts win-turns text-xs text-win-muted" aria-hidden="true">
+        {EXAMPLE.map((version, index) => <bdi class="justify-self-end" lang={version.code} data-cycle-name {...turn(index)}>{version.native}</bdi>)}
+      </span>
+      <button
+        type="button"
+        class="group/toggle btn btn-quiet btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
+        aria-pressed="false"
+        aria-label="Pause the animation"
+        data-cycle-toggle
+      >
+        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
     </div>
   </div>
-  
-  <!-- Editor Content -->
-  <div class="code-editor-content">
-    <div class="code-editor-line">
-      <div class="flex code-editor-line-content">
-        <div class="text-purple-400 code-editor-element" id="func-keyword">def</div>
-        <div class="text-blue-400 pl-1 code-editor-element" id="func-name">welcome_user</div>
-        <div class="text-red-400 code-editor-element">(</div>
-        <div class="text-red-300 code-editor-element" id="param-name">name</div>
-        <div class="text-gray-400 code-editor-element">:</div>
-        <div class="text-purple-400 code-editor-element" id="type-hint">str</div>
-        <div class="text-red-400 code-editor-element">)</div>
-        <div class="text-gray-400 code-editor-element">:</div>
+  {/* A line that crosses the window may stand past its edge on the way. It is cut off there, inside the box that scrolls:
+      otherwise a scrollbar would open under it, where scrollbars take up room, and push the page down. The box that
+      cuts it off is as wide as the longest line, so with larger text every line still scrolls to its end. */}
+  <div class="win-turns">
+    {EXAMPLE.map((version, index) => (
+      <div class="win-code scripts min-w-0 overflow-x-auto text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${FILE}, ${version.english}`} data-cycle-item data-cycle-once={index === 0 ? '' : undefined} inert={index !== 0} {...turn(index)}>
+        <div class="w-max min-w-full overflow-clip py-3 ps-4" dir={version.dir}>
+          {drawn(version.lines, version.dir).map((line) => <div class="line">{line.length ? line.map(({ Tag, color, text }) => <Tag class={color}>{text}</Tag>) : '\n'}</div>)}
+        </div>
       </div>
-      <div class="flex pl-4">
-        <div class="text-green-400 code-editor-element" id="docstring">"""</div>
+    ))}
+  </div>
+  {/* The command is stacked as the code is, whole in every version, so a triple click takes all of it and no more. */}
+  <div class="win-code win-turns border-t border-win-edge bg-win-deep px-4 py-3">
+    {EXAMPLE.map((version, index) => (
+      <div class="scripts min-w-0" data-cycle-item inert={index !== 0} {...turn(index)}>
+        <div dir="ltr"><div class="line win-cmd"><span class="select-none" aria-hidden="true">$ </span><span class="sr-only select-none">Run: </span><span>{COMMAND}</span><span>{version.code}</span></div></div>
       </div>
-      <div class="flex pl-4">
-        <div class="text-green-400 code-editor-element" id="docstring-text">This function welcomes the user by name. If the user's name is not provided, the function will ask the user for their name.</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-green-400 code-editor-element" id="docstring-end">"""</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-gray-400 code-editor-element" id="comment"># Ask the user for their name</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-red-300 code-editor-element" id="var-name">name</div>
-        <div class="text-teal-400 pl-1 code-editor-element"> = </div>
-        <div class="text-blue-400 code-editor-element" id="input-func">input</div>
-        <div class="text-red-400 code-editor-element">(</div>
-        <div class="text-green-400 code-editor-element">"</div>
-        <div class="text-green-400 code-editor-element" id="prompt-text">What's your name? </div>
-        <div class="text-green-400 code-editor-element">"</div>
-        <div class="text-red-400 code-editor-element">)</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-gray-400 code-editor-element" id="comment-2"># Print a welcome message</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-blue-400 code-editor-element" id="print-keyword">print</div>
-        <div class="text-red-400 code-editor-element">(</div>
-        <div class="text-green-400 code-editor-element" id="f-string">f</div>
-        <div class="text-green-400 code-editor-element" id="welcome-text">"
-          <span id="welcome-prefix" class="text-content code-editor-text">Hello, </span>
-          <span class="text-orange-400 syntax code-editor-syntax">&#123;</span>
-          <span class="text-red-300 syntax code-editor-syntax" id="f-string-var">name</span>
-          <span class="text-orange-400 syntax code-editor-syntax">&#125;</span>
-          <span id="welcome-suffix" class="text-content code-editor-text">! Welcome to Legesher!</span>
-        "</div>
-        <div class="text-red-400 code-editor-element">)</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-gray-400 code-editor-element" id="comment-3"># Return the user's name</div>
-      </div>
-      <div class="flex pl-4">
-        <div class="text-purple-400 code-editor-element" id="return-keyword">return</div>
-        <div class="text-red-300 pl-1 code-editor-element" id="return-var">name</div>
-      </div>
-      <div class="flex pl-4"></div>
-      <div class="flex">
-        <div class="text-yellow-300 code-editor-element" id="username-declaration">userName</div>
-        <div class="text-teal-400 pl-1 code-editor-element">=</div>
-        <div class="text-green-400 code-editor-element" id="name-value">"Peggy"</div>
-      </div>
-      <div class="flex">
-        <div class="text-blue-400 code-editor-element" id="print-keyword-2">print</div>
-        <div class="text-red-400 code-editor-element">(</div>
-        <div class="text-blue-400 code-editor-element" id="func-call">welcome_user</div>
-        <div class="text-orange-400 code-editor-element">(</div>
-        <div class="text-yellow-300 code-editor-element" id="username-argument">userName</div>
-        <div class="text-orange-400 code-editor-element">)</div>
-        <div class="text-red-400 code-editor-element">)</div>
-      </div>
-    </div>
+    ))}
   </div>
 </div>
 
-<script src="/scripts/code-editor.js" is:inline></script>
+<script src="/scripts/code-morph.js" is:inline></script>
 
 <style>
-  .code-editor-container {
-    /* Remove hardcoded direction */
+  .scripts {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
   }
-
-  .code-editor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  .line {
+    min-height: 1lh;
+    white-space: pre;
   }
-
-  .code-editor-window-controls {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    transition: all 0.5s ease;
+  /* The command wraps where it is wider than the window, as with a phone's larger text. Nothing in it moves, so its
+     pieces are plain text in the line, and not the boxes that code-morph.js slides (.win-turns in globals.css). */
+  .editor .win-cmd {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
   }
-
-  .code-editor-file-tab {
-    transition: all 0.5s ease;
-    padding: 0.25rem 0.75rem;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 0.25rem;
+  .editor .win-cmd > * {
+    display: inline;
   }
-
-  .ltr-file-tab {
-    margin-left: 1rem;
+  /* The longest line has 35 letters, each 0.6em wide. Where the window is too narrow for it at the usual size, as on
+     the smallest phones, the code is as large as that line allows. */
+  .editor {
+    container-type: inline-size;
   }
-
-  .rtl-file-tab {
-    margin-right: 1rem;
+  @container (max-width: 297px) {
+    .editor .win-code {
+      font-size: max(11px, calc((100cqi - 24px) / 21));
+    }
   }
-
-  .code-editor-language-indicator {
-    transition: all 0.5s ease;
-  }
-
-  .code-editor-line {
-    transition: all 0.5s ease;
-  }
-
-  .code-editor-line-content {
-    transition: all 0.5s ease;
-    display: flex;
-  }
-
-  .code-editor-line[dir="rtl"] {
-    text-align: right;
-  }
-
-  .code-editor-line[dir="ltr"] {
-    text-align: left;
-  }
-
-  .code-editor-element {
-    transition: all 0.5s ease;
-  }
-
-  /* RTL specific styles */
-  [dir="rtl"] .code-editor-line .code-editor-line-content {
-    direction: rtl;
-    flex-direction: row-reverse;
-  }
-
-  [dir="ltr"] .code-editor-line .code-editor-line-content {
-    direction: ltr;
-    flex-direction: row;
-  }
-
-  [dir="rtl"] .code-editor-element {
-    unicode-bidi: bidi-override;
-  }
-
-  /* Ensure first line is properly aligned in RTL */
-  [dir="rtl"] .code-editor-line:first-child {
-    text-align: right;
-  }
-
-  [dir="rtl"] .code-editor-line:first-child .code-editor-line-content {
-    justify-content: flex-end;
-  }
-</style> 
+</style>

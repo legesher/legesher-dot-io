@@ -1,7 +1,19 @@
 import type { Config } from "tailwindcss";
 
+// A colour token from src/styles/globals.css, as Tailwind needs it for
+// opacity modifiers (bg-wash-coral/40).
+const tok = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
-  darkMode: ["class"],
+  // dark: follows the same rule as the tokens: the device's dark setting
+  // unless the visitor pinned Light, or a pinned Dark (data-theme on <html>).
+  darkMode: [
+    "variant",
+    [
+      "@media screen and (prefers-color-scheme: dark) { &:not([data-theme=light] *) }",
+      "@media screen { &:is([data-theme=dark] *) }",
+    ],
+  ],
   content: [
     "./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}",
     // Unit tests sit beside the modules they cover. They never render, and
@@ -21,53 +33,133 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        'noto-mono': ['Noto Sans Mono', 'monospace'],
+        'noto-mono': ['Noto Sans Mono Variable', 'monospace'],
       },
+      // Every colour is a token from src/styles/globals.css, so
+      // the templates follow the theme. The shadcn names are the controls'
+      // theme (CORE-3258): primary is the main action's brand cyan,
+      // destructive the delete coral, ring the focus, input a field's edge,
+      // accent the surface a quiet control takes under the pointer.
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
-        primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))'
+        border: tok('border'),
+        input: tok('input'),
+        ring: tok('ring'),
+        background: tok('bg'),
+        foreground: tok('ink'),
+        primary: { DEFAULT: tok('primary'), foreground: tok('primary-foreground') },
+        secondary: { DEFAULT: tok('secondary'), foreground: tok('secondary-foreground') },
+        destructive: { DEFAULT: tok('destructive'), foreground: tok('destructive-foreground') },
+        muted: { DEFAULT: tok('surface-sunk'), foreground: tok('muted-ink') },
+        accent: { DEFAULT: tok('accent'), foreground: tok('accent-foreground') },
+        popover: { DEFAULT: tok('surface'), foreground: tok('ink') },
+        card: { DEFAULT: tok('surface'), foreground: tok('ink'), edge: tok('card-edge') },
+
+        bg: tok('bg'),
+        surface: {
+          DEFAULT: tok('surface'),
+          raised: tok('surface-raised'),
+          sunk: tok('surface-sunk'),
+          muted: tok('surface-muted'),
         },
-        secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))'
+        chip: tok('chip'),
+        control: { DEFAULT: tok('control'), hover: tok('control-hover') },
+        inverse: { DEFAULT: tok('inverse'), hover: tok('inverse-hover') },
+        'on-inverse': tok('on-inverse'),
+        tooltip: tok('tooltip'),
+        ink: {
+          DEFAULT: tok('ink'),
+          strong: tok('ink-strong'),
+          emphasis: tok('ink-emphasis'),
+          body: tok('ink-body'),
+          soft: tok('ink-soft'),
+          subtle: tok('ink-subtle'),
+          muted: tok('ink-muted'),
+          faint: tok('ink-faint'),
         },
-        destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))'
+        'outline-ink': tok('outline-ink'),
+        hairline: {
+          DEFAULT: tok('hairline'),
+          soft: tok('hairline-soft'),
+          strong: tok('hairline-strong'),
         },
-        muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))'
+        rule: tok('rule'),
+        frame: tok('frame'),
+        underline: tok('underline'),
+        'field-edge': tok('field-edge'),
+        tone: {
+          coral: tok('tone-coral'),
+          'coral-deep': tok('tone-coral-deep'),
+          cyan: tok('tone-cyan'),
         },
-        accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))'
+        focus: { DEFAULT: tok('focus'), deep: tok('focus-deep') },
+        wash: {
+          cyan: tok('wash-cyan'),
+          'cyan-strong': tok('wash-cyan-strong'),
+          'cyan-edge': tok('wash-cyan-edge'),
+          'cyan-line': tok('wash-cyan-line'),
+          coral: tok('wash-coral'),
+          yellow: tok('wash-yellow'),
         },
-        popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))'
+        check: { wash: tok('check-wash'), ink: tok('check-ink') },
+        status: { danger: tok('status-danger') },
+        mark: { danger: tok('mark-danger'), success: tok('mark-success') },
+        'on-action': tok('on-action'),
+        'on-brand': tok('on-brand'),
+        'lead-band': tok('lead-band'),
+        'on-coral': tok('on-coral'),
+        shade: tok('shade'),
+        // The demo windows and the code in them.
+        win: {
+          DEFAULT: tok('win'),
+          bar: tok('win-bar'),
+          chip: tok('win-chip'),
+          edge: tok('win-edge'),
+          'edge-soft': tok('win-edge-soft'),
+          deep: tok('win-deep'),
+          panel: tok('win-panel'),
+          ink: tok('win-ink'),
+          code: tok('win-code'),
+          muted: tok('win-muted'),
+          dim: tok('win-dim'),
+          dot: tok('win-dot'),
+          accent: tok('win-accent'),
+          ok: tok('win-ok'),
+          cmd: tok('win-cmd'),
+          error: tok('win-error'),
+          mark: tok('win-mark'),
+          find: tok('win-find'),
+          'find-ink': tok('win-find-ink'),
         },
-        card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))'
+        syntax: {
+          keyword: tok('syntax-keyword'),
+          fn: tok('syntax-fn'),
+          punct: tok('syntax-punct'),
+          param: tok('syntax-param'),
+          string: tok('syntax-string'),
+          op: tok('syntax-op'),
+          brace: tok('syntax-brace'),
+          var: tok('syntax-var'),
         },
+
+        // The same in both themes.
         brand: {
-          cyan: '#6cc5e0',
-          'light-cyan': '#90d7eb',
-          'background-cyan': '#E8F6FD',
-          coral: '#ec6756',
-          'light-coral': '#f58b78',
-          'background-coral': '#FABDB3',
-          gray: '#b1b1b1',
-          'light-gray': '#f6f6f6',
-          yellow: '#F6F16F',
-          'light-yellow': '#F6F19F',
+          cyan: tok('brand-cyan'),
+          'light-cyan': tok('brand-light-cyan'),
+          'background-cyan': tok('brand-background-cyan'),
+          coral: tok('brand-coral'),
+          'light-coral': tok('brand-light-coral'),
+          'background-coral': tok('brand-background-coral'),
+          gray: tok('brand-gray'),
+          'light-gray': tok('brand-light-gray'),
+          yellow: tok('brand-yellow'),
+          'light-yellow': tok('brand-light-yellow'),
+        },
+        band: {
+          DEFAULT: tok('band'),
+          deep: tok('band-deep'),
+          panel: tok('band-panel'),
+          ink: tok('band-ink'),
+          'ink-soft': tok('band-ink-soft'),
         },
       },
       borderRadius: {

@@ -46,6 +46,16 @@
       "permanent": false
     },
     {
+      "source": "/refunds",
+      "destination": "/terms#payments",
+      "permanent": false
+    },
+    {
+      "source": "/legesher-for-education",
+      "destination": "/for/education",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

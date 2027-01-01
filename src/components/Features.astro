@@ -1,59 +1,65 @@
 ---
-import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
-
+// The five things a person's own language makes possible, as a list beside
+// the section's title: the title stands on the left and stays in view on a
+// wide screen while the five run down the right, each a small drawing, its
+// word and its sentence.
+//
+// Each drawing is a pillar illustration from the Legesher Design System,
+// recoloured into two files in public/home: dark lines for the light theme
+// and light lines for the dark theme, the spot colour kept.
 const features = [
   {
-    icon: "💻",
+    art: "creation-blocks",
     title: "Creation",
-    description: "Legesher's language-localized development environment lets developers write code using keywords, syntax, and documentation in their own language—without changing how the program runs. Whether you're building a web app or contributing to open source, you can create using the language that feels most natural to you. This feature makes it easier for beginners to start coding and for experienced devs to prototype ideas faster without switching cognitive gears. Code becomes more intuitive, expressive, and accessible—because creation starts with clarity."
+    description: "Write code in your own language, and understand what went wrong when it breaks. Your program runs the same way."
   },
   {
-    icon: "📚",
+    art: "education-books",
     title: "Education",
-    description: "Legesher is a game-changer for educators and learners alike. Students can learn core programming concepts in their native tongue, while teachers can present materials and exercises that align with their learners' cultural and linguistic context. From syntax translation to localized documentation and error messages, Legesher helps demystify code—making programming education inclusive, engaging, and effective in any language."
+    description: "Students learn programming concepts in their native language, with examples from their own culture and context.",
+    more: { label: "See Legesher for Education", href: "/for/education" }
   },
   {
-    icon: "💡",
+    art: "research-microscope",
+    title: "Research",
+    description: "We study how code in your language can help AI models reflect each culture, with communities helping to build them."
+  },
+  {
+    art: "innovation-lightbulb",
     title: "Innovation",
-    description: "When developers can think and code in their native language, they approach problems differently. Legesher removes the cognitive overhead of translating ideas into English-based code, letting developers focus entirely on creative problem-solving. Features like localized API documentation, culturally-aware error handling, and region-specific code templates help developers build solutions that authentically reflect their local context and needs. This leads to faster ideation, more relevant solutions to regional challenges, and breakthrough approaches that emerge from different linguistic thinking patterns. When code can be as expressive as natural thought, innovation accelerates across cultures and communities."
+    description: "Build for the needs you see around you, with solutions that start from a foundation that supports your language."
   },
   {
-    icon: "🤝",
+    art: "collaboration-handshake",
     title: "Collaboration",
-    description: "Legesher enables multilingual collaboration by providing translation layers between codebases. Developers can work together in different languages while still understanding each other's contributions clearly. This feature is ideal for international teams, open-source contributors, and remote dev groups working across borders. By removing language as a blocker, Legesher fosters inclusive, efficient, and truly global teamwork."
+    description: "Work on the same codebase in different languages and still understand each other's contributions."
   }
 ];
+const linkClass =
+  'font-semibold text-ink-emphasis underline decoration-brand-coral decoration-2 underline-offset-4 hover:text-tone-coral-deep transition-colors duration-300';
 ---
 
-<section id="features" class="py-24 bg-white">
-  <div class="container mx-auto px-4">
-    <div class="text-center max-w-3xl mx-auto mb-16">
-      <h2 class="text-3xl md:text-4xl font-bold mb-4">Bridging Language Barriers</h2>
-      <p class="text-lg text-muted-foreground">
-        Our open core solutions ensure that developers' best ideas don't get lost in translation. Legesher opens programming to the 96% of the world who have a heart language other than English. 
-      </p>
-    </div>
-    
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+<section id="features" class="py-24" aria-labelledby="home-features-heading">
+  <div class="container mx-auto px-4 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+    <h2 id="home-features-heading" class="mb-10 text-3xl font-bold leading-tight md:text-4xl lg:sticky lg:top-28 lg:mb-0 lg:self-start lg:pt-6">Legesher's Localization Layer</h2>
+    <ul class="divide-y divide-hairline border-y border-hairline">
       {features.map((feature) => (
-        <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-[1.02] hover:border-primary/50">
-          <CardHeader>
-            <div class="w-12 h-12 rounded-lg bg-brand-background-coral/80 flex items-center justify-center mb-4 text-2xl group-hover:bg-brand-background-coral transition-colors duration-300">
-              {feature.icon}
+        <li class="flex items-start gap-5 py-6 sm:items-center sm:gap-8">
+          <div class="flex w-16 shrink-0 items-center justify-center sm:w-20" aria-hidden="true">
+            <img src={`/home/${feature.art}--light.svg`} alt="" loading="lazy" class="h-16 w-16 object-contain dark:hidden sm:h-20 sm:w-20" />
+            <img src={`/home/${feature.art}--dark.svg`} alt="" loading="lazy" class="hidden h-16 w-16 object-contain dark:block sm:h-20 sm:w-20" />
+          </div>
+          <div class="min-w-0 sm:grid sm:flex-1 sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
+            <h3 class="font-noto-mono text-base uppercase tracking-widest">{feature.title}</h3>
+            <div class="mt-2 sm:mt-0">
+              <p class="text-base leading-relaxed text-ink-subtle">{feature.description}</p>
+              {feature.more && (
+                <p class="mt-2 text-base leading-relaxed text-ink-subtle"><a href={feature.more.href} class={linkClass}>{feature.more.label}</a></p>
+              )}
             </div>
-            <CardTitle>{feature.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CardDescription className="text-base">{feature.description}</CardDescription>
-          </CardContent>
-        </Card>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
-
-<style>
-  .feature-card {
-    position: relative;
-  }
-</style>

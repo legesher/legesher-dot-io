@@ -1,0 +1,38 @@
+---
+// The two windows of a plan: the file as the plan shows it ("editor"), or the
+// same file run with one mistake in it ("terminal"). `ft-win` lets the plan's
+// frame colour them. A slide in the title bar switches between English and the
+// chosen language.
+import WindowDots from '@/components/WindowDots.astro';
+import CodeLines from './CodeLines.astro';
+import TraceLines from './TraceLines.astro';
+import type { PlanKey } from '@/lib/plan-steps';
+import { FILE, fileAt, languageOf } from '@/lib/features/model';
+
+interface Props {
+  language: string;
+  plan: PlanKey;
+  kind: 'editor' | 'terminal';
+}
+const { language, plan, kind } = Astro.props;
+const body = 'px-4 pb-3 pt-2.5 xl:px-5';
+---
+
+<div class:list={['ft-win overflow-hidden rounded-xl border border-win-edge shadow-xl', kind === 'editor' ? 'bg-win' : 'bg-win-deep']}>
+  <div class="win-bar">
+    <WindowDots class="hidden sm:flex" />
+    {kind === 'editor'
+      ? <span class="ft-mono shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{FILE} · <bdi lang={language}>{languageOf(language).native}</bdi></span>
+      : <span class="ft-mono shrink-0 text-xs text-win-muted" aria-hidden="true">Terminal</span>}
+    {language !== 'en' && (
+      <span class="ft-slide ml-auto" role="group" aria-label="Show this code in">
+        <span class="ft-slidethumb" aria-hidden="true"></span>
+        <button type="button" class="ft-slideopt" data-set="en:on" aria-pressed="false">English</button>
+        <button type="button" class="ft-slideopt" data-set="en:off" aria-pressed="true"><bdi lang={language}>{languageOf(language).native}</bdi></button>
+      </span>
+    )}
+  </div>
+  {kind === 'editor'
+    ? <CodeLines lines={fileAt(plan, language, { mistake: true })} language={language} mode="plan" highlight={plan} class={body} />
+    : <TraceLines plan={plan} language={language} class={body} />}
+</div>

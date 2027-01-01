@@ -1,0 +1,44 @@
+---
+// One recorded example on /products/mcp, drawn as the site's product windows
+// are: a file in the code window (FileWindow.astro), a run in the terminal
+// window (TerminalReplay.astro). Nothing moves and nothing is
+// hidden, so it needs no script. Every line reads left to right and carries
+// the tag of the language it is in.
+import WindowDots from '@/components/WindowDots.astro';
+import { SYNTAX_CLASSES } from '@/lib/products/highlight';
+import { TONE_CLASSES } from '@/lib/products/tones';
+import { PACK_LANGUAGES } from '@/lib/pricing';
+import type { ExampleLine, ExampleWindow } from '@/lib/products/mcp';
+
+interface Props {
+  shown: ExampleWindow;
+  lines: ExampleLine[];
+}
+
+const { shown, lines } = Astro.props;
+const file = shown.kind === 'file';
+const language = PACK_LANGUAGES.find((entry) => entry.code === shown.language);
+---
+
+<div
+  class:list={['overflow-hidden rounded-xl border border-win-edge shadow-[0_16px_40px_-24px_rgb(var(--win-shade)/0.35)]', file ? 'bg-win' : 'bg-win-deep']}
+  data-reason-example={shown.kind}
+>
+  <div class="win-bar">
+    <WindowDots />
+    <span class:list={['min-w-0 flex-1 truncate font-mono text-xs text-win-muted', !file && 'text-center']} data-example-name>{shown.name}</span>
+    {/* A terminal's name sits in the middle of its bar, so the bar ends with a space as wide as the dots. */}
+    {file ? (language && (
+      <span class="shrink-0 rounded bg-win-chip px-3 py-1 text-xs font-semibold text-win-ink" data-example-language>
+        <span lang={language.code} dir={language.dir}>{language.native}</span><span class="sr-only"> ({language.english})</span>
+      </span>
+    )) : (
+      <span class="w-12 shrink-0" aria-hidden="true"></span>
+    )}
+  </div>
+  <div class="cw-code win-code px-5 py-4 text-win-code">
+    {lines.map((line) => (
+      <div class:list={['min-h-[1lh] whitespace-pre-wrap break-words', line.command && 'win-cmd', line.tone && TONE_CLASSES[line.tone]]} lang={line.lang} dir={line.dir}>{line.command && <span class="select-none" aria-hidden="true">$ </span>}{line.command ? line.parts.map((part) => part.text).join('') : line.parts.map((part) => (part.role === 'plain' ? part.text : <span class={SYNTAX_CLASSES[part.role]}>{part.text}</span>))}</div>
+    ))}
+  </div>
+</div>

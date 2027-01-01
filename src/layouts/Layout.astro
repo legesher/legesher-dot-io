@@ -15,6 +15,25 @@ import { PUBLIC_POSTHOG_KEY } from 'astro:env/client';
 // PostHog's origin in the same case and src/lib/analytics-csp.test.ts checks
 // the two agree on every built page (CORE-1948). The key is a public project
 // token by design, so inlining it here is intended.
+//
+// The script before both Vercel components sets the beforeSend hooks they read
+// when they start (src/lib/privacy-signals.js), so Do Not Track and Global
+// Privacy Control stop their events too. It is a bundled <script>, not a file
+// loaded by address: Astro writes it into the page and hashes it into the
+// policy, so no failed request can leave the hooks unset while the components
+// still start (src/lib/privacy-signals.test.ts, built-analytics-once.test.ts).
+// Astro bundles it only while it carries no attribute but type="module" (any
+// other leaves the raw import in the page, unhashed, so the browser refuses
+// it), and inlines the bundle only while it imports nothing another script
+// shares and stays under Vite's assetsInlineLimit (4096 bytes by default);
+// otherwise it becomes a separate /_astro file. Either way the guard fails.
+//
+// public/scripts/theme.js is the first script in <head>, before the stylesheet
+// Astro appends: it reads the visitor's Light or Dark choice (kept in this
+// browser only) and sets data-theme on <html> before anything paints, so a
+// pinned theme never flashes the other one. It blocks on purpose and is tiny.
+// With scripts off, the device setting still applies through the
+// prefers-color-scheme block in globals.css (src/lib/theme.test.ts).
 
 interface Props {
   title: string;
@@ -46,6 +65,8 @@ const socialImageURL = new URL(image, site).toString();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <script src="/scripts/theme.js" is:inline></script>
     <link rel="icon" type="image/svg+xml" href="/Peggy-Headshot.svg" />
     <link rel="icon" type="image/png" href="/Peggy-Headshot@4x.png" />
     <meta name="generator" content={Astro.generator} />
@@ -78,6 +99,10 @@ const socialImageURL = new URL(image, site).toString();
   </head>
   <body class="min-h-screen bg-background antialiased relative">
     <slot />
+    <script>
+      import { setPrivacySignalHooks } from '@/lib/privacy-signals.js';
+      setPrivacySignalHooks(window);
+    </script>
     <SpeedInsights />
     <Analytics />
     {PUBLIC_POSTHOG_KEY && (
@@ -87,19 +112,9 @@ const socialImageURL = new URL(image, site).toString();
 </html>
 
 <style is:global>
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-  }
-
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
     margin: 0;
     min-height: 100vh;
     scroll-behavior: smooth;
