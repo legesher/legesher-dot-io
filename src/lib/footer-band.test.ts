@@ -26,7 +26,9 @@ const pages = existsSync(built) ? builtPages().sort() : [];
 const builtSuite = pages.length > 0 || process.env.CI ? describe : describe.skip;
 
 const html = (path: string) => stripHtmlComments(readFileSync(join(built, ...path.split('/'), 'index.html'), 'utf-8'));
-const words = (markup: string) => stripTags(markup).replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+/** The two entities the footer's words are written with, each read once and in one pass, so "&amp;#39;" stays "&#39;". */
+const ENTITIES: Record<string, string> = { '&amp;': '&', '&#39;': "'" };
+const words = (markup: string) => stripTags(markup).replace(/&(?:amp|#39);/g, (entity) => ENTITIES[entity]!).replace(/\s+/g, ' ').trim();
 /** Markup without the pieces a screen reader is told to skip: every span with aria-hidden="true" and what it holds. */
 const spoken = (markup: string) => markup.replace(/<span\b[^>]*\saria-hidden="true"[^>]*>[^<]*<\/span>/g, '');
 /** The shared footer of a page, tags included, or '' where the page has another footer. */
