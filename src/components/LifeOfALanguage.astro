@@ -19,8 +19,11 @@
 // next.
 //
 // No style attribute and no inline script, so the page sits inside the site's
-// Content Security Policy unchanged.
+// Content Security Policy unchanged. Every colour is a theme token, so the
+// page follows Light and Dark; the fourth step's code window is one of the
+// site's demo windows and lives in LifeOfALanguageWindow.astro.
 import ButtonLink from './ButtonLink.astro';
+import LifeOfALanguageWindow from './LifeOfALanguageWindow.astro';
 import { LINKS } from '@/lib/links';
 import registry from '@/lib/language-registry.json';
 import packSampleData from '@/lib/pack-samples.json';
@@ -36,9 +39,13 @@ interface Props {
 
 const { copy, defaultCode = 'ar' } = Astro.props;
 
-const PACKS_REPO = 'https://github.com/legesher/language-packs';
-const REQUEST_URL = 'https://github.com/legesher/legesher/issues/new?template=add_language.yml';
+// Where reviews happen. A language with no pack yet is asked for in the
+// account's profile (LINKS.appLanguages), not on GitHub.
+const PACKS_REPO = 'https://github.com/legesher/in-your-language';
+const REQUEST_URL = LINKS.appLanguages;
 const GUIDE_URL = `${PACKS_REPO}/blob/main/REVIEWING.md`;
+// The guide's section that holds what reviewed and official take.
+const CRITERIA_URL = `${GUIDE_URL}#9-how-packs-become-official`;
 const REFERENCE_BASE = `${PACKS_REPO}/blob/main/reference/`;
 const CORPUS_URL = 'https://huggingface.co/datasets/legesher/language-corpus';
 
@@ -72,15 +79,18 @@ const fill = (text: string) => fillLanguage(text, followed);
 
 const total = copy.stages.length;
 const wordRows: (keyof Words)[] = ['if', 'else', 'for', 'in', 'print', 'range', 'true', 'false'];
+// A status tag's colours: the brand's pale yellow, cyan and coral in Light,
+// and their deep steps in Dark.
 const tierPill: Record<Tier, string> = {
-  experimental: 'bg-brand-light-yellow text-neutral-900',
-  reviewed: 'bg-brand-background-cyan text-neutral-900',
-  official: 'bg-brand-background-coral text-neutral-900',
+  experimental: 'bg-wash-yellow text-ink-emphasis',
+  reviewed: 'bg-wash-cyan text-ink-emphasis',
+  official: 'bg-wash-coral text-ink-emphasis',
 };
+const tagClass = 'lol-label rounded-lg px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest';
 const linkClass =
-  'text-brand-coral hover:text-brand-cyan underline underline-offset-4 font-semibold transition-colors duration-300';
-const panelClass = 'rounded-xl border border-gray-200 bg-white p-6 md:p-8 shadow-sm';
-const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500';
+  'text-tone-coral-deep hover:text-ink-strong underline underline-offset-4 font-semibold transition-colors duration-300';
+const panelClass = 'rounded-xl border border-hairline bg-surface p-6 md:p-8 shadow-sm';
+const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking-widest text-ink-muted';
 ---
 
 <div
@@ -98,15 +108,15 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   data-tier-official={copy.tiers.official.name}
 >
   <!-- Hero and the language picker -->
-  <section class="overflow-x-clip pt-32 pb-12 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgba(108,197,224,0.28),rgba(108,197,224,0)_70%)]">
+  <section class="overflow-x-clip pt-32 pb-12 bg-[radial-gradient(ellipse_60%_70%_at_100%_40%,rgb(var(--brand-cyan)/0.28),rgb(var(--brand-cyan)/0)_70%)]">
     <div class="container mx-auto px-4">
       <div class="grid lg:grid-cols-5 gap-10 items-end">
         <div class="lg:col-span-3 space-y-6">
-          <p class="lol-label text-sm font-semibold uppercase tracking-widest text-brand-coral">{copy.hero.eyebrow}</p>
+          <p class="lol-label text-sm font-semibold uppercase tracking-widest text-tone-coral-deep">{copy.hero.eyebrow}</p>
           <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
             {copy.hero.titleStart} <span class="text-gradient">{copy.hero.titleAccent}</span>
           </h1>
-          <p class="text-lg md:text-xl text-neutral-600 max-w-2xl">{copy.hero.intro}</p>
+          <p class="text-lg md:text-xl text-ink-subtle max-w-2xl">{copy.hero.intro}</p>
         </div>
         <div class="lg:col-span-2">
           <div class={panelClass}>
@@ -114,24 +124,24 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
                  default language, and a label for a dead control would mislead. -->
             <div data-lol-picker-wrap hidden>
             <label for="lol-picker" class="block text-lg font-semibold">{copy.picker.label}</label>
-            <select
-              id="lol-picker"
-              data-lol-picker
-              class="mt-3 w-full rounded-md border border-gray-300 bg-white px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-cyan"
-            >
-              {languages.map((l) => (
-                <option value={l.code} selected={l.code === followed.code} lang={l.tag}>
-                  {l.native} · {l.english}
-                </option>
-              ))}
-            </select>
+            <!-- The site's select (globals.css) with its chevron. -->
+            <span class="relative mt-3 flex items-center">
+              <select id="lol-picker" data-lol-picker class="select min-h-11 w-full text-base">
+                {languages.map((l) => (
+                  <option value={l.code} selected={l.code === followed.code} lang={l.tag}>
+                    {l.native} · {l.english}
+                  </option>
+                ))}
+              </select>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="select-chevron absolute end-2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </span>
             </div>
-            <p class="mt-3 text-neutral-600" aria-live="polite">
+            <p class="mt-3 text-ink-subtle" aria-live="polite" aria-atomic="true">
               <span data-lol-hint="default" set:html={fill(copy.picker.showingDefault)} />
               <span data-lol-hint="browser" hidden set:html={fill(copy.picker.showingBrowser)} />
               <span data-lol-hint="picked" hidden set:html={fill(copy.picker.showingPicked)} />
             </p>
-            <p class="mt-4 border-t border-gray-200 pt-4 text-sm text-neutral-600">
+            <p class="mt-4 border-t border-hairline pt-4 text-sm text-ink-subtle">
               {copy.picker.missing}
               <a href="#asked-for" class={linkClass}>{copy.picker.missingCta}</a>
             </p>
@@ -149,11 +159,12 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
           {copy.stages.map((s, i) => (
             <li class="lol-rail-item relative" data-stage={i + 1} data-state={stateOf(i + 1)}>
               <a href={`#${s.id}`} data-lol-jump class="group flex min-h-[3.25rem] items-center gap-4 lg:block lg:min-h-0">
-                <span class="lol-dot relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 font-mono text-sm font-bold">{i + 1}</span>
+                <span class="lol-dot relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 font-mono text-sm font-bold">{i + 1}</span>
                 <span class="block">
-                  <span class="lg:mt-3 block font-semibold leading-tight group-hover:text-brand-coral">{s.title}</span>
-                  <span class="lol-rail-here mt-1 lg:mt-2 text-sm font-semibold text-neutral-900" set:html={fill(copy.rail.here)} />
-                  <span class="lol-rail-next mt-1 lg:mt-2 text-sm font-semibold text-neutral-600">{copy.rail.next}</span>
+                  <span class="lg:mt-3 block font-semibold leading-tight group-hover:text-tone-coral-deep">{s.title}</span>
+                  <span class="lol-rail-here mt-1 lg:mt-2 text-sm font-semibold text-ink-emphasis" set:html={fill(copy.rail.here)} />
+                  <span class="lol-rail-next mt-1 lg:mt-2 text-sm font-semibold text-ink-subtle">{copy.rail.next}</span>
+                  <span class="lol-rail-done sr-only">{copy.rail.done}</span>
                 </span>
               </a>
             </li>
@@ -161,11 +172,11 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
         </ol>
       </nav>
 
-      <dl class="mt-8 lg:mt-12 grid md:grid-cols-3 gap-4 md:gap-6 border-t border-gray-200 pt-6 lg:pt-8">
+      <dl class="mt-8 lg:mt-12 grid md:grid-cols-3 gap-4 md:gap-6 border-t border-hairline pt-6 lg:pt-8">
         {(Object.keys(copy.tiers) as Tier[]).map((t) => (
           <div>
-            <dt><span class={`lol-label inline-block rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest ${tierPill[t]}`}>{copy.tiers[t].name}</span></dt>
-            <dd class="mt-2 text-sm lg:text-base text-neutral-600">{copy.tiers[t].meaning}</dd>
+            <dt><span class={`${tagClass} inline-block ${tierPill[t]}`}>{copy.tiers[t].name}</span></dt>
+            <dd class="mt-2 text-sm lg:text-base text-ink-subtle">{copy.tiers[t].meaning}</dd>
           </div>
         ))}
       </dl>
@@ -173,34 +184,34 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   </section>
 
   <!-- One section per step -->
-  <section class="bg-brand-light-gray">
+  <section class="bg-surface-sunk">
     <div class="container mx-auto px-4">
       <ol>
         {copy.stages.map((s, i) => (
           <li
             id={s.id}
-            class="lol-stage scroll-mt-24 grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 py-10 lg:py-16 border-b border-gray-200 last:border-b-0"
+            class="lol-stage scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 py-10 lg:py-16 border-b border-hairline last:border-b-0"
             data-stage={i + 1}
             data-state={stateOf(i + 1)}
           >
             <div class="lg:col-start-1 lg:row-start-1">
               <div class="flex flex-wrap items-center gap-3">
-                <span class="lol-dot flex h-10 w-10 items-center justify-center rounded-full border-2 font-mono text-sm font-bold">{i + 1}</span>
-                <p class="lol-label font-mono text-sm font-semibold uppercase tracking-widest text-neutral-500">{copy.labels.step(i + 1, total)}</p>
+                <span class="lol-dot flex h-10 w-10 items-center justify-center rounded-lg border-2 font-mono text-sm font-bold">{i + 1}</span>
+                <p class="lol-label font-mono text-sm font-semibold uppercase tracking-widest text-ink-muted">{copy.labels.step(i + 1, total)}</p>
                 {s.tier && (
-                  <span class={`lol-label rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest ${tierPill[s.tier]}`}>{copy.tiers[s.tier].name}</span>
+                  <span class={`${tagClass} ${tierPill[s.tier]}`}>{copy.tiers[s.tier].name}</span>
                 )}
               </div>
               <h2 class="mt-4 text-3xl md:text-4xl font-bold leading-tight">{s.title}</h2>
               <p class="lol-chip mt-3 text-sm font-semibold">
-                <span class="lol-chip-done rounded-full bg-brand-background-cyan px-3 py-1 text-neutral-900" set:html={fill(copy.chip.done)} />
-                <span class="lol-chip-here rounded-full bg-brand-coral px-3 py-1 text-white" set:html={fill(copy.chip.here)} />
-                <span class="lol-chip-next rounded-full border border-brand-coral px-3 py-1 text-neutral-900" set:html={fill(copy.chip.next)} />
+                <span class="lol-chip-done rounded-lg bg-wash-cyan px-3 py-1 text-ink-emphasis" set:html={fill(copy.chip.done)} />
+                <span class="lol-chip-here rounded-lg bg-brand-coral px-3 py-1 text-on-brand" set:html={fill(copy.chip.here)} />
+                <span class="lol-chip-next rounded-lg border border-brand-coral px-3 py-1 text-ink-emphasis" set:html={fill(copy.chip.next)} />
               </p>
               <p class="mt-5 text-lg lg:text-xl">{s.lead}</p>
               <button
                 type="button"
-                class="lol-toggle mt-5 min-h-11 items-center gap-2 rounded-md border border-gray-300 bg-white px-4 font-semibold hover:border-brand-coral"
+                class="lol-toggle btn btn-secondary mt-5"
                 data-lol-toggle
                 aria-expanded="true"
                 aria-controls={`${s.id}-details`}
@@ -208,6 +219,8 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
               >
                 <span data-when="closed">{copy.labels.showStep}</span>
                 <span data-when="open">{copy.labels.hideStep}</span>
+                {/* Eight buttons share two labels, so a screen reader also hears which step each one opens. */}
+                <span class="sr-only">{copy.labels.step(i + 1, total)}, {s.title}</span>
               </button>
             </div>
 
@@ -215,15 +228,15 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
               <dl class="mt-8 space-y-6 lg:col-start-1 lg:row-start-2">
                 <div>
                   <dt class={panelTitle}>{copy.labels.what}</dt>
-                  <dd class="mt-2 text-base lg:text-lg text-neutral-700" set:html={fill(s.what)} />
+                  <dd class="mt-2 text-base lg:text-lg text-ink-soft" set:html={fill(s.what)} />
                 </div>
                 <div>
                   <dt class={panelTitle}>{copy.labels.who}</dt>
-                  <dd class="mt-2 text-base lg:text-lg text-neutral-700" set:html={fill(s.who)} />
+                  <dd class="mt-2 text-base lg:text-lg text-ink-soft" set:html={fill(s.who)} />
                 </div>
                 <div>
                   <dt class={panelTitle}>{copy.labels.you}</dt>
-                  <dd class="mt-2 text-base lg:text-lg text-neutral-700" set:html={fill(s.you)} />
+                  <dd class="mt-2 text-base lg:text-lg text-ink-soft" set:html={fill(s.you)} />
                 </div>
               </dl>
 
@@ -231,18 +244,18 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
               {s.id === 'asked-for' && (
                 <div class={panelClass}>
                   <p class={panelTitle}>{copy.panels.askedFor.title}</p>
-                  <dl class="mt-4 divide-y divide-gray-200">
+                  <dl class="mt-4 divide-y divide-hairline">
                     {copy.panels.askedFor.rows.map(([k, v]) => (
                       <div class="grid gap-1 sm:grid-cols-2 sm:gap-4 py-3">
                         <dt class="font-semibold">{k}</dt>
-                        <dd class="text-neutral-600">{v}</dd>
+                        <dd class="text-ink-subtle">{v}</dd>
                       </div>
                     ))}
                   </dl>
-                  <ButtonLink href={REQUEST_URL} target="_blank" rel="noopener noreferrer" variant="default" size="lg" class="primary-button mt-6 max-lg:h-11">
+                  <ButtonLink href={REQUEST_URL} variant="default" size="lg" class="mt-6">
                     {copy.panels.askedFor.cta}
                   </ButtonLink>
-                  <p class="mt-3 text-sm text-neutral-600">{copy.panels.askedFor.note}</p>
+                  <p class="mt-3 text-sm text-ink-subtle">{copy.panels.askedFor.note}</p>
                 </div>
               )}
 
@@ -250,22 +263,22 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
                 <div class={panelClass}>
                   <p class={panelTitle}>{copy.panels.groundwork.title}</p>
                   <p class="mt-4 text-4xl font-bold"><bdi data-l="native" lang={followed.tag}>{followed.native}</bdi></p>
-                  <dl class="mt-4 divide-y divide-gray-200">
+                  <dl class="mt-4 divide-y divide-hairline">
                     <div class="grid grid-cols-2 gap-4 py-3">
                       <dt class="font-semibold">{copy.panels.groundwork.english}</dt>
-                      <dd class="text-neutral-600" data-l="english" lang="en" dir="ltr">{followed.english}</dd>
+                      <dd class="text-ink-subtle" data-l="english" lang="en" dir="ltr">{followed.english}</dd>
                     </div>
                     <div class="grid grid-cols-2 gap-4 py-3">
                       <dt class="font-semibold">{copy.panels.groundwork.tag}</dt>
-                      <dd class="font-mono text-neutral-600" data-l="tag" dir="ltr">{followed.tag}</dd>
+                      <dd class="font-mono text-ink-subtle" data-l="tag" dir="ltr">{followed.tag}</dd>
                     </div>
                     <div class="grid grid-cols-2 gap-4 py-3">
                       <dt class="font-semibold">{copy.panels.groundwork.direction}</dt>
-                      <dd class="text-neutral-600" data-l="direction">{followed.rtl ? copy.labels.rtl : copy.labels.ltr}</dd>
+                      <dd class="text-ink-subtle" data-l="direction">{followed.rtl ? copy.labels.rtl : copy.labels.ltr}</dd>
                     </div>
                     <div class="grid grid-cols-2 gap-4 py-3">
                       <dt class="font-semibold">{copy.panels.groundwork.letterCase}</dt>
-                      <dd class="text-neutral-600" data-l="case">{followed.case ? copy.labels.caseYes : copy.labels.caseNo}</dd>
+                      <dd class="text-ink-subtle" data-l="case">{followed.case ? copy.labels.caseYes : copy.labels.caseNo}</dd>
                     </div>
                   </dl>
                 </div>
@@ -273,23 +286,23 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
 
               {s.id === 'first-draft' && (
                 <div class={panelClass}>
-                  <div class="grid grid-cols-2 gap-4 border-b border-gray-200 pb-3">
+                  <div class="grid grid-cols-2 gap-4 border-b border-hairline pb-3">
                     <p class={panelTitle}>{copy.panels.firstDraft.from}</p>
-                    <p class="text-sm font-semibold text-neutral-700"><bdi data-l="native" lang={followed.tag}>{followed.native}</bdi></p>
+                    <p class="text-sm font-semibold text-ink-soft"><bdi data-l="native" lang={followed.tag}>{followed.native}</bdi></p>
                   </div>
-                  <dl class="divide-y divide-gray-200">
+                  <dl class="divide-y divide-hairline">
                     {wordRows.map((k) => (
                       <div class="grid grid-cols-2 gap-4 py-2">
-                        <dt class="font-mono text-neutral-600" lang="en" dir="ltr">{pythonWords[k]}</dt>
+                        <dt class="font-mono text-ink-subtle" lang="en" dir="ltr">{pythonWords[k]}</dt>
                         <dd class="text-lg font-semibold" data-w={k} data-l-lang lang={followed.tag}>{followed.words[k]}</dd>
                       </div>
                     ))}
                   </dl>
-                  <p class="mt-3 text-sm text-neutral-600" set:html={fill(copy.panels.firstDraft.caption)} />
+                  <p class="mt-3 text-sm text-ink-subtle" set:html={fill(copy.panels.firstDraft.caption)} />
                   <p class={`${panelTitle} mt-6`}>{copy.panels.firstDraft.checksTitle}</p>
-                  <ul class="mt-3 space-y-2 text-neutral-700">
+                  <ul class="mt-3 space-y-2 text-ink-soft">
                     {copy.panels.firstDraft.checks.map((c) => (
-                      <li class="flex gap-3"><span class="font-bold text-brand-cyan" aria-hidden="true">✓</span><span>{c}</span></li>
+                      <li class="flex gap-3"><span class="font-bold text-tone-cyan" aria-hidden="true">✓</span><span>{c}</span></li>
                     ))}
                   </ul>
                 </div>
@@ -297,21 +310,14 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
 
               {s.id === 'experimental' && (
                 <div class="space-y-4">
-                  <figure class="m-0 rounded-xl overflow-hidden border border-gray-800 bg-[#1e1e1e] shadow-xl">
-                    <div class="flex items-center gap-3 px-4 py-3 bg-[#252526]" dir="ltr">
-                      <span class="font-semibold text-white"><bdi data-l="native" lang={followed.tag}>{followed.native}</bdi></span>
-                      <span class="text-sm text-gray-400" data-l="english" lang="en">{followed.english}</span>
-                      <span class={`lol-label ml-auto rounded-full px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest ${tierPill[followed.status as Tier]}`} data-l="status">{copy.tiers[followed.status as Tier].name}</span>
-                    </div>
-                    <pre class="m-0 px-6 py-5 overflow-x-auto font-mono text-sm md:text-base leading-7 text-gray-200" data-l-code lang={followed.tag} dir={followed.rtl ? 'rtl' : 'ltr'}><code><span class="text-brand-coral font-bold" data-w="for">{followed.words.for}</span> n <span class="text-brand-coral font-bold" data-w="in">{followed.words.in}</span> <span class="text-brand-light-cyan" data-w="range">{followed.words.range}</span>(1, 4):
-    <span class="text-brand-coral font-bold" data-w="if">{followed.words.if}</span> n % 2 == 0:
-        <span class="text-brand-light-cyan" data-w="print">{followed.words.print}</span>(n, <span class="text-brand-light-coral" data-w="true">{followed.words.true}</span>)
-    <span class="text-brand-coral font-bold" data-w="else">{followed.words.else}</span>:
-        <span class="text-brand-light-cyan" data-w="print">{followed.words.print}</span>(n, <span class="text-brand-light-coral" data-w="false">{followed.words.false}</span>)</code></pre>
-                    <figcaption class="px-6 pb-5 text-sm text-gray-400" set:html={fill(copy.panels.experimental.caption)} />
-                  </figure>
+                  <LifeOfALanguageWindow
+                    language={followed}
+                    words={followed.words}
+                    status={{ name: copy.tiers[followed.status as Tier].name, class: tierPill[followed.status as Tier] }}
+                    caption={fill(copy.panels.experimental.caption)}
+                  />
                   <p class="text-lg font-semibold">{copy.panels.experimental.packs(packCount)}</p>
-                  <ButtonLink href={LINKS.docs} variant="default" size="lg" class="secondary-button max-lg:h-11">
+                  <ButtonLink href={LINKS.docs} variant="secondary" size="lg">
                     {copy.panels.experimental.cta}
                   </ButtonLink>
                 </div>
@@ -323,42 +329,46 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
                   <ol class="mt-4 space-y-4">
                     {copy.panels.inReview.steps.map((step, n) => (
                       <li class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-background-cyan font-mono text-sm font-bold" aria-hidden="true">{n + 1}</span>
-                        <span class="text-base lg:text-lg text-neutral-700">{step}</span>
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-wash-cyan font-mono text-sm font-bold text-ink-emphasis" aria-hidden="true">{n + 1}</span>
+                        <span class="text-base lg:text-lg text-ink-soft">{step}</span>
                       </li>
                     ))}
                   </ol>
                   <div class="mt-6 flex flex-col sm:flex-row flex-wrap items-start gap-4">
-                    <ButtonLink href={GUIDE_URL} target="_blank" rel="noopener noreferrer" variant="default" size="lg" class="primary-button max-lg:h-11">
+                    <ButtonLink href={GUIDE_URL} target="_blank" rel="noopener noreferrer" variant="default" size="lg">
                       {copy.panels.inReview.guideCta}
                     </ButtonLink>
                     <a href={`${REFERENCE_BASE}${followed.tag}.md`} data-l-href="reference" target="_blank" rel="noopener noreferrer" class={`${linkClass} py-2 max-lg:py-3`} set:html={fill(copy.panels.inReview.fileCta)} />
                   </div>
-                  <p class="mt-6 border-t border-gray-200 pt-4 text-neutral-600">{copy.panels.inReview.note}</p>
+                  <p class="mt-6 border-t border-hairline pt-4 text-ink-subtle">{copy.panels.inReview.note}</p>
                 </div>
               )}
 
               {s.id === 'reviewed' && (
                 <div class={panelClass}>
                   <p class={panelTitle}>{copy.panels.reviewed.title}</p>
-                  <ul class="mt-4 divide-y divide-gray-200">
+                  <ul class="mt-4 divide-y divide-hairline">
                     {copy.panels.reviewed.rules.map(([n, text]) => (
                       <li class="grid grid-cols-[5rem_1fr] items-baseline gap-4 py-3">
-                        <span class="font-mono text-2xl font-bold text-brand-coral">{n}</span>
-                        <span class="text-base lg:text-lg text-neutral-700">{text}</span>
+                        <span class="font-mono text-2xl font-bold text-tone-coral-deep">{n}</span>
+                        <span class="text-base lg:text-lg text-ink-soft">{text}</span>
                       </li>
                     ))}
                   </ul>
+                  <p class="mt-4 border-t border-hairline pt-4 text-sm text-ink-subtle">
+                    {copy.panels.reviewed.firstVersion}
+                    <a href={CRITERIA_URL} target="_blank" rel="noopener noreferrer" class={linkClass}>{copy.panels.reviewed.firstVersionCta}</a>
+                  </p>
                   <p class="mt-4 text-lg font-semibold">
                     {tierCount('reviewed') === 0 ? copy.panels.reviewed.none : copy.panels.reviewed.some(tierCount('reviewed'))}
                   </p>
-                  <p class="mt-3 text-neutral-600">{copy.panels.reviewed.founding}</p>
-                  <p class="mt-3 text-neutral-600">
+                  <p class="mt-3 text-ink-subtle">{copy.panels.reviewed.founding}</p>
+                  <p class="mt-3 text-ink-subtle">
                     {copy.panels.reviewed.openData}
                     <a href={CORPUS_URL} target="_blank" rel="noopener noreferrer" class={linkClass}>{copy.panels.reviewed.openDataCta}</a>
                   </p>
-                  <p class="mt-4 border-t border-gray-200 pt-4 text-sm text-neutral-600">
-                    <span class="lol-label me-2 rounded-full border border-neutral-400 px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-widest">{copy.labels.planned}</span>
+                  <p class="mt-4 border-t border-hairline pt-4 text-sm text-ink-subtle">
+                    <span class="lol-label me-2 rounded border border-hairline-strong px-2 py-0.5 font-mono text-xs font-semibold uppercase tracking-widest">{copy.labels.planned}</span>
                     {copy.panels.reviewed.planned}
                   </p>
                 </div>
@@ -367,15 +377,19 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
               {s.id === 'official' && (
                 <div class={panelClass}>
                   <p class={panelTitle}>{copy.panels.official.title}</p>
-                  <ul class="mt-4 divide-y divide-gray-200">
+                  <ul class="mt-4 divide-y divide-hairline">
                     {copy.panels.official.rules.map(([n, text]) => (
                       <li class="grid grid-cols-[5rem_1fr] items-baseline gap-4 py-3">
-                        <span class="font-mono text-2xl font-bold text-brand-coral">{n}</span>
-                        <span class="text-base lg:text-lg text-neutral-700">{text}</span>
+                        <span class="font-mono text-2xl font-bold text-tone-coral-deep">{n}</span>
+                        <span class="text-base lg:text-lg text-ink-soft">{text}</span>
                       </li>
                     ))}
                   </ul>
-                  <p class="mt-4 text-neutral-700">{copy.panels.official.session}</p>
+                  <p class="mt-4 border-t border-hairline pt-4 text-sm text-ink-subtle">
+                    {copy.panels.official.firstVersion}
+                    <a href={CRITERIA_URL} target="_blank" rel="noopener noreferrer" class={linkClass}>{copy.panels.official.firstVersionCta}</a>
+                  </p>
+                  <p class="mt-4 text-ink-soft">{copy.panels.official.session}</p>
                   <p class="mt-4 text-lg font-semibold">
                     {tierCount('official') === 0 ? copy.panels.official.none : copy.panels.official.some(tierCount('official'))}
                   </p>
@@ -384,16 +398,16 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
 
               {s.id === 'kept-current' && (
                 <div class={panelClass}>
-                  <ul class="divide-y divide-gray-200">
+                  <ul class="divide-y divide-hairline">
                     {copy.panels.keptCurrent.rows.map(([when, then]) => (
                       <li class="grid sm:grid-cols-[1fr_auto_1fr] items-baseline gap-2 sm:gap-4 py-4">
                         <span class="font-semibold">{when}</span>
-                        <span class="lol-arrow hidden sm:inline font-mono text-brand-coral" aria-hidden="true">→</span>
-                        <span class="text-neutral-700">{then}</span>
+                        <span class="lol-arrow hidden sm:inline-block font-mono text-tone-coral-deep" aria-hidden="true">→</span>
+                        <span class="text-ink-soft">{then}</span>
                       </li>
                     ))}
                   </ul>
-                  <p class="mt-4 border-t border-gray-200 pt-4 text-neutral-600">{copy.panels.keptCurrent.reportNote}</p>
+                  <p class="mt-4 border-t border-hairline pt-4 text-ink-subtle">{copy.panels.keptCurrent.reportNote}</p>
                 </div>
               )}
             </div>
@@ -405,18 +419,18 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   </section>
 
   <!-- Where to start -->
-  <section class="py-24 bg-[#272727] text-white border-t-4 border-brand-coral">
+  <section class="on-band py-24 bg-band-panel text-band-ink border-t-4 border-brand-coral">
     <div class="container mx-auto px-4">
-      <h2 class="text-3xl md:text-5xl font-bold text-white">{copy.start.heading}</h2>
+      <h2 class="text-3xl md:text-5xl font-bold text-band-ink">{copy.start.heading}</h2>
       <ul class="mt-10 grid md:grid-cols-3 gap-8">
         {copy.start.cards.map((c, i) => (
           <li class="border-t-4 border-brand-light-cyan pt-6">
             <p class="text-xl font-semibold">{c.title}</p>
-            <p class="mt-2 text-[#d9dde0]">{c.text}</p>
+            <p class="mt-2 text-band-ink-soft">{c.text}</p>
             <a
               href={[REQUEST_URL, GUIDE_URL, LINKS.docs][i]}
-              target={i < 2 ? '_blank' : undefined}
-              rel={i < 2 ? 'noopener noreferrer' : undefined}
+              target={i === 1 ? '_blank' : undefined}
+              rel={i === 1 ? 'noopener noreferrer' : undefined}
               class="mt-4 inline-block max-lg:py-2.5 font-semibold text-brand-light-coral underline underline-offset-4 hover:text-brand-light-cyan"
             >{c.cta} <span class="lol-arrow" aria-hidden="true">→</span></a>
           </li>
@@ -430,24 +444,24 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   /* Step markers. The state of a step for the followed language sits in
      data-state on the rail item and on the step's section. */
   .lol-dot {
-    border-color: #d1d5db;
-    background: #fff;
-    color: #6b7280;
+    border-color: rgb(var(--hairline-strong));
+    background: rgb(var(--surface));
+    color: rgb(var(--ink-muted));
   }
   [data-state='done'] .lol-dot {
-    border-color: #6cc5e0;
-    background: #6cc5e0;
-    color: #10303b;
+    border-color: rgb(var(--brand-cyan));
+    background: rgb(var(--brand-cyan));
+    color: rgb(var(--on-brand));
   }
   [data-state='here'] .lol-dot {
-    border-color: #ec6756;
-    background: #ec6756;
-    color: #fff;
-    box-shadow: 0 0 0 4px rgba(236, 103, 86, 0.25);
+    border-color: rgb(var(--brand-coral));
+    background: rgb(var(--brand-coral));
+    color: rgb(var(--on-brand));
+    box-shadow: 0 0 0 4px rgb(var(--brand-coral) / 0.25);
   }
   [data-state='next'] .lol-dot {
-    border-color: #ec6756;
-    color: #b23b2c;
+    border-color: rgb(var(--brand-coral));
+    color: rgb(var(--tone-coral-deep));
   }
 
   .lol-rail-here,
@@ -458,6 +472,10 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   [data-state='here'] .lol-rail-here,
   [data-state='next'] .lol-rail-next {
     display: block;
+  }
+  /* A finished step is a filled marker to the eye and a word to a screen reader. */
+  .lol-rail-item:not([data-state='done']) .lol-rail-done {
+    display: none;
   }
   [data-state='done'] .lol-chip-done,
   [data-state='here'] .lol-chip-here,
@@ -479,16 +497,16 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
       inset-inline-start: 40px;
       inset-inline-end: -0.75rem;
       height: 2px;
-      background: #d1d5db;
+      background: rgb(var(--hairline-strong));
     }
     .lol-rail-item[data-state='done']:not(:last-child)::after {
-      background: #6cc5e0;
+      background: rgb(var(--brand-cyan));
     }
   }
 
   /* Wide letter-spacing and the monospace label font break scripts whose
      letters join, so a right-to-left page sets its labels in the text font. */
-  :global([dir='rtl']) .lol-label {
+  :global([dir='rtl'] .lol-label) {
     letter-spacing: 0;
     font-family: inherit;
   }
@@ -514,6 +532,16 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
     display: none;
   }
 
+  /* The site scrolls smoothly, and a link from the overview to a step can
+     cross the whole page. For a visitor who asked for less motion the page
+     jumps there at once. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:has([data-lol])),
+    :global(html:has([data-lol]) body) {
+      scroll-behavior: auto;
+    }
+  }
+
   /* Below lg the overview is a vertical timeline: each item draws the line
      into its dot and out of it, so the segments meet. */
   @media (max-width: 1023.98px) {
@@ -523,7 +551,7 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
       position: absolute;
       inset-inline-start: 19px;
       width: 2px;
-      background: #d1d5db;
+      background: rgb(var(--hairline-strong));
     }
     .lol-rail-item::before {
       top: 0;
@@ -540,13 +568,12 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
     .lol-rail-item[data-state='done']::before,
     .lol-rail-item[data-state='done']::after,
     .lol-rail-item[data-state='here']::before {
-      background: #6cc5e0;
+      background: rgb(var(--brand-cyan));
     }
   }
 
   /* Arrows point the way the page reads. */
   :global([dir='rtl']) .lol-arrow {
-    display: inline-block;
     transform: scaleX(-1);
   }
 </style>
@@ -558,7 +585,7 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
   import registry from '@/lib/language-registry.json';
   import packSampleData from '@/lib/pack-samples.json';
   import { languageFor } from '@/lib/life-of-a-language/match';
-  import { stepState } from '@/lib/life-of-a-language/path';
+  import { idFromHash, stepState } from '@/lib/life-of-a-language/path';
 
   type Source = 'default' | 'browser' | 'picked';
 
@@ -611,9 +638,9 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
       if (step?.classList.contains('lol-stage')) setOpen(step, true);
     };
     root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-      a.addEventListener('click', () => openStep(decodeURIComponent(a.hash.slice(1))));
+      a.addEventListener('click', () => openStep(idFromHash(a.hash)));
     });
-    window.addEventListener('hashchange', () => openStep(decodeURIComponent(location.hash.slice(1))));
+    window.addEventListener('hashchange', () => openStep(idFromHash(location.hash)));
 
     const follow = (code: string, source: Source) => {
       const l = entries.get(code);
@@ -680,7 +707,7 @@ const panelTitle = 'lol-label font-mono text-xs font-semibold uppercase tracking
 
     // Folding moved the content after the browser scrolled to the address's
     // step, so open that step and bring it back into view.
-    const arrived = decodeURIComponent(location.hash.slice(1));
+    const arrived = idFromHash(location.hash);
     const target = arrived ? document.getElementById(arrived) : null;
     if (target?.classList.contains('lol-stage')) {
       openStep(arrived);

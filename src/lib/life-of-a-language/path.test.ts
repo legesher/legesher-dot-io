@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import registry from '../language-registry.json';
 import { en } from './copy';
-import { stepOfStatus, stepsOfStatuses, stepState } from './path';
+import { idFromHash, stepOfStatus, stepsOfStatuses, stepState } from './path';
 
 // Where a language stands on the path comes from the copy: a pack status sits
 // at the one step whose tier it is. Parametrized from the registry, so a status
@@ -53,5 +53,26 @@ describe('stepState', () => {
 
   it('has no next step after the last', () => {
     expect([7, 8].map((n) => stepState(n, 8))).toEqual(['done', 'here']);
+  });
+});
+
+describe('idFromHash', () => {
+  it.each(en.stages.map((s) => s.id))('reads #%s as the step it names', (id) => {
+    expect(idFromHash(`#${id}`)).toBe(id);
+  });
+
+  it('decodes an escaped fragment', () => {
+    expect(idFromHash('#%E0%A4%B9%E0%A4%BF')).toBe('हि');
+  });
+
+  // decodeURIComponent throws on these. The page script runs at the top of its
+  // module, so a throw there would leave the picker on the page and dead.
+  it.each(['#100%', '#%', '#%E0%A4', '#reviewed%zz'])('reads the malformed %s as no step, and does not throw', (hash) => {
+    expect(idFromHash(hash)).toBe('');
+  });
+
+  it('reads an empty fragment as no step', () => {
+    expect(idFromHash('')).toBe('');
+    expect(idFromHash('#')).toBe('');
   });
 });

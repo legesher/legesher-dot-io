@@ -1,0 +1,40 @@
+---
+// The code window of the life of a language page's fourth step: one short
+// Python program written with the followed language's pack, under a bar that
+// names the language and its pack status.
+//
+// It is one of the site's demo windows: its colours are the --win-* and
+// --syntax-* tokens, which follow the theme, and its sizes come from .win-bar
+// and .win-code (src/styles/demo-windows.test.ts). The page's script swaps
+// the marked slots (data-l, data-w, data-l-code) when the visitor follows
+// another language, so this file holds no script of its own.
+//
+// On a narrow phone a long language name wraps the bar and a long line
+// scrolls inside the program, which is why the program can take the focus.
+interface Props {
+  /** The followed language as the page is built. */
+  language: { tag: string; native: string; english: string; rtl: boolean };
+  /** The eight words the program shows, from the language's pack sample. */
+  words: Record<'for' | 'in' | 'range' | 'if' | 'print' | 'true' | 'else' | 'false', string>;
+  /** The status tag: its words and the classes that colour it. */
+  status: { name: string; class: string };
+  /** The line under the program, already filled with the language's name. */
+  caption: string;
+}
+
+const { language, words, status, caption } = Astro.props;
+---
+
+<figure class="m-0 overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl">
+  <div class="win-bar flex-wrap gap-y-1" dir="ltr">
+    <span class="text-sm font-semibold text-win-ink"><bdi data-l="native" lang={language.tag}>{language.native}</bdi></span>
+    <span class="text-xs text-win-muted" data-l="english" lang="en">{language.english}</span>
+    <span class={`lol-label ml-auto rounded px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest ${status.class}`} data-l="status">{status.name}</span>
+  </div>
+  <pre class="win-code m-0 overflow-x-auto px-5 py-4 font-mono text-win-code" data-l-code lang={language.tag} dir={language.rtl ? 'rtl' : 'ltr'} tabindex="0" role="group" aria-labelledby="lol-window-caption"><code><span class="text-syntax-keyword" data-w="for">{words.for}</span> n <span class="text-syntax-keyword" data-w="in">{words.in}</span> <span class="text-syntax-fn" data-w="range">{words.range}</span>(<span class="text-syntax-brace">1</span>, <span class="text-syntax-brace">4</span>):
+    <span class="text-syntax-keyword" data-w="if">{words.if}</span> n <span class="text-syntax-op">%</span> <span class="text-syntax-brace">2</span> <span class="text-syntax-op">==</span> <span class="text-syntax-brace">0</span>:
+        <span class="text-syntax-fn" data-w="print">{words.print}</span>(n, <span class="text-syntax-keyword" data-w="true">{words.true}</span>)
+    <span class="text-syntax-keyword" data-w="else">{words.else}</span>:
+        <span class="text-syntax-fn" data-w="print">{words.print}</span>(n, <span class="text-syntax-keyword" data-w="false">{words.false}</span>)</code></pre>
+  <figcaption id="lol-window-caption" class="px-5 pb-4 text-sm text-win-muted" set:html={caption} />
+</figure>

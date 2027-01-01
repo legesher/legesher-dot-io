@@ -55,6 +55,13 @@ describe('fillLanguage', () => {
   it('leaves copy without a placeholder as escaped text', () => {
     expect(fillLanguage('No name here.', arabic)).toBe('No name here.');
   });
+
+  // String.replace reads $&, $1 and $$ in a replacement string as patterns.
+  it.each(['A$&B', 'A$$B', "A$'B", 'A$1B'])('keeps the dollar sign in the name %s as a character', (native) => {
+    expect(fillLanguage('Write in {lang}.', { native, tag: 'x' })).toBe(
+      `Write in <bdi data-l="native" lang="x" class="font-semibold">${native.replace(/&/g, '&amp;')}</bdi>.`,
+    );
+  });
 });
 
 describe('escapeHtml', () => {

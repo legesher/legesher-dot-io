@@ -4,8 +4,10 @@
 // `{lang}` in a string is replaced with the name of the language the visitor
 // is following, in its own script.
 //
-// Every rule stated here traces to REVIEWING.md in legesher/language-packs
+// Every rule stated here traces to REVIEWING.md in legesher/in-your-language
 // (sections 4, 6, 8, 9 and 10). When that guide changes, this file changes.
+// The numbers on the reviewed and official cards are section 9's, which the
+// guide marks as a first version; the page says so beside them.
 
 export type StageId =
   | 'asked-for'
@@ -81,6 +83,8 @@ export interface Copy {
       rules: [string, string][];
       none: string;
       some: (n: number) => string;
+      firstVersion: string;
+      firstVersionCta: string;
       founding: string;
       openData: string;
       openDataCta: string;
@@ -89,6 +93,8 @@ export interface Copy {
     official: {
       title: string;
       rules: [string, string][];
+      firstVersion: string;
+      firstVersionCta: string;
       session: string;
       none: string;
       some: (n: number) => string;
@@ -105,7 +111,7 @@ export const en: Copy = {
       'The eight steps a language takes in Legesher: a request, a first pack you can code in, review by its speakers, and official status.',
   },
   hero: {
-    eyebrow: 'Language packs',
+    eyebrow: 'Language Packs',
     titleStart: 'The life of a',
     titleAccent: 'language',
     intro:
@@ -147,8 +153,8 @@ export const en: Copy = {
       id: 'asked-for',
       title: 'Asked for',
       lead: 'A language starts when someone asks for it.',
-      what: "A request is opened on GitHub. It gives the language's name, its code and its writing direction. You can ask for a language even if you cannot translate it yourself.",
-      who: 'Anyone: a speaker, a teacher, a team.',
+      what: 'A person adds the language to their Legesher profile. That is the request. You can ask for a language even if you cannot translate it yourself.',
+      who: 'Anyone with a Legesher account.',
       you: 'Ask for your language. A request shows us where a pack is wanted. It does not set a date.',
     },
     {
@@ -213,14 +219,14 @@ export const en: Copy = {
   ],
   panels: {
     askedFor: {
-      title: 'What a request holds',
+      title: 'How to ask',
       rows: [
-        ['Language name', 'In English and in its own script'],
-        ['Language code', 'Two letters, such as sw'],
-        ['Writing direction', 'Left to right, or right to left'],
+        ['Where', 'Your Legesher profile'],
+        ['What you do', 'Add the language under My Languages'],
+        ['What it does', 'Shows us where a pack is wanted'],
       ],
       cta: 'Ask for a language',
-      note: 'You need a free GitHub account.',
+      note: 'You need a Legesher account.',
     },
     groundwork: {
       title: 'Registry entry',
@@ -266,6 +272,8 @@ export const en: Copy = {
         ['80%', 'of the pack, at least, is covered by those reviews'],
         ['0', 'open flags'],
       ],
+      firstVersion: 'These numbers are a first version and can change.',
+      firstVersionCta: 'See the review guide',
       none: 'No language is reviewed yet.',
       some: (n) => (n === 1 ? '1 language is reviewed.' : `${n} languages are reviewed.`),
       founding:
@@ -282,6 +290,8 @@ export const en: Copy = {
         ['1', 'style profile, ratified'],
         ['0', 'open flags'],
       ],
+      firstVersion: 'These numbers are a first version and can change.',
+      firstVersionCta: 'See the review guide',
       session:
         "A session of the language's reviewers ratifies the pack. It counts only when at least three verified native speakers are present, or a majority of those attending, whichever is greater.",
       none: 'No language is official yet.',

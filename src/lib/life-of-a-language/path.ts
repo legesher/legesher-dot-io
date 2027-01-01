@@ -35,3 +35,16 @@ export function stepState(step: number, here: number): StepState {
   if (step === here) return 'here';
   return step === here + 1 ? 'next' : 'later';
 }
+
+/**
+ * The id an address's fragment names: `#reviewed` gives `reviewed`. A
+ * fragment that cannot be decoded (a stray `%`) names nothing, so the page
+ * script never stops on an address someone mistyped.
+ */
+export function idFromHash(hash: string): string {
+  try {
+    return decodeURIComponent(hash.replace(/^#/, ''));
+  } catch {
+    return '';
+  }
+}

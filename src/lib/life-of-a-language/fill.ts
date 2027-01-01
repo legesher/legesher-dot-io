@@ -15,8 +15,8 @@ export const escapeHtml = (text: string): string => text.replace(/[&<>"]/g, (c) 
  * the sentence around it, and carries `data-l="native"` so the page script can
  * swap it when the visitor follows another language.
  */
-export const fillLanguage = (text: string, language: { native: string; tag: string }): string =>
-  escapeHtml(text).replace(
-    /\{lang\}/g,
-    `<bdi data-l="native" lang="${escapeHtml(language.tag)}" class="font-semibold">${escapeHtml(language.native)}</bdi>`,
-  );
+export const fillLanguage = (text: string, language: { native: string; tag: string }): string => {
+  const name = `<bdi data-l="native" lang="${escapeHtml(language.tag)}" class="font-semibold">${escapeHtml(language.native)}</bdi>`;
+  // A function, so a `$` in a name stays a character and is not read as a replacement pattern.
+  return escapeHtml(text).replace(/\{lang\}/g, () => name);
+};
