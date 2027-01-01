@@ -1,83 +1,91 @@
 ---
 import { Button } from "@/components/ui/button";
+import KeyboardBackdrop from "./KeyboardBackdrop.astro";
 ---
 
-<!-- The newsletter sign-up: the second row of the shared footer's charcoal
-     band of keys (Footer.astro places it under the closing line and above the
-     links), so it is on every page that has that footer. The band is dark in
-     both themes, so the words are in the band's inks and the fields and the
-     button take the dark control tokens from the band (`on-band`). Its words
-     are on one side and its form on the other from 768px; below, they stack.
-     The letter at the end of the heading's last word is a picture for the eye
-     only. -->
-<section id="newsletter" aria-labelledby="newsletter-heading" class="grid gap-6 py-10 text-band-ink md:grid-cols-2 md:items-center md:gap-10 md:py-12">
-  <div>
-    <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our <span class="newsletter-word">Newsletter<span class="newsletter-letter" aria-hidden="true">💌</span></span></h2>
-    <p class="mt-2.5 text-band-ink-soft">
-      Together, we can create digital bridges connecting all the places your heart calls home.
-      Get Legesher updates and learn about all the ways to help your language grow.
-    </p>
-  </div>
-  <div class="newsletter-form">
-    <form id="newsletter-form" class="flex flex-col gap-4">
-      <!-- The site's fields (globals.css, CORE-3258): each label sits inside
-           its field until the field has focus or a value, then moves onto
-           the top edge. placeholder=" " (one space) is what tells the label
-           the field is empty. -->
-      <div class="newsletter-fields flex flex-col gap-4">
-        <div class="field flex-1">
-          <label for="firstName" class="field-label">
-            First Name <span class="newsletter-required">*</span>
-          </label>
-          <input
-            id="firstName"
-            type="text"
-            name="firstName"
-            placeholder=" "
-            class="field-input"
-            maxlength="150"
-            required
-            aria-required="true"
-          />
-        </div>
-        <div class="field flex-1">
-          <label for="email" class="field-label">
-            Email Address <span class="newsletter-required">*</span>
-          </label>
-          <input
-            id="email"
-            type="email"
-            name="email"
-            placeholder=" "
-            class="field-input"
-            maxlength="150"
-            required
-            aria-required="true"
-          />
-        </div>
+<!-- The newsletter sign-up: a section of its own, straight above the shared
+     footer (Footer.astro writes it there), so it is on every page that has
+     that footer. It stands on a charcoal band of keyboard keys, dark in both
+     themes, with no card: its words are in the band's inks, and `on-band`
+     gives the fields and the button the dark control tokens and their focus
+     ring. A hairline of the band's ink at its top and its foot keeps it apart
+     from a dark page of nearly the same charcoal. Its words are on one side
+     and its form on the other from 768px; below, they stack. The letter at
+     the end of the heading's last word is a picture for the eye only. -->
+<section id="newsletter" aria-labelledby="newsletter-heading" class="on-band relative overflow-hidden border-y border-band-ink/15 bg-band-deep py-24 text-band-ink md:py-28">
+  <KeyboardBackdrop />
+  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--band-deep)/0.2),rgb(var(--band-deep)/0.85)_75%)]" aria-hidden="true"></div>
+  <div class="container relative mx-auto px-4 md:px-8">
+    <div class="mx-auto grid max-w-[67.5rem] gap-8 md:grid-cols-2 md:items-center md:gap-12">
+      <div>
+        <h2 id="newsletter-heading" class="text-[1.625rem] font-bold leading-tight">Join Our <span class="newsletter-word">Newsletter<span class="newsletter-letter" aria-hidden="true">💌</span></span></h2>
+        <p class="mt-2.5 text-band-ink-soft">
+          Together, we can create digital bridges connecting all the places your heart calls home.
+          Get Legesher updates and learn about all the ways to help your language grow.
+        </p>
       </div>
+      <div class="newsletter-form">
+        <form id="newsletter-form" class="flex flex-col gap-4">
+          <!-- The site's fields (globals.css, CORE-3258): each label sits inside
+               its field until the field has focus or a value, then moves onto
+               the top edge. placeholder=" " (one space) is what tells the label
+               the field is empty. -->
+          <div class="newsletter-fields flex flex-col gap-4">
+            <div class="field flex-1">
+              <label for="firstName" class="field-label">
+                First Name <span class="newsletter-required">*</span>
+              </label>
+              <input
+                id="firstName"
+                type="text"
+                name="firstName"
+                placeholder=" "
+                class="field-input"
+                maxlength="150"
+                required
+                aria-required="true"
+              />
+            </div>
+            <div class="field flex-1">
+              <label for="email" class="field-label">
+                Email Address <span class="newsletter-required">*</span>
+              </label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder=" "
+                class="field-input"
+                maxlength="150"
+                required
+                aria-required="true"
+              />
+            </div>
+          </div>
 
-      <!-- Honeypot field for bot protection -->
-      <input
-        type="text"
-        name="website"
-        value=""
-        class="sr-only absolute -left-[9999px]"
-        tabindex="-1"
-        autocomplete="off"
-        aria-hidden="true"
-      />
+          <!-- Honeypot field for bot protection -->
+          <input
+            type="text"
+            name="website"
+            value=""
+            class="sr-only absolute -left-[9999px]"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          />
 
-      <Button
-        type="submit"
-        className="mt-2"
-      >
-        Subscribe
-      </Button>
-    </form>
-    <p id="form-message" class="text-sm text-band-ink-soft mt-4" aria-live="polite" aria-atomic="true">
-      Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
-    </p>
+          <Button
+            type="submit"
+            className="mt-2"
+          >
+            Subscribe
+          </Button>
+        </form>
+        <p id="form-message" class="text-sm text-band-ink-soft mt-4" aria-live="polite" aria-atomic="true">
+          Check your email to confirm your subscription. By subscribing, you agree to receive newsletters. We greatly respect your privacy and you can unsubscribe at any time.
+        </p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -127,6 +135,14 @@ import { Button } from "@/components/ui/button";
   @media (prefers-reduced-motion: reduce) {
     .newsletter-letter {
       animation: none;
+    }
+  }
+  /* A sign-up form is no use on paper, and a legal document's PDF is its page
+     printed: the band is left out of print, as the footer that once held the
+     form is on those pages. */
+  @media print {
+    #newsletter {
+      display: none;
     }
   }
   /* The two fields sit side by side once the form's own column has the room

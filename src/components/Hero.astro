@@ -56,24 +56,28 @@ import '@/styles/globals.css';
   </div>
 </section>
 
-<div class="relative">
-  <div class="container relative pt-20 sm:pt-24 lg:pt-32">
-    <div class="mx-auto max-w-2xl lg:max-w-4xl lg:px-12">
+{/* The "Code in" block as a statement about one screen tall: the screen less the fixed header's 4rem (the least
+    height is set below, as `code-in`), with the heading and its paragraph centred in it and a hairline at its top and
+    foot only. The heading is one size larger from 1024px, and the cycling word's box is wider there so the longest
+    name still fits inside its gradient. */}
+<section class="code-in flex items-center border-y border-hairline py-16 lg:py-24">
+  <div class="container mx-auto w-full px-4">
+    <div class="mx-auto max-w-2xl lg:max-w-5xl">
       {/* A second-level heading: the page's one top-level heading is the hero's. */}
-      <h2 class="font-display text-5xl font-bold tracking-tighter text-ink sm:text-7xl">
+      <h2 class="font-display text-5xl font-bold tracking-tighter text-ink sm:text-7xl lg:text-8xl">
         <span class="block text-center">Code in</span>
         <span class="flex justify-center items-center min-h-[1.5em]">
-          <span class="bg-gradient-to-r from-brand-coral to-brand-background-coral bg-clip-text text-transparent pb-1 language-cycler w-[300px]"></span>
+          <span class="bg-gradient-to-r from-brand-coral to-brand-background-coral bg-clip-text text-transparent pb-1 language-cycler w-[300px] lg:w-[28rem]"></span>
         </span>
         <span class="block text-center">+ build the future.</span>
       </h2>
-      <p class="mt-6 text-center text-lg text-muted-foreground">
+      <p class="mx-auto mt-8 max-w-3xl text-center text-lg text-muted-foreground lg:mt-10 lg:text-xl">
         <strong class="font-bold">Legesher is the localization layer for code.</strong><br />
         We're empowering the next generation of builders to create in the language of their ideas, innovate beyond what currently exists, and collaborate across contexts so their best ideas don't get lost in translation.
       </p>
     </div>
   </div>
-</div>
+</section>
 
 <style>
   /* Dark, one column (under 768px, where the hero's halves stack): the section's glow is centred on the hero's right
@@ -113,6 +117,15 @@ import '@/styles/globals.css';
     }
   }
 
+  /* The least height of the "Code in" block: one screen less the fixed header, and never more than 64rem, so a very
+     tall screen is not left with an empty stretch above and below the words. It is a least height, so on a short
+     screen the block is as tall as its words and nothing is cut. The first line is for a browser without the small
+     viewport unit. */
+  .code-in {
+    min-height: min(calc(100vh - 4rem), 64rem);
+    min-height: min(calc(100svh - 4rem), 64rem);
+  }
+
   .language-cycler {
     display: inline-block;
     position: relative;
@@ -120,7 +133,6 @@ import '@/styles/globals.css';
     text-align: center;
     line-height: 1.2;
     padding: 0.2em 0;
-    width: 300px;
   }
 
   .typing {

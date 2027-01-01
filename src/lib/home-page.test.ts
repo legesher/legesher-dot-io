@@ -17,8 +17,9 @@ import { StandInNode, typedSpan, wholePieces } from './typed-stand-in';
 
 // The home page: the hero's words and its one button, then the sections below it in their order (the five, then the
 // products): their headings, their words, the three small windows of the Products section and the script that plays
-// them once. The page has no closing section of its own: the closing line and its button are the first row of the
-// shared footer (footer-band.test.ts). The words are the page's copy; a change to one is made here in the same commit.
+// them once. The "Code in" block under the hero is a statement about one screen tall. The page has no closing section,
+// and the closing line is nowhere on it (footer-parts.test.ts holds every page to that). The words are the page's
+// copy; a change to one is made here in the same commit.
 
 const root = join(import.meta.dirname, '..', '..');
 const built = join(root, '.vercel', 'output', 'static');
@@ -89,12 +90,10 @@ builtSuite('the built home page (needs npm run build)', () => {
     expect(after).not.toMatch(/<(?:section|form|h2|a)\b/);
   });
 
-  it('has no closing section of its own: the closing line and its button are in the footer', () => {
+  it('has no closing section: the closing line is nowhere on the page, and no keys picture is in its own content', () => {
     expect(html).not.toContain('home-closing-heading');
-    expect(words(main)).not.toContain(CLOSING);
+    expect(words(html)).not.toContain(CLOSING);
     expect(main).not.toMatch(/\bkeyboard-backdrop\b/);
-    const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
-    expect(words(footer)).toContain(`${CLOSING} ${SIGN_UP}`);
   });
 
   describe('the hero', () => {
@@ -457,6 +456,69 @@ builtSuite('the built home page (needs npm run build)', () => {
     expect(codeIn()).toMatch(/<strong class="[^"]*\bfont-bold\b[^"]*"[^>]*>Legesher is the localization layer for code\.<\/strong>/);
   });
 
+  // The "Code in" block is a statement about one screen tall: a section of its own, with a hairline at its top and
+  // its foot, its words centred in its height, and a heading one size larger on a wide screen.
+  describe('the "Code in" block as a statement', () => {
+    const classes = (tag: string) => (tag.match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean);
+    const blocks = () => [...main.matchAll(/<section\b[^>]*\sclass="(?:[^"]*\s)?code-in(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/section>/g)].map((match) => match[0]);
+    const block = () => blocks()[0] ?? '';
+    const tag = () => block().slice(0, block().indexOf('>') + 1);
+    /** The styles the page ships, joined: the stylesheets it links and the ones the build wrote into the page. */
+    const css = () =>
+      [
+        ...[...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+\.css)"/g)].map(([, href]) => readFileSync(join(built, ...href!.split('/')), 'utf-8')),
+        ...[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]!),
+      ].join('\n');
+    const rules = (selector: RegExp) => [...css().matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((match) => selector.test(match[1]!.trim())).map((match) => match[2]!);
+
+    it('is one section of its own, between the hero and the five, with its heading, the cycling word and its paragraph', () => {
+      expect(blocks()).toHaveLength(1);
+      const at = main.indexOf(block());
+      expect(at).toBeGreaterThan(main.indexOf('</section>', main.indexOf('<h1')));
+      expect(at + block().length).toBeLessThanOrEqual(main.lastIndexOf('<section', main.indexOf('aria-labelledby="home-features-heading"')));
+      // Nothing between the hero and the block, and nothing but the hero's script between the block and the five.
+      expect(main.slice(main.indexOf('</section>', main.indexOf('<h1')) + '</section>'.length, at).trim()).toBe('');
+      const under = main.slice(at + block().length, main.lastIndexOf('<section', main.indexOf('aria-labelledby="home-features-heading"')));
+      expect(under.replace(/<script\b[^>]*\ssrc="\/scripts\/hero\.js"[^>]*><\/script>/, '').trim()).toBe('');
+      expect(texts(block(), 'h2')).toEqual(['Code in + build the future.']);
+      expect(texts(block(), 'h1')).toEqual([]);
+      expect(block().match(/\blanguage-cycler\b/g) ?? []).toHaveLength(1);
+      expect(texts(block(), 'p')).toHaveLength(1);
+    });
+
+    it('has a hairline at its top and its foot, centres its words in its height, and stands on the page ground', () => {
+      expect(classes(tag())).toEqual(expect.arrayContaining(['flex', 'items-center', 'border-y', 'border-hairline']));
+      // No ground, frame, corner or shadow of its own: the statement is the page, between two lines.
+      expect(classes(tag()).filter((cls) => /^(?:[a-z-]+:)*(?:bg-|rounded|shadow|border-[lrxse](?:-|$))/.test(cls))).toEqual([]);
+    });
+
+    it('is at least one screen tall less the header, never more than 64rem, and never a fixed height that could cut its words', () => {
+      const set = rules(/^\.code-in(?:\[[^\]]*\])?$/).join(';');
+      const heights = [...set.matchAll(/(?:^|;)min-height:([^;]+)/g)].map((match) => match[1]!.replace(/\s+/g, ''));
+      // The small viewport unit last, so it wins where the browser knows it; the plain unit before it for one that does not.
+      expect(heights).toEqual(['min(100vh-4rem,64rem)', 'min(100svh-4rem,64rem)']);
+      expect(set, 'a least height only').not.toMatch(/(?:^|;)(?:height|max-height|overflow(?:-[xy])?):/);
+      expect(classes(tag()).filter((cls) => /^(?:[a-z-]+:)*(?:h-|min-h-|max-h-|overflow-)/.test(cls))).toEqual([]);
+      // The 4rem is the fixed header: 1rem above and below a 2rem mark.
+      const header = html.match(/<header\b[^>]*\bid="main-header"[^>]*>[\s\S]*?<\/header>/)?.[0] ?? '';
+      expect(classes(header.slice(0, header.indexOf('>') + 1))).toEqual(expect.arrayContaining(['fixed', 'top-0', 'py-4']));
+      expect(classes(header.match(/<img\b[^>]*>/)?.[0] ?? '')).toContain('h-8');
+    });
+
+    it('sets the heading one size larger from 1024px, with a box for the cycling word that is wider there', () => {
+      const heading = block().match(/<h2\b[^>]*>/)?.[0] ?? '';
+      expect(classes(heading)).toEqual(expect.arrayContaining(['text-5xl', 'sm:text-7xl', 'lg:text-8xl']));
+      const cycler = block().match(/<span\b[^>]*\sclass="(?:[^"]*\s)?language-cycler(?:\s[^"]*)?"[^>]*>/)?.[0] ?? '';
+      expect(classes(cycler)).toEqual(expect.arrayContaining(['w-[300px]', 'lg:w-[28rem]']));
+      // The component's own rule would win over the width classes, so it names no width.
+      const own = rules(/^\.language-cycler(?:\[[^\]]*\])?$/).join(';');
+      expect(own).toMatch(/(?:^|;)min-width:200px(?:;|$)/);
+      expect(own).not.toMatch(/(?:^|;)width:/);
+      // The word's line keeps its height while the word is typed and erased, so nothing under it moves.
+      expect(classes(block().match(/<span\b[^>]*>\s*<span\b[^>]*\blanguage-cycler\b/)?.[0].match(/^<span\b[^>]*>/)?.[0] ?? '')).toContain('min-h-[1.5em]');
+    });
+  });
+
   it('ends the "Code in" block on its paragraph, with no link and no button under it', () => {
     const block = codeIn();
     expect(texts(block, 'p')).toHaveLength(1);
@@ -609,8 +671,8 @@ builtSuite('the built home page (needs npm run build)', () => {
 
 // ------------------------------------------------------ the sign-up buttons
 
-// Two labels: Get Started in the header, on every page, and one label on a page's own button and on the button
-// beside the closing line in the shared footer. A page's own buttons are the ones outside the header and the footer.
+// Two labels: Get Started in the header, on every page, and one label on a page's own button. A page's own buttons
+// are the ones outside the header and the footer, and the shared footer has no sign-up button.
 // These pages have a button of their own; any other built page that gains one is held to the label too.
 // The pricing page is the one named exception: the buttons on its Community and Pro cards say Get Started.
 const OWN_SIGN_UP_LABEL: Record<string, string> = { pricing: HEADER_SIGN_UP };
@@ -646,10 +708,10 @@ builtSuite('the sign-up buttons (needs npm run build)', () => {
     }
   });
 
-  it('the shared footer says Start Building in Your Language, once, on every built page that has that footer', () => {
+  it('the shared footer has no sign-up button, on any built page', () => {
     const withFooter = pages.filter((path) => buttons(path).shared);
     expect(withFooter.length).toBeGreaterThanOrEqual(pages.length - 1);
-    for (const path of pages) expect(buttons(path).footer.map(({ text }) => text), `/${path}`).toEqual(withFooter.includes(path) ? [SIGN_UP] : []);
+    for (const path of pages) expect(buttons(path).footer.map(({ text }) => text), `/${path}`).toEqual([]);
   });
 
   it.each(OWN_SIGN_UP_PAGES)("/%s has a sign-up button of its own", (path) => {

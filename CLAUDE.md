@@ -42,10 +42,11 @@ data. Page and layout changes are visual work and are reviewed as such.
   at the top, a numbered section list on the left built from the level-2 headings, and the
   document's details (effective date, type, audience, language) on the right.
 - `src/components/`: page sections (`Header`, `Hero`, `Features`, `Products`, in the home page's order,
-  `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `KeyboardBackdrop`, `ButtonLink`; the home page has no closing
-  section of its own: `Footer` opens, on every page that has it, with one charcoal band of keys whose two rows are the
-  closing line with its button and the newsletter sign-up, then the links; the line is a paragraph, so the footer adds
-  no heading to a page; `CodeEditor` is the window in the home page's
+  `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `KeyboardBackdrop`, `ButtonLink`; the "Code in" block under
+  the hero is a section about one screen tall, `code-in` in `Hero`; the home page has no closing section; `Newsletter`
+  is a section of its own on a charcoal band of keys, which `Footer` writes straight above the `<footer>` element, so
+  every page with the shared footer has it once;
+  `CodeEditor` is the window in the home page's
   hero, one Python file and under it the command that runs it, in one language after another),
   `StartInYourLanguage` (the section to sign up that closes `/features` and `/products/cli`: its
   words, the main action, and the features page's window whose words change from language to
@@ -152,8 +153,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  42 passed (42)` then `      Tests  2731 passed (2731)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  36 passed | 6 skipped (42)` then `      Tests  1916 passed | 364 skipped (2280)`
+- `npm test`: ` Test Files  42 passed (42)` then `      Tests  2747 passed (2747)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  36 passed | 6 skipped (42)` then `      Tests  1916 passed | 369 skipped (2285)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files
@@ -234,28 +235,33 @@ Facts behind those commands:
   under reduced motion; the
   count line and the names with no ground, fill, border or shadow of their own, in the strongest ink, at 4.5:1 or more
   over the hero's glow in light and dark, with the glow moved behind the foot of the window in dark under 768px), one level-1 heading and the three level-2 headings, the "Code in"
-  block opening on a bold sentence and ending on its paragraph with no link under it, the order (the hero, the five, the products, nothing after them in `<main>`), the five rows with a heading each, each product's window built from the recordings under `src/lib/products/` with
-  nothing hidden in the markup, and that the page has no closing section of its own. It also holds the sign-up labels: the header's on every
-  built page, the footer's once on every page with the shared footer, and a page's own, outside both, wherever it has one (the pricing page's Community and Pro cards say
+  block as one section between the hero and the five (a hairline at its top and foot, a least height of one screen less the header and never more than 64rem, no fixed height, a heading one size larger from 1024px with a wider box for the cycling word), opening on a bold sentence and ending on its paragraph with no link under it, the order (the hero, the five, the products, nothing after them in `<main>`), the five rows with a heading each, each product's window built from the recordings under `src/lib/products/` with
+  nothing hidden in the markup, and that the page has no closing section and does not say the closing line. It also holds the sign-up labels: the header's on every
+  built page, none in the shared footer, and a page's own, outside both, wherever it has one (the pricing page's Community and Pro cards say
   Get Started, the one named exception), and runs `public/scripts/product-demos.js` against a stand-in row to
   prove each window plays once, when it is on screen, and that reduced motion, at load or turned on
   later, leaves every line showing. It runs `public/scripts/language-row.js` the same way: the row
   is armed only where motion is welcome, a tap by finger or pen holds it and the next lets it go
   from its start, a mouse click does nothing, and the script sets no class.
-- `src/lib/footer-band.test.ts` reads every built page and holds the shared footer to its order:
-  the band first (the closing line, its one button to sign-up, a hairline, the newsletter), then the
-  links and the copyright row; the band's ground, keys picture and `on-band`; the line as a
-  paragraph, so the footer's headings are the newsletter's and the link groups' and a page keeps one
-  level-1 heading; the same band on every page; the line at 7:1 and the button's focus ring at 3:1
-  against the band at its lightest. `src/lib/band-ground.ts` works that ground out: the lightest
-  colour in the keys picture, at the picture's built opacity, under the thinnest point of the shade.
-- `src/lib/footer-newsletter.test.ts` reads every built page and holds the newsletter sign-up to
-  the shared footer: one form on each page that has that footer, in its band, and none on the page
-  with a footer of its own; no id used twice on a page; the sign-up's words, the fields
+- `src/lib/footer-parts.test.ts` reads every built page and holds its foot to its parts and their
+  order: the page's own content, then the newsletter band, then the shared footer, none inside
+  another. The footer is the space picture (placed at its foot, never taller than the footer, so
+  the links give it its height), the links and the copyright row, with no newsletter in it. It
+  also holds that the closing line is on no page, that neither the band nor the footer has a
+  sign-up button, and the headings: one level-1 heading to a page, then the newsletter's after the
+  page's own and before the link groups', all second-level. `src/lib/band-ground.ts` works out the
+  lightest ground under words on the keys picture: the lightest colour in the picture, at its
+  built opacity, under the thinnest point of the shade.
+- `src/lib/newsletter-band.test.ts` reads every built page and holds the newsletter sign-up to
+  the band above the shared footer: one form on each page that has that footer, in the band and
+  outside both the footer and the page's own content, and none on the page
+  with a footer of its own; no id used twice on a page; the band's words, the fields
   `public/scripts/newsletter.js` reads, the letter hidden from screen readers, placed past the end
-  of the heading's last word and still under reduced motion, the confirm paragraph sized by its id,
-  no card and no ink a theme changes, and every ink it can take (a band ink, or a control token as
-  `.on-band` sets it) at 4.5:1 or more against the band at its lightest, a colour in the page's styles
+  of the heading's last word and still under reduced motion, the band left out of print (a legal
+  document's PDF is its page printed), the confirm paragraph sized by its id,
+  the band's charcoal ground with the keys picture and shade behind its words, no card, a hairline
+  at its top and foot that shows on a dark page, no ink a theme changes, and every ink it can take (a band ink, or a control
+  token as `.on-band` sets it) at 4.5:1 or more against the band where a key shows through, a colour in the page's styles
   for every state class the script puts on the message, an error at the 14px of `text-sm`, and the
   message as one polite live region. Without build output it still runs the script against a
   stand-in page and holds each result to one write into the message after the line shown while it
@@ -276,7 +282,7 @@ Facts behind those commands:
   corner utility, with or without a variant prefix, except the round artwork it names. A page in
   its pending ledger (each entry cites a ticket) is left out until it moves, and the entry fails once
   it is no longer needed. Each built page has a cyan main button of its own, counted outside the
-  header and the shared footer (whose Subscribe is on nearly every page), except the legal pages,
+  header, the newsletter band (whose Subscribe is on nearly every page) and the shared footer, except the legal pages,
   whose one main action is the header's. It reads
   source and markup, so a colour or layout change still needs a browser look in light and dark.
 - Two guards keep the PostHog loader honest: `src/lib/analytics-csp.test.ts` reads every built page

@@ -83,18 +83,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Home page order, and a footer that opens with the closing line and the newsletter.** The home
-  page runs the hero, "Legesher's Localization Layer", then the product cards; the link "See our
-  supported languages" under the "Code in" block is gone, and so is the page's own closing section.
-  The shared footer now opens, on every page that has it, with one charcoal band of keys, dark in
-  both themes: the line "Legesher is a movement to rewrite who gets to build the digital future"
-  with the button "Start Building in Your Language", a hairline, then the newsletter sign-up, which
-  is no longer a card. The line is a paragraph, so no page gains a heading. The form, its fields,
-  its messages and the letter on "Newsletter" work as before; its words and controls take the
-  band's inks and the dark control tokens, each 4.5:1 or more against the band where a key shows
-  through (`--band-check` is the report that a subscription worked). The space picture is placed at
-  the foot of the links, so no empty sky is left above them on a wide screen.
-  `src/lib/footer-band.test.ts` holds the footer's order on every built page.
+- **Home page order, a "Code in" statement one screen tall, and the newsletter on a band of keys.**
+  The home page runs the hero, the "Code in" block, "Legesher's Localization Layer", then the
+  product cards. The "Code in" block is a section about one screen tall, with a hairline at its top
+  and foot, its words centred in its height and a larger heading from 1024px; the link "See our
+  supported languages" under it is gone. The newsletter sign-up leaves the footer: it is a section
+  of its own straight above it, on the charcoal band of keys that held the home page's closing
+  line, on every page that has the shared footer. Its form, fields, messages and the letter on
+  "Newsletter" work as before; its words and controls take the band's inks and the dark control
+  tokens, each 4.5:1 or more against the band where a key shows through (`--band-check` is the
+  report that a subscription worked), and the band is left out of a printed page. The closing
+  line and its button are removed and shown nowhere for now. The footer is the links on the space picture, which stands at the footer's foot
+  and is never taller than it, so no empty sky is left where the card was.
+  `src/lib/footer-parts.test.ts` holds the order of a page's foot on every built page.
 - **Two page titles.** The Privacy Policy and Terms of Service titles, on the page and in the PDF,
   use a pipe.
 - **CLI terminals in Spanish, a home CLI card that translates a file, and a shared closing.** The

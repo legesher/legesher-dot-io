@@ -2,8 +2,6 @@
 import { LINKS } from '@/lib/links';
 import { builtPages, isSubgroup, liveFooter } from '@/lib/site-nav';
 import { ChevronDown } from 'lucide-react';
-import ButtonLink from './ButtonLink.astro';
-import KeyboardBackdrop from './KeyboardBackdrop.astro';
 import Newsletter from './Newsletter.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
@@ -23,23 +21,7 @@ const columns = [
 ];
 ---
 
-<!-- The footer has three parts, top to bottom: the closing line with its
-     button, the newsletter sign-up, and the links.
-
-     The first two are the two rows of one charcoal band of keyboard keys, dark
-     in both themes, with a hairline between them. The band's top edge is where
-     the footer starts on every page, so the closing line reads as the first
-     thing in the footer and not as one more section of the page above it: it
-     shares its ground with the newsletter, runs the full width, and is set as
-     one compact row (the line at the start, the button at the end from 768px).
-     The line is a paragraph, not a heading: this footer is on every page, the
-     line labels nothing that follows it, and a heading here would add an entry
-     to every page's outline. `on-band` gives the button and the form the dark
-     control tokens and the main button its focus ring. The hairline along the
-     band's top is for the dark theme, where the band and the page are nearly
-     the same charcoal and the line is what shows where the footer starts.
-
-     The space picture is the background of the links: a box the picture's shape,
+<!-- The space picture is the footer's background: a box the picture's shape,
      drawn by the stylesheet below, at the footer's foot. Its blue ground line
      is the baseline: the words end just above it, with Peggy standing between
      the brand and Products on one side and Solutions, Resources and Support on
@@ -49,22 +31,13 @@ const columns = [
      (public/scripts/header.js). The copyright row sits at the
      very bottom, over the space. The words and the bottom row share one grid
      cell, each aligned to its foot, and the picture is placed at the foot of
-     that cell: the words give the links their height, so on a wide screen the
-     top of the picture's sky is cut off under the band and not left as an
-     empty stretch above the links. -->
-<footer class="site-footer">
-  <div class="footer-band on-band relative overflow-hidden border-t border-band-ink/15 bg-band-deep text-band-ink">
-    <KeyboardBackdrop />
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(var(--band-deep)/0.2),rgb(var(--band-deep)/0.85)_75%)]" aria-hidden="true"></div>
-    <div class="footer-band-rows relative">
-      <div class="footer-closing flex flex-col items-start gap-6 border-b border-band-ink/15 py-10 md:flex-row md:items-center md:justify-between md:gap-12">
-        <p class="max-w-[40rem] text-balance text-2xl font-bold leading-tight md:text-[1.75rem]">Legesher is a movement to rewrite who gets to build the digital future</p>
-        <ButtonLink href={LINKS.appSignup} size="lg" class="shrink-0">Start Building in Your Language</ButtonLink>
-      </div>
-      <Newsletter />
-    </div>
-  </div>
-  <div class="footer-links grid">
+     the footer behind them, so the words give the footer its height.
+
+     The newsletter sign-up is not in the footer: it is a section of its own,
+     a charcoal band of keys, straight above it. It is written here so that
+     every page with this footer has it, once, and in that place. -->
+<Newsletter />
+<footer class="site-footer grid">
   <div class="footer-art"></div>
   <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
     <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
@@ -156,7 +129,6 @@ const columns = [
       <ThemeSwitch />
     </div>
   </div>
-  </div>
 </footer>
 
 <style>
@@ -166,17 +138,19 @@ const columns = [
      width. A padding in % is a share of the footer's width, the same as the
      picture's, so these hold at every width. */
   .site-footer {
+    position: relative;
     container-type: inline-size;
   }
-  .footer-links {
-    position: relative;
-    overflow: clip;
-  }
+  /* The picture stands at the footer's foot, as wide as the footer and in its
+     own shape (56.25cqw is 1080 / 1920 of the footer's width), and never
+     taller than the footer: on a wide screen the picture is taller than the
+     links over it, and its sky would otherwise leave an empty stretch between
+     the newsletter band and the links. */
   .footer-art {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    aspect-ratio: 1920 / 1080;
+    height: min(100%, 56.25cqw);
     background: url('/Space-Wide-No-Sky.svg') center bottom / 100% auto no-repeat rgb(var(--brand-background-cyan));
     /* The sky meets the page without an edge. */
     -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
@@ -185,10 +159,6 @@ const columns = [
   /* Phones: the words end above Peggy's head. */
   .footer-words {
     padding-bottom: calc(42.9% + 1.5rem);
-  }
-  /* The band's rows: their edges line up with the links' under them. */
-  .footer-band-rows {
-    padding-inline: 1rem;
   }
   .footer-brand {
     grid-column: 1 / -1;
@@ -202,9 +172,6 @@ const columns = [
   @media (min-width: 768px) {
     .footer-words {
       padding-bottom: calc(30.3% + 1.25rem);
-    }
-    .footer-band-rows {
-      padding-inline: max(1rem, calc(50cqw - 700px + 1rem));
     }
     .footer-words nav {
       grid-template-columns: 40% 16% minmax(0, 1fr);
