@@ -5,11 +5,12 @@
 //
 // Built from the same sections and buttons as the homepage, with no style
 // attribute and no iframe, so it sits inside the site's Content Security
-// Policy unchanged. The hero's window is the home page's editor
-// (src/components/CodeEditor.astro) with this page's own program
-// (src/lib/education-example.ts), so it looks and moves as that one does, and
-// the language packs' window (src/components/LanguagePackWindow.astro) changes
-// language the same way. The other animations are CSS in the page's <style>
+// Policy unchanged. The hero's window (src/components/EducationEditor.astro)
+// shows this page's own program (src/lib/education-example.ts); it looks and
+// moves as the home page's editor does and shares no file with it but the
+// script, so a change here leaves the home page as it is. The language packs'
+// window (src/components/LanguagePackWindow.astro) changes language the same
+// way. The other animations are CSS in the page's <style>
 // block, which Astro bundles into a same-origin file the policy allows. The
 // Study Lenses tour is a self-hosted video for the same reason.
 import Layout from '@/layouts/Layout.astro';
@@ -17,9 +18,8 @@ import Header from '@/components/Header.astro';
 import ButtonLink from '@/components/ButtonLink.astro';
 import KeyboardBackdrop from '@/components/KeyboardBackdrop.astro';
 import ThemeSwitch from '@/components/ThemeSwitch.astro';
-import CodeEditor from '@/components/CodeEditor.astro';
+import EducationEditor from '@/components/EducationEditor.astro';
 import LanguagePackWindow from '@/components/LanguagePackWindow.astro';
-import { EDUCATION_EXAMPLE, EDUCATION_FILES } from '@/lib/education-example';
 import { LINKS } from '@/lib/links';
 import packSampleData from '@/lib/pack-samples.json';
 
@@ -236,18 +236,14 @@ const linkClass =
             </div>
           </div>
           <div class="md:w-1/2 w-full">
-            <div class="hero-window relative">
+            <div class="relative">
               <div class="absolute -top-10 -left-10 w-40 h-40 bg-brand-coral/10 rounded-full blur-3xl"></div>
               <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-brand-cyan/10 rounded-full blur-3xl"></div>
-              <!-- The home page's editor, with this page's program: each word
-                   turns into its own word in the next language
-                   (public/scripts/code-morph.js). Without the script, and under
-                   reduced motion, the first language stays, whole. -->
-              <CodeEditor
-                versions={EDUCATION_EXAMPLE}
-                file={EDUCATION_FILES}
-                label={`The same short Python program, which asks for your name and greets you, written in ${EDUCATION_EXAMPLE.map((version) => version.english).join(', ')}.`}
-              />
+              <!-- The window fills its column, as the home page's editor
+                   fills its own: the program sits in it with room to spare
+                   beside the headline, and the window is as tall as the
+                   program and no taller. -->
+              <EducationEditor />
             </div>
           </div>
         </div>
@@ -516,29 +512,6 @@ const linkClass =
 </Layout>
 
 <style>
-  /* The hero's window is as wide as its program and no wider. The longest line
-     of its eight versions has 43 letters (src/lib/education-example.ts), each
-     0.6em of the code's size: 13px, and 14px from 1280px (.win-code in
-     globals.css). To that come the code's 16px at each end and the window's
-     two 1px edges. Every version has this one width, so the window keeps its
-     size from language to language. Beside the headline it sits in the middle
-     of its column; under the headline, on a narrower screen, it starts where
-     the headline does. Where the column is narrower than the program, the
-     window has the column's width. */
-  .hero-window {
-    max-width: calc(43 * 0.6 * 13px + 34px);
-  }
-  @media (min-width: 768px) {
-    .hero-window {
-      margin-inline: auto;
-    }
-  }
-  @media (min-width: 1280px) {
-    .hero-window {
-      max-width: calc(43 * 0.6 * 14px + 34px);
-    }
-  }
-
   /* The light bulb above "think". */
   .bulb {
     display: inline-block;

@@ -71,8 +71,9 @@ const FILES: { code: string; dir?: string; lines: string[][] }[] = [
     start. With ownFiles it is the education page's: each version has a file name of its own in the title bar, all of
     them in place from the start, beside the language's name. With picks it has an id, and the page a button for each
     version, and one more that belongs to another window. With late it is further down the page than the script, so
-    it is not there when the script runs: read() is the page having been read to its end. */
-const unloaded = ({ reduce = false, once = true, wait = true, animates = true, readyState = 'loading', ownFiles = false, picks = false, late = false } = {}) => {
+    it is not there when the script runs: read() is the page having been read to its end. With early it carries
+    data-cycle-early, as the hero of Legesher for Education does and no other window. */
+const unloaded = ({ reduce = false, once = true, wait = true, animates = true, readyState = 'loading', ownFiles = false, picks = false, late = false, early = false } = {}) => {
   const place = (versions: Element[]) => {
     put(new Element(), versions);
     versions.forEach((one, i) => {
@@ -106,6 +107,7 @@ const unloaded = ({ reduce = false, once = true, wait = true, animates = true, r
   let ended = 0;
   const cycle = {
     id: picks ? 'window' : '',
+    hasAttribute: (name: string) => early && name === 'data-cycle-early',
     getAnimations: ({ subtree }: { subtree: boolean }) => (subtree ? [{ cancel: () => { ended += 1; } }] : []),
     querySelectorAll: (selector: string) => ({ '[data-cycle-item]': [...files, ...commands], '[data-cycle-name]': [...fileNames, ...names] })[selector],
     querySelector: (selector: string) => ({ '[data-cycle-toggle]': toggle, ':focus-visible': visitor.keyboard })[selector],
@@ -285,12 +287,31 @@ describe('code-morph.js: holding still', () => {
     expect(visitor.selected).toBe('elsewhere');
   });
 
-  it("brings the next version in a step ahead, the first as soon as it runs, and waits for its script's fonts", () => {
-    // The page is still loading. The next version comes in now and not when the page has loaded, so the first change
-    // comes after one hold, as every later one does, however long the rest of the page takes.
-    const { step, load, waitsForLoad, files, document } = unloaded();
+  it("brings the next version in a step ahead, and waits for its script's fonts", () => {
+    const { step, load, files, document } = unloaded();
+    expect(step(3)).toBe('en');
+    expect(files.map((one) => one.hidden)).toEqual([false, true, true, true]);
+    load();
     expect(files.map((one) => one.hidden)).toEqual([false, false, true, true]);
+    document.fonts.status = 'loading';
+    expect(step(3)).toBe('en');
+    document.fonts.status = 'loaded';
+    expect(step()).toBe('es');
+    expect(files.map((one) => one.hidden)).toEqual([false, false, false, true]);
+    // Where the page has loaded before the script runs, there is no load to wait for.
+    expect(unloaded({ readyState: 'complete' }).files.map((one) => one.hidden)).toEqual([false, false, true, true]);
+  });
+
+  it('brings the next version in as soon as it runs only for a window that asks with data-cycle-early', () => {
+    // No other window asks: the next version waits for the page to load, and so does the first change.
+    const plain = unloaded();
+    expect(plain.waitsForLoad()).toBe(true);
+    expect(plain.files.map((one) => one.hidden)).toEqual([false, true, true, true]);
+    expect(plain.step(3)).toBe('en');
+    // The window that asks does not wait for the page. Its first change still waits for the fonts on their way.
+    const { step, load, waitsForLoad, files, document } = unloaded({ early: true });
     expect(waitsForLoad()).toBe(false);
+    expect(files.map((one) => one.hidden)).toEqual([false, false, true, true]);
     document.fonts.status = 'loading';
     expect(step(3)).toBe('en');
     document.fonts.status = 'loaded';
@@ -299,7 +320,6 @@ describe('code-morph.js: holding still', () => {
     // The page having loaded changes nothing.
     load();
     expect(files.map((one) => one.hidden)).toEqual([false, false, false, true]);
-    expect(unloaded({ readyState: 'complete' }).files.map((one) => one.hidden)).toEqual([false, false, true, true]);
   });
 
   it('starts a window that is further down the page than the script once the page has been read, and starts none twice', () => {
@@ -309,6 +329,7 @@ describe('code-morph.js: holding still', () => {
     below.read();
     expect(below.clock.map(({ ms }) => ms)).toEqual([2800]);
     expect(below.toggle.hasAttribute('data-ready')).toBe(true);
+    below.load();
     expect(below.step()).toBe('es');
     below.read();
     expect(below.clock).toHaveLength(1);
@@ -523,5 +544,23 @@ builtSuite('the built pages with a window that changes language (needs npm run b
       expect(versions.length % places, page).toBe(0);
       expect(html.match(/<\w+ class="(?:[^"]*\s)?win-turns(?:\s[^"]*)?"[^>]*>\s*<\w+\b[^>]*\sdata-cycle-(?:item|name)(?=[\s=>])/g), page).toHaveLength(places);
     }
+  });
+
+  it('use what the script has for Legesher for Education on that page alone: the early start, a button that picks a version, a window below the script', () => {
+    // Each of the three changes what the script does for a window. A page without them gets the script's first
+    // behaviour: the next version comes in when the page has loaded, nothing on the page picks a version, and every
+    // window is there when the script runs.
+    const uses = ({ html }: { html: string }) => {
+      const script = html.search(/<script\b[^>]*\ssrc="\/scripts\/code-morph\.js"/);
+      return { early: count(html, 'data-cycle-early'), picks: count(html, 'data-cycle-pick'), named: (html.match(/<[^>]*\sdata-cycle(?=[\s=>])[^>]*>/g) ?? []).filter((tag) => /\sid=/.test(tag)).length, below: count(html.slice(script), 'data-cycle') };
+    };
+    const education = pages.filter(({ page }) => page === 'for/education/index.html');
+    expect(education).toHaveLength(1);
+    const there = uses(education[0]!);
+    expect({ early: there.early, named: there.named, below: there.below }).toEqual({ early: 1, named: 1, below: 1 });
+    expect(there.picks).toBeGreaterThan(1);
+    const others = pages.filter(({ page }) => page !== 'for/education/index.html');
+    expect(others.length).toBeGreaterThan(0);
+    for (const other of others) expect(uses(other), other.page).toEqual({ early: 0, picks: 0, named: 0, below: 0 });
   });
 });

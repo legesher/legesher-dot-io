@@ -1,6 +1,7 @@
 // A code window that changes language as you watch: the home page's editor (src/components/CodeEditor.astro), the
-// picture at the end of /features (src/components/features/CodeWindow.astro) and the window of every language with a
-// pack (src/components/LanguagePackWindow.astro). The window stays still. Every version
+// picture at the end of /features (src/components/features/CodeWindow.astro), and on Legesher for Education the
+// hero's editor (src/components/EducationEditor.astro) and the window of every language with a pack
+// (src/components/LanguagePackWindow.astro). The window stays still. Every version
 // of its code has the same pieces on the same lines, so each word fades into its own word in the next language while
 // the pieces that stay the same (brackets, operators, digits written alike) slide along to their new place. Between
 // a left-to-right and a right-to-left file the words of a line change order, so there each line crosses the window
@@ -20,9 +21,10 @@
 // - A tap leaves hover and focus behind on what it touched. Neither holds the window, or play would do nothing after a
 //   tap on pause.
 // - A version that starts `hidden` is brought in one step before its turn, so a page opens without the fonts of
-//   scripts it does not show yet. The first of them comes in as soon as this script runs, so the first change comes
-//   after the same hold as every other, however long the rest of the page takes. The window changes once the fonts
-//   are there.
+//   scripts it does not show yet. The first of them comes in when the page has loaded. A window with
+//   data-cycle-early brings it in as soon as this script runs, so its first change does not wait for the rest of the
+//   page; only the hero of Legesher for Education asks for that. Either way the window changes once no font the page
+//   has started to load is still on its way.
 // - A [data-cycle-pick] button anywhere on the page, whose aria-controls is the window's id, shows the version at its
 //   data-index and holds the window there; play goes on from it. aria-pressed marks the button of the version on
 //   show. Under reduced motion the version changes at once, with nothing moving.
@@ -152,7 +154,7 @@
     ready();
     rest();
     if (reduce.addEventListener) reduce.addEventListener('change', function () { ready(); rest(); prepare(); });
-    prepare();
+    if (cycle.hasAttribute('data-cycle-early') || document.readyState === 'complete') prepare(); else window.addEventListener('load', prepare);
     cycle.addEventListener('pointerover', function (event) { touched = event.pointerType === 'touch'; });
     toggle.addEventListener('click', function () {
       pause(!paused);

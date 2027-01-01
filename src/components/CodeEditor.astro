@@ -4,34 +4,8 @@
 // after another, while the command names each. Every version is a file that was run with the command under it
 // (src/lib/home-example-file.mjs). public/scripts/code-morph.js turns one version into the next; under reduced motion
 // the window rests on the first language.
-//
-// Another page passes its own example whole and gets the same window, type and movement: Legesher for Education shows
-// a program that has a file name in each language, no command, and no version in English to open on
-// (src/lib/education-example.ts).
 import WindowDots from './WindowDots.astro';
-import { COMMAND, EXAMPLE, FILE, type ExampleVersion, type Piece } from '@/lib/home-example';
-
-type Example = {
-  /** The versions of the file, in the order they play: the same pieces on the same lines in each. */
-  versions: readonly ExampleVersion[];
-  /** The file's name: one for every version, or one for each of them. */
-  file: string | readonly string[];
-  /** What a screen reader calls the window. */
-  label: string;
-  /** The command under the file, up to the language's code, which ends it. A window without one has no row for it. */
-  command?: string;
-  /** Whether the window opens on a version it does not come back to. */
-  once?: boolean;
-};
-/** An example, passed whole, or nothing: the home page's. */
-type Props = Example | Record<string, never>;
-
-const HOME: Example = { versions: EXAMPLE, file: FILE, label: `${FILE}, a Python program, and the command that runs it, in one language after another`, command: COMMAND, once: true };
-const { versions, file, label, command, once = false } = 'versions' in Astro.props ? (Astro.props as Example) : HOME;
-/** Where each version has a file name of its own, the names are stacked in the title bar's chip as the languages'
-    names are beside it. All of them are in place from the start, so the chip keeps one width, the longest name's.
-    A name reads in the title bar's direction, left to right, as a tab in an editor shows it: its extension last. */
-const fileOf = (index: number) => (typeof file === 'string' ? file : file[index]!);
+import { COMMAND, EXAMPLE, FILE, type Piece } from '@/lib/home-example';
 
 const SYNTAX: Partial<Record<Piece['syn'], string>> = {
   keyword: 'text-syntax-keyword',
@@ -50,13 +24,13 @@ const drawn = (lines: Piece[][], dir: string) =>
   lines.map((line) => line.map(({ syn, text }) => ({ Tag: dir === 'rtl' && (syn === 'string' || syn === 'comment') ? ('bdi' as const) : ('span' as const), color: SYNTAX[syn], text })));
 ---
 
-<div class="editor relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl" data-cycle role="group" aria-label={label}>
+<div class="editor relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl" data-cycle role="group" aria-label={`${FILE}, a Python program, and the command that runs it, in one language after another`}>
   <div class="win-bar">
-    <WindowDots class={typeof file === 'string' ? undefined : 'flex editor-dots'} />
-    <span class="scripts inline-flex shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{typeof file === 'string' ? file : <span class="win-turns">{versions.map((version, index) => <span class="justify-self-start" lang={version.code} data-cycle-name data-on={index === 0 ? '' : undefined}>{fileOf(index)}</span>)}</span>}</span>
+    <WindowDots />
+    <span class="scripts inline-flex shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true">{FILE}</span>
     <div class="ml-auto flex items-center gap-1">
       <span class="scripts win-turns text-xs text-win-muted" aria-hidden="true">
-        {versions.map((version, index) => <bdi class="justify-self-end" lang={version.code} data-cycle-name {...turn(index)}>{version.native}</bdi>)}
+        {EXAMPLE.map((version, index) => <bdi class="justify-self-end" lang={version.code} data-cycle-name {...turn(index)}>{version.native}</bdi>)}
       </span>
       <button
         type="button"
@@ -74,8 +48,8 @@ const drawn = (lines: Piece[][], dir: string) =>
       otherwise a scrollbar would open under it, where scrollbars take up room, and push the page down. The box that
       cuts it off is as wide as the longest line, so with larger text every line still scrolls to its end. */}
   <div class="win-turns">
-    {versions.map((version, index) => (
-      <div class="win-code scripts min-w-0 overflow-x-auto text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${fileOf(index)}, ${version.english}`} data-cycle-item data-cycle-once={once && index === 0 ? '' : undefined} inert={index !== 0} {...turn(index)}>
+    {EXAMPLE.map((version, index) => (
+      <div class="win-code scripts min-w-0 overflow-x-auto text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${FILE}, ${version.english}`} data-cycle-item data-cycle-once={index === 0 ? '' : undefined} inert={index !== 0} {...turn(index)}>
         <div class="w-max min-w-full overflow-clip py-3 ps-4" dir={version.dir}>
           {drawn(version.lines, version.dir).map((line) => <div class="line">{line.length ? line.map(({ Tag, color, text }) => <Tag class={color}>{text}</Tag>) : '\n'}</div>)}
         </div>
@@ -83,15 +57,13 @@ const drawn = (lines: Piece[][], dir: string) =>
     ))}
   </div>
   {/* The command is stacked as the code is, whole in every version, so a triple click takes all of it and no more. */}
-  {command && (
-    <div class="win-code win-turns border-t border-win-edge bg-win-deep px-4 py-3">
-      {versions.map((version, index) => (
-        <div class="scripts min-w-0" data-cycle-item inert={index !== 0} {...turn(index)}>
-          <div dir="ltr"><div class="line win-cmd"><span class="select-none" aria-hidden="true">$ </span><span class="sr-only select-none">Run: </span><span>{command}</span><span>{version.code}</span></div></div>
-        </div>
-      ))}
-    </div>
-  )}
+  <div class="win-code win-turns border-t border-win-edge bg-win-deep px-4 py-3">
+    {EXAMPLE.map((version, index) => (
+      <div class="scripts min-w-0" data-cycle-item inert={index !== 0} {...turn(index)}>
+        <div dir="ltr"><div class="line win-cmd"><span class="select-none" aria-hidden="true">$ </span><span class="sr-only select-none">Run: </span><span>{COMMAND}</span><span>{version.code}</span></div></div>
+      </div>
+    ))}
+  </div>
 </div>
 
 <script src="/scripts/code-morph.js" is:inline></script>
@@ -114,23 +86,14 @@ const drawn = (lines: Piece[][], dir: string) =>
   .editor .win-cmd > * {
     display: inline;
   }
-  /* The home page's longest line has 35 letters, each 0.6em wide. Where the window is too narrow for it at the usual
-     size, as on the smallest phones, the code is as large as that line allows. An example with a longer line scrolls
-     in its own box there. */
+  /* The longest line has 35 letters, each 0.6em wide. Where the window is too narrow for it at the usual size, as on
+     the smallest phones, the code is as large as that line allows. */
   .editor {
     container-type: inline-size;
   }
   @container (max-width: 297px) {
     .editor .win-code {
       font-size: max(11px, calc((100cqi - 24px) / 21));
-    }
-  }
-  /* A title bar with a file name for each version is wider: the education page's needs 308px for its dots, its chip,
-     the language's name and the button. Where the window has less, as on the smallest phones, the dots go, as they do
-     in the picture that closes /features. */
-  @container (max-width: 309.98px) {
-    .editor :global(.editor-dots) {
-      display: none;
     }
   }
 </style>

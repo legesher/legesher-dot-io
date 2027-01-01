@@ -1,0 +1,100 @@
+---
+// The editor in the hero of Legesher for Education: one short program, which asks for your name and greets you, in
+// eight languages, each under its own file name (src/lib/education-example.ts). It has no command under it and no
+// version in English to open on. public/scripts/code-morph.js turns one version into the next; without the script,
+// and under reduced motion, the first language stays, whole.
+//
+// It looks and moves as the home page's editor does (src/components/CodeEditor.astro), and it is a file of its own on
+// purpose: that one is the home page's alone, so nothing changed here can change the home page, its markup or the
+// stylesheet it is served (src/lib/education-example.test.ts holds both to that).
+//
+// data-cycle-early asks the script to bring the next version in as soon as it runs, and not when the page has loaded.
+// Only this window asks.
+import WindowDots from './WindowDots.astro';
+import type { Piece } from '@/lib/home-example';
+import { EDUCATION_EXAMPLE, EDUCATION_FILES } from '@/lib/education-example';
+
+const LABEL = `The same short Python program, which asks for your name and greets you, written in ${EDUCATION_EXAMPLE.map((version) => version.english).join(', ')}.`;
+
+const SYNTAX: Partial<Record<Piece['syn'], string>> = {
+  keyword: 'text-syntax-keyword',
+  fn: 'text-syntax-fn',
+  param: 'text-syntax-param',
+  number: 'text-syntax-brace',
+  string: 'text-syntax-string',
+  comment: 'text-win-muted',
+  op: 'text-syntax-op',
+};
+/** The first version shows. The others wait `hidden`, so the page opens without the fonts of their scripts. */
+const turn = (index: number) => ({ 'data-on': index === 0 ? '' : undefined, hidden: index !== 0 });
+/** In a right-to-left file a string or a comment is one piece in its own direction, a <bdi>; the other pieces take
+    part in their line's order. */
+const drawn = (lines: Piece[][], dir: string) =>
+  lines.map((line) => line.map(({ syn, text }) => ({ Tag: dir === 'rtl' && (syn === 'string' || syn === 'comment') ? ('bdi' as const) : ('span' as const), color: SYNTAX[syn], text })));
+---
+
+<div class="editor relative overflow-hidden rounded-xl border border-win-edge bg-win shadow-xl" data-cycle data-cycle-early role="group" aria-label={LABEL}>
+  <div class="win-bar">
+    <WindowDots class="flex editor-dots" />
+    {/* The file names are stacked in the chip as the languages' names are beside it. All of them are in place from the
+        start, so the chip keeps one width, the longest name's. A name reads in the title bar's direction, left to
+        right, as a tab in an editor shows it: its extension last. */}
+    <span class="scripts inline-flex shrink-0 rounded bg-win-chip px-2.5 py-1 text-xs text-win-code" aria-hidden="true"><span class="win-turns">{EDUCATION_EXAMPLE.map((version, index) => <span class="justify-self-start" lang={version.code} data-cycle-name data-on={index === 0 ? '' : undefined}>{EDUCATION_FILES[index]}</span>)}</span></span>
+    <div class="ml-auto flex items-center gap-1">
+      <span class="scripts win-turns text-xs text-win-muted" aria-hidden="true">
+        {EDUCATION_EXAMPLE.map((version, index) => <bdi class="justify-self-end" lang={version.code} data-cycle-name {...turn(index)}>{version.native}</bdi>)}
+      </span>
+      <button
+        type="button"
+        class="group/toggle btn btn-quiet btn-icon btn-sm hidden shrink-0 data-[ready]:inline-flex"
+        aria-pressed="false"
+        aria-label="Pause the animation"
+        data-cycle-toggle
+      >
+        <svg viewBox="0 0 16 16" class="h-3.5 w-3.5 group-aria-pressed/toggle:hidden" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" class="hidden h-3.5 w-3.5 group-aria-pressed/toggle:block" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
+    </div>
+  </div>
+  {/* A line that crosses the window may stand past its edge on the way. It is cut off there, inside the box that scrolls:
+      otherwise a scrollbar would open under it, where scrollbars take up room, and push the page down. The box that
+      cuts it off is as wide as the longest line, so with larger text every line still scrolls to its end. */}
+  <div class="win-turns">
+    {EDUCATION_EXAMPLE.map((version, index) => (
+      <div class="win-code scripts min-w-0 overflow-x-auto text-win-code" dir={version.dir} lang={version.code} tabindex="0" role="group" aria-label={`${EDUCATION_FILES[index]}, ${version.english}`} data-cycle-item inert={index !== 0} {...turn(index)}>
+        <div class="w-max min-w-full overflow-clip py-3 ps-4" dir={version.dir}>
+          {drawn(version.lines, version.dir).map((line) => <div class="line">{line.length ? line.map(({ Tag, color, text }) => <Tag class={color}>{text}</Tag>) : '\n'}</div>)}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script src="/scripts/code-morph.js" is:inline></script>
+
+<style>
+  .scripts {
+    font-family: 'Noto Sans Mono Variable', 'Noto Sans Variable', 'Noto Sans Arabic Variable', 'Noto Sans Ethiopic Variable', system-ui, sans-serif;
+  }
+  .line {
+    min-height: 1lh;
+    white-space: pre;
+  }
+  /* On the smallest phones the code is a little smaller, by the home page editor's rule. The longest line has 43
+     letters, more than such a window has room for even so: it scrolls in its own box. */
+  .editor {
+    container-type: inline-size;
+  }
+  @container (max-width: 297px) {
+    .editor .win-code {
+      font-size: max(11px, calc((100cqi - 24px) / 21));
+    }
+  }
+  /* The title bar needs 308px for its dots, its chip, the language's name and the button. Where the window has less,
+     as on the smallest phones, the dots go, as they do in the picture that closes /features. */
+  @container (max-width: 309.98px) {
+    .editor :global(.editor-dots) {
+      display: none;
+    }
+  }
+</style>

@@ -1,5 +1,5 @@
-// What the hero window of Legesher for Education shows (src/pages/for/education.astro, drawn by the home page's
-// src/components/CodeEditor.astro): one small program in one language after another, piece by piece.
+// What the hero window of Legesher for Education shows (src/pages/for/education.astro, drawn by
+// src/components/EducationEditor.astro): one small program in one language after another, piece by piece.
 //
 // Every keyword and built-in name is the word the shipped Python pack uses (libs/i18n/language-packs/python/<code>,
 // 3.10 base pack). The variable names and the strings are illustrative. Each program was checked by translating it

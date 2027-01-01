@@ -1,11 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EDUCATION_EXAMPLE, EDUCATION_FILES, SAMPLES } from './education-example';
 import { textOfHtml } from './html-text';
 
-// The program in the hero window of Legesher for Education (src/lib/education-example.ts), which the home page's
-// editor draws (src/components/CodeEditor.astro) and public/scripts/code-morph.js turns from one language into the
+// The program in the hero window of Legesher for Education (src/lib/education-example.ts), which the page's own editor
+// draws (src/components/EducationEditor.astro) and public/scripts/code-morph.js turns from one language into the
 // next. The script pairs each piece with the piece at the same place in the next version, so every version must have
 // the same pieces on the same lines; and the page must show each program whole, in scripts with combining marks
 // (vocalised Arabic, Devanagari) as much as in Latin.
@@ -53,38 +53,61 @@ describe('the education example', () => {
   });
 });
 
-describe('the width of the education hero\u2019s window', () => {
-  const source = readFileSync(join(import.meta.dirname, '..', 'pages', 'for', 'education.astro'), 'utf-8');
-  const styles = source.slice(source.lastIndexOf('<style>')).replace(/\/\*[\s\S]*?\*\//g, '');
-  /** The letters of a line as a reader counts them: a mark that combines with a letter is part of that letter. */
-  const letters = (text: string) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].length;
-  const longest = Math.max(...EDUCATION_EXAMPLE.flatMap((version) => textOf(version).map(letters)));
+const SRC = join(import.meta.dirname, '..');
+const read = (...path: string[]) => readFileSync(join(SRC, ...path), 'utf-8');
+const uncommented = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
 
-  it('counts a letter with its combining marks as one', () => {
-    // Devanagari: two letters, the first with a vowel sign. Vocalised Arabic: three letters, two of them with a mark.
-    expect(letters('\u0928\u093e\u092e')).toBe(2);
-    expect(letters('\u0637\u064e\u0628\u0652\u0639')).toBe(3);
-    expect(EDUCATION_EXAMPLE.some((version) => textOf(version).some((line) => letters(line) < [...line].length))).toBe(true);
+describe('the education hero\u2019s window in its column', () => {
+  const source = uncommented(read('pages', 'for', 'education.astro'));
+
+  it('fills the column beside the headline: the box around it sets no width, for any language', () => {
+    expect(source.match(/<EducationEditor\b/g)).toHaveLength(1);
+    expect(source).toMatch(/<div class="md:w-1\/2 w-full">\s*<div class="relative">(?:\s*<div class="absolute [^"]*"><\/div>)*\s*<EducationEditor \/>\s*<\/div>\s*<\/div>/);
+    expect(source.slice(source.lastIndexOf('<style>'))).not.toMatch(/max-width|hero-window/);
   });
 
-  it('is the longest line of the program in any of its languages, at both sizes of the code, with the code\u2019s padding and the window\u2019s edges', () => {
-    // 0.6em is a letter of the code's font; 34px is 16px at each end of a line and the two 1px edges.
-    const rules = [...styles.matchAll(/\.hero-window \{\s*max-width: calc\((\d+) \* 0\.6 \* (\d+)px \+ 34px\);\s*\}/g)].map((match) => ({ letters: Number(match[1]), size: Number(match[2]) }));
-    expect(rules).toEqual([{ letters: longest, size: 13 }, { letters: longest, size: 14 }]);
-    // The larger size starts where the code's does (.win-code in globals.css).
-    expect(styles).toMatch(/@media \(min-width: 1280px\) \{\s*\.hero-window \{\s*max-width: calc\(\d+ \* 0\.6 \* 14px/);
-    const globals = readFileSync(join(import.meta.dirname, '..', 'styles', 'globals.css'), 'utf-8');
-    expect(globals).toMatch(/\.win-code \{\s*font-size: 13px;/);
-    expect(globals).toMatch(/@media \(min-width: 1280px\) \{\s*\.win-code \{\s*font-size: 14px;/);
+  it('is as tall as the program and no taller: the editor sets no height but a line\u2019s own, in every language the same', () => {
+    const editor = uncommented(read('components', 'EducationEditor.astro'));
+    const heights = [...editor.slice(editor.lastIndexOf('<style>')).matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap(([, selector, body]) => (body!.match(/(?<![\w-])(?:(?:min|max)-)?(?:height|block-size):[^;]*/g) ?? []).map((rule: string) => `${selector!.trim()} { ${rule} }`));
+    // An empty line of the program is as tall as a line of text. Nothing else has a height of its own.
+    expect(heights).toEqual(['.line { min-height: 1lh }']);
+    expect(new Set(EDUCATION_EXAMPLE.map((version) => version.lines.length)).size).toBe(1);
+  });
+});
+
+// The home page's editor (src/components/CodeEditor.astro) is the home page's alone. A second page that drew it would
+// share its stylesheet, which changes how the home page is served it; a prop for another page's example would put
+// that page's needs into the home page's markup. So this page has an editor of its own, and these hold the two apart.
+describe('the home page\u2019s editor and the education page\u2019s', () => {
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
+  const templates = walk(SRC).filter((file) => file.endsWith('.astro'));
+  /** The templates a template draws, whether it names them from src (@/) or from its own folder. */
+  const drawnBy = (file: string) =>
+    [...readFileSync(file, 'utf-8').matchAll(/\bfrom\s+['"]([^'"]+\.astro)['"]/g)].map((match) => (match[1]!.startsWith('@/') ? join(SRC, match[1]!.slice(2)) : join(dirname(file), match[1]!)));
+  /** Every template a page is made of, itself included. */
+  const madeOf = (file: string, seen = new Set<string>()): Set<string> => {
+    if (seen.has(file)) return seen;
+    seen.add(file);
+    drawnBy(file).forEach((one) => madeOf(one, seen));
+    return seen;
+  };
+  const pagesWith = (component: string) =>
+    templates.filter((file) => file.startsWith(join(SRC, 'pages'))).filter((file) => madeOf(file).has(join(SRC, 'components', component))).map((file) => relative(SRC, file)).sort();
+
+  it('are each drawn by one page: the home page\u2019s by the home page, this one by Legesher for Education', () => {
+    for (const file of templates) for (const one of drawnBy(file)) expect(existsSync(one), `${relative(SRC, file)} draws ${relative(SRC, one)}`).toBe(true);
+    expect(pagesWith('CodeEditor.astro')).toEqual([join('pages', 'index.astro')]);
+    expect(pagesWith('EducationEditor.astro')).toEqual([join('pages', 'for', 'education.astro')]);
   });
 
-  it('is set once for every language, on the box around the window, which sits in the middle of its column beside the headline', () => {
-    expect(source.match(/class="hero-window relative"/g)).toHaveLength(1);
-    expect(source).toMatch(/<div class="hero-window relative">[\s\S]*?<CodeEditor\b/);
-    expect(styles).toMatch(/@media \(min-width: 768px\) \{\s*\.hero-window \{\s*margin-inline: auto;\s*\}\s*\}/);
-    // No language has a width of its own.
-    expect(styles.match(/\.hero-window\b[^{]*\{/g)).toHaveLength(3);
-    expect(styles).not.toMatch(/\.hero-window[^{]*(?:\[lang|:lang|\[dir)/);
+  it('leave the home page\u2019s editor with nothing a page can pass it, and without the early start', () => {
+    const home = uncommented(read('components', 'CodeEditor.astro'));
+    expect(home).not.toMatch(/Astro\.props|\bProps\b/);
+    expect(home).not.toMatch(/data-cycle-early/);
+    expect(home).not.toMatch(/education/i);
+    // Only the education page's editor asks for it, once.
+    expect(uncommented(read('components', 'EducationEditor.astro')).match(/\sdata-cycle-early(?=[\s=>])/g)).toHaveLength(1);
+    expect(templates.filter((file) => /\sdata-cycle-early(?=[\s=>])/.test(uncommented(readFileSync(file, 'utf-8')))).map((file) => relative(SRC, file))).toEqual([join('components', 'EducationEditor.astro')]);
   });
 });
 
@@ -109,11 +132,11 @@ builtSuite('the built education page (needs npm run build)', () => {
     });
   };
 
-  it('has the home page\u2019s window in its hero, and not a window of its own', () => {
+  it('has one window in its hero, an editor as the home page\u2019s is, which asks for the early start', () => {
     expect(tags(hero, 'data-cycle')).toHaveLength(1);
-    // The box that gives the window its width is around it.
-    expect(hero).toMatch(/<div class="(?:[^"]*\s)?hero-window(?:\s[^"]*)?"[^>]*>(?:(?!<\/div>\s*<\/div>\s*<\/div>)[\s\S])*?\sdata-cycle(?=[\s=>])/);
     expect(tags(hero, 'data-cycle')[0]).toMatch(/class="(?:[^"]*\s)?editor(?:\s[^"]*)?"/);
+    expect(has(tags(hero, 'data-cycle')[0]!, 'data-cycle-early')).toBe(true);
+    expect(tags(html, 'data-cycle-early')).toHaveLength(1);
     expect(tags(hero, 'data-rotator')).toEqual([]);
     expect(tags(hero, 'data-pane')).toEqual([]);
     expect(tags(hero, 'data-cycle-toggle')).toHaveLength(1);
@@ -146,15 +169,24 @@ builtSuite('the built education page (needs npm run build)', () => {
   });
 
   it('lets the dots go where the window is too narrow for the title bar, so the pause button stays inside it', () => {
-    // The bar holds the dots, the file names' chip, the language's name and the button. The rule is in the editor's
-    // own stylesheet, on a class that only a window with a file name for each version gives its dots.
+    // The bar holds the dots, the file names' chip, the language's name and the button. The rule is in this editor's
+    // own stylesheet, on a class that only its dots have.
     expect(hero).toMatch(/<span class="(?:[^"]*\s)?editor-dots(?:\s[^"]*)?"[^>]*aria-hidden="true"/);
-    const editor = readFileSync(join(import.meta.dirname, '..', 'components', 'CodeEditor.astro'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const editor = uncommented(read('components', 'EducationEditor.astro'));
     expect(editor).toMatch(/@container \(max-width: [\d.]+px\) \{\s*\.editor :global\(\.editor-dots\) \{\s*display: none;\s*\}\s*\}/);
     // The home page's window keeps its dots at every width: nothing in its body has the class.
     const home = readFileSync(join(page, '..', '..', '..', 'index.html'), 'utf-8').split('<body')[1]!;
     expect(home).toMatch(/\sdata-cycle(?=[\s=>])/);
     expect(home).not.toMatch(/editor-dots/);
+  });
+
+  it('shares no styles with the home page\u2019s editor: neither page carries the other editor\u2019s scope', () => {
+    // Astro marks what a template draws with a scope of its own, which that template's styles are written for.
+    const scopeOf = (within: string) => /\sdata-astro-cid-(\w+)/.exec(tags(within, 'data-cycle').find((tag) => /class="(?:[^"]*\s)?editor(?:\s[^"]*)?"/.test(tag))!)![1]!;
+    const home = readFileSync(join(page, '..', '..', '..', 'index.html'), 'utf-8');
+    expect(scopeOf(hero)).not.toBe(scopeOf(home));
+    expect(html).not.toContain(`data-astro-cid-${scopeOf(home)}`);
+    expect(home).not.toContain(`data-astro-cid-${scopeOf(hero)}`);
   });
 
   it('stacks each version\u2019s file name and language name in the title bar, the first of each on show', () => {

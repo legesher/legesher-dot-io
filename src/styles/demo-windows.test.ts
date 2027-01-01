@@ -157,6 +157,7 @@ describe('the templates that draw a demo window', () => {
   it('are found', () => {
     expect(windows.map(([file]) => file).sort()).toEqual([
       'src/components/CodeEditor.astro',
+      'src/components/EducationEditor.astro',
       'src/components/LanguagePackWindow.astro',
       'src/components/PlanSteps.astro',
       'src/components/Products.astro',
@@ -222,7 +223,8 @@ describe('the templates that draw a demo window', () => {
 
   // A template's own stylesheet can size window code too, which the class lists above do not show.
   // Each place that does is named here, with the size it sets: the home page's window, which narrows
-  // with its box, and the small windows of its products section.
+  // with its box, the education page's, by the same rule, and the small windows of the home page's
+  // products section.
   it('size window code in a stylesheet of their own only where named', () => {
     const sized = [...templates].flatMap(([file, text]) =>
       [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].flatMap(([, sheet]) =>
@@ -233,6 +235,7 @@ describe('the templates that draw a demo window', () => {
     );
     expect(sized).toEqual([
       'src/components/CodeEditor.astro: .editor .win-code { font-size: max(11px, calc((100cqi - 24px) / 21)); }',
+      'src/components/EducationEditor.astro: .editor .win-code { font-size: max(11px, calc((100cqi - 24px) / 21)); }',
       'src/components/Products.astro: .pd-code.win-code { font-size: 13px; line-height: 21px; }',
       'src/components/Products.astro: .pd-code.win-code { font-size: 12px; line-height: 20px; }',
       'src/components/Products.astro: .pd-code.win-code { font-size: 11px; line-height: 19px; }',
