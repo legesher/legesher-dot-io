@@ -103,7 +103,7 @@ builtSuite('the newsletter band above the shared footer (needs npm run build)', 
     expect(main).not.toContain('id="newsletter');
     const between = text.slice(text.indexOf('</main>') + '</main>'.length, text.indexOf(footer));
     expect(between.trim().startsWith(section), 'the band opens what is between the content and the footer').toBe(true);
-    expect(between.replace(section, '').replace(/<script\b[^>]*\ssrc="\/scripts\/newsletter\.js"[^>]*><\/script>/, '').trim(), 'and nothing but its script follows it').toBe('');
+    expect(between.trim().slice(section.length).trim(), 'and nothing but its script follows it').toBe('<script src="/scripts/newsletter.js"></script>');
     // The heading is read as it is said, so the letter inside it does not hide it from this check.
     expect(words(spoken(section)), 'the heading is in the band').toContain(HEADING);
     expect(words(spoken(footer)), 'and not in the footer').not.toContain(HEADING);

@@ -479,7 +479,7 @@ builtSuite('the built home page (needs npm run build)', () => {
       // Nothing between the hero and the block, and nothing but the hero's script between the block and the five.
       expect(main.slice(main.indexOf('</section>', main.indexOf('<h1')) + '</section>'.length, at).trim()).toBe('');
       const under = main.slice(at + block().length, main.lastIndexOf('<section', main.indexOf('aria-labelledby="home-features-heading"')));
-      expect(under.replace(/<script\b[^>]*\ssrc="\/scripts\/hero\.js"[^>]*><\/script>/, '').trim()).toBe('');
+      expect(under.trim()).toBe('<script src="/scripts/hero.js"></script>');
       expect(texts(block(), 'h2')).toEqual(['Code in + build the future.']);
       expect(texts(block(), 'h1')).toEqual([]);
       expect(block().match(/\blanguage-cycler\b/g) ?? []).toHaveLength(1);
