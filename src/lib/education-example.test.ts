@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EDUCATION_EXAMPLE, EDUCATION_FILES, SAMPLES } from './education-example';
-import { textOfHtml } from './html-text';
+import { stripHtmlComments, textOfHtml } from './html-text';
 
 // The program in the hero window of Legesher for Education (src/lib/education-example.ts), which the page's own editor
 // draws (src/components/EducationEditor.astro) and public/scripts/code-morph.js turns from one language into the
@@ -55,7 +55,7 @@ describe('the education example', () => {
 
 const SRC = join(import.meta.dirname, '..');
 const read = (...path: string[]) => readFileSync(join(SRC, ...path), 'utf-8');
-const uncommented = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/^\s*\/\/.*$/gm, '');
+const uncommented = (text: string) => stripHtmlComments(text.replace(/\/\*[\s\S]*?\*\//g, '')).replace(/^\s*\/\/.*$/gm, '');
 
 describe('the education hero\u2019s window in its column', () => {
   const source = uncommented(read('pages', 'for', 'education.astro'));
