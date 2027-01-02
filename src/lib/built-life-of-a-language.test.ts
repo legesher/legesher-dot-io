@@ -156,10 +156,9 @@ suite('the built life of a language page (needs npm run build)', () => {
   // the template and the data add none. copy.test.ts holds where the copy may
   // state one.
   it('shows no count of people, requests or reviews that the copy does not state in fixed words', () => {
-    const text = main
-      .replace(/<script\b[\s\S]*?<\/script>/g, ' ')
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ');
+    // The page's script is a module the page loads by address, so the page's
+    // own part holds no script text: every word between its tags is shown.
+    const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     const fixedWords = (value: unknown): string[] =>
       typeof value === 'string'
         ? [value]
