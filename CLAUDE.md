@@ -44,6 +44,13 @@ data. Page and layout changes are visual work and are reviewed as such.
 - `src/components/`: page sections (`Header`, `Hero`, `Products`, `Features`, `ClosingAction`,
   `CodeEditor`, `LanguageRow`, `Newsletter`, `Footer`, `ButtonLink`; `CodeEditor` is the window in the home page's
   hero, one Python file and under it the command that runs it, in one language after another),
+  `EducationEditor` (the editor in the education page's hero: that page's own program in eight languages, each
+  under its own file name, filling its column. It looks and moves as `CodeEditor` does and is a file of its own
+  on purpose: `CodeEditor` is drawn by the home page alone and takes no props, so a change to the education
+  page's editor cannot change the home page's markup or the stylesheet it is served),
+  `LanguagePackWindow` (the window of the education page's
+  open-source section: one short program in every language of `pack-samples.json`, changed from language to
+  language by `code-morph.js`, with the page's buttons picking a language through `data-cycle-pick`),
   `StartInYourLanguage` (the section to sign up that closes `/features` and `/products/cli`: its
   words, the main action, and the features page's window whose words change from language to
   language; it brings `FeaturesStyles` and `code-morph.js` with it, so a page mounts it once and adds
@@ -73,17 +80,21 @@ data. Page and layout changes are visual work and are reviewed as such.
   lists; live pages only, held to every built page by `site-nav.test.ts`), `subscribe.ts` (the subscribe
   endpoint's validation, payload and Buttondown call, so the route stays thin), `attribution.ts`,
   `validation.ts`, `page-dates.mjs` (sitemap `lastmod`), `utils.ts`, `html-text.ts` (comment and tag
-  stripping for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
+  stripping, and the text a piece of built HTML shows, for the tests that read HTML), `pricing.ts` (every price, plan, feature row and FAQ answer
   on `/pricing`; `pricing.test.ts` holds the page to it), `pack-samples.json` (the education
   page's sample program in every Python pack, generated with `legesher translate`; the pricing
-  page's FAQ reads its language count and list from it, so regenerate it when a pack ships),
+  page's FAQ reads its language count and list from it, so regenerate it when a pack ships;
+  `language-pack-window.test.ts` holds the built window to every sample, whole, and its buttons to the samples' order),
   `plan-steps.ts` (every step of the plan steps, its plan, its row of the feature table, its timing,
   and `PLAN_STEP_FLAGS`, the switches for steps the product cannot do yet), `plan-steps-file.mjs`
   (the example file, token by token), `plan-steps.recorded.json` (what the published CLI printed for
   that file; see Gotchas), `home-example-file.mjs` (the file in the home page's window, piece by piece,
   with its author's words in every language), `home-example.recorded.json` (that file as the published
   CLI localized and ran it; see Gotchas) and `home-example.ts`, which reads the window's versions out of
-  the recording, `products/` (each product page's words, `types.ts` for their shape,
+  the recording, `education-example.ts` (the program in the education page's hero window, in each of its
+  languages, as the pieces `EducationEditor` draws; `education-example.test.ts` holds every version to the same
+  pieces on the same lines, the built page to each program whole, the window to its column's width, and the
+  two editors apart: `CodeEditor` drawn by the home page only, with no props and no early start), `products/` (each product page's words, `types.ts` for their shape,
   `index.ts` listing every product page, `cli-sessions.json`, the terminal sessions `/products/cli`
   replays and its example file in every language, `highlight.ts`, which colours each version by lining
   it up token by token with the English one, and `tones.ts`, the terminal tones; `products.test.ts`
@@ -116,10 +127,17 @@ data. Page and layout changes are visual work and are reviewed as such.
   state engine for its language, plan and English switches, the pop-ups, and the lists that open one item at
   a time as the block scrolls), and `code-morph.js` (a still window whose words change from language to
   language, with a pause button in its title bar and no movement under reduced motion: the home page's
-  window and the picture in `StartInYourLanguage`, which closes the features page and `/products/cli`. Every version has the same pieces on the same
-  lines, and the versions stack in one place, `.win-turns` in `globals.css`;
+  window, the education page's `EducationEditor` and `LanguagePackWindow`, and the picture in
+  `StartInYourLanguage`, which closes the features page and `/products/cli`. Every version has the same pieces
+  on the same lines, and the versions stack in one place, `.win-turns` in `globals.css`. The next version is
+  brought in when the page has loaded. A window with `data-cycle-early`, which only `EducationEditor` has,
+  brings it in as soon as the script runs, so its first change does not wait for the rest of the page. Either
+  way a change waits while any font the page has started to load is still on its way, so on a slow connection
+  the first change waits for the page's fonts. A window
+  further down the page than the script starts once the page has been read; and a `data-cycle-pick` button
+  whose `aria-controls` names a window shows the version at its `data-index` and holds the window there.
   `src/lib/code-morph.test.ts` runs it against a stand-in window, for the order, everything that holds
-  it still, and what moves, and checks the three built pages). `product-demos.js` plays the three small
+  it still, the buttons, and what moves, and checks the four built pages). `product-demos.js` plays the three small
   windows in the home page's products section once, each when it comes on screen; without it, or
   under reduced motion, every line is already there.
 - `.astro/`: Astro-generated type files; tracked, see Gotchas.
@@ -149,8 +167,8 @@ page (the analytics one once per page and Vercel product), the legal-page
 guards once per document in `src/content/legal`, the runtime-secret guard once per source file
 under `src/`, and the button-row guard once per row it finds.
 
-- `npm test`: ` Test Files  41 passed (41)` then `      Tests  2679 passed (2679)` after `npm run build`; without build output the built-page guards skip by name and the lines read
-  ` Test Files  36 passed | 5 skipped (41)` then `      Tests  1918 passed | 351 skipped (2269)`
+- `npm test`: ` Test Files  43 passed (43)` then `      Tests  2814 passed (2814)` after `npm run build`; without build output the built-page guards skip by name and the lines read
+  ` Test Files  38 passed | 5 skipped (43)` then `      Tests  1973 passed | 369 skipped (2342)`
 - `npm run check`: `- 0 errors` and `- 0 warnings` (hints are reported and do not fail the run). The
   error line is singular when there is one (`- 1 error`), so grep for `error`, not `errors`.
 - `npm run build`: `[build] Complete!` after the Vercel adapter copies static files

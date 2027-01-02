@@ -1,5 +1,7 @@
-// A code window that changes language as you watch: the home page's editor (src/components/CodeEditor.astro) and the
-// picture at the end of /features (src/components/features/CodeWindow.astro). The window stays still. Every version
+// A code window that changes language as you watch: the home page's editor (src/components/CodeEditor.astro), the
+// picture at the end of /features (src/components/features/CodeWindow.astro), and on Legesher for Education the
+// hero's editor (src/components/EducationEditor.astro) and the window of every language with a pack
+// (src/components/LanguagePackWindow.astro). The window stays still. Every version
 // of its code has the same pieces on the same lines, so each word fades into its own word in the next language while
 // the pieces that stay the same (brackets, operators, digits written alike) slide along to their new place. Between
 // a left-to-right and a right-to-left file the words of a line change order, so there each line crosses the window
@@ -19,7 +21,14 @@
 // - A tap leaves hover and focus behind on what it touched. Neither holds the window, or play would do nothing after a
 //   tap on pause.
 // - A version that starts `hidden` is brought in one step before its turn, so a page opens without the fonts of
-//   scripts it does not show yet. The window changes once they are there.
+//   scripts it does not show yet. The first of them comes in when the page has loaded. A window with
+//   data-cycle-early brings it in as soon as this script runs, so its first change does not wait for the rest of the
+//   page; only the hero of Legesher for Education asks for that. Either way the window changes once no font the page
+//   has started to load is still on its way.
+// - A [data-cycle-pick] button anywhere on the page, whose aria-controls is the window's id, shows the version at its
+//   data-index and holds the window there; play goes on from it. aria-pressed marks the button of the version on
+//   show. Under reduced motion the version changes at once, with nothing moving.
+// - A window further down the page than this script starts once the page has been read.
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var slice = function (list) { return Array.prototype.slice.call(list); };
@@ -82,7 +91,10 @@
     return places;
   }
 
-  slice(document.querySelectorAll('[data-cycle]')).forEach(function (cycle) {
+  var started = [];
+  function start(cycle) {
+    if (started.indexOf(cycle) >= 0) return;
+    started.push(cycle);
     var codes = placesOf(cycle, '[data-cycle-item]');
     var names = placesOf(cycle, '[data-cycle-name]');
     var all = codes.concat(names);
@@ -104,6 +116,25 @@
         place[next].setAttribute('data-on', '');
       });
       at = next;
+      picks().forEach(function (pick) { pick.setAttribute('aria-pressed', indexOf(pick) === at ? 'true' : 'false'); });
+    }
+    /** The buttons elsewhere on the page that pick a version of this window. */
+    function picks() { return cycle.id ? slice(document.querySelectorAll('[data-cycle-pick]')).filter(function (pick) { return pick.getAttribute('aria-controls') === cycle.id; }) : []; }
+    function indexOf(pick) { return Number(pick.getAttribute('data-index')); }
+    /** Turns the version on show into another one. */
+    function turn(next) {
+      codes.map(function (place) { return changeOf(place[at], place[next]); }).forEach(play);
+      names.forEach(function (place) {
+        if (place[at].textContent === place[next].textContent) return;
+        fadeOut(place[at], WORD);
+        fadeIn(place[next], WORD);
+      });
+      show(next);
+      prepare();
+    }
+    function pause(on) {
+      paused = on;
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
     }
     function rest() { if (reduce.matches && at < first) show(first); }
     /** Brings the next version in, still out of sight, so its fonts load before its turn. */
@@ -123,26 +154,35 @@
     ready();
     rest();
     if (reduce.addEventListener) reduce.addEventListener('change', function () { ready(); rest(); prepare(); });
-    if (document.readyState === 'complete') prepare(); else window.addEventListener('load', prepare);
+    if (cycle.hasAttribute('data-cycle-early') || document.readyState === 'complete') prepare(); else window.addEventListener('load', prepare);
     cycle.addEventListener('pointerover', function (event) { touched = event.pointerType === 'touch'; });
     toggle.addEventListener('click', function () {
-      paused = !paused;
-      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pause(!paused);
       // Text selected before play would go on holding the window.
       if (!paused && selected()) window.getSelection().removeAllRanges();
+    });
+    // The buttons may come after the window in the page, and so after this script: the page listens for them.
+    if (cycle.id) document.addEventListener('click', function (event) {
+      var pick = event.target.closest && event.target.closest('[data-cycle-pick]');
+      if (!pick || pick.getAttribute('aria-controls') !== cycle.id) return;
+      var next = indexOf(pick);
+      if (!(next >= 0 && next < count)) return;
+      pause(true);
+      if (next === at) return;
+      if (reduce.matches) { show(next); return; }
+      // A change that is still on its way ends here, so two versions never leave at once.
+      if (cycle.getAnimations) cycle.getAnimations({ subtree: true }).forEach(function (animation) { animation.cancel(); });
+      all.forEach(function (place) { place[next].hidden = false; });
+      turn(next);
     });
     setInterval(function () {
       if (paused || document.hidden || reduce.matches || inUse()) return;
       var next = after(at);
       if (all.some(function (place) { return place[next].hidden; }) || (document.fonts && document.fonts.status === 'loading')) return;
-      codes.map(function (place) { return changeOf(place[at], place[next]); }).forEach(play);
-      names.forEach(function (place) {
-        if (place[at].textContent === place[next].textContent) return;
-        fadeOut(place[at], WORD);
-        fadeIn(place[next], WORD);
-      });
-      show(next);
-      prepare();
+      turn(next);
     }, HOLD);
-  });
+  }
+  function scan() { slice(document.querySelectorAll('[data-cycle]')).forEach(start); }
+  scan();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
 })();
