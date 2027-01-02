@@ -29,13 +29,17 @@ const columns = [
      (on phones the words end above her head). Legal is a menu: a <details>
      that opens on a click, from the keyboard, or while a mouse is over it
      (public/scripts/header.js). The copyright row sits at the
-     very bottom, over the space. The picture, the words and the bottom row
-     share one grid cell, each aligned to its foot. The newsletter sign-up is
-     a card at the top of the words, above the links. -->
+     very bottom, over the space. The words and the bottom row share one grid
+     cell, each aligned to its foot, and the picture is placed at the foot of
+     the footer behind them, so the words give the footer its height.
+
+     The newsletter sign-up is not in the footer: it is a section of its own,
+     a charcoal band of keys, straight above it. It is written here so that
+     every page with this footer has it, once, and in that place. -->
+<Newsletter />
 <footer class="site-footer grid">
-  <div class="footer-art col-start-1 row-start-1 self-end"></div>
+  <div class="footer-art"></div>
   <div class="footer-words relative col-start-1 row-start-1 self-end pt-16">
-    <div class="footer-newsletter"><Newsletter /></div>
     <nav aria-label="Footer" class="grid grid-cols-2 gap-x-8 gap-y-10 px-4 sm:grid-cols-3 md:px-0">
       {columns.map((column) => (
         <div class={column.className}>
@@ -134,10 +138,19 @@ const columns = [
      width. A padding in % is a share of the footer's width, the same as the
      picture's, so these hold at every width. */
   .site-footer {
+    position: relative;
     container-type: inline-size;
   }
+  /* The picture stands at the footer's foot, as wide as the footer and in its
+     own shape (56.25cqw is 1080 / 1920 of the footer's width), and never
+     taller than the footer: on a wide screen the picture is taller than the
+     links over it, and its sky would otherwise leave an empty stretch between
+     the newsletter band and the links. */
   .footer-art {
-    aspect-ratio: 1920 / 1080;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: min(100%, 56.25cqw);
     background: url('/Space-Wide-No-Sky.svg') center bottom / 100% auto no-repeat rgb(var(--brand-background-cyan));
     /* The sky meets the page without an edge. */
     -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(var(--shade)) 18%);
@@ -146,10 +159,6 @@ const columns = [
   /* Phones: the words end above Peggy's head. */
   .footer-words {
     padding-bottom: calc(42.9% + 1.5rem);
-  }
-  /* The newsletter card: its edges line up with the links' under it. */
-  .footer-newsletter {
-    margin: 0 1rem 3rem;
   }
   .footer-brand {
     grid-column: 1 / -1;
@@ -163,9 +172,6 @@ const columns = [
   @media (min-width: 768px) {
     .footer-words {
       padding-bottom: calc(30.3% + 1.25rem);
-    }
-    .footer-newsletter {
-      margin-inline: max(1rem, calc(50cqw - 700px + 1rem));
     }
     .footer-words nav {
       grid-template-columns: 40% 16% minmax(0, 1fr);

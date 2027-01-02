@@ -579,24 +579,33 @@ built('controls on every built page (needs npm run build)', () => {
   });
 
   // The header's Get Started is on every page, and the newsletter's Subscribe
-  // is in the shared footer of all but one, so a page's own main action is
-  // counted outside both: a cyan main button, or on the pages listed in
-  // HEADER_ONLY_MAIN the header's Get Started alone.
+  // is in the newsletter band above the shared footer of all but one, so a
+  // page's own main action is counted outside the header, the band and the
+  // footer: a cyan main button, or on the pages listed in HEADER_ONLY_MAIN the
+  // header's Get Started alone.
   const buttonsIn = (text: string) => [...text.matchAll(/<(?:a|button)\b[^>]*\sclass="[^"]*\bbtn\b[^"]*"[^>]*>/g)].map((m) => m[0]);
   const outsideHeader = (text: string) => text.replace(/<header\b[^>]*\bid="main-header"[^>]*>[\s\S]*?<\/header>/, '');
   const SHARED_FOOTER = /<footer\b[^>]*\bclass="[^"]*\bsite-footer\b[^"]*"[^>]*>[\s\S]*?<\/footer>/;
-  const outsideFooter = (text: string) => text.replace(SHARED_FOOTER, '');
+  const NEWSLETTER_BAND = /<section\b[^>]*\bid="newsletter"[^>]*>[\s\S]*?<\/section>/;
+  const outsideFooter = (text: string) => text.replace(NEWSLETTER_BAND, '').replace(SHARED_FOOTER, '');
 
-  // The shared footer is found, and its Subscribe is the one main button it
-  // sets aside, so the count below is of the page's own content and no more.
-  it("sets aside the shared footer's Subscribe, one cyan main button, on every page that has that footer", () => {
+  // The shared footer and the newsletter band above it are found. The band's
+  // Subscribe is the one main button the two set aside, and the footer has
+  // none, so the count below is of the page's own content and no more.
+  it("sets aside the newsletter band's Subscribe, one cyan main button, on every page that has the shared footer, which has none", () => {
     const withFooter = pages.filter((file) => SHARED_FOOTER.test(html(file)));
     expect(withFooter.length).toBeGreaterThanOrEqual(pages.length - 1);
     for (const file of HEADER_ONLY_MAIN) expect(withFooter, file).toContain(file);
+    for (const file of pages) expect(NEWSLETTER_BAND.test(html(file)), `${file}: a newsletter band where the shared footer is`).toBe(withFooter.includes(file));
     for (const file of withFooter) {
-      const inFooter = buttonsIn(html(file).match(SHARED_FOOTER)![0]).filter((tag) => classesOf(tag).includes('btn-main'));
-      expect(inFooter, file).toHaveLength(1);
-      expect(inFooter[0], file).toMatch(/^<button\b[^>]*\stype="submit"/);
+      const text = html(file);
+      // The band is outside the footer and before it.
+      expect(text.match(SHARED_FOOTER)![0], file).not.toMatch(NEWSLETTER_BAND);
+      expect(text.search(NEWSLETTER_BAND), file).toBeLessThan(text.search(SHARED_FOOTER));
+      const inBand = buttonsIn(text.match(NEWSLETTER_BAND)![0]).filter((tag) => classesOf(tag).includes('btn-main'));
+      expect(inBand, file).toHaveLength(1);
+      expect(inBand[0], file).toMatch(/^<button\b[^>]*\stype="submit"/);
+      expect(buttonsIn(text.match(SHARED_FOOTER)![0]).filter((tag) => classesOf(tag).includes('btn-main')), file).toEqual([]);
     }
   });
 
