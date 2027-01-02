@@ -19,6 +19,9 @@ export const LINKS = {
   // this site; a plan button adds the plan it came from (src/lib/pricing.ts).
   appSignup: 'https://app.legesher.io/signup',
   appLogin: 'https://app.legesher.io/login',
+  // My Languages on the account's profile: where a person asks for a language
+  // that has no pack yet. A signed-out visitor is sent to sign in first.
+  appLanguages: 'https://app.legesher.io/profile#languages',
   // The playground lives on the docs site.
   playground: 'https://docs.legesher.io/playground/',
 } as const;

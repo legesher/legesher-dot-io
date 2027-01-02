@@ -1,0 +1,18 @@
+---
+// The life of a language: how a language becomes part of Legesher.
+// The markup and the logic are in src/components/LifeOfALanguage.astro and
+// the words in src/lib/life-of-a-language/copy.ts.
+import Layout from '@/layouts/Layout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import LifeOfALanguage from '@/components/LifeOfALanguage.astro';
+import { en } from '@/lib/life-of-a-language/copy';
+---
+
+<Layout title={en.meta.title} description={en.meta.description}>
+  <Header />
+  <main>
+    <LifeOfALanguage copy={en} />
+  </main>
+  <Footer />
+</Layout>

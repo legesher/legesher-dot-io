@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Life of a language page.** A page at `/life-of-a-language` that follows one language through
+  the eight steps from a request to an official Language Pack: asked for, groundwork, first draft,
+  experimental, in review, reviewed, official, kept current. The visitor picks the language, or the
+  page follows the first browser language that has a pack in the same script, and each step says
+  what happens, who does it and what the visitor can do. A language is asked for in the Legesher
+  profile. The numbers a pack needs to become reviewed or official are the review guide's, marked
+  as a first version with a link to the guide. The languages, their direction and each pack's
+  status come from `src/lib/language-registry.json`, generated from the language registry
+  (`scripts/generate-language-registry.mjs`); `src/lib/life-of-a-language/copy.test.ts` and
+  `src/lib/built-life-of-a-language.test.ts` hold the page to its words and its links.
 - **Legesher MCP server page.** A page at `/products/mcp` with a layout of its own: one window that
   shows a conversation with an AI assistant beside the program it writes, in Arabic, Hindi or
   Spanish, then four things building in your own language changes, each with a recorded example,
